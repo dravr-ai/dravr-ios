@@ -1,0 +1,104 @@
+# ABOUTME: SwiftLint configuration: the repository's standards that a regex or an AST rule can enforce.
+# ABOUTME: Layout is swift-format's job (.swift-format), so the rules that would fight it are disabled here.
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 dravr.ai
+
+included:
+  - App
+  - Widgets
+  - NotificationService
+  - NotificationContent
+  - Watch
+  - UITests
+  - Packages
+
+excluded:
+  - "Packages/*/.build"
+  - .derived
+  - .build
+
+disabled_rules:
+  # swift-format owns layout.
+  - trailing_comma
+  - opening_brace
+  - line_length
+  - vertical_parameter_alignment
+  - closure_parameter_position
+  - switch_case_alignment
+  # scripts/ci/check-file-size.sh owns the 500-line cap, for tests too.
+  - file_length
+  # Test bodies read better as one suite per subject than split to satisfy a length cap.
+  - type_body_length
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - fatal_error_message
+  - empty_count
+  - first_where
+  - unavailable_function
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+  - private_swiftui_state
+  - prefer_self_in_static_references
+  - redundant_nil_coalescing
+
+force_try:
+  severity: error
+force_cast:
+  severity: error
+force_unwrapping:
+  severity: error
+
+custom_rules:
+  no_fatal_error:
+    name: "No fatalError"
+    regex: '\b(fatalError|preconditionFailure|assertionFailure)\s*\('
+    match_kinds: [identifier]
+    message: "Return or throw a typed error; a crash is never the error path (AGENTS.md, Error handling)."
+    severity: error
+  no_print:
+    name: "No print"
+    regex: '\b(print|debugPrint|NSLog|dump)\s*\('
+    match_kinds: [identifier]
+    message: "Log through DravrFoundation.Log with OSLog privacy annotations."
+    severity: error
+  no_dispatch_queue:
+    name: "No DispatchQueue"
+    regex: '\b(DispatchQueue|DispatchGroup|DispatchSemaphore|OperationQueue)\b'
+    match_kinds: [identifier, typeidentifier]
+    message: "Use structured concurrency: async/await, actors, task groups."
+    severity: error
+  no_observable_object:
+    name: "No ObservableObject or Combine"
+    regex: '(\bObservableObject\b|@Published\b|@StateObject\b|@ObservedObject\b|@EnvironmentObject\b|^\s*import\s+Combine\b)'
+    message: "Use the Observation framework: @Observable with @State, @Environment and @Bindable."
+    severity: error
+  no_hex_colour:
+    name: "No colour literals"
+    regex: '(\bColor\s*\(\s*(\.sRGB\s*,\s*)?(red|hue|white)\s*:|\bUIColor\s*\(\s*(red|hue|white)\s*:|#colorLiteral|"#[0-9A-Fa-f]{6,8}")'
+    message: "Colours come from the asset catalog (generated symbols), never from Swift literals."
+    severity: error
+  no_fixed_font_size:
+    name: "No fixed font size"
+    regex: '(\.system\s*\(\s*size\s*:|\.custom\s*\([^)]*\bsize\s*:|\bfixedSize\s*:)'
+    message: "Use a text style (.body, .headline, ...) so Dynamic Type applies. The 11pt exception is documented in AGENTS.md."
+    severity: error
+  no_hand_rolled_blur:
+    name: "No hand-rolled glass"
+    regex: '(\.blur\s*\(\s*radius|\bUIBlurEffect\b|\bUIVisualEffectView\b|\.ultraThinMaterial|\.thinMaterial|\.regularMaterial|\.thickMaterial)'
+    message: "Glass is the system's: glassEffect, GlassEffectContainer, system bars and sheets."
+    severity: error
+  no_skipped_tests:
+    name: "No skipped tests"
+    regex: '(\bXCTSkip\w*\b|\.disabled\s*\(|\.enabled\s*\(\s*if\s*:|withKnownIssue)'
+    message: "Tests are never skipped, disabled or marked as known failures (AGENTS.md, Test integrity)."
+    severity: error
+  no_completion_handlers:
+    name: "No completion handlers in our own API"
+    # getSnapshot/getTimeline (TimelineProvider) and didReceive (UNNotificationServiceExtension) are
+    # system requirements that exist only in completion-handler form.
+    regex: 'func\s+(?!getSnapshot\b|getTimeline\b|didReceive\b)\w+\s*\([^)]*\b\w*([cC]ompletion|[cC]ompletionHandler|[cC]allback|[hH]andler)\s*:\s*(@escaping\s+)?(@Sendable\s+)?(@MainActor\s+)?\('
+    message: "Expose async functions; completion handlers are only for system protocols that offer nothing else."
+    severity: error

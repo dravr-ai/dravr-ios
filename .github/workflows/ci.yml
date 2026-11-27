@@ -1,0 +1,61 @@
+# ABOUTME: CI for the Dravr native app: one macOS job that runs the same gate developers run locally.
+# ABOUTME: Lint, project generation, unsigned simulator builds of every target, and the tests.
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 dravr.ai
+
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "feature/**", "claude/**"]
+
+permissions:
+  contents: read
+
+# One run per ref: a newer push to a branch replaces the run of the push before it. On main every
+# commit keeps its own run, so a landed commit always has a verdict.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
+
+env:
+  # The image's default Xcode is older; the packages need Swift 6.4, which ships with Xcode 27.2.
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  gate:
+    name: Gate (lint, build, test)
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Require Xcode 27.2
+        run: |
+          set -euo pipefail
+          version=$(xcodebuild -version | sed -n '1s/^Xcode //p')
+          echo "Selected Xcode: $version"
+          case "$version" in
+            27.2|27.2.*) ;;
+            *) echo "::error::Xcode 27.2 is required, found '$version' at $DEVELOPER_DIR"; exit 1 ;;
+          esac
+
+      - name: Install XcodeGen, SwiftLint and ripgrep
+        run: brew install xcodegen swiftlint ripgrep
+
+      - name: Run the gate
+        run: scripts/ci/pre-push-validate.sh
+
+      - name: Upload logs and test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-logs
+          path: |
+            .derived/logs
+            .derived/test.xcresult
+          if-no-files-found: ignore

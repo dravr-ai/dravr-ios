@@ -1,0 +1,91 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "brand.name": {
+      "comment": "The product name. Never translated.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "launch.misconfigured.message": {
+      "comment": "Explains that the installed build is misconfigured and what the person can do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version der App ist falsch konfiguriert. Aktualisiere Dravr oder installiere die App neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version of the app is misconfigured. Update or reinstall Dravr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión de la app está mal configurada. Actualiza o reinstala Dravr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version de l'app est mal configurée. Mets à jour ou réinstalle Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão da app está mal configurada. Atualiza ou reinstala o Dravr."
+          }
+        }
+      }
+    },
+    "launch.misconfigured.title": {
+      "comment": "Title of the screen shown when the build's server configuration is invalid.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr kann nicht starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr can't start"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr no puede iniciarse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr ne peut pas démarrer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr não consegue iniciar"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

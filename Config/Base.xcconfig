@@ -1,0 +1,11 @@
+// ABOUTME: Build settings shared by every configuration: an optional per-developer override file.
+// ABOUTME: Included last by Debug.xcconfig and Release.xcconfig so Local.xcconfig can replace their values.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+// Config/Local.xcconfig is git-ignored. Create it to point a build at another server, for
+// example a development tunnel:
+//   DRAVR_ENVIRONMENT = local
+//   DRAVR_API_BASE_URL = https:/$()/your-tunnel.example.com
+#include? "Local.xcconfig"

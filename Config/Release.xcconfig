@@ -1,0 +1,11 @@
+// ABOUTME: Release builds talk to the deployed Dravr service over HTTPS.
+// ABOUTME: The two values land in the app's Info.plist and are validated by DravrFoundation.AppConfiguration.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+// "/$()/" keeps xcconfig from reading "//" as the start of a comment.
+DRAVR_ENVIRONMENT = deployed
+DRAVR_API_BASE_URL = https:/$()/app.dravr.ai
+
+#include "Base.xcconfig"

@@ -1,0 +1,14 @@
+# ABOUTME: Dark-launch register — every feature shipped disarmed (flag off, shadow mode, log-only)
+# ABOUTME: Fixed shape, one line per key: the register gates parse it with awk, no YAML dependency
+#
+# Format (the parsers depend on this indentation):
+#   - name: kebab-case-feature-name
+#     surface: path/to/the/flag/or/mode
+#     current: what ships today (the disarmed state)
+#     advance_when: the criterion that arms the next phase
+#     review_by: YYYY-MM-DD
+#
+# Nothing is dark-launched here. An empty list is valid, and this file exists so the
+# first disarmed feature has a home.
+
+features: []
