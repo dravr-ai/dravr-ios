@@ -62,3 +62,11 @@ struct NotificationContentView: View {
         .padding()
     }
 }
+
+#Preview {
+    // The title and body a notification would carry come from the server; a preview has none, so
+    // it shows the view's own layout around the product name from the system.
+    let model = NotificationContentModel()
+    model.title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ""
+    return NotificationContentView(model: model)
+}

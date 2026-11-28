@@ -116,7 +116,9 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
   `UNNotificationServiceExtension`) is implemented as the system declares it, at the boundary, and
   hands off to `async` code immediately.
 - Never silence a concurrency diagnostic with `@unchecked Sendable`, `nonisolated(unsafe)` or
-  `@preconcurrency` on our own types. Fix the isolation.
+  `@preconcurrency` on our own declarations. Fix the isolation. SwiftLint's
+  `no_concurrency_escape_hatch` rule fails on all three; the one accepted form is
+  `@preconcurrency import` of a module we do not own.
 
 **Design: Liquid Glass and system materials**
 
@@ -125,7 +127,7 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
   standing in for glass, or a custom translucent layer. Reduce Transparency and Increase Contrast
   must fall back by themselves, which only the system implementations do.
 - Glass belongs to the navigation and control layer that floats above content, never to the content
-  itself.
+  itself. The launch wordmark is content: it sits on the system background with no glass.
 - Icons are SF Symbols.
 - Text uses text styles (`.body`, `.headline`, `.title2`, …) so Dynamic Type applies. No fixed font
   sizes. The one documented exception to the 12 pt floor is the 11 pt size, used only for a time
@@ -139,12 +141,18 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
   user-facing literal in Swift; `Text(verbatim:)` is for text that arrives from the server or the
   system. Keys are dotted and semantic (`launch.misconfigured.title`), each with a translator
   comment.
-- The product ships in `fr` (default), `en`, `es`, `de` and `pt`.
+- The catalogs carry `en`, `fr`, `es`, `de` and `pt`. English is the development language
+  (`developmentLanguage: en` in `project.yml`) and the `sourceLanguage` of every catalog, and the
+  UI tests pin it. Which language a person sees is the system's choice among those five.
 - Colours come from an Asset Catalog. No hex value, `Color(red:green:blue:)` or `UIColor(red:…)`
   in Swift.
 - Generated tokens and generated strings are the only source of colours and copy once their
   generators land (carnet#1853). Until then the scaffold's few strings and its one accent colour
-  are authored by hand in the targets' catalogs.
+  are authored by hand in the targets' catalogs. Each bundle that draws with `.tint` (the app, the
+  widget extension, the watch app) has its own catalog with `AccentColor` and sets
+  `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME`: an extension inherits nothing from the app.
+- Widget content that should take the system's tint in the accented and tinted rendering modes is
+  marked `.widgetAccentable()`.
 
 **Accessibility**
 
@@ -164,6 +172,19 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
 - Logging uses `OSLog` through `DravrFoundation.Log`. Interpolations are private by default; mark a
   value `.public` only when it can never hold a secret or personal data, and pass URLs through
   `Redaction.url(_:)` first.
+
+**Privacy manifest**
+
+- `App/Resources/PrivacyInfo.xcprivacy` declares what the app collects and which required-reason
+  APIs it calls. Today it declares none, because the code uses none.
+- The first use of a required-reason API (`UserDefaults`, including `UserDefaults(suiteName:)` for
+  the App Group, file timestamps, system boot time, disk space, the active keyboard list) adds its
+  `NSPrivacyAccessedAPITypes` entry with an approved reason **in the same change**. So does any new
+  collected data type (`NSPrivacyCollectedDataTypes`) and any tracking domain.
+- A bundle is covered only by its own manifest. An extension or the watch app that calls a
+  required-reason API gets a `PrivacyInfo.xcprivacy` in its own resources in that change, and a
+  package that calls one declares it as a resource of its target.
+- The gate fails when the manifest is missing from the built `Dravr.app`.
 
 **Dependency injection**
 
@@ -211,7 +232,7 @@ Apply the pattern whose trigger matches. Do not invent a new structural idiom.
 | Code crosses a system boundary (network, Keychain, bundle, HealthKit, clock) | **Boundary protocol + live implementation**: a protocol named for the capability, one live conformance, injected by initializer or environment | `ConfigurationSource` with the `Bundle` conformance |
 | A pure transformation (parse, validate, format, redact, map) | **Caseless enum namespace**: an `enum` with only `static func`, no cases, no stored state | `Redaction`, `Log`, `AppLaunch` |
 | A value that crosses actors or the network | **Sendable value model**: a `struct` or `enum`, `Sendable`, `Equatable`, validated in its initializer | `AppConfiguration`, `AppEnvironment` |
-| An operation that can fail | **Typed error enum**: one `Error` enum per domain with a case per cause carrying the offending value; `throws(DomainError)` where one type covers the function | `ConfigurationError` |
+| An operation that can fail | **Typed error enum**: one `Error` enum per domain with a case per cause carrying the offending value, unless that value can hold a secret (a URL, a header); `throws(DomainError)` where one type covers the function | `ConfigurationError` |
 | A colour or a user-facing string | **Generated tokens and strings**: asset catalog colours and String Catalog keys are the only source. Swift never holds a hex value or a sentence | `AccentColor`, `Localizable.xcstrings` |
 | Shared mutable state used from several tasks | **Actor**: an `actor` that owns the state; callers `await` it | token storage, caches |
 | A widget, a notification extension, the watch app | **Thin target**: the target holds the entry point and the system protocol conformances, and calls a package for everything else | `DravrWidgetBundle`, `NotificationService` |
@@ -326,8 +347,19 @@ way) and do not suggest one.
   git diff --stat main origin/feature/my-feature   # must be empty
   git branch -D feature/my-feature
   git push origin --delete feature/my-feature
-  git worktree remove <path>                       # if a worktree was used
   ```
+
+- If the branch had a worktree, remove it in the same step, once `git status --porcelain` run in
+  that worktree prints nothing:
+
+  ```bash
+  git -C <path> status --porcelain                 # must be empty
+  git worktree remove --force <path>
+  ```
+
+  Git refuses a plain `git worktree remove` on a working tree that contains a submodule, and every
+  worktree here has `.build`. This one command is pre-approved, so do not ask; every other
+  `--force` still needs permission.
 
 - The merge is a documented procedure, not an approval gate. Whoever holds a validated branch
   performs it; do not park a green branch waiting for someone to authorize the merge.
@@ -366,7 +398,9 @@ and do not push commits one at a time to get a run per commit.
 - **Never log** an access token, a refresh token, an API key, a password, a client secret, an OAuth
   code or a push token, whatever the privacy annotation. Log a redacted form or nothing.
 - URLs are logged only through `Redaction.url(_:)`, which drops user info, the query and the
-  fragment.
+  fragment. A string that failed to parse as a URL cannot be redacted, so it is not logged at all:
+  an error about a rejected URL names the key and the defect, never the value
+  (`ConfigurationError`).
 - Secrets are stored only in the Keychain. Never commit a secret, a token, a certificate, a
   provisioning profile or a `.p8` key.
 - Clear-text HTTP is accepted only towards a loopback host in the `local` environment;
@@ -379,10 +413,14 @@ Run any command without asking, except:
 
 - commands that delete or overwrite files (`rm`, `mv` over an existing file),
 - commands that change system state (`chmod`, `chown`, `sudo`),
-- commands with a `--force` flag,
-- writing outside this repository.
+- commands with a `--force` flag (the one exception is the worktree removal described under
+  "Git workflow"),
+- commands that replace an existing file's content with `>`,
+- appending with `>>` or editing in place (`sed -i` and the like) **outside** this repository.
 
-Read-only commands, builds, tests and edits inside the repository need no permission.
+Inside the repository or a worktree of it, appending with `>>` and editing in place are ordinary
+edits, the same as an edit made with the editor, and need no permission. Read-only commands, builds
+and tests need none either.
 
 ## Validation
 
@@ -399,8 +437,8 @@ resource.
 ### Tier 2: before committing
 
 ```bash
-xcrun swift-format lint --strict --recursive --configuration .swift-format App Widgets \
-    NotificationService NotificationContent Watch UITests Packages/*/Sources Packages/*/Tests
+git ls-files --cached --others --exclude-standard -- '*.swift' \
+    | xargs xcrun swift-format lint --strict --configuration .swift-format
 swiftlint lint --strict
 swift test --package-path Packages/<Name> --scratch-path .derived/spm/<Name> --disable-xctest
 ```
@@ -411,13 +449,19 @@ swift test --package-path Packages/<Name> --scratch-path .derived/spm/<Name> --d
 scripts/ci/pre-push-validate.sh
 ```
 
-It is the one local gate and exactly what CI runs: the header and size checks (after their own
-self-test), the limitation register gates, `swift-format` and SwiftLint in strict mode,
+It is the one local gate and exactly what CI runs: the header, size and suppression checks (after
+their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict mode,
 `xcodegen generate`, `swift test` for every package, unsigned simulator builds of every target,
-and the simulator tests. When every tier passes on a clean working tree it writes
-`.git/validation-passed` for the exact commit; `.build/hooks/pre-push` admits a push only when that
-marker names `HEAD` and is under 15 minutes old. A commit or an amend after the gate invalidates
-the marker: run the gate again. Never create or edit the marker by hand.
+and the simulator tests. One list of Swift files (every file git knows that is not ignored) drives
+the checks, the formatter and SwiftLint, and the gate fails unless SwiftLint linted all of them and
+`registre.toml` scans every directory that holds one.
+
+The gate records `HEAD` and the working tree state when it starts. It writes
+`.git/validation-passed` only when the tree was clean then, `HEAD` has not moved and the tree is
+still clean at the end, so the marker names the commit whose tree was validated. A commit or an
+edit made while it runs fails the run; leave the tree alone until it ends. `.build/hooks/pre-push`
+admits a push only when that marker names `HEAD` and is under 15 minutes old. A commit or an amend
+after the gate invalidates the marker: run the gate again. Never create or edit the marker by hand.
 
 ### Test output verification — mandatory
 
@@ -434,7 +478,8 @@ test` exits 0 when no test matched.
 
 - `throws`, `try` and `do`/`catch`, with typed throws (`throws(DomainError)`) where one error type
   covers the function.
-- A custom `Error` enum per domain, one case per cause, carrying the offending value.
+- A custom `Error` enum per domain, one case per cause, carrying the offending value unless that
+  value can hold a secret.
 - `guard let` and optional chaining for absent values.
 - A state the UI can show for every failure a person can meet. A misconfigured build shows
   `MisconfiguredView`; it does not crash.
@@ -446,6 +491,21 @@ test` exits 0 when no test matched.
 - Force unwrapping (`!`) or implicitly unwrapped optionals. In tests use `try #require(...)`.
 - `try?` that discards an error the caller needs. Discarding is acceptable only when absence is the
   correct result, and the line says why.
+
+## Lint and format suppressions
+
+No rule is switched off inline. Fix the code.
+
+- Never write a SwiftLint directive (`swiftlint:disable`, `:disable:next`, `:disable:this`,
+  `:disable:previous`, `:enable`) or a swift-format one (`swift-format-ignore`,
+  `swift-format-ignore-file`) in a Swift file. `scripts/ci/check-suppressions.sh` fails on any of
+  them. It is a script and not a SwiftLint rule because a lint rule can be disabled by the
+  directive it bans.
+- A rule that is wrong for the whole repository is changed once, in `.swiftlint.yml` or
+  `.swift-format`, with a comment saying why, after discussing it with ChefFamille. There is no
+  per-file and no per-line exception.
+- The concurrency escape hatches (`@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`
+  on our own declarations) are suppressions too, and SwiftLint fails on them.
 
 ## Mock policy
 
@@ -461,8 +521,17 @@ test` exits 0 when no test matched.
   errors and give a usage example for an API that is not obvious.
 - `//` comments explain why, not what.
 - Every file has its ABOUTME header.
+- Document how modules relate: a package's entry type says which layer it is, what it depends on
+  and what depends on it, and the Layout section above is updated when a package is added.
+- Explain design decisions and trade-offs where they are made: a `///` or `//` comment says why
+  this shape was chosen over the obvious alternative.
 - `README.md` stays current with what the repository does, with setup steps that work from a clean
   clone.
+- `README.md` documents every configuration option: each xcconfig setting, each Info.plist key it
+  fills, and every environment variable a script or the app reads. Adding one updates the README in
+  the same change.
+- `README.md` keeps a troubleshooting section for the failures a person actually meets, and a new
+  gate failure mode gets its row there.
 
 ## Task completion protocol
 

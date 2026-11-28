@@ -95,7 +95,7 @@ struct AppConfigurationTests {
         arguments: ["app.dravr.ai", "ftp://app.dravr.ai", "https://", "dravr://auth/callback", "/api"]
     )
     func malformedBaseURL(baseURL: String) {
-        #expect(throws: ConfigurationError.malformedBaseURL(baseURL)) {
+        #expect(throws: ConfigurationError.malformedBaseURL) {
             try AppConfiguration(source: DictionarySource(environment: "deployed", baseURL: baseURL))
         }
     }
@@ -107,7 +107,7 @@ struct AppConfigurationTests {
         ]
     )
     func extraComponents(baseURL: String) {
-        #expect(throws: ConfigurationError.baseURLHasExtraComponents(baseURL)) {
+        #expect(throws: ConfigurationError.baseURLHasExtraComponents) {
             try AppConfiguration(source: DictionarySource(environment: "deployed", baseURL: baseURL))
         }
     }
@@ -133,18 +133,35 @@ struct AppConfigurationTests {
     func errorDescriptions() {
         #expect("\(ConfigurationError.missingValue(.apiBaseURL))".contains("DravrAPIBaseURL"))
         #expect("\(ConfigurationError.unknownEnvironment("staging"))".contains("staging"))
-        #expect("\(ConfigurationError.malformedBaseURL("/api"))".contains("/api"))
-        #expect("\(ConfigurationError.baseURLHasExtraComponents("https://a?b"))".contains("https://a?b"))
+        #expect("\(ConfigurationError.malformedBaseURL)".contains("DravrAPIBaseURL"))
+        #expect("\(ConfigurationError.baseURLHasExtraComponents)".contains("DravrAPIBaseURL"))
         let insecure = ConfigurationError.insecureBaseURL(environment: .deployed, host: "app.dravr.ai")
         #expect("\(insecure)".contains("deployed"))
         #expect("\(insecure)".contains("app.dravr.ai"))
+    }
+
+    @Test(
+        "a rejected base URL never reaches the error's description, credentials least of all",
+        arguments: [
+            "https://athlete:secret@app.dravr.ai/?token=abc123#frag9", "https://athlete:secret@app.dravr.ai",
+            "https://app.dravr.ai?token=abc123", "https://athlete:secret@", "ftp://app.dravr.ai/token/abc123",
+        ]
+    )
+    func rejectedBaseURLIsNotDescribed(baseURL: String) throws {
+        let error = try #require(throws: ConfigurationError.self) {
+            try AppConfiguration(source: DictionarySource(environment: "deployed", baseURL: baseURL))
+        }
+        let description = "\(error)"
+        for leaked in ["athlete", "secret", "token", "abc123", "frag9", "app.dravr.ai"] {
+            #expect(!description.contains(leaked), "the description leaks \"\(leaked)\": \(description)")
+        }
     }
 
     @Test("the Bundle conformance reads string values and ignores absent keys")
     func bundleConformanceReadsInfoDictionary() {
         // The test bundle's Info.plist carries no Dravr key, so the live implementation must
         // report both as absent rather than inventing a value.
-        for key in ConfigurationKey.allCases {
+        for key in [ConfigurationKey.environment, .apiBaseURL] {
             #expect(Bundle.main.string(forKey: key) == nil)
         }
         #expect(throws: ConfigurationError.missingValue(.environment)) {

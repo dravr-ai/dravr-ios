@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrFoundation
 import SwiftUI
 
 struct RootView: View {
@@ -30,8 +31,12 @@ struct MisconfiguredView: View {
     }
 }
 
-#Preview("Ready") {
-    WordmarkView()
+#Preview("Root, as this build is configured") {
+    RootView(launchState: AppLaunch.resolve(from: Bundle.main))
+}
+
+#Preview("Root, misconfigured") {
+    RootView(launchState: .misconfigured(.missingValue(.environment)))
 }
 
 #Preview("Misconfigured") {

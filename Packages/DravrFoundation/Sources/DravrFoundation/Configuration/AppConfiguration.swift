@@ -65,12 +65,12 @@ public struct AppConfiguration: Equatable, Sendable {
             let host = components.host, !host.isEmpty,
             let url = components.url
         else {
-            throw .malformedBaseURL(raw)
+            throw .malformedBaseURL
         }
         guard components.user == nil, components.password == nil, components.query == nil,
             components.fragment == nil
         else {
-            throw .baseURLHasExtraComponents(raw)
+            throw .baseURLHasExtraComponents
         }
         switch scheme {
         case URLScheme.https:
@@ -81,7 +81,7 @@ public struct AppConfiguration: Equatable, Sendable {
             }
             return url
         default:
-            throw .malformedBaseURL(raw)
+            throw .malformedBaseURL
         }
     }
 }

@@ -92,6 +92,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.widgets
         INFOPLIST_FILE: Widgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: Widgets/DravrWidgets.entitlements
+        # The widget is its own bundle: without its own catalog and this setting, .tint is the
+        # system default and not the Dravr accent.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
 
   DravrNotificationService:

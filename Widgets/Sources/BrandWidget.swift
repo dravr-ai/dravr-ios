@@ -47,6 +47,7 @@ struct BrandWidgetView: View {
         Text("brand.name")
             .font(.title2.weight(.semibold))
             .foregroundStyle(.tint)
+            .widgetAccentable()
             .accessibilityAddTraits(.isHeader)
             .containerBackground(.background, for: .widget)
     }

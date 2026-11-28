@@ -8,7 +8,7 @@
 ///
 /// The value is chosen at build time by `Config/Debug.xcconfig` and `Config/Release.xcconfig`
 /// (`DRAVR_ENVIRONMENT`), never at run time: one binary always targets one environment.
-public enum AppEnvironment: String, Sendable, CaseIterable {
+public enum AppEnvironment: String, Sendable {
     /// A Pierre server running on the developer's machine or behind a development tunnel.
     case local
     /// The deployed Dravr service.

@@ -24,8 +24,6 @@ public struct LogCategory: RawRepresentable, Hashable, Sendable {
         self.rawValue = rawValue
     }
 
-    /// Application life cycle: launch, scene phases, top-level wiring.
-    public static let app = Self(rawValue: "app")
     /// Build configuration resolution.
     public static let configuration = Self(rawValue: "configuration")
 }

@@ -16,7 +16,7 @@ public protocol ConfigurationSource {
 }
 
 /// The Info.plist keys every Dravr target carries, filled from the xcconfig files.
-public enum ConfigurationKey: String, Sendable, CaseIterable {
+public enum ConfigurationKey: String, Sendable {
     /// The ``AppEnvironment`` raw value (`DRAVR_ENVIRONMENT` in xcconfig).
     case environment = "DravrEnvironment"
     /// The absolute base URL of the Dravr API (`DRAVR_API_BASE_URL` in xcconfig).

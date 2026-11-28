@@ -85,6 +85,16 @@ app's Info.plist and validated at launch by `DravrFoundation.AppConfiguration`.
 
 No environment variable is read at run time.
 
+A rejected base URL is never written to the log: a URL that carries `user:password@` or a query is
+one of the rejections, so the log names the Info.plist key and the defect, not the value.
+
+### Privacy manifest
+
+`App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking, no collected
+data and no required-reason API, which is what the code does today. A change that starts using a
+required-reason API (`UserDefaults`, file timestamps, …) or collecting a data type updates it in
+the same change; see `AGENTS.md`, "Privacy manifest".
+
 ## Building and testing
 
 Nothing is signed. Every build passes `CODE_SIGNING_ALLOWED=NO` and targets a simulator, and build
@@ -114,17 +124,19 @@ One script, run locally before a push and by CI on every push:
 | Tier | What it checks |
 |---|---|
 | 0 | Toolchain: Swift 6.4 or later, the tools, the `.build` submodule |
-| 1 | The checks' own self-test, the five-line file header on every Swift file, the 500-line cap |
-| 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`) |
-| 3 | `swift-format lint --strict`, `swiftlint lint --strict` |
+| 1 | The checks' own self-test, the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
+| 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`), over every directory that holds a Swift file |
+| 3 | `swift-format lint --strict` and `swiftlint lint --strict` over the same list of files, all of them linted |
 | 4 | `xcodegen generate` |
 | 5 | `swift test` on the host for every package, with a test count above zero |
-| 6 | Simulator builds of all five targets (Debug), the app in Release, and the embedded products |
+| 6 | Simulator builds of all five targets (Debug), the app in Release, the embedded products, the app's privacy manifest and the widget's asset catalog |
 | 7 | Simulator tests of the `Dravr` scheme: the UI launch test and the package tests on iOS |
 
-When every tier passes on a committed, clean working tree, the script writes
-`.git/validation-passed` for that commit. The shared pre-push hook refuses a push whose `HEAD` has
-no marker younger than 15 minutes. Logs are kept in `.derived/logs/`.
+The script records `HEAD` and the working tree state when it starts. When every tier passes, the
+tree was clean at the start and neither has changed since, it writes `.git/validation-passed` for
+that commit. A commit or an edit made while it runs fails the run, because what passed is no longer
+what is checked out. The shared pre-push hook refuses a push whose `HEAD` has no marker younger
+than 15 minutes. Logs are kept in `.derived/logs/`.
 
 ### CI
 
@@ -152,6 +164,10 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | A commit or push runs no hook | `git config core.hooksPath .build/hooks`, then `git submodule update --init --recursive` |
 | `BLOCKED: No validation marker found` on push | Run `scripts/ci/pre-push-validate.sh` on the commit you are pushing |
 | `BLOCKED: .build is not checked out` | `git submodule update --init --recursive` |
+| `BLOCKED: HEAD or the working tree changed while the gate ran` | A commit or an edit landed during the run. Run the gate again and leave the tree alone until it ends |
+| `BLOCKED: swiftlint linted N of M Swift files` | SwiftLint skipped a file, usually an `excluded` path in `.swiftlint.yml` that matches source. Narrow the exclusion |
+| `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
+| `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
 | The gate says no iPhone simulator is available | Install an iOS simulator runtime from Xcode, Settings, Components |
 | The gate rejects the Swift version | Select Xcode 27.2: `sudo xcode-select -s /Applications/Xcode.app` |
 | The disk fills up | Delete `.derived/`; everything in it is rebuilt |

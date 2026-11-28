@@ -4,15 +4,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
 
-included:
-  - App
-  - Widgets
-  - NotificationService
-  - NotificationContent
-  - Watch
-  - UITests
-  - Packages
-
+# No `included` list: the gate hands SwiftLint every Swift file git knows (scripts/ci/lib.sh) and
+# fails unless all of them were linted, so a new source directory is covered without being named
+# here. Run by hand from the repository root, SwiftLint lints everything but the paths below.
 excluded:
   - "Packages/*/.build"
   - .derived
@@ -94,6 +88,13 @@ custom_rules:
     name: "No skipped tests"
     regex: '(\bXCTSkip\w*\b|\.disabled\s*\(|\.enabled\s*\(\s*if\s*:|withKnownIssue)'
     message: "Tests are never skipped, disabled or marked as known failures (AGENTS.md, Test integrity)."
+    severity: error
+  # Inline lint and format directives are banned by scripts/ci/check-suppressions.sh, not here: a
+  # SwiftLint rule can be switched off by the very directive it would ban.
+  no_concurrency_escape_hatch:
+    name: "No concurrency escape hatch"
+    regex: '(@unchecked\s+Sendable|\bnonisolated\s*\(\s*unsafe\s*\)|@preconcurrency\b(?!\s+import\b))'
+    message: "Fix the isolation; never silence a concurrency diagnostic (AGENTS.md, Concurrency). Only '@preconcurrency import' of a module we do not own is accepted."
     severity: error
   no_completion_handlers:
     name: "No completion handlers in our own API"

@@ -30,7 +30,8 @@ enum AppLaunch {
             )
             return .ready(configuration)
         } catch {
-            // A ConfigurationError describes a build mistake and never holds user data.
+            // ConfigurationError never carries the configured base URL, so its description holds
+            // no credential and no user data.
             logger.fault("Configuration rejected: \(error.description, privacy: .public)")
             return .misconfigured(error)
         }

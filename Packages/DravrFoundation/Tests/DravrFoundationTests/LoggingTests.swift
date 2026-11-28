@@ -42,11 +42,9 @@ struct LogTests {
         #expect(Log.subsystem == "ai.dravr.app")
     }
 
-    @Test("built-in categories have distinct, stable names")
+    @Test("the built-in category has a stable name")
     func categories() {
-        #expect(LogCategory.app.rawValue == "app")
         #expect(LogCategory.configuration.rawValue == "configuration")
-        #expect(LogCategory.app != LogCategory.configuration)
     }
 
     @Test("a layer can declare its own category and obtain a logger for it")
