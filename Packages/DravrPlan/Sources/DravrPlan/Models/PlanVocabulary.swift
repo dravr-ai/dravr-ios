@@ -109,7 +109,7 @@ public struct PresetSport: RawRepresentable, Hashable, Codable, Sendable {
 /// What a session is for (dravr-cageux `WorkoutPurpose`), such as `threshold` or `endurance_long`.
 ///
 /// No value is named here: the vocabulary is the training science's and grows with it, and a
-/// client only ever words a purpose by its key (`messaging.envelope.purpose.<purpose>`).
+/// client only ever words a purpose by its key (`companion.plan.purpose.<purpose>`).
 public struct WorkoutPurpose: RawRepresentable, Hashable, Codable, Sendable {
     /// The purpose as the server spells it.
     public let rawValue: String
@@ -120,7 +120,7 @@ public struct WorkoutPurpose: RawRepresentable, Hashable, Codable, Sendable {
     }
 }
 
-/// The one chip a day's evidence earns (`EvidenceChipKind`), worded as `messaging.evidence.<kind>`.
+/// The one chip a day's evidence earns (`EvidenceChipKind`), worded as `companion.plan.evidence.<kind>`.
 public struct EvidenceKind: RawRepresentable, Hashable, Codable, Sendable {
     /// The kind as the server spells it.
     public let rawValue: String
@@ -142,7 +142,7 @@ public struct EvidenceKind: RawRepresentable, Hashable, Codable, Sendable {
     public static let acuteUncontrolled = Self(rawValue: "acute_uncontrolled")
 }
 
-/// Why an evidence chip cites no study (`EvidenceNoteKind`), worded as `messaging.evidence.<kind>`.
+/// Why an evidence chip cites no study (`EvidenceNoteKind`), worded as `companion.plan.evidence.<kind>`.
 public struct EvidenceNoteKind: RawRepresentable, Hashable, Codable, Sendable {
     /// The kind as the server spells it.
     public let rawValue: String

@@ -9,11 +9,25 @@ public import Foundation
 extension L10n {
     /// The strings under `App`.
     public enum App {
+        /// Checking…
+        ///
+        /// Catalogue key `app.checking`.
+        public static var checking: LocalizedStringResource {
+            L10n.text("app.checking")
+        }
+
         /// Account Pending Approval
         ///
         /// Catalogue key `app.pendingApprovalTitle`.
         public static var pendingApprovalTitle: LocalizedStringResource {
             L10n.text("app.pendingApprovalTitle")
+        }
+
+        /// Signing in to {{provider}}…
+        ///
+        /// Catalogue key `app.signingInTo`.
+        public static func signingInTo(provider: String) -> LocalizedStringResource {
+            L10n.text("app.signingInTo", "\(provider)")
         }
     }
 }

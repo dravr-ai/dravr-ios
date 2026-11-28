@@ -51,6 +51,27 @@ extension L10n.Companion {
             L10n.text("companion.thread.empty")
         }
 
+        /// {{agent}}, agent
+        ///
+        /// Catalogue key `companion.thread.headerAgent`.
+        public static func headerAgent(agent: String) -> LocalizedStringResource {
+            L10n.text("companion.thread.headerAgent", "\(agent)")
+        }
+
+        /// {{count}} members
+        ///
+        /// Catalogue key `companion.thread.headerMembers`.
+        public static func headerMembers(count: Int) -> LocalizedStringResource {
+            L10n.text("companion.thread.headerMembers", "\(count)")
+        }
+
+        /// Latest messages
+        ///
+        /// Catalogue key `companion.thread.jumpToLatest`.
+        public static var jumpToLatest: LocalizedStringResource {
+            L10n.text("companion.thread.jumpToLatest")
+        }
+
         /// Earlier messages
         ///
         /// Catalogue key `companion.thread.loadEarlier`.
@@ -86,6 +107,13 @@ extension L10n.Companion {
             L10n.text("companion.thread.replyFailed")
         }
 
+        /// The connection dropped while the reply was coming. It may still arrive here.
+        ///
+        /// Catalogue key `companion.thread.replyInterrupted`.
+        public static var replyInterrupted: LocalizedStringResource {
+            L10n.text("companion.thread.replyInterrupted")
+        }
+
         /// Message not sent
         ///
         /// Catalogue key `companion.thread.sendFailed`.
@@ -98,6 +126,13 @@ extension L10n.Companion {
         /// Catalogue key `companion.thread.sending`.
         public static var sending: LocalizedStringResource {
             L10n.text("companion.thread.sending")
+        }
+
+        /// didn't work
+        ///
+        /// Catalogue key `companion.thread.stepFailed`.
+        public static var stepFailed: LocalizedStringResource {
+            L10n.text("companion.thread.stepFailed")
         }
 
         /// Stop

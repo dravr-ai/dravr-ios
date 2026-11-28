@@ -30,6 +30,13 @@ extension L10n.Companion {
             L10n.text("companion.today.askChange")
         }
 
+        /// Can we change my session on {{date}}: {{workout}}?
+        ///
+        /// Catalogue key `companion.today.askChangeDraft`.
+        public static func askChangeDraft(date: String, workout: String) -> LocalizedStringResource {
+            L10n.text("companion.today.askChangeDraft", "\(date) \(workout)")
+        }
+
         /// OK
         ///
         /// Catalogue key `companion.today.dismiss`.
@@ -105,6 +112,13 @@ extension L10n.Companion {
         /// Catalogue key `companion.today.steps`.
         public static var steps: LocalizedStringResource {
             L10n.text("companion.today.steps")
+        }
+
+        /// Structure
+        ///
+        /// Catalogue key `companion.today.structure`.
+        public static var structure: LocalizedStringResource {
+            L10n.text("companion.today.structure")
         }
 
         /// Today

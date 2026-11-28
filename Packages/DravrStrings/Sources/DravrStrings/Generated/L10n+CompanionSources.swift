@@ -108,6 +108,13 @@ extension L10n.Companion {
             L10n.text("companion.sources.needsReconnect")
         }
 
+        /// How {{provider}} connects has changed. Tap Connect again.
+        ///
+        /// Catalogue key `companion.sources.planChanged`.
+        public static func planChanged(provider: String) -> LocalizedStringResource {
+            L10n.text("companion.sources.planChanged", "\(provider)")
+        }
+
         /// Reconnect {{provider}}
         ///
         /// Catalogue key `companion.sources.reconnect`.

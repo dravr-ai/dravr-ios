@@ -167,6 +167,27 @@ struct GenerationTests {
         #expect(accessors == 150)
     }
 
+    @Test("an accessor too wide for one line breaks its parameters and its call, as swift-format keeps them")
+    func longSignature() throws {
+        let strings = [
+            "usage.used.messageQuota": "Used {{percent}}% ({{current}}/{{limit}}), resets at {{time}}.",
+            "usage.used.everySlot": "{{firstParticipantNames}}, {{secondParticipantName}}, {{thirdParticipantNames}}",
+        ]
+        let catalogues = Fixture.locales.map { LocaleCatalogue(locale: $0, strings: strings) }
+        let files = try StringsGenerator.outputs(for: catalogues).files
+        let source = try #require(files["Sources/DravrStrings/Generated/L10n+UsageUsed.swift"])
+        let lines = source.split(separator: "\n").map(String.init)
+        #expect(lines.allSatisfy { $0.count <= 120 }, "\(lines.filter { $0.count > 120 })")
+        #expect(lines.contains("        public static func messageQuota("))
+        #expect(lines.contains("            percent: String, current: String, limit: String, time: String"))
+        #expect(lines.filter { $0 == "        ) -> LocalizedStringResource {" }.count == 2)
+        let quotaCall = #"L10n.text("usage.used.messageQuota", "\(percent) \(current) \(limit) \(time)")"#
+        #expect(lines.contains("            " + quotaCall))
+        #expect(lines.contains("            L10n.text("))
+        let slots = #""\(firstParticipantNames) \(secondParticipantName) \(thirdParticipantNames)")"#
+        #expect(lines.contains(#"                "usage.used.everySlot", "# + slots))
+    }
+
     @Test("keys in other spellings become Swift identifiers")
     func naming() {
         #expect(SwiftNaming.typeName("accountDeletion") == "AccountDeletion")

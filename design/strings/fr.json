@@ -1,4 +1,8 @@
 {
+  "about": {
+    "helpCenter": "Centre d’aide",
+    "legalDocuments": "Documents juridiques"
+  },
   "account": {
     "signOut": "Se déconnecter",
     "signOutHint": "Déconnecte-toi de ton compte sur cet appareil."
@@ -39,10 +43,93 @@
     "tooManyAttempts": "Trop de tentatives de mot de passe. Attends une minute, puis réessaie."
   },
   "app": {
-    "pendingApprovalTitle": "Compte en attente d'approbation"
+    "checking": "Vérification…",
+    "pendingApprovalTitle": "Compte en attente d'approbation",
+    "signingInTo": "Connexion à {{provider}}…"
+  },
+  "auth": {
+    "logoutSuccess": "Tu es déconnecté de Dravr."
   },
   "chat": {
-    "stopTurnAria": "Arrêter cette réponse"
+    "archived": "Archivée",
+    "chartAlt": "Graphique",
+    "chartAria": "Graphique : {{summary}}",
+    "copyMessage": "Copier le message",
+    "fuelCarbs": "{{value}} g/h de glucides",
+    "fuelFluid": "{{value}} ml/h de liquide",
+    "fuelLabel": "Ravitaillement",
+    "fuelSodiumLoss": "~{{value}} mg/h de sodium perdu",
+    "fuelWithheld": "quantités masquées : un signalement médical figure à ton dossier, c’est ton professionnel de santé qui les fixe",
+    "roomCorrectionOf": "Sur : {{excerpt}}",
+    "roomCorrectionOwn": "Correction de ton coach humain",
+    "roomCorrectionOwnNamed": "Correction de {{coach}}, ton coach humain",
+    "roomCorrectionTo": "Correction du coach humain pour {{name}}",
+    "roomCorrectionToNamed": "Correction de {{coach}} pour {{name}}",
+    "roomEntryHidden": "Message masqué : selon ses réglages de partage, ce membre garde ses messages privés",
+    "roomReplyHidden": "Réponse de l’agent masquée : elle répond à un membre qui, selon ses réglages de partage, garde ses messages privés",
+    "roomReplyTo": "à {{name}}",
+    "stopTurnAria": "Arrêter cette réponse",
+    "theClaim": "L’affirmation",
+    "turn": {
+      "elapsedHours": "{{hours}} h {{minutes}} min",
+      "elapsedMinutes": "{{minutes}} min {{seconds}} s",
+      "elapsedSeconds": "{{seconds}} s",
+      "failed": {
+        "offline": "Tu es hors ligne. Vérifie ta connexion.",
+        "timeout": "Le délai d’attente est dépassé.",
+        "unavailable": "Dravr est temporairement indisponible. L’équipe a été notifiée."
+      },
+      "foldedN": "Réfléchi {{duration}} · {{count}} étapes",
+      "foldedNoSteps": "Réfléchi {{duration}}",
+      "foldedOne": "Réfléchi {{duration}} · {{count}} étape",
+      "hideSteps": "Masquer les étapes",
+      "safeToLeave": "Ça peut prendre quelques minutes. Tu peux quitter : la réponse t’attendra ici.",
+      "showSteps": "Voir les étapes",
+      "step": {
+        "addAgent": "Ajout d’un agent",
+        "analysing": "Analyse des résultats",
+        "browseAgents": "Consultation des agents",
+        "checkConnections": "Vérification de tes connexions",
+        "checkWeather": "Consultation de la météo",
+        "chooseMobility": "Choix d’étirements et de yoga",
+        "choosePlanApproach": "Choix de l’approche d’entraînement",
+        "deleteRecipe": "Suppression d’une recette",
+        "findRoutes": "Recherche d’itinéraires",
+        "linkMember": "Liaison d’un membre du groupe",
+        "lookUpFood": "Recherche d’aliments",
+        "lookingUp": "Recherche d’informations",
+        "manageConnection": "Gestion d’une connexion",
+        "nutrition": "Calcul des besoins nutritionnels",
+        "pickWorkouts": "Choix des séances",
+        "predict": "Estimation des performances",
+        "readActivities": "Lecture des activités",
+        "readGroup": "Lecture du groupe",
+        "readHistory": "Lecture de l’historique d’entraînement",
+        "readMemberActivities": "Lecture des activités d’un membre",
+        "readPlan": "Lecture du plan actuel",
+        "readProfile": "Lecture du profil et des zones",
+        "readRecovery": "Lecture de la récupération et du sommeil",
+        "readingQuestion": "Lecture de ta question",
+        "recipes": "Préparation des recettes",
+        "recommend": "Préparation des recommandations",
+        "reviewGoals": "Point sur les objectifs",
+        "reviewNotes": "Relecture des notes",
+        "savePlan": "Enregistrement du plan",
+        "saveToLibrary": "Enregistrement dans ta bibliothèque",
+        "setGoal": "Enregistrement de l’objectif",
+        "syncData": "Synchronisation de tes données",
+        "thinking": "Réflexion",
+        "updateCalendar": "Mise à jour de ton calendrier",
+        "updateNotes": "Prise de note",
+        "updateProfile": "Mise à jour de ton profil",
+        "writing": "Rédaction de la réponse"
+      },
+      "stepDone": "Terminé",
+      "stepsLabel": "Étapes de la réponse"
+    },
+    "untitledChat": "Discussion sans titre",
+    "verdictStatusContradicted": "contredite",
+    "verdictStatusUnsupported": "non appuyée"
   },
   "common": {
     "back": "Retour",
@@ -55,12 +142,65 @@
     "settings": "Réglages"
   },
   "companion": {
+    "channels": {
+      "discord": "Discord",
+      "imessage": "iMessage",
+      "messenger": "Messenger",
+      "slack": "Slack",
+      "sms": "SMS",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
+    "deletion": {
+      "blockerOther": "Autre chose dépend encore de ton compte : {{detail}}",
+      "doneBody": "Tout ce qu’il contenait a été effacé, tes fournisseurs ont été déconnectés et cet iPhone n’est plus connecté.",
+      "doneTitle": "Ton compte est supprimé",
+      "receipt": "Reçu de suppression {{id}}"
+    },
     "errors": {
+      "notInApp": "Ce n'est pas disponible dans l'app. Ouvre Dravr sur le web pour t'en servir.",
       "rateLimited": "Trop de demandes d'un coup. Réessaie dans un instant."
+    },
+    "plan": {
+      "evidence": {
+        "acute_only": "Données à court terme seulement",
+        "acute_uncontrolled": "Études d'une seule séance, sans groupe témoin",
+        "convention": "Convention d'entraînement",
+        "counts_as": "Compte comme {{purpose}}",
+        "no_basis_convention": "Aucun essai ne couvre cette séance ; elle suit la pratique courante de l'entraînement.",
+        "no_basis_transposed": "Ses essais ont porté sur un autre sport ; elle arrive dans celui-ci par les règles de transposition.",
+        "outside": "Hors des données probantes",
+        "transposed": "Transposé d'un autre sport",
+        "uncontrolled_only": "Essais sans groupe témoin seulement"
+      },
+      "purpose": {
+        "anaerobic_capacity": "une séance de capacité anaérobie",
+        "brick": "un enchaînement",
+        "downhill": "une séance de descente",
+        "endurance": "une séance d'endurance",
+        "endurance_long": "une sortie longue d'endurance",
+        "mobility": "une séance de mobilité",
+        "neuromuscular": "une séance neuromusculaire",
+        "plyometric": "une séance de pliométrie",
+        "race_prep": "une préparation de course",
+        "race_specific": "une séance spécifique à la course",
+        "recovery": "une séance de récupération",
+        "sprint": "une séance de sprint",
+        "strength_aa": "une séance de renforcement d'adaptation anatomique",
+        "strength_maint": "une séance d'entretien de la force",
+        "strength_max": "une séance de force maximale",
+        "sweet_spot": "une séance de sweet spot",
+        "tempo": "une séance de tempo",
+        "threshold": "une séance au seuil",
+        "uphill": "une séance en côte",
+        "vo2max_long": "une séance de VO2max en intervalles longs",
+        "vo2max_short": "une séance de VO2max en intervalles courts"
+      }
     },
     "rooms": {
       "empty": "Aucun fil pour l'instant.",
       "loadFailed": "Tes fils n'ont pas pu être chargés.",
+      "noResults": "Aucun fil ne correspond à « {{query}} ».",
       "openProfile": "Profil et réglages",
       "previewOther": "{{name}} : {{preview}}",
       "previewOwn": "Toi : {{preview}}",
@@ -70,17 +210,23 @@
     },
     "session": {
       "continueWithEmail": "Continuer avec mon courriel",
+      "deviceNotVerified": "Dravr n'a pas pu vérifier cet iPhone, la connexion s'est donc arrêtée. Mets à jour iOS et Dravr, puis réessaie.",
       "expiredAction": "Se reconnecter",
       "offlineBanner": "Hors ligne · ton plan reste lisible",
       "pendingBody": "Ton compte n'est pas encore actif. Dès qu'il l'est, ton fil s'ouvre ici.",
       "pendingCheckAgain": "Vérifier à nouveau",
+      "signIn": "Se connecter",
       "signInCancelled": "Connexion annulée.",
       "signInFailed": "La connexion n'a pas abouti. Réessaie.",
       "signOutConfirm": "Te déconnecter de cet appareil ?",
       "signedOutTitle": "Connecte-toi pour retrouver ton fil et ton plan.",
-      "signingIn": "Connexion…"
+      "signingIn": "Connexion…",
+      "stillPending": "Toujours en attente. Ton fil s'ouvre ici dès que ton compte est actif.",
+      "storageUnavailable": "Ta connexion n'a pas pu être lue sur cet iPhone. Déverrouille-le, puis rouvre Dravr."
     },
     "settings": {
+      "briefWithheld": "Retenue {{when}} : une vérification a relevé un point qu’elle n’a pas pu confirmer",
+      "languageHint": "Dravr suit la langue de ton iPhone. Ton agent te répond aussi dans cette langue.",
       "signedInAs": "Connecté en tant que {{email}}",
       "version": "Version {{version}}"
     },
@@ -99,6 +245,7 @@
       "later": "Plus tard",
       "loadFailed": "Tes sources n'ont pas pu être chargées.",
       "needsReconnect": "À reconnecter",
+      "planChanged": "La connexion à {{provider}} a changé. Touche Connecter à nouveau.",
       "reconnect": "Reconnecter {{provider}}",
       "settingsRow": "Sources de données",
       "title": "D'où viennent tes séances ?"
@@ -118,13 +265,19 @@
       "dayToday": "Aujourd'hui",
       "dayYesterday": "Hier",
       "empty": "Rien ici pour l'instant. Écris le premier message.",
+      "headerAgent": "{{agent}}, agent",
+      "headerMembers_one": "{{count}} membre",
+      "headerMembers_other": "{{count}} membres",
+      "jumpToLatest": "Derniers messages",
       "loadEarlier": "Messages précédents",
       "loadFailed": "Ce fil n'a pas pu être chargé.",
       "openPlan": "Plan de la semaine",
       "queuedOffline": "Pas encore envoyée · partira toute seule dès que tu as du réseau",
       "replyFailed": "La réponse n'est pas arrivée. Réessaie.",
+      "replyInterrupted": "La connexion a coupé pendant que la réponse arrivait. Elle peut encore arriver ici.",
       "sendFailed": "Message non envoyé",
       "sending": "Envoi…",
+      "stepFailed": "n'a pas marché",
       "stop": "Arrêter",
       "via": "via {{channel}}",
       "you": "Toi"
@@ -133,6 +286,7 @@
       "a11yDone": "Fait : {{title}}",
       "a11yUpcoming": "À venir : {{title}}",
       "askChange": "Demander un changement pour cette séance",
+      "askChangeDraft": "On peut changer ma séance du {{date}} : {{workout}} ?",
       "dismiss": "OK",
       "done": "fait",
       "loadFailed": "Ton plan n'a pas pu être chargé.",
@@ -151,6 +305,7 @@
         "today": "Aujourd'hui",
         "tomorrow": "Demain · {{weekday}}"
       },
+      "structure": "Structure",
       "tabToday": "Aujourd'hui",
       "tabWeek": "Semaine",
       "viewPicker": "Vue",
@@ -158,17 +313,58 @@
         "empty": "Le plan ne dit rien pour ces jours.",
         "title": "Cette semaine · {{range}}"
       }
+    },
+    "widget": {
+      "signedOut": "Ouvre Dravr pour te connecter.",
+      "todayDescription": "Ta séance du jour, tirée de ton plan."
     }
   },
   "errors": {
+    "dailyMessageLimitReached": "Limite de messages quotidiens atteinte ({{current, number}}/{{limit, number}}). Réinitialisation demain.",
+    "dailyTokenLimitReached": "Limite de jetons quotidiens atteinte ({{current, number}}/{{limit, number}}). Réinitialisation demain.",
     "forbidden": "Tu n’as pas la permission de faire ça.",
     "generic": "Dravr est temporairement indisponible. L’équipe a été notifiée — réessaie dans quelques minutes.",
     "network": "Erreur réseau. Vérifie ta connexion.",
+    "notFound": "Introuvable",
     "offline": "Tu es hors ligne. Vérifie ta connexion et réessaie.",
+    "providerReconnectUnnamed": "Une app connectée doit être reconnectée.",
     "serverError": "Erreur du serveur. Réessaie un peu plus tard.",
     "timeout": "Le délai d’attente est dépassé. Réessaie.",
     "unauthorized": "Ta session a expiré. Reconnecte-toi.",
-    "unknown": "Quelque chose s’est mal passé"
+    "unknown": "Quelque chose s’est mal passé",
+    "usageQuotaReached": "Quota d'utilisation atteint ({{current, number}}/{{limit, number}}). Réessaie plus tard.",
+    "validation": "Vérifie ce que tu as saisi, puis réessaie.",
+    "weeklyMessageLimitReached": "Limite de messages hebdomadaires atteinte ({{current, number}}/{{limit, number}}). Réinitialisation la semaine prochaine."
+  },
+  "garminAttribution": {
+    "part": "Créé en partie à partir de données fournies par des appareils Garmin.",
+    "sole": "Créé à partir de données fournies par des appareils Garmin."
+  },
+  "home": {
+    "gettingStarted": {
+      "rows": {
+        "checkIn": {
+          "hintDaily": "Chaque matin à {{time}}",
+          "hintThreePerWeek": "Trois matins par semaine à {{time}}",
+          "hintWeekly": "Une fois par semaine à {{time}}"
+        }
+      }
+    },
+    "plan": {
+      "phaseWeek": "{{phase}} · semaine {{week}}"
+    }
+  },
+  "humanCoach": {
+    "coachCall": {
+      "badge": "Choix du coach"
+    },
+    "privateLane": {
+      "bubbleAria": "Ce message n’est visible que par toi et {{agent}}",
+      "divider": "Ce qui suit n’est visible que par toi et {{agent}}",
+      "replyTag": "Pour toi seulement"
+    },
+    "threadByline": "coach",
+    "threadHeader": "{{coach}}, coach · {{agent}}, agent"
   },
   "notifPrefs": {
     "blurbAchievement": "Records personnels, séries et étapes clés.",
@@ -196,15 +392,178 @@
     "quietUntil": "Silence jusqu’à",
     "title": "Notifications"
   },
+  "plan": {
+    "card": {
+      "evidence": {
+        "sheetTitle": "Les données derrière cette séance"
+      },
+      "goalRace": "Course objectif",
+      "phase": {
+        "base": "Base",
+        "build": "Développement",
+        "peak": "Pic de forme",
+        "prep": "Préparation",
+        "race": "Course",
+        "recovery": "Récupération",
+        "specialty": "Spécifique",
+        "taper": "Affûtage",
+        "transition": "Transition"
+      }
+    }
+  },
+  "providers": {
+    "aiConsent": {
+      "allowed": "Accès de l’IA autorisé. Votre agent lit de nouveau les données {{provider}}.",
+      "blurb": "Certains services te laissent choisir si ton agent IA peut lire leurs données. Retirer ton consentement arrête l’utilisation par l’IA immédiatement : tes données restent visibles dans l’app et la connexion reste active.",
+      "failed": "Impossible de mettre à jour ton consentement IA. Réessaie.",
+      "label": "Autoriser mon agent IA à lire les données {{provider}}",
+      "title": "Utilisation de tes données par l’IA",
+      "withdrawn": "Accès de l’IA retiré. Votre agent ne lit plus les données {{provider}}."
+    },
+    "authorizeAction": "Autoriser",
+    "authorizeToKeepSyncing": "Autorise {{provider}} pour que la synchronisation continue",
+    "connectTombstoned": "Ce compte {{provider}} appartenait à un compte Dravr supprimé le {{date}}. Ses données restent supprimées tant que tu ne choisis pas de repartir de zéro avec lui.",
+    "connectTombstonedClear": "Repartir de zéro et connecter",
+    "connectedThrough": "Connecté via {{coach}}",
+    "corosNotice": {
+      "body": "COROS ne propose pas encore de moyen pour Dravr de lire tes activités directement : Dravr se connecte donc avec ton compte COROS, comme le fait COROS Training Hub. Les conditions d'utilisation de COROS (sections 4 et 7) n'autorisent ni l'accès automatisé ni la connexion d'un autre service avec ton compte : COROS pourrait donc suspendre ou fermer le compte que tu connectes.",
+      "consent": "Je comprends que COROS pourrait suspendre mon compte, et j'accepte ce risque.",
+      "title": "Avant de connecter COROS"
+    },
+    "disconnect": "Déconnecter",
+    "garminConsent": {
+      "aiHint": "Sans cette autorisation, tu vois quand même tes données Garmin dans Dravr, et aucun agent IA ne les lit.",
+      "aiLabel": "Autoriser mon agent IA à lire mes données Garmin",
+      "continue": "Continuer",
+      "intro": "Choisis ce que Dravr peut faire de tes données Garmin. Tu peux te connecter sans cocher aucune case et changer les deux en tout temps dans Confidentialité et données.",
+      "privacyLink": "Politique de confidentialité de Garmin",
+      "title": "Avant de connecter Garmin",
+      "transferHint": "Dravr envoie alors le nom, la date, les étapes et les cibles de chaque entraînement à Garmin, qui les utilise selon sa propre politique de confidentialité. Ne demande pas à Dravr d’envoyer ce que tu n’as pas le droit de téléverser sur Garmin.",
+      "transferLabel": "Envoyer les entraînements que mon agent planifie à mon calendrier Garmin Connect"
+    },
+    "history": {
+      "add": "Ajouter l'historique",
+      "explainer": "Connecte-toi avec ton compte {{provider}} pour importer tes anciennes activités et un an de bien-être. Ta connexion les garde ensuite à jour.",
+      "imported": "Ton historique {{provider}} est là",
+      "modalCopying": "Import de ton historique en cours — cela peut prendre quelques minutes.",
+      "modalIntro": "Connecte-toi pour importer ton historique {{provider}}. Ta connexion continue aussi d'envoyer tes nouvelles séances.",
+      "needed": "Tes anciennes activités {{provider}} ne sont pas encore là"
+    },
+    "pendingLink": "{{coach}} demande à associer tes séances — vérifie dans {{group}}",
+    "trainingpeaksNotice": {
+      "body": "TrainingPeaks ne propose aucun moyen pour Dravr de lire ton calendrier directement : Dravr se connecte donc avec ton compte TrainingPeaks, comme le fait l'app TrainingPeaks. Si tu entraînes sur TrainingPeaks, Dravr utilise aussi ton compte pour lire les calendriers des athlètes qui confirment un lien dans un groupe que tu entraînes. Les conditions d'utilisation de TrainingPeaks (section 13) n'autorisent pas l'accès automatisé par d'autres services : TrainingPeaks pourrait donc suspendre ou fermer le compte que tu connectes, même un compte payant.",
+      "consent": "Je comprends que TrainingPeaks pourrait suspendre mon compte, et j'accepte ce risque.",
+      "title": "Avant de connecter TrainingPeaks"
+    },
+    "transferConsent": {
+      "allowed": "Dravr envoie de nouveau tes entraînements planifiés à {{provider}}.",
+      "blurb": "Certains services peuvent recevoir les entraînements que ton agent planifie. Retirer ton autorisation arrête l’envoi immédiatement; rien d’autre ne change.",
+      "failed": "Impossible de mettre à jour ce réglage. Réessaie.",
+      "label": "Envoyer les entraînements planifiés à {{provider}}",
+      "title": "Entraînements envoyés à tes services",
+      "withdrawn": "Dravr n’envoie plus d’entraînements à {{provider}}."
+    },
+    "whoopNotice": {
+      "body": "Les conditions de l'API WHOOP ne permettent à Dravr de conserver des données WHOOP qu'avec l'autorisation de la personne à qui elles appartiennent. Avec la tienne, Dravr conserve tes mesures WHOOP (jamais les scores propres à WHOOP), en calcule tes indicateurs d'entraînement et les transmet à ton agent IA. Si tu vis dans l'UE, tu donnes cette autorisation au titre de tes droits d'accès et de portabilité (article 20 du RGPD et règlement européen sur les données). Déconnecter WHOOP supprime ce que Dravr a conservé.",
+      "consent": "En tant que propriétaire de ces données, j'autorise Dravr à conserver mes mesures WHOOP, à en calculer des indicateurs d'entraînement et à les transmettre à mon agent IA. Je peux révoquer cette autorisation à tout moment.",
+      "title": "Avant de connecter WHOOP"
+    }
+  },
+  "routines": {
+    "settings": {
+      "about": {
+        "morningBrief": "Qui a besoin de ton attention aujourd’hui, d’après ta file À traiter."
+      },
+      "editor": {
+        "hourLabel": "Heure"
+      },
+      "lastRun": {
+        "empty": "Lancée {{when}} : rien à signaler",
+        "held": "Retenue {{when}} pour ne pas t’interrompre",
+        "never": "Pas encore lancée",
+        "posted": "Envoyée {{when}}",
+        "skipped": "Pas lancée {{when}} : rien sur quoi s’appuyer"
+      },
+      "name": {
+        "morningBrief": "Brief du matin"
+      },
+      "saveFailed": "Impossible d’enregistrer. Réessaie.",
+      "state": {
+        "active": "Active",
+        "paused": "En pause"
+      },
+      "when": {
+        "date": "le {{date}} à {{time}}",
+        "today": "aujourd’hui à {{time}}",
+        "yesterday": "hier à {{time}}"
+      }
+    }
+  },
   "settings": {
     "account": "Compte",
+    "appearance": "Apparence",
+    "appearanceDark": "Sombre",
+    "appearanceDarkHint": "Encre boréale — recommandé",
+    "appearanceLight": "Clair",
+    "appearanceLightHint": "Papier boréal",
+    "appearanceSystem": "Système",
+    "appearanceSystemHint": "Suivre le réglage de l’appareil",
+    "changesFailed": "Impossible d’enregistrer tes modifications",
+    "checkIn": "Points réguliers",
+    "checkInDaily": "Tous les matins",
+    "checkInDescription": "À quel rythme ton agent t'écrit en premier, le matin, avec un court mot sur ton entraînement récent.",
+    "checkInOff": "Jamais — c'est moi qui lance la conversation",
+    "checkInSaveFailed": "Ton choix n'a pas pu être enregistré. Réessaie.",
+    "checkInThreePerWeek": "Lundi, mercredi et vendredi",
+    "checkInWeekly": "Chaque lundi",
     "language": "Langue",
     "languageDescription": "L’interface et les réponses de ton agent suivent toutes deux ce réglage.",
     "languageSyncFailed": "La langue de l’interface a changé, mais celle des réponses de ton agent n’a pas pu être enregistrée. Réessaie.",
-    "notifications": "Réglages des notifications"
+    "notifications": "Réglages des notifications",
+    "selectCheckIn": "Choisir le rythme des points de ton agent",
+    "themeSyncFailed": "Le thème a changé ici, mais la préférence n’a pas pu être enregistrée sur ton compte. Réessaie."
   },
   "shell": {
     "accountSuspendedBody": "Ton compte a été suspendu. Contacte un administrateur pour obtenir de l'aide.",
-    "accountSuspendedTitle": "Compte suspendu"
+    "accountSuspendedTitle": "Compte suspendu",
+    "connectBannerAction": "Connecter",
+    "connectBannerBody": "Ton agent a besoin de tes données d’activité pour te guider vraiment, au lieu de te donner des conseils génériques.",
+    "connectBannerTitle": "Connecte un service de fitness",
+    "intervalsApiKeyLabel": "Clé API",
+    "intervalsApiKeyPlaceholder": "Clé API",
+    "intervalsAthleteId": "Identifiant athlète",
+    "intervalsAuthorizeAction": "Autoriser avec Intervals.icu",
+    "intervalsAuthorizeHint": "Tu te connectes sur Intervals.icu et tu y autorises Dravr — aucune clé à copier.",
+    "intervalsCoachKeyAction": "Tu entraînes des athlètes ? Connecte-toi avec ta clé API",
+    "intervalsCoachKeyHelp": "Utilise ton propre identifiant athlète et ta propre clé API, pas ceux de ton athlète. Le compte Intervals.icu doit avoir le courriel de ton inscription à Dravr, et ton athlète doit te donner accès là-bas.",
+    "intervalsConnectAction": "Connecter",
+    "intervalsConnectTitle": "Connecter Intervals.icu",
+    "intervalsCredentialsHelp": "Trouve ton identifiant athlète et ta clé API dans Intervals.icu : ouvre Settings et descends jusqu’à Developer Settings, vers le bas de la page.",
+    "intervalsHideApiKey": "Masquer la clé API",
+    "intervalsKeyReplacesAuthorization": "Relier une clé remplace l’autorisation que tu as donnée à Dravr sur Intervals.icu, et Dravr la révoque.",
+    "intervalsLinkFailed": "Impossible de relier Intervals.icu. Vérifie ta clé API et réessaie.",
+    "intervalsShowApiKey": "Afficher la clé API",
+    "intervalsVerifying": "Vérification…",
+    "sciotteChooseVerification": "Choisis comment vérifier ton identité",
+    "sciotteCodeRejected": "Ce code n'a pas été accepté. Vérifie-le et saisis-le à nouveau.",
+    "sciotteConnectedDataReady": "Tes données {{provider}} sont maintenant disponibles",
+    "sciotteEnterCodeFrom": "Saisis le code à 6 chiffres que {{provider}} t'a envoyé",
+    "sciotteLoginFailed": "La connexion a échoué",
+    "sciotteTakeoverEnded": "La fenêtre de connexion {{provider}} s'est fermée. Réessaie de te connecter.",
+    "sciotteTakeoverPrompt": "{{provider}} veut vérifier que tu n'es pas un robot. Complète la vérification ci-dessous, puis appuie sur Se connecter.",
+    "sciotteTakeoverViewAria": "Page de connexion {{provider}}",
+    "sciotteTapMatchingNumber": "Appuie sur le numéro correspondant sur ton téléphone",
+    "sciotteTurnedDownAdvice": "Vérifie ce que tu as saisi, puis réessaie.",
+    "sciotteVerificationCode": "Code de vérification",
+    "sciotteVerify": "Vérifier",
+    "sciotteWaitingForTap": "En attente de ton appui..."
+  },
+  "usage": {
+    "burst": {
+      "messageQuota": "Tu es dans la zone de pointe pour ton quota de messages ({{current}}/{{limit}}). Les limites se réinitialisent à {{time}}."
+    },
+    "used": {
+      "messageQuota": "Tu as utilisé {{percent}} % de ton quota de messages ({{current}}/{{limit}}). Les limites se réinitialisent à {{time}}."
+    }
   }
 }

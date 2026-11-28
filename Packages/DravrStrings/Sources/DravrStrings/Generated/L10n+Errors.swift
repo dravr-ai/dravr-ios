@@ -9,6 +9,20 @@ public import Foundation
 extension L10n {
     /// The strings under `Errors`.
     public enum Errors {
+        /// Daily message limit reached ({{current, number}}/{{limit, number}}). Resets tomorrow.
+        ///
+        /// Catalogue key `errors.dailyMessageLimitReached`.
+        public static func dailyMessageLimitReached(current: Int, limit: Int) -> LocalizedStringResource {
+            L10n.text("errors.dailyMessageLimitReached", "\(current) \(limit)")
+        }
+
+        /// Daily token limit reached ({{current, number}}/{{limit, number}}). Resets tomorrow.
+        ///
+        /// Catalogue key `errors.dailyTokenLimitReached`.
+        public static func dailyTokenLimitReached(current: Int, limit: Int) -> LocalizedStringResource {
+            L10n.text("errors.dailyTokenLimitReached", "\(current) \(limit)")
+        }
+
         /// You don't have permission to do that.
         ///
         /// Catalogue key `errors.forbidden`.
@@ -30,11 +44,25 @@ extension L10n {
             L10n.text("errors.network")
         }
 
+        /// Not found
+        ///
+        /// Catalogue key `errors.notFound`.
+        public static var notFound: LocalizedStringResource {
+            L10n.text("errors.notFound")
+        }
+
         /// You're offline. Check your connection and try again.
         ///
         /// Catalogue key `errors.offline`.
         public static var offline: LocalizedStringResource {
             L10n.text("errors.offline")
+        }
+
+        /// A connected app needs reconnecting.
+        ///
+        /// Catalogue key `errors.providerReconnectUnnamed`.
+        public static var providerReconnectUnnamed: LocalizedStringResource {
+            L10n.text("errors.providerReconnectUnnamed")
         }
 
         /// Server error. Try again a bit later.
@@ -63,6 +91,27 @@ extension L10n {
         /// Catalogue key `errors.unknown`.
         public static var unknown: LocalizedStringResource {
             L10n.text("errors.unknown")
+        }
+
+        /// Usage quota reached ({{current, number}}/{{limit, number}}). Please try again later.
+        ///
+        /// Catalogue key `errors.usageQuotaReached`.
+        public static func usageQuotaReached(current: Int, limit: Int) -> LocalizedStringResource {
+            L10n.text("errors.usageQuotaReached", "\(current) \(limit)")
+        }
+
+        /// Check what you entered and try again.
+        ///
+        /// Catalogue key `errors.validation`.
+        public static var validation: LocalizedStringResource {
+            L10n.text("errors.validation")
+        }
+
+        /// Weekly message limit reached ({{current, number}}/{{limit, number}}). Resets next week.
+        ///
+        /// Catalogue key `errors.weeklyMessageLimitReached`.
+        public static func weeklyMessageLimitReached(current: Int, limit: Int) -> LocalizedStringResource {
+            L10n.text("errors.weeklyMessageLimitReached", "\(current) \(limit)")
         }
     }
 }

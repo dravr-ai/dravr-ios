@@ -16,6 +16,111 @@ extension L10n {
             L10n.text("settings.account")
         }
 
+        /// Appearance
+        ///
+        /// Catalogue key `settings.appearance`.
+        public static var appearance: LocalizedStringResource {
+            L10n.text("settings.appearance")
+        }
+
+        /// Dark
+        ///
+        /// Catalogue key `settings.appearanceDark`.
+        public static var appearanceDark: LocalizedStringResource {
+            L10n.text("settings.appearanceDark")
+        }
+
+        /// Boreal ink — recommended
+        ///
+        /// Catalogue key `settings.appearanceDarkHint`.
+        public static var appearanceDarkHint: LocalizedStringResource {
+            L10n.text("settings.appearanceDarkHint")
+        }
+
+        /// Light
+        ///
+        /// Catalogue key `settings.appearanceLight`.
+        public static var appearanceLight: LocalizedStringResource {
+            L10n.text("settings.appearanceLight")
+        }
+
+        /// Boreal paper
+        ///
+        /// Catalogue key `settings.appearanceLightHint`.
+        public static var appearanceLightHint: LocalizedStringResource {
+            L10n.text("settings.appearanceLightHint")
+        }
+
+        /// System
+        ///
+        /// Catalogue key `settings.appearanceSystem`.
+        public static var appearanceSystem: LocalizedStringResource {
+            L10n.text("settings.appearanceSystem")
+        }
+
+        /// Follow device setting
+        ///
+        /// Catalogue key `settings.appearanceSystemHint`.
+        public static var appearanceSystemHint: LocalizedStringResource {
+            L10n.text("settings.appearanceSystemHint")
+        }
+
+        /// We couldn't save your changes
+        ///
+        /// Catalogue key `settings.changesFailed`.
+        public static var changesFailed: LocalizedStringResource {
+            L10n.text("settings.changesFailed")
+        }
+
+        /// Check-ins
+        ///
+        /// Catalogue key `settings.checkIn`.
+        public static var checkIn: LocalizedStringResource {
+            L10n.text("settings.checkIn")
+        }
+
+        /// Every morning
+        ///
+        /// Catalogue key `settings.checkInDaily`.
+        public static var checkInDaily: LocalizedStringResource {
+            L10n.text("settings.checkInDaily")
+        }
+
+        /// How often your agent writes first, in the morning, with a short note on your recent training.
+        ///
+        /// Catalogue key `settings.checkInDescription`.
+        public static var checkInDescription: LocalizedStringResource {
+            L10n.text("settings.checkInDescription")
+        }
+
+        /// Never — I'll start the conversation
+        ///
+        /// Catalogue key `settings.checkInOff`.
+        public static var checkInOff: LocalizedStringResource {
+            L10n.text("settings.checkInOff")
+        }
+
+        /// Your check-in choice could not be saved. Try again.
+        ///
+        /// Catalogue key `settings.checkInSaveFailed`.
+        public static var checkInSaveFailed: LocalizedStringResource {
+            L10n.text("settings.checkInSaveFailed")
+        }
+
+        /// Monday, Wednesday and Friday
+        ///
+        /// Catalogue key `settings.checkInThreePerWeek`.
+        public static var checkInThreePerWeek: LocalizedStringResource {
+            L10n.text("settings.checkInThreePerWeek")
+        }
+
+        /// Every Monday
+        ///
+        /// Catalogue key `settings.checkInWeekly`.
+        public static var checkInWeekly: LocalizedStringResource {
+            L10n.text("settings.checkInWeekly")
+        }
+
         /// Language
         ///
         /// Catalogue key `settings.language`.
@@ -42,6 +147,20 @@ extension L10n {
         /// Catalogue key `settings.notifications`.
         public static var notifications: LocalizedStringResource {
             L10n.text("settings.notifications")
+        }
+
+        /// Choose how often your agent checks in
+        ///
+        /// Catalogue key `settings.selectCheckIn`.
+        public static var selectCheckIn: LocalizedStringResource {
+            L10n.text("settings.selectCheckIn")
+        }
+
+        /// Your theme changed here, but the preference could not be saved to your account. Try again.
+        ///
+        /// Catalogue key `settings.themeSyncFailed`.
+        public static var themeSyncFailed: LocalizedStringResource {
+            L10n.text("settings.themeSyncFailed")
         }
     }
 }

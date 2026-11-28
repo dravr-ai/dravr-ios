@@ -17,6 +17,8 @@ enum AccessorRenderer {
     /// Accessor lines one file holds before the namespace continues in the next file.
     static let accessorLinesPerFile = 400
     private static let lineWidth = 120
+    /// The width an accessor line may take before the enum it sits in indents it once more.
+    private static let accessorWidth = lineWidth - indentUnit.count
     private static let indentUnit = "    "
     private static let sampleInteger = 2
 
@@ -188,12 +190,29 @@ enum AccessorRenderer {
             SwiftNaming.argumentName($0) + ": " + ($0.kind == .integer ? "Int" : "String")
         }
         let interpolation = entry.arguments.map { "\\(\(SwiftNaming.argumentName($0)))" }.joined(separator: " ")
-        lines += [
-            "\(indent)public static func \(name)(\(parameters.joined(separator: ", "))) -> LocalizedStringResource {",
-            "\(indent)\(indentUnit)L10n.text(\"\(entry.key)\", \"\(interpolation)\")",
-            "\(indent)}",
-        ]
+        let call = "L10n.text(\"\(entry.key)\", \"\(interpolation)\")"
+        let body = indent + indentUnit
+        lines += signature(name: name, parameters: parameters, indent: indent)
+        lines +=
+            body.count + call.count <= accessorWidth
+            ? [body + call]
+            : [body + "L10n.text(", body + indentUnit + "\"\(entry.key)\", \"\(interpolation)\")"]
+        lines += ["\(indent)}"]
         return lines
+    }
+
+    /// The opening of an accessor that takes arguments, on one line when it fits the line width.
+    ///
+    /// A longer one puts the parameters on a line of their own, the layout swift-format keeps, so the
+    /// formatter in the gate accepts generated code as it is.
+    private static func signature(name: String, parameters: [String], indent: String) -> [String] {
+        let opening = "\(indent)public static func \(name)("
+        let closing = ") -> LocalizedStringResource {"
+        let joined = parameters.joined(separator: ", ")
+        guard opening.count + joined.count + closing.count > accessorWidth else {
+            return [opening + joined + closing]
+        }
+        return [opening, indent + indentUnit + joined, indent + closing]
     }
 
     /// `text` broken at spaces into lines of at most `width` characters; a longer word keeps its own line.

@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.Companion {
     /// The strings under `Errors`.
     public enum Errors {
+        /// This isn't available in the app. Open Dravr on the web to use it.
+        ///
+        /// Catalogue key `companion.errors.notInApp`.
+        public static var notInApp: LocalizedStringResource {
+            L10n.text("companion.errors.notInApp")
+        }
+
         /// Too many requests at once. Try again in a moment.
         ///
         /// Catalogue key `companion.errors.rateLimited`.

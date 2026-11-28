@@ -22,5 +22,224 @@ extension L10n {
         public static var accountSuspendedTitle: LocalizedStringResource {
             L10n.text("shell.accountSuspendedTitle")
         }
+
+        /// Connect
+        ///
+        /// Catalogue key `shell.connectBannerAction`.
+        public static var connectBannerAction: LocalizedStringResource {
+            L10n.text("shell.connectBannerAction")
+        }
+
+        /// Your agent needs your activity data to give real guidance instead of generic advice.
+        ///
+        /// Catalogue key `shell.connectBannerBody`.
+        public static var connectBannerBody: LocalizedStringResource {
+            L10n.text("shell.connectBannerBody")
+        }
+
+        /// Connect a fitness provider
+        ///
+        /// Catalogue key `shell.connectBannerTitle`.
+        public static var connectBannerTitle: LocalizedStringResource {
+            L10n.text("shell.connectBannerTitle")
+        }
+
+        /// API Key
+        ///
+        /// Catalogue key `shell.intervalsApiKeyLabel`.
+        public static var intervalsApiKeyLabel: LocalizedStringResource {
+            L10n.text("shell.intervalsApiKeyLabel")
+        }
+
+        /// API key
+        ///
+        /// Catalogue key `shell.intervalsApiKeyPlaceholder`.
+        public static var intervalsApiKeyPlaceholder: LocalizedStringResource {
+            L10n.text("shell.intervalsApiKeyPlaceholder")
+        }
+
+        /// Athlete ID
+        ///
+        /// Catalogue key `shell.intervalsAthleteId`.
+        public static var intervalsAthleteId: LocalizedStringResource {
+            L10n.text("shell.intervalsAthleteId")
+        }
+
+        /// Authorize with Intervals.icu
+        ///
+        /// Catalogue key `shell.intervalsAuthorizeAction`.
+        public static var intervalsAuthorizeAction: LocalizedStringResource {
+            L10n.text("shell.intervalsAuthorizeAction")
+        }
+
+        /// You'll sign in on Intervals.icu and approve Dravr there — no key to copy.
+        ///
+        /// Catalogue key `shell.intervalsAuthorizeHint`.
+        public static var intervalsAuthorizeHint: LocalizedStringResource {
+            L10n.text("shell.intervalsAuthorizeHint")
+        }
+
+        /// Coaching athletes? Link with your API key
+        ///
+        /// Catalogue key `shell.intervalsCoachKeyAction`.
+        public static var intervalsCoachKeyAction: LocalizedStringResource {
+            L10n.text("shell.intervalsCoachKeyAction")
+        }
+
+        /// Use your own Athlete ID and API key, not your athlete’s. The Intervals.icu account must use the email you
+        /// signed up to Dravr with, and your athlete must give you access there.
+        ///
+        /// Catalogue key `shell.intervalsCoachKeyHelp`.
+        public static var intervalsCoachKeyHelp: LocalizedStringResource {
+            L10n.text("shell.intervalsCoachKeyHelp")
+        }
+
+        /// Connect
+        ///
+        /// Catalogue key `shell.intervalsConnectAction`.
+        public static var intervalsConnectAction: LocalizedStringResource {
+            L10n.text("shell.intervalsConnectAction")
+        }
+
+        /// Connect Intervals.icu
+        ///
+        /// Catalogue key `shell.intervalsConnectTitle`.
+        public static var intervalsConnectTitle: LocalizedStringResource {
+            L10n.text("shell.intervalsConnectTitle")
+        }
+
+        /// Find your Athlete ID and API key in Intervals.icu: open Settings and scroll down to Developer Settings, near
+        /// the bottom of the page.
+        ///
+        /// Catalogue key `shell.intervalsCredentialsHelp`.
+        public static var intervalsCredentialsHelp: LocalizedStringResource {
+            L10n.text("shell.intervalsCredentialsHelp")
+        }
+
+        /// Hide API key
+        ///
+        /// Catalogue key `shell.intervalsHideApiKey`.
+        public static var intervalsHideApiKey: LocalizedStringResource {
+            L10n.text("shell.intervalsHideApiKey")
+        }
+
+        /// Linking a key replaces the authorization you gave Dravr on Intervals.icu, and Dravr revokes it.
+        ///
+        /// Catalogue key `shell.intervalsKeyReplacesAuthorization`.
+        public static var intervalsKeyReplacesAuthorization: LocalizedStringResource {
+            L10n.text("shell.intervalsKeyReplacesAuthorization")
+        }
+
+        /// Could not link Intervals.icu. Check your API key and try again.
+        ///
+        /// Catalogue key `shell.intervalsLinkFailed`.
+        public static var intervalsLinkFailed: LocalizedStringResource {
+            L10n.text("shell.intervalsLinkFailed")
+        }
+
+        /// Show API key
+        ///
+        /// Catalogue key `shell.intervalsShowApiKey`.
+        public static var intervalsShowApiKey: LocalizedStringResource {
+            L10n.text("shell.intervalsShowApiKey")
+        }
+
+        /// Verifying…
+        ///
+        /// Catalogue key `shell.intervalsVerifying`.
+        public static var intervalsVerifying: LocalizedStringResource {
+            L10n.text("shell.intervalsVerifying")
+        }
+
+        /// Choose how to verify your identity
+        ///
+        /// Catalogue key `shell.sciotteChooseVerification`.
+        public static var sciotteChooseVerification: LocalizedStringResource {
+            L10n.text("shell.sciotteChooseVerification")
+        }
+
+        /// That code wasn't accepted. Check it and enter it again.
+        ///
+        /// Catalogue key `shell.sciotteCodeRejected`.
+        public static var sciotteCodeRejected: LocalizedStringResource {
+            L10n.text("shell.sciotteCodeRejected")
+        }
+
+        /// Your {{provider}} data is now available
+        ///
+        /// Catalogue key `shell.sciotteConnectedDataReady`.
+        public static func sciotteConnectedDataReady(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteConnectedDataReady", "\(provider)")
+        }
+
+        /// Enter the 6-digit code {{provider}} sent you
+        ///
+        /// Catalogue key `shell.sciotteEnterCodeFrom`.
+        public static func sciotteEnterCodeFrom(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteEnterCodeFrom", "\(provider)")
+        }
+
+        /// Login Failed
+        ///
+        /// Catalogue key `shell.sciotteLoginFailed`.
+        public static var sciotteLoginFailed: LocalizedStringResource {
+            L10n.text("shell.sciotteLoginFailed")
+        }
+
+        /// The {{provider}} sign-in window closed. Try connecting again.
+        ///
+        /// Catalogue key `shell.sciotteTakeoverEnded`.
+        public static func sciotteTakeoverEnded(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteTakeoverEnded", "\(provider)")
+        }
+
+        /// {{provider}} wants to check you're not a robot. Complete the check below, then press Sign In.
+        ///
+        /// Catalogue key `shell.sciotteTakeoverPrompt`.
+        public static func sciotteTakeoverPrompt(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteTakeoverPrompt", "\(provider)")
+        }
+
+        /// {{provider}} sign-in page
+        ///
+        /// Catalogue key `shell.sciotteTakeoverViewAria`.
+        public static func sciotteTakeoverViewAria(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteTakeoverViewAria", "\(provider)")
+        }
+
+        /// Tap the matching number on your phone
+        ///
+        /// Catalogue key `shell.sciotteTapMatchingNumber`.
+        public static var sciotteTapMatchingNumber: LocalizedStringResource {
+            L10n.text("shell.sciotteTapMatchingNumber")
+        }
+
+        /// Check what you typed, then try again.
+        ///
+        /// Catalogue key `shell.sciotteTurnedDownAdvice`.
+        public static var sciotteTurnedDownAdvice: LocalizedStringResource {
+            L10n.text("shell.sciotteTurnedDownAdvice")
+        }
+
+        /// Verification code
+        ///
+        /// Catalogue key `shell.sciotteVerificationCode`.
+        public static var sciotteVerificationCode: LocalizedStringResource {
+            L10n.text("shell.sciotteVerificationCode")
+        }
+
+        /// Verify
+        ///
+        /// Catalogue key `shell.sciotteVerify`.
+        public static var sciotteVerify: LocalizedStringResource {
+            L10n.text("shell.sciotteVerify")
+        }
+
+        /// Waiting for you to tap...
+        ///
+        /// Catalogue key `shell.sciotteWaitingForTap`.
+        public static var sciotteWaitingForTap: LocalizedStringResource {
+            L10n.text("shell.sciotteWaitingForTap")
+        }
     }
 }

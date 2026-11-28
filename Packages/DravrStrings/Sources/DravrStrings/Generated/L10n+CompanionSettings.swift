@@ -9,6 +9,20 @@ public import Foundation
 extension L10n.Companion {
     /// The strings under `Settings`.
     public enum Settings {
+        /// Held back {{when}}: a check found something it couldn't confirm
+        ///
+        /// Catalogue key `companion.settings.briefWithheld`.
+        public static func briefWithheld(when: String) -> LocalizedStringResource {
+            L10n.text("companion.settings.briefWithheld", "\(when)")
+        }
+
+        /// Dravr follows your iPhone's language. Your agent replies in it too.
+        ///
+        /// Catalogue key `companion.settings.languageHint`.
+        public static var languageHint: LocalizedStringResource {
+            L10n.text("companion.settings.languageHint")
+        }
+
         /// Signed in as {{email}}
         ///
         /// Catalogue key `companion.settings.signedInAs`.

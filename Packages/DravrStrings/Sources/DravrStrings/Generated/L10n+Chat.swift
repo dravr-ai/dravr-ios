@@ -9,11 +9,158 @@ public import Foundation
 extension L10n {
     /// The strings under `Chat`.
     public enum Chat {
+        /// Archived
+        ///
+        /// Catalogue key `chat.archived`.
+        public static var archived: LocalizedStringResource {
+            L10n.text("chat.archived")
+        }
+
+        /// Chart
+        ///
+        /// Catalogue key `chat.chartAlt`.
+        public static var chartAlt: LocalizedStringResource {
+            L10n.text("chat.chartAlt")
+        }
+
+        /// Chart: {{summary}}
+        ///
+        /// Catalogue key `chat.chartAria`.
+        public static func chartAria(summary: String) -> LocalizedStringResource {
+            L10n.text("chat.chartAria", "\(summary)")
+        }
+
+        /// Copy message
+        ///
+        /// Catalogue key `chat.copyMessage`.
+        public static var copyMessage: LocalizedStringResource {
+            L10n.text("chat.copyMessage")
+        }
+
+        /// {{value}} g/h carbs
+        ///
+        /// Catalogue key `chat.fuelCarbs`.
+        public static func fuelCarbs(value: String) -> LocalizedStringResource {
+            L10n.text("chat.fuelCarbs", "\(value)")
+        }
+
+        /// {{value}} ml/h fluid
+        ///
+        /// Catalogue key `chat.fuelFluid`.
+        public static func fuelFluid(value: String) -> LocalizedStringResource {
+            L10n.text("chat.fuelFluid", "\(value)")
+        }
+
+        /// Fuel
+        ///
+        /// Catalogue key `chat.fuelLabel`.
+        public static var fuelLabel: LocalizedStringResource {
+            L10n.text("chat.fuelLabel")
+        }
+
+        /// ~{{value}} mg/h sodium lost
+        ///
+        /// Catalogue key `chat.fuelSodiumLoss`.
+        public static func fuelSodiumLoss(value: String) -> LocalizedStringResource {
+            L10n.text("chat.fuelSodiumLoss", "\(value)")
+        }
+
+        /// amounts withheld: a medical flag is on file, so your clinician sets them
+        ///
+        /// Catalogue key `chat.fuelWithheld`.
+        public static var fuelWithheld: LocalizedStringResource {
+            L10n.text("chat.fuelWithheld")
+        }
+
+        /// On: {{excerpt}}
+        ///
+        /// Catalogue key `chat.roomCorrectionOf`.
+        public static func roomCorrectionOf(excerpt: String) -> LocalizedStringResource {
+            L10n.text("chat.roomCorrectionOf", "\(excerpt)")
+        }
+
+        /// Your human coach's correction
+        ///
+        /// Catalogue key `chat.roomCorrectionOwn`.
+        public static var roomCorrectionOwn: LocalizedStringResource {
+            L10n.text("chat.roomCorrectionOwn")
+        }
+
+        /// Correction from {{coach}}, your human coach
+        ///
+        /// Catalogue key `chat.roomCorrectionOwnNamed`.
+        public static func roomCorrectionOwnNamed(coach: String) -> LocalizedStringResource {
+            L10n.text("chat.roomCorrectionOwnNamed", "\(coach)")
+        }
+
+        /// Human coach's correction for {{name}}
+        ///
+        /// Catalogue key `chat.roomCorrectionTo`.
+        public static func roomCorrectionTo(name: String) -> LocalizedStringResource {
+            L10n.text("chat.roomCorrectionTo", "\(name)")
+        }
+
+        /// Correction from {{coach}} for {{name}}
+        ///
+        /// Catalogue key `chat.roomCorrectionToNamed`.
+        public static func roomCorrectionToNamed(coach: String, name: String) -> LocalizedStringResource {
+            L10n.text("chat.roomCorrectionToNamed", "\(coach) \(name)")
+        }
+
+        /// Hidden message: this member keeps their messages private through their sharing settings
+        ///
+        /// Catalogue key `chat.roomEntryHidden`.
+        public static var roomEntryHidden: LocalizedStringResource {
+            L10n.text("chat.roomEntryHidden")
+        }
+
+        /// Hidden agent reply: it answers a member who keeps their messages private through their sharing settings
+        ///
+        /// Catalogue key `chat.roomReplyHidden`.
+        public static var roomReplyHidden: LocalizedStringResource {
+            L10n.text("chat.roomReplyHidden")
+        }
+
+        /// to {{name}}
+        ///
+        /// Catalogue key `chat.roomReplyTo`.
+        public static func roomReplyTo(name: String) -> LocalizedStringResource {
+            L10n.text("chat.roomReplyTo", "\(name)")
+        }
+
         /// Stop this reply
         ///
         /// Catalogue key `chat.stopTurnAria`.
         public static var stopTurnAria: LocalizedStringResource {
             L10n.text("chat.stopTurnAria")
+        }
+
+        /// The claim
+        ///
+        /// Catalogue key `chat.theClaim`.
+        public static var theClaim: LocalizedStringResource {
+            L10n.text("chat.theClaim")
+        }
+
+        /// Untitled Chat
+        ///
+        /// Catalogue key `chat.untitledChat`.
+        public static var untitledChat: LocalizedStringResource {
+            L10n.text("chat.untitledChat")
+        }
+
+        /// contradicted
+        ///
+        /// Catalogue key `chat.verdictStatusContradicted`.
+        public static var verdictStatusContradicted: LocalizedStringResource {
+            L10n.text("chat.verdictStatusContradicted")
+        }
+
+        /// unsupported
+        ///
+        /// Catalogue key `chat.verdictStatusUnsupported`.
+        public static var verdictStatusUnsupported: LocalizedStringResource {
+            L10n.text("chat.verdictStatusUnsupported")
         }
     }
 }

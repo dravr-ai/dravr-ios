@@ -23,6 +23,13 @@ extension L10n.Companion {
             L10n.text("companion.rooms.loadFailed")
         }
 
+        /// No threads match “{{query}}”.
+        ///
+        /// Catalogue key `companion.rooms.noResults`.
+        public static func noResults(query: String) -> LocalizedStringResource {
+            L10n.text("companion.rooms.noResults", "\(query)")
+        }
+
         /// Profile and settings
         ///
         /// Catalogue key `companion.rooms.openProfile`.

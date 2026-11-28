@@ -16,6 +16,13 @@ extension L10n.Companion {
             L10n.text("companion.session.continueWithEmail")
         }
 
+        /// Dravr couldn't verify this iPhone, so sign-in stopped. Update iOS and Dravr, then try again.
+        ///
+        /// Catalogue key `companion.session.deviceNotVerified`.
+        public static var deviceNotVerified: LocalizedStringResource {
+            L10n.text("companion.session.deviceNotVerified")
+        }
+
         /// Sign in again
         ///
         /// Catalogue key `companion.session.expiredAction`.
@@ -42,6 +49,13 @@ extension L10n.Companion {
         /// Catalogue key `companion.session.pendingCheckAgain`.
         public static var pendingCheckAgain: LocalizedStringResource {
             L10n.text("companion.session.pendingCheckAgain")
+        }
+
+        /// Sign in
+        ///
+        /// Catalogue key `companion.session.signIn`.
+        public static var signIn: LocalizedStringResource {
+            L10n.text("companion.session.signIn")
         }
 
         /// Sign-in cancelled.
@@ -77,6 +91,20 @@ extension L10n.Companion {
         /// Catalogue key `companion.session.signingIn`.
         public static var signingIn: LocalizedStringResource {
             L10n.text("companion.session.signingIn")
+        }
+
+        /// Still waiting. Your thread opens here as soon as your account is active.
+        ///
+        /// Catalogue key `companion.session.stillPending`.
+        public static var stillPending: LocalizedStringResource {
+            L10n.text("companion.session.stillPending")
+        }
+
+        /// Your sign-in couldn't be read on this iPhone. Unlock it, then open Dravr again.
+        ///
+        /// Catalogue key `companion.session.storageUnavailable`.
+        public static var storageUnavailable: LocalizedStringResource {
+            L10n.text("companion.session.storageUnavailable")
         }
     }
 }
