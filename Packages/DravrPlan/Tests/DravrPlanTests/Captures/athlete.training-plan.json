@@ -1,0 +1,34 @@
+{
+  "plan": {
+    "goal_race": {
+      "name": "IM 70.3 Indian Wells",
+      "date": "2026-12-11",
+      "discipline": "triathlon",
+      "priority": "A"
+    },
+    "phases": [
+      {
+        "kind": "specialty",
+        "start": "2026-11-14",
+        "end": "2026-11-28",
+        "weeks": 2,
+        "purpose": "",
+        "intent": "Build the aerobic engine the season stands on.",
+        "current": false
+      },
+      {
+        "kind": "taper",
+        "start": "2026-11-28",
+        "end": "2026-12-12",
+        "weeks": 2,
+        "purpose": "",
+        "intent": "Build the aerobic engine the season stands on.",
+        "current": true
+      }
+    ],
+    "current_phase_index": 1,
+    "weeks": [],
+    "weeks_deferred": 0
+  },
+  "today": "2026-11-28"
+}

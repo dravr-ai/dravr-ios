@@ -1,0 +1,9 @@
+event: block
+data: {"type":"prose","text":"Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile"}
+
+event: block
+data: {"type":"actions","actions":[{"label":"Finish my profile","action_type":"postback","value":"nx:0:about_me_more"}]}
+
+event: done
+data: {"turn_id":"8e9a77f2-300d-4ce0-a0a0-c1cc7ca82fe0","user_message":{"id":"c70860fc-ac6f-4662-ab3e-93087c02798b","role":"user","content":"/status","token_count":null,"finish_reason":"command","channel_type":"mobile","created_at":"2026-11-28T09:55:32.936253+00:00"},"assistant":{"message":{"id":"e5e076ef-14b5-4c5a-93c9-8ea05587cf30","role":"assistant","content":"Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile","token_count":null,"finish_reason":"command","channel_type":"mobile","created_at":"2026-11-28T09:55:32.936900+00:00"},"blocks":[{"type":"prose","text":"Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile"},{"type":"actions","actions":[{"label":"Finish my profile","action_type":"postback","value":"nx:0:about_me_more"}]}],"finish_reason":"command"},"conversation_updated_at":"2026-11-28T09:55:32.936900+00:00","telemetry":{"model":"command","provider_name":"platform","tool_calls_count":0,"tools_called":[],"execution_time_ms":0}}
+

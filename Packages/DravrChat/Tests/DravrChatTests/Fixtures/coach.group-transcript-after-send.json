@@ -1,0 +1,149 @@
+{
+  "group_id": "e7eafbe0-daf2-5cda-bc43-55e8fd75afeb",
+  "members": [
+    {
+      "user_id": "2f72849b-357f-476c-9ce6-c0dc5408feea",
+      "display_name": "Inès Ménard",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "bbe34065-4c39-43fc-8338-92053645fa06",
+      "display_name": "Victor Savard",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "91100ee6-2096-4cf7-917e-0fe3b3cfb7e4",
+      "display_name": "Jeanne Hébert",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "9d507147-ac03-43b0-a772-96f07e3e5ace",
+      "display_name": "Adam Thibault",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "736deee3-4ee4-4436-a413-a9741f603ff3",
+      "display_name": "Éloïse Rousseau",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "ba17bd1e-7374-4293-b131-4c08875d6b85",
+      "display_name": "Clara Girouard",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "d9749c1f-a29d-4842-bd31-a4db426048ed",
+      "display_name": "Nathan Boucher",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "26667d2b-794c-43e2-9ac8-3b41674d6ced",
+      "display_name": "Alice Fournier",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "037acda4-90d5-4f64-b717-cc9f70e17f01",
+      "display_name": "Laurence Caron",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "d7bb08a7-f4d6-4922-b2d1-c47be12aec6e",
+      "display_name": "Antoine Pelletier",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "ee341725-7916-490f-9d2f-9d6e3eca5502",
+      "display_name": "Rosalie Dubé",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "f970b084-a365-4a98-92e5-9fc900656b3d",
+      "display_name": "Sarah Nguyen",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "57f41fe8-ba56-47d8-9471-5dd53b9fa755",
+      "display_name": "Félix Morin",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "0be9c554-e6b7-4a4c-a193-67ab87a17044",
+      "display_name": "Camille Bouchard",
+      "role": "member",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "38e55c6f-b427-473b-9b41-9c91da854e11",
+      "display_name": "Gabriel Paquette",
+      "role": "member",
+      "peer_sharing_consent": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "53b2bcbf-0d23-43a0-9ca2-4a7b54a5d8be",
+      "speaker": "coach",
+      "withheld": false,
+      "own": false,
+      "author_user_id": "57f41fe8-ba56-47d8-9471-5dd53b9fa755",
+      "author_display_name": "Félix Morin",
+      "content": "Ton seuil est à 285 W : vise 240 W pour les blocs de samedi.",
+      "message_id": "b7665d96-b42d-4cd5-ba4c-073c936df8d5",
+      "corrects": null,
+      "corrector": null,
+      "created_at": "2026-11-28T08:55:22.511290+00:00"
+    },
+    {
+      "id": "a051b932-5723-4a7c-bbfc-f7af6d0ed8ec",
+      "speaker": "coach",
+      "withheld": false,
+      "own": false,
+      "author_user_id": "037acda4-90d5-4f64-b717-cc9f70e17f01",
+      "author_display_name": "Laurence Caron",
+      "content": "Ton seuil est à 285 W : vise 240 W pour les blocs de samedi.",
+      "message_id": "bb37bfd2-8b77-481f-b33a-66927dccb469",
+      "corrects": null,
+      "corrector": null,
+      "created_at": "2026-11-28T08:55:22.945029+00:00"
+    },
+    {
+      "id": "d1a85fef-0c15-4c82-878a-1454b6ef3eba",
+      "speaker": "member",
+      "withheld": false,
+      "own": true,
+      "author_user_id": "81114cf4-34b0-4f66-96ad-349720a05f12",
+      "author_display_name": "Coach Home",
+      "content": "@dravr one line: what should the group focus on this week?",
+      "message_id": "685975c6-1154-4467-b32a-403450b00539",
+      "corrects": null,
+      "corrector": null,
+      "created_at": "2026-11-28T09:57:34.075718+00:00"
+    },
+    {
+      "id": "645761d4-ee07-4ffb-ac44-a61918d1070b",
+      "speaker": "coach",
+      "withheld": false,
+      "own": true,
+      "author_user_id": "81114cf4-34b0-4f66-96ad-349720a05f12",
+      "author_display_name": "Coach Home",
+      "content": "Let's focus on maintaining that great consistency for everyone, and gently nudge Inès and Adam to get back in the saddle!",
+      "message_id": "b92e06c8-cbf7-48fa-8679-165865dc3ed0",
+      "corrects": null,
+      "corrector": null,
+      "created_at": "2026-11-28T09:57:36.386705+00:00"
+    }
+  ]
+}

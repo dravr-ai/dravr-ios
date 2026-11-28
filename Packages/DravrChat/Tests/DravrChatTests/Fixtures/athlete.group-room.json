@@ -1,0 +1,14 @@
+{
+  "id": "40cb5428-1e49-4a1c-b8f8-8c5958f4a51b",
+  "title": "Tri — longue distance",
+  "model": "gemini-2.5-flash",
+  "agent_id": null,
+  "group_id": "b4b0d3a0-5b2e-5dcc-a4d6-f30b137c5e89",
+  "total_tokens": 0,
+  "created_at": "2026-11-28T09:57:43.924793+00:00",
+  "updated_at": "2026-11-28T09:57:43.924793+00:00",
+  "personal": false,
+  "subject_user_id": null,
+  "subject_group_id": null,
+  "subject_display_name": null
+}

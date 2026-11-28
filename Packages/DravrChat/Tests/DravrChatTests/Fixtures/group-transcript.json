@@ -1,0 +1,18 @@
+{
+  "group_id": "107fc634-465d-5a99-9057-5b92eecaff38",
+  "members": [
+    {
+      "user_id": "5baf9320-8907-4556-b5c6-d0fd202f6c8f",
+      "display_name": "Bob Smith",
+      "role": "owner",
+      "peer_sharing_consent": false
+    },
+    {
+      "user_id": "04a27833-648c-4b5d-80be-d47b8a8e2056",
+      "display_name": "Mobile Test User",
+      "role": "member",
+      "peer_sharing_consent": false
+    }
+  ],
+  "entries": []
+}

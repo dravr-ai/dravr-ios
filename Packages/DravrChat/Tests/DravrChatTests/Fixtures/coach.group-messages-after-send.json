@@ -1,0 +1,25 @@
+{
+  "messages": [
+    {
+      "id": "685975c6-1154-4467-b32a-403450b00539",
+      "role": "user",
+      "content": "@dravr one line: what should the group focus on this week?",
+      "token_count": null,
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:57:34.074671+00:00"
+    },
+    {
+      "id": "b92e06c8-cbf7-48fa-8679-165865dc3ed0",
+      "role": "assistant",
+      "content": "Let's focus on maintaining that great consistency for everyone, and gently nudge Inès and Adam to get back in the saddle!",
+      "token_count": 26,
+      "finish_reason": "STOP",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:57:36.383777+00:00",
+      "turn_attempted_write": false
+    }
+  ],
+  "feedback": [],
+  "has_more": false,
+  "awaiting_reply": null
+}

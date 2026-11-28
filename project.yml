@@ -60,6 +60,10 @@ packages:
     path: Packages/DravrStrings
   DravrAccount:
     path: Packages/DravrAccount
+  DravrChat:
+    path: Packages/DravrChat
+  DravrPlan:
+    path: Packages/DravrPlan
 
 targets:
   Dravr:
@@ -82,8 +86,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     dependencies:
-      # A target links a package only once its code calls it. DravrAPI and DravrStrings are built
-      # and tested by the scheme below, and join a target in the change that first calls them.
+      # A target links a package only once its code calls it. DravrAPI, DravrStrings, DravrChat and
+      # DravrPlan are built and tested by the scheme below, and join a target in the change that
+      # first calls them.
       - package: DravrFoundation
       - package: DravrDesign
       - target: DravrWidgets
@@ -185,6 +190,8 @@ schemes:
         - package: DravrDesign/DravrDesignTests
         - package: DravrStrings/DravrStringsTests
         - package: DravrAccount/DravrAccountTests
+        - package: DravrChat/DravrChatTests
+        - package: DravrPlan/DravrPlanTests
   DravrWidgets:
     build:
       targets:

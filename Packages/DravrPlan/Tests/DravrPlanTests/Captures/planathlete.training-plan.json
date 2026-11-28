@@ -1,0 +1,52 @@
+{
+  "plan": {
+    "goal_race": {
+      "name": "Spring Half Marathon",
+      "date": "2027-03-28",
+      "discipline": "road",
+      "priority": "A"
+    },
+    "phases": [],
+    "weeks": [
+      {
+        "week_start": "2026-11-23",
+        "focus": "Aerobic base",
+        "current": true,
+        "days": [
+          {
+            "date": "2026-11-24",
+            "sport": "run",
+            "workout": "Steady run, 50 min",
+            "duration_min": 50,
+            "intensity": "Z2",
+            "rest": false,
+            "family_sport": "run",
+            "position": 0
+          },
+          {
+            "date": "2026-11-26",
+            "sport": "run",
+            "workout": "Easy run, 40 min",
+            "duration_min": 40,
+            "intensity": "Z2",
+            "rest": false,
+            "family_sport": "run",
+            "position": 0
+          },
+          {
+            "date": "2026-11-28",
+            "sport": "run",
+            "workout": "Long run, 90 min",
+            "duration_min": 90,
+            "intensity": "Z2",
+            "rest": false,
+            "family_sport": "run",
+            "position": 0
+          }
+        ]
+      }
+    ],
+    "weeks_deferred": 0
+  },
+  "today": "2026-11-28"
+}

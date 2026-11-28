@@ -1,0 +1,58 @@
+{
+  "today": "2026-11-28",
+  "from": "2026-11-23",
+  "to": "2026-12-06",
+  "history_start": "2026-06-02",
+  "activities": [
+    {
+      "date": "2026-11-25",
+      "activity": {
+        "id": "15000665146615680166",
+        "provider": "strava",
+        "name": "Interval Session #30",
+        "sport_type": "run",
+        "start_date": "2026-11-25T03:44:21.278449Z",
+        "duration_seconds": 3880,
+        "distance_meters": 21911.794921875,
+        "elevation_gain_meters": 248.56629943847656,
+        "has_gps": true,
+        "summary_polyline": "w~{tGfzm_M~KiP|JeRfImTvFmVtCcXd@}XiA{XmD{W_GgVuHeToIcRmImPsHqOmGoOgFkPiE{QaEwSoEmUuFmVsHmV{J_UgMgRkOcNcQaIaRoCkRb@{QbE}PfIuOdLkNzMkMrNsLpNkLfNiL|MmL`NkLzN_LfP_KdReIlTwFnVuC`Xe@|XfAzXnD|W~FdVtHdTnIbRlInPpHnOlGpOfFhPjE|Q`EtSnElUtFlVpHlVzJ`UfMfRlObNbQ~H`RnCjRc@zQcE|PgIrOeLlN{MjMsNrLqNhLeNjL}M",
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "activity": {
+        "id": "6365400525003508273",
+        "provider": "strava",
+        "name": "Functional Fitness #19",
+        "sport_type": "workout",
+        "start_date": "2026-11-26T00:47:21.278449Z",
+        "duration_seconds": 2892,
+        "distance_meters": null,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "activity": {
+        "id": "10015006364129904383",
+        "provider": "strava",
+        "name": "Lap Session #20",
+        "sport_type": "swim",
+        "start_date": "2026-11-26T17:17:21.278449Z",
+        "duration_seconds": 2461,
+        "distance_meters": 3551.1064453125,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    }
+  ],
+  "plan_weeks": null,
+  "garmin_contribution": null
+}

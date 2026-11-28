@@ -1,0 +1,197 @@
+{
+  "messages": [
+    {
+      "id": "5eabd8c4-712c-42a6-bcdc-54851098974c",
+      "role": "user",
+      "content": "How was my last run? One sentence.",
+      "token_count": null,
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:53:42.415811+00:00"
+    },
+    {
+      "id": "b3be7793-7624-4ba0-8038-0549c739821d",
+      "role": "assistant",
+      "content": "I can't answer right now: the service I rely on to reply is briefly unavailable, and the team has been notified. Your question is saved. Try again in a few minutes.",
+      "token_count": null,
+      "finish_reason": "interrupted",
+      "created_at": "2026-11-28T09:53:42.417247+00:00"
+    },
+    {
+      "id": "e8da63d0-f797-4b5e-99c4-7f54bac3ddfd",
+      "role": "user",
+      "content": "How was my last run? One sentence.",
+      "token_count": null,
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:54:26.538467+00:00"
+    },
+    {
+      "id": "85ef69e3-db41-424b-8fd0-10db3aa87e85",
+      "role": "assistant",
+      "content": "Hello! I'm Dravr's Ultra-Trail Agent, here to help you analyze your training and plan your next big adventure.\n\nYour last run, \"Interval Session #30\" on Wednesday, was a solid 21.91 km in about an hour and five minutes, with 249 meters of climbing and an average heart rate of 141 bpm.",
+      "token_count": 81,
+      "finish_reason": "STOP",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:54:31.180096+00:00",
+      "turn_attempted_write": false
+    },
+    {
+      "id": "40eafb8c-9bd8-4cb9-9d87-ffb9e961a253",
+      "role": "system",
+      "content": "",
+      "token_count": null,
+      "finish_reason": "divider",
+      "created_at": "2026-11-28T09:55:21.572278+00:00"
+    },
+    {
+      "id": "62443b86-cfb1-4f21-b7b0-eb93c50e31c6",
+      "role": "user",
+      "content": "Say hello in five words.",
+      "token_count": null,
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:21.582734+00:00"
+    },
+    {
+      "id": "039ac556-e3f2-424d-9744-edd2e1484ae6",
+      "role": "assistant",
+      "content": "Hello! Dravr's Ultra-Trail Agent here.",
+      "token_count": 12,
+      "finish_reason": "STOP",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:23.583057+00:00",
+      "turn_attempted_write": false
+    },
+    {
+      "id": "d2d1949e-ab02-4f4c-ab75-881edc2e5c70",
+      "role": "user",
+      "content": "/help",
+      "token_count": null,
+      "finish_reason": "command",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:23.610537+00:00"
+    },
+    {
+      "id": "0b1b5e5c-d9bd-4b76-a445-6df9e75c58e1",
+      "role": "assistant",
+      "content": "Available commands:\n\n**Account**\n- /deleteaccount email — Permanently delete your account and all its data\n- /language fr|en|es|de|pt — Set the language I write to you in on this channel\n- /logout — Unlink this messaging account\n- /pillars [full|training|fuelling|sleep|mental|community|substances] — Walk the health pillars to build or refresh your profile — full re-screens everything, a pillar name re-screens just that pillar; a group-room walk is visible there and covers the shareable pillars only\n- /privacy — View your analytics consent setting\n- /privacy off — Disable analytics consent\n- /privacy on — Enable analytics consent\n- /timezone area/city — Set your timezone for local activity times\n\n**Agents**\n- /agent — List your installed agents — mention @handle for one turn, /agent add @handle to bind\n- /agent add @handle — Bring one of your installed agents into this conversation\n- /agent create [confirm token] — Draft a new agent from this conversation, then confirm to create it\n- /agent remove — Detach this conversation's agent\n\n**Agent catalogue**\n- /discover [query|category] — Browse the agent catalogue by category or search\n- /discover install @handle — Install a catalogue agent by its @handle\n\n**General**\n- /confirm action-id — Approve an agent draft waiting for your answer\n- /deny action-id — Discard an agent draft waiting for your answer\n- /help — Show available commands\n- /reset — Start a fresh conversation, keeping the old one in your list\n- /status — Account summary\n\n**Group coaching**\n- /group — List my groups\n- /group create name — Create a coaching group around this chat's agent\n- /group join invite-code — Join a coaching group with an invite code\n\n**Training**\n- /calibrate — Tune how hard your training should be — a short guided interview (six questions, plus fueling and event demands when they apply); in a group room the exchange is visible and yours alone to answer\n- /fortnight — Write the next two weeks — the platform checks that your plan is running out and has phases to write against, then your agent drafts the fortnight and checks your readiness before saving it\n- /plan [athlete] [week|today] — Show your training plan — goal countdown plus today and tomorrow, the full week, or today alone. A human coach adds an athlete's name to see theirs\n- /season — Lay out your season — a short guided walk (six questions, plus facilities when you train several sports): your races, what a good year looks like, your bests, your background, what you train by, and what you want from coaching; in a group room the exchange is visible and yours alone to answer\n\nOr just send a message to chat with your agent.",
+      "token_count": null,
+      "finish_reason": "command",
+      "actions": {
+        "title": "Available commands:",
+        "actions": [
+          {
+            "label": "Finish my profile",
+            "action_type": "postback",
+            "value": "uc:0:about_me_more"
+          },
+          {
+            "label": "What can you see?",
+            "action_type": "postback",
+            "value": "uc:1:can_see"
+          },
+          {
+            "label": "My last workout",
+            "action_type": "postback",
+            "value": "uc:2:last_workout"
+          }
+        ]
+      },
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:23.611152+00:00"
+    },
+    {
+      "id": "bee02b61-bbf3-4fa5-adb7-10754266350b",
+      "role": "user",
+      "content": "/help",
+      "token_count": null,
+      "finish_reason": "command",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.896208+00:00"
+    },
+    {
+      "id": "64015eed-0e6d-49b0-80ca-185024690d25",
+      "role": "assistant",
+      "content": "Available commands:\n\n**Account**\n- /deleteaccount email — Permanently delete your account and all its data\n- /language fr|en|es|de|pt — Set the language I write to you in on this channel\n- /logout — Unlink this messaging account\n- /pillars [full|training|fuelling|sleep|mental|community|substances] — Walk the health pillars to build or refresh your profile — full re-screens everything, a pillar name re-screens just that pillar; a group-room walk is visible there and covers the shareable pillars only\n- /privacy — View your analytics consent setting\n- /privacy off — Disable analytics consent\n- /privacy on — Enable analytics consent\n- /timezone area/city — Set your timezone for local activity times\n\n**Agents**\n- /agent — List your installed agents — mention @handle for one turn, /agent add @handle to bind\n- /agent add @handle — Bring one of your installed agents into this conversation\n- /agent create [confirm token] — Draft a new agent from this conversation, then confirm to create it\n- /agent remove — Detach this conversation's agent\n\n**Agent catalogue**\n- /discover [query|category] — Browse the agent catalogue by category or search\n- /discover install @handle — Install a catalogue agent by its @handle\n\n**General**\n- /confirm action-id — Approve an agent draft waiting for your answer\n- /deny action-id — Discard an agent draft waiting for your answer\n- /help — Show available commands\n- /reset — Start a fresh conversation, keeping the old one in your list\n- /status — Account summary\n\n**Group coaching**\n- /group — List my groups\n- /group create name — Create a coaching group around this chat's agent\n- /group join invite-code — Join a coaching group with an invite code\n\n**Training**\n- /calibrate — Tune how hard your training should be — a short guided interview (six questions, plus fueling and event demands when they apply); in a group room the exchange is visible and yours alone to answer\n- /fortnight — Write the next two weeks — the platform checks that your plan is running out and has phases to write against, then your agent drafts the fortnight and checks your readiness before saving it\n- /plan [athlete] [week|today] — Show your training plan — goal countdown plus today and tomorrow, the full week, or today alone. A human coach adds an athlete's name to see theirs\n- /season — Lay out your season — a short guided walk (six questions, plus facilities when you train several sports): your races, what a good year looks like, your bests, your background, what you train by, and what you want from coaching; in a group room the exchange is visible and yours alone to answer\n\nOr just send a message to chat with your agent.",
+      "token_count": null,
+      "finish_reason": "command",
+      "actions": {
+        "title": "Available commands:",
+        "actions": [
+          {
+            "label": "Finish my profile",
+            "action_type": "postback",
+            "value": "uc:0:about_me_more"
+          },
+          {
+            "label": "What can you see?",
+            "action_type": "postback",
+            "value": "uc:1:can_see"
+          },
+          {
+            "label": "My last workout",
+            "action_type": "postback",
+            "value": "uc:2:last_workout"
+          }
+        ]
+      },
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.896977+00:00"
+    },
+    {
+      "id": "c70860fc-ac6f-4662-ab3e-93087c02798b",
+      "role": "user",
+      "content": "/status",
+      "token_count": null,
+      "finish_reason": "command",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.936253+00:00"
+    },
+    {
+      "id": "e5e076ef-14b5-4c5a-93c9-8ea05587cf30",
+      "role": "assistant",
+      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "token_count": null,
+      "finish_reason": "command",
+      "actions": {
+        "actions": [
+          {
+            "label": "Finish my profile",
+            "action_type": "postback",
+            "value": "nx:0:about_me_more"
+          }
+        ]
+      },
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.936900+00:00"
+    },
+    {
+      "id": "7995475e-7dab-4a90-951d-a8e04b5ac05b",
+      "role": "user",
+      "content": "/status",
+      "token_count": null,
+      "finish_reason": "command",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.976118+00:00"
+    },
+    {
+      "id": "d107b6fd-72a4-4f83-ad1e-8c67d79f2dcc",
+      "role": "assistant",
+      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "token_count": null,
+      "finish_reason": "command",
+      "actions": {
+        "actions": [
+          {
+            "label": "Finish my profile",
+            "action_type": "postback",
+            "value": "nx:0:about_me_more"
+          }
+        ]
+      },
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.976845+00:00"
+    }
+  ],
+  "feedback": [],
+  "has_more": false,
+  "awaiting_reply": null
+}

@@ -1,0 +1,48 @@
+{
+  "turn_id": "a281e7bc-2503-429c-b299-22fb0aa73350",
+  "user_message": {
+    "id": "7995475e-7dab-4a90-951d-a8e04b5ac05b",
+    "role": "user",
+    "content": "/status",
+    "token_count": null,
+    "finish_reason": "command",
+    "channel_type": "mobile",
+    "created_at": "2026-11-28T09:55:32.976118+00:00"
+  },
+  "assistant": {
+    "message": {
+      "id": "d107b6fd-72a4-4f83-ad1e-8c67d79f2dcc",
+      "role": "assistant",
+      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "token_count": null,
+      "finish_reason": "command",
+      "channel_type": "mobile",
+      "created_at": "2026-11-28T09:55:32.976845+00:00"
+    },
+    "blocks": [
+      {
+        "type": "prose",
+        "text": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile"
+      },
+      {
+        "type": "actions",
+        "actions": [
+          {
+            "label": "Finish my profile",
+            "action_type": "postback",
+            "value": "nx:0:about_me_more"
+          }
+        ]
+      }
+    ],
+    "finish_reason": "command"
+  },
+  "conversation_updated_at": "2026-11-28T09:55:32.976845+00:00",
+  "telemetry": {
+    "model": "command",
+    "provider_name": "platform",
+    "tool_calls_count": 0,
+    "tools_called": [],
+    "execution_time_ms": 0
+  }
+}

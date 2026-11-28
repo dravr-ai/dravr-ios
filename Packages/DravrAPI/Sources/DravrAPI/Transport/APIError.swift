@@ -233,6 +233,12 @@ public struct ServerErrorCode: RawRepresentable, Hashable, Codable, Sendable {
     public static let resourceLocked = Self(rawValue: "ResourceLocked")
     /// 503: the resource is unavailable at the moment.
     public static let resourceUnavailable = Self(rawValue: "ResourceUnavailable")
+    /// 502: an external service the server called failed.
+    public static let externalServiceError = Self(rawValue: "ExternalServiceError")
+    /// 502: an external service the server called is unavailable.
+    public static let externalServiceUnavailable = Self(rawValue: "ExternalServiceUnavailable")
+    /// 503: an external service the server called throttled it.
+    public static let externalRateLimited = Self(rawValue: "ExternalRateLimited")
     /// 500: the server failed.
     public static let internalError = Self(rawValue: "InternalError")
 }

@@ -1,0 +1,18 @@
+event: progress
+data: {"kind":"stage","id":"prompt_assembly","title":"prompt_assembly","status":"started"}
+
+event: progress
+data: {"kind":"stage","id":"prompt_assembly","title":"prompt_assembly","status":"finished"}
+
+event: progress
+data: {"kind":"stage","id":"dispatch","title":"dispatch","status":"started"}
+
+event: progress
+data: {"kind":"stage","id":"dispatch","title":"dispatch","status":"finished"}
+
+event: block
+data: {"type":"prose","text":"Let's focus on maintaining that great consistency for everyone, and gently nudge Inès and Adam to get back in the saddle!"}
+
+event: done
+data: {"turn_id":"a389e121-7bc6-4ac0-841f-ae8414972622","user_message":{"id":"685975c6-1154-4467-b32a-403450b00539","role":"user","content":"@dravr one line: what should the group focus on this week?","token_count":null,"channel_type":"mobile","created_at":"2026-11-28T09:57:34.074671+00:00"},"assistant":{"message":{"id":"b92e06c8-cbf7-48fa-8679-165865dc3ed0","role":"assistant","content":"Let's focus on maintaining that great consistency for everyone, and gently nudge Inès and Adam to get back in the saddle!","token_count":26,"finish_reason":"STOP","channel_type":"mobile","created_at":"2026-11-28T09:57:36.383777+00:00","turn_attempted_write":false},"blocks":[{"type":"prose","text":"Let's focus on maintaining that great consistency for everyone, and gently nudge Inès and Adam to get back in the saddle!"}],"finish_reason":"STOP"},"conversation_updated_at":"2026-11-28T09:57:36.383777+00:00","telemetry":{"model":"gemini-2.5-flash","provider_name":"gemini","tool_calls_count":0,"tools_called":[],"execution_time_ms":2326}}
+

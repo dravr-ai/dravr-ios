@@ -1,0 +1,228 @@
+// ABOUTME: The observable plan for SwiftUI: the last snapshot and whether a read is under way or failed.
+// ABOUTME: Asks for the week of the device's day first, then follows the server's own today.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import DravrAPI
+import DravrFoundation
+import OSLog
+public import Observation
+
+extension LogCategory {
+    /// The athlete's plan reads.
+    static let plan = LogCategory(rawValue: "plan")
+}
+
+/// Where the plan store stands.
+public enum PlanLoadState: Equatable, Sendable {
+    /// Nothing was asked for yet.
+    case idle
+    /// A read is under way. ``PlanStore/snapshot`` still holds the previous answer, if any.
+    case loading
+    /// ``PlanStore/snapshot`` is the server's last answer.
+    case loaded
+    /// The last read failed. ``PlanStore/snapshot`` still holds the answer before it, if any.
+    case failed(APIError)
+}
+
+/// The athlete's plan, for the views that show it.
+///
+/// ```swift
+/// @State private var plan: PlanStore
+///
+/// var body: some View {
+///     content(plan.snapshot, plan.state)
+///         .task { await plan.load() }
+///         .refreshable { await plan.refresh() }
+/// }
+/// ```
+///
+/// A failed refresh keeps the snapshot it could not replace, so a view shows the plan it had and
+/// says the refresh failed, instead of emptying the screen.
+///
+/// The store reads only when asked, so a snapshot's today stays the day it was read on. The view
+/// that shows it calls ``refresh()`` when the day turns and when the app comes back to the
+/// foreground, which is when a held today can have gone stale:
+///
+/// ```swift
+/// .task {
+///     for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+///         await plan.refresh()
+///     }
+/// }
+/// .onChange(of: scenePhase) { _, phase in
+///     if phase == .active {
+///         Task { await plan.refresh() }
+///     }
+/// }
+/// ```
+@MainActor
+@Observable
+public final class PlanStore {
+    /// The last answer, or `nil` before the first one.
+    public private(set) var snapshot: PlanSnapshot?
+    /// Whether a read is under way, succeeded or failed.
+    public private(set) var state = PlanLoadState.idle
+
+    private let reader: any PlanReading
+    private let clock: any PlanClock
+    /// Bumped by ``reset()``, so a read that was under way then does not bring the plan back.
+    private var generation = 0
+    /// The read under way, which every ``refresh()`` made meanwhile waits on.
+    ///
+    /// It is an unstructured task the store owns rather than the first caller's own work, so
+    /// the caller going away (a view's `.task` cancelled by a tab switch) does not cancel the read
+    /// the other callers are waiting on. Only ``reset()`` cancels it.
+    private var inFlight: Task<Void, Never>?
+
+    /// Creates the store.
+    ///
+    /// - Parameters:
+    ///   - reader: where the plan is read from; ``PlanClient`` in the app.
+    ///   - clock: the device's day, used only to choose the first week asked for.
+    public init(reader: any PlanReading, clock: any PlanClock = SystemPlanClock()) {
+        self.reader = reader
+        self.clock = clock
+    }
+
+    /// Reads the plan unless an answer is already held. Call it from a view's `.task`.
+    public func load() async {
+        guard snapshot == nil || state != .loaded else {
+            return
+        }
+        await refresh()
+    }
+
+    /// Reads the plan again, and returns once that read has answered.
+    ///
+    /// A call made while a read is under way waits for that read instead of starting another:
+    /// its answer is the one this call would have fetched. So `.refreshable` keeps its spinner
+    /// until the plan has arrived, whoever started the read.
+    public func refresh() async {
+        let read = inFlight ?? startRead()
+        await read.value
+    }
+
+    /// Forgets the plan. Call it when the person signs out, so the next account never sees it.
+    public func reset() {
+        generation += 1
+        inFlight?.cancel()
+        inFlight = nil
+        snapshot = nil
+        state = .idle
+    }
+
+    private func startRead() -> Task<Void, Never> {
+        let startedIn = generation
+        state = .loading
+        let read = Task {
+            await self.complete(startedIn: startedIn)
+        }
+        inFlight = read
+        return read
+    }
+
+    private func complete(startedIn: Int) async {
+        let outcome: Result<PlanSnapshot, APIError>
+        do {
+            outcome = .success(try await read())
+        } catch {
+            outcome = .failure(error)
+        }
+        guard startedIn == generation else {
+            return
+        }
+        inFlight = nil
+        switch outcome {
+        case .success(let next):
+            snapshot = next
+            state = .loaded
+        case .failure(let error):
+            settle(after: error)
+        }
+    }
+
+    private func settle(after error: APIError) {
+        if case .transport(.cancelled) = error {
+            // URL loading cancelled the request without the server answering (the store cancels
+            // its own read only in `reset()`, whose read never gets here). Nothing failed, so the
+            // state returns to what the held answer says, and the next load reads again.
+            state = snapshot == nil ? .idle : .loaded
+            return
+        }
+        state = .failed(error)
+        Log.logger(.plan).error("plan read failed: \(error.logLabel, privacy: .public)")
+    }
+
+    /// Reads the season and the week holding today, together.
+    private func read() async throws(APIError) -> PlanSnapshot {
+        let span = CalendarSpan.week(containing: snapshot?.today ?? clock.today())
+        let reader = reader
+        let (season, calendar) = await withTaskGroup(of: Part.self) { group in
+            group.addTask {
+                .season(await Self.attempt { () async throws(APIError) in try await reader.trainingPlan() })
+            }
+            group.addTask {
+                .calendar(await Self.attempt { () async throws(APIError) in try await reader.calendar(span) })
+            }
+            var season: Result<TrainingPlanResponse, APIError>?
+            var calendar: Result<CalendarResponse, APIError>?
+            for await part in group {
+                switch part {
+                case .season(let result): season = result
+                case .calendar(let result): calendar = result
+                }
+            }
+            return (season, calendar)
+        }
+        // Both tasks always report; a missing part can only mean the group was torn down.
+        guard let season, let calendar else {
+            throw .transport(.cancelled)
+        }
+        return PlanSnapshot(
+            season: try season.get().plan, calendar: try await anchored(try calendar.get(), asked: span))
+    }
+
+    /// `calendar` when it covers the week of the server's today, otherwise that week read again.
+    ///
+    /// The first span is chosen from the device's day. The athlete's day is the server's, and
+    /// the two differ around midnight and whenever the phone is in another zone than the
+    /// account, which across a Sunday night is another week. Each re-read follows the today it
+    /// answered, so the athlete's midnight passing during a re-read is followed too; the bound
+    /// only stops a server whose today never falls in the span it answers from reading forever,
+    /// and then the last answer stands.
+    private func anchored(_ calendar: CalendarResponse, asked span: CalendarSpan) async throws(APIError)
+        -> CalendarResponse
+    {
+        var answer = calendar
+        var asked = span
+        for _ in 0..<Self.reanchorLimit {
+            let week = CalendarSpan.week(containing: answer.today)
+            guard week != asked else {
+                return answer
+            }
+            asked = week
+            answer = try await reader.calendar(week)
+        }
+        return answer
+    }
+
+    /// How many times one refresh reads the calendar again to follow the server's today.
+    private static let reanchorLimit = 3
+
+    private enum Part: Sendable {
+        case season(Result<TrainingPlanResponse, APIError>)
+        case calendar(Result<CalendarResponse, APIError>)
+    }
+
+    private nonisolated static func attempt<Value: Sendable>(
+        _ read: () async throws(APIError) -> Value
+    ) async -> Result<Value, APIError> {
+        do {
+            return .success(try await read())
+        } catch {
+            return .failure(error)
+        }
+    }
+}

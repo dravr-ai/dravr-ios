@@ -1,0 +1,73 @@
+{
+  "conversations": [
+    {
+      "id": "de19f551-e5a0-4ad2-8786-83ed4beeaafd",
+      "title": "Route — Gran Fondo",
+      "model": "gemini-2.5-flash",
+      "message_count": 0,
+      "total_tokens": 0,
+      "agent_id": null,
+      "agent_handle": null,
+      "agent_title": null,
+      "group_id": "e7eafbe0-daf2-5cda-bc43-55e8fd75afeb",
+      "group_name": "Route — Gran Fondo",
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": false,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:57:23.899907+00:00",
+      "updated_at": "2026-11-28T09:57:23.899907+00:00"
+    },
+    {
+      "id": "4a1da490-9137-4656-b0cc-4b5efa60fbfa",
+      "title": "Adam Thibault",
+      "model": "gemini-2.5-flash",
+      "message_count": 0,
+      "total_tokens": 0,
+      "agent_id": "83a1a282-e64f-5629-8f24-77d47ac28b1c",
+      "agent_handle": null,
+      "agent_title": "Route — Gran Fondo Agent",
+      "group_id": null,
+      "group_name": null,
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": false,
+      "subject_user_id": "9d507147-ac03-43b0-a772-96f07e3e5ace",
+      "subject_group_id": "e7eafbe0-daf2-5cda-bc43-55e8fd75afeb",
+      "subject_display_name": "Adam Thibault",
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:57:23.746651+00:00",
+      "updated_at": "2026-11-28T09:57:23.746651+00:00"
+    },
+    {
+      "id": "2fa75809-4201-43ed-84d8-12045b6722d7",
+      "title": "Ultra-Trail Agent",
+      "model": "gemini-2.5-flash",
+      "message_count": 4,
+      "total_tokens": 14,
+      "agent_id": "a0149a39-aaf0-4059-a14d-326f7e26b346",
+      "agent_handle": "ultra-trail-agent",
+      "agent_title": "Ultra-Trail Agent",
+      "group_id": null,
+      "group_name": null,
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": true,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "last_message": {
+        "preview": "Available commands: Account - /deleteaccount email — Permanently delete your account and all its data - /language fr|en|",
+        "role": "assistant",
+        "created_at": "2026-11-28T09:55:49.684204+00:00"
+      },
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:55:47.084926+00:00",
+      "updated_at": "2026-11-28T09:55:49.684204+00:00"
+    }
+  ],
+  "total": 3
+}

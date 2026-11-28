@@ -1,0 +1,106 @@
+{
+  "today": "2026-11-28",
+  "from": "2026-11-23",
+  "to": "2026-12-06",
+  "history_start": "2026-06-02",
+  "activities": [
+    {
+      "date": "2026-11-23",
+      "activity": {
+        "id": "9651104584998865574",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-23T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "activity": {
+        "id": "8502034481104571999",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-24T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "activity": {
+        "id": "5638192739746529730",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-25T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "activity": {
+        "id": "3226554748035809354",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-26T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "activity": {
+        "id": "10338014255921053697",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-27T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "activity": {
+        "id": "3938018352187198758",
+        "provider": "strava",
+        "name": "Sortie vélo",
+        "sport_type": "ride",
+        "start_date": "2026-11-28T05:55:22.259369Z",
+        "duration_seconds": 6000,
+        "distance_meters": 50000.0,
+        "elevation_gain_meters": null,
+        "has_gps": true,
+        "summary_polyline": null,
+        "attribution": null
+      }
+    }
+  ],
+  "plan_weeks": [],
+  "garmin_contribution": null
+}

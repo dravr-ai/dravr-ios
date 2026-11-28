@@ -220,6 +220,8 @@ Packages/
   DravrDesign/           generated Boreal tokens, bundled fonts, type rules (no dependency)
   DravrStrings/          generated String Catalog and L10n accessors (no dependency)
   DravrAccount/          profile, data sources, coach relationship, settings, standing, deletion (on DravrAPI)
+  DravrChat/             thread models, chat routes, turn events, room thread, ThreadStore (on DravrAPI)
+  DravrPlan/             the athlete's plan and calendar reads, PlanStore (on DravrAPI, DravrFoundation)
 Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked
 design/                  tokens/ and strings/: vendored generator inputs, each pinned by a lockfile
 scripts/ci/              the gate and its checks
