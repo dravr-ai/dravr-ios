@@ -131,40 +131,32 @@ run_bounded() {
     return "$status"
 }
 
-# The failures the simulator's own services cause before a test can run, read from the hosted
-# runner's red runs (README, "Troubleshooting"). Each is the xcresult summary's `failureText`:
-# the app under test never came up, or the UI test runner was sent SIGTERM by the test machinery
-# before it connected or before it ran a test. A defect in our code crashes a process with a trap
-# or an abort, never with SIGTERM, and fails an assertion with its own message.
-SIMULATOR_FAILURE_TEXTS=(
-    "Timed out while launching application via Xcode"
-    "Test crashed with signal term before establishing connection"
-    "Test crashed with signal term while preparing to run tests"
-)
-
-# simulator_infrastructure_failure <summary json>: prints the reason and returns 0 when a failed
-# `xcodebuild test` failed only because the simulator could not launch or connect a process, and
-# returns 1 for anything else, so a real test failure is never mistaken for one. Every failure in
-# the summary must carry one of SIMULATOR_FAILURE_TEXTS, and at least one failure must exist. A
-# summary that is not JSON or holds no failure is not this case.
+# simulator_infrastructure_failure <tests json>: decides whether a failed `xcodebuild test` failed
+# only because a test runner never started, from the result bundle's test tree (the output of
+# `xcrun xcresulttool get test-results tests`). Prints the failure messages, one per line as
+# "<bundle>: <message>", and returns 0 when every failed test bundle holds no test case that ran;
+# returns 1 for anything else, so a test that started and failed is never retried.
+#
+# The decision is structural and reads no message. When a runner cannot start (the hosted runner's
+# `Timed out waiting for AX loaded notification`, `XCTWaiter(StallHandling) handleStalledWait`,
+# `Test crashed with signal term before establishing connection`, README "Troubleshooting"),
+# xcresulttool records the bundle's only test case as a synthetic "<runner> (<pid>) encountered an
+# error" under a "System Failures" suite, with no identifier URL and no duration. Every test case
+# that ran, passed or failed, carries both, and a test case that started and then crashed or timed
+# out (an app launch that never finished, an assertion) is one of them. A failed bundle with no test
+# case at all, a summary that is not that JSON, or a failure with no message is not this case.
 simulator_infrastructure_failure() {
-    local summary="$1" texts text candidate known reason=""
-    texts=$(printf '%s' "$summary" | jq -r '
-        if (.failedTests // 0) > 0 and ((.testFailures // []) | length) > 0
-        then .testFailures[].failureText // ""
-        else error("no failure") end' 2> /dev/null) || return 1
-    [ -n "$texts" ] || return 1
-    while IFS= read -r text; do
-        known=""
-        for candidate in "${SIMULATOR_FAILURE_TEXTS[@]}"; do
-            case "$text" in
-                *"$candidate"*) known="$candidate" ;;
-            esac
-        done
-        [ -n "$known" ] || return 1
-        reason="$known"
-    done <<< "$texts"
-    printf '%s\n' "$reason"
+    printf '%s' "$1" | jq -er '
+        def ran: .nodeIdentifierURL != null or .durationInSeconds != null;
+        def cases: [.. | objects | select(.nodeType == "Test Case")];
+        def messages: [.. | objects | select(.nodeType == "Failure Message") | .name // ""];
+        [.testNodes[]? | .. | objects | select((.nodeType // "") | test("test bundle$"))
+            | select(.result != "Passed")] as $failed
+        | if ($failed | length) > 0
+            and all($failed[]; (cases | length) > 0 and (cases | any(ran) | not)
+                and (messages | length) > 0 and all(messages[]; . != ""))
+          then [$failed[] | .name as $bundle | messages[] | "\($bundle): \(.)"] | .[]
+          else empty end' 2> /dev/null
 }
 
 # loud <message>: a line nobody reading the run can miss, and an annotation on the CI run page.
@@ -180,31 +172,33 @@ loud() {
 # in dyld and took the simulator down with it (README, "Troubleshooting"), so a retry names them.
 SIMULATOR_CRASH_REPORT_GLOB="SimLaunchHost*.ips"
 
-# run_simulator_tests <log> <bundle> <crash report dir> <since file> <run> <summarize> <shutdown> <boot>
-# Tier 8's test run and its one retry. The four last arguments are commands, so the self-test can
-# stand in for xcodebuild, xcresulttool and simctl:
+# run_simulator_tests <log> <bundle> <crash report dir> <since file> <run> <describe> <shutdown> <boot>
+# One test run of tier 8 and its one retry. The four last arguments are commands, so the self-test
+# can stand in for xcodebuild, xcresulttool and simctl:
 #   <run> <bundle>        runs the tests, writing the result bundle; its output goes to <log>
-#   <summarize> <bundle>  prints the result bundle's summary JSON
+#   <describe> <bundle>   prints the result bundle's test tree JSON
 #   <shutdown>            shuts the simulator down; its output goes to simulator-shutdown.log
 #   <boot>                boots the simulator and waits until it has settled
-# When <run> fails and simulator_infrastructure_failure says the simulator caused every failure,
+# When <run> fails and simulator_infrastructure_failure says no test case ran in any failed bundle,
 # the first attempt's log and bundle are kept beside the second's as *-attempt-1, the crash
 # reports matching SIMULATOR_CRASH_REPORT_GLOB in <crash report dir> newer than <since file> are
 # copied next to the log and named, the simulator is restarted (a shutdown that fails is
 # tolerated: the boot starts from whatever state it left), and <run> runs once more. A test that
 # ran and failed is never retried. Returns 0 when the last run passed, with SIMULATOR_RETRY_REASON
-# set to the reason of the retry or empty when there was none; returns 1 when the tests failed for
-# a reason of their own, when the retry failed too, or when the boot failed.
+# set to the failure messages that earned the retry, joined by "; ", or empty when there was none;
+# returns 1 when the tests failed for a reason of their own, when the retry failed too, or when the
+# boot failed.
 run_simulator_tests() {
-    local log="$1" bundle="$2" report_dir="$3" since="$4" run="$5" summarize="$6" shutdown="$7" boot="$8"
+    local log="$1" bundle="$2" report_dir="$3" since="$4" run="$5" describe="$6" shutdown="$7" boot="$8"
     local first_log="${log%.log}-attempt-1.log" first_bundle="${bundle%.xcresult}-attempt-1.xcresult"
-    local reports="${log%.log}-attempt-1-crash-reports" logs summary reason found report
+    local reports="${log%.log}-attempt-1-crash-reports" logs tree reason found report
     logs=$(dirname "$log")
     SIMULATOR_RETRY_REASON=""
     rm -rf "$bundle" "$first_bundle" "$first_log" "$reports"
     "$run" "$bundle" > "$log" 2>&1 && return 0
-    summary=$("$summarize" "$bundle" 2> /dev/null) || summary=""
-    reason=$(simulator_infrastructure_failure "$summary") || return 1
+    tree=$("$describe" "$bundle" 2> /dev/null) || tree=""
+    reason=$(simulator_infrastructure_failure "$tree") || return 1
+    reason=$(printf '%s\n' "$reason" | awk 'NR > 1 { printf "; " } { printf "%s", $0 }')
     mv "$log" "$first_log" || return 1
     mv "$bundle" "$first_bundle" || return 1
     found=""
@@ -215,7 +209,7 @@ run_simulator_tests() {
             found="$found $(basename "$report")"
         done < <(find "$report_dir" -maxdepth 1 -name "$SIMULATOR_CRASH_REPORT_GLOB" -newer "$since" 2> /dev/null | sort)
     fi
-    loud "simulator tests failed before a test could run ($reason). Restarting the simulator and running them ONCE more. First attempt: $first_log. Simulator host crash reports since the gate started:${found:- none}${found:+ (copied to $reports)}"
+    loud "a test runner failed to start before any test case ran ($reason). Restarting the simulator and running them ONCE more. First attempt: $first_log. Simulator host crash reports since the gate started:${found:- none}${found:+ (copied to $reports)}"
     if ! "$shutdown" > "$logs/simulator-shutdown.log" 2>&1; then
         echo "The simulator did not shut down cleanly (log: $logs/simulator-shutdown.log); booting it from the state it is in"
     fi

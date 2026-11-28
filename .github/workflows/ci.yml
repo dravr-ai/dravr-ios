@@ -28,9 +28,9 @@ jobs:
   gate:
     name: Gate (lint, build, test)
     runs-on: xcode-27
-    # About 30 minutes on a green run. Tier 8 may run the simulator tests a second time after a
-    # simulator launch failure (scripts/ci/lib.sh, simulator_infrastructure_failure), and a failed
-    # first attempt has taken up to 15 minutes before xcodebuild gives up.
+    # About 30 minutes on a green run. Tier 8 may run each of its two test runs a second time after
+    # a test runner that failed to start (scripts/ci/lib.sh, simulator_infrastructure_failure), and
+    # a failed first attempt has taken up to 15 minutes before xcodebuild gives up.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -53,15 +53,14 @@ jobs:
       - name: Run the gate
         run: scripts/ci/pre-push-validate.sh
 
-      # Also after a green run whose simulator tests needed their one retry, so the first
+      # Also after a green run whose package or UI tests needed their one retry, so the first
       # attempt's failure can be read.
       - name: Upload logs and test results
-        if: failure() || hashFiles('.derived/test-attempt-1.xcresult/Info.plist') != ''
+        if: failure() || hashFiles('.derived/test-*-attempt-1.xcresult/Info.plist') != ''
         uses: actions/upload-artifact@v4
         with:
           name: gate-logs
           path: |
             .derived/logs
-            .derived/test.xcresult
-            .derived/test-attempt-1.xcresult
+            .derived/test-*.xcresult
           if-no-files-found: ignore

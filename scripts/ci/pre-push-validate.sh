@@ -15,8 +15,9 @@
 #      strings compared with what the generators write
 #   6  swift test on the host for every package under Packages/; the live-server suite is compiled
 #   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed
-#   8  simulator tests of the Dravr scheme (UI launch test + package tests on iOS) on a simulator
-#      booted and settled first; one retry only when the simulator failed to launch a process
+#   8  simulator tests of the Dravr scheme on a simulator booted and settled first: the package test
+#      bundles on iOS, then the UI tests in their own run; each run is retried once, and only when a
+#      test runner failed to start before any test case of its bundle ran
 #
 # Nothing is signed: every xcodebuild call passes CODE_SIGNING_ALLOWED=NO. Build output goes to
 # the git-ignored .derived/ directory. No simulator runtime is downloaded: the watch app is built
@@ -265,15 +266,22 @@ PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
     fail "no iPhone simulator can run the tests. Install an iOS simulator runtime in Xcode."
 IFS=$'\t' read -r SIMULATOR SIMULATOR_NAME SIMULATOR_RUNTIME <<< "$PICKED"
 echo "Simulator: $SIMULATOR_NAME on $SIMULATOR_RUNTIME ($SIMULATOR)"
-RESULT_BUNDLE="$DERIVED/test.xcresult"
-TEST_LOG_NAME="test-$APP_SCHEME"
+UI_TEST_TARGET=DravrUITests
 boot_simulator "$SIMULATOR"
-simulator_tests() {
-    xcb test -scheme "$APP_SCHEME" -configuration Debug \
-        -destination "platform=iOS Simulator,id=$SIMULATOR" -resultBundlePath "$1"
+# The package test bundles and the UI tests run in two xcodebuild invocations, the UI tests last.
+# Every runner that failed to start on the hosted runner was the UI test runner, beside 249 to 308
+# package tests that had passed (README, "Troubleshooting"): apart, its retry runs the UI tests
+# alone, and a runner that cannot start never stands in the way of the package tests' verdict.
+package_tests() {
+    xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
+        -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
 }
-simulator_summary() {
-    xcrun xcresulttool get test-results summary --path "$1"
+ui_tests() {
+    xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
+        -only-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
+}
+test_tree() {
+    xcrun xcresulttool get test-results tests --path "$1"
 }
 simulator_shutdown() {
     run_bounded "$SIMULATOR_SHUTDOWN_SECONDS" xcrun simctl shutdown "$SIMULATOR"
@@ -281,25 +289,39 @@ simulator_shutdown() {
 simulator_boot() {
     boot_simulator "$SIMULATOR"
 }
-# One retry, and only when every failure is the simulator failing to launch a process
-# (run_simulator_tests and simulator_infrastructure_failure in lib.sh).
-run_simulator_tests "$LOGS/$TEST_LOG_NAME.log" "$RESULT_BUNDLE" "$HOME/Library/Logs/DiagnosticReports" \
-    "$GATE_STARTED" simulator_tests simulator_summary simulator_shutdown simulator_boot ||
-    replay_and_fail "$TEST_LOG_NAME"
-SIM_RETRIED="${SIMULATOR_RETRY_REASON:+ after one retry for a simulator launch failure}"
-SUMMARY=$(xcrun xcresulttool get test-results summary --path "$RESULT_BUNDLE") ||
-    fail "could not read the test results in $RESULT_BUNDLE."
-SIM_RESULT=$(printf '%s' "$SUMMARY" | jq -r '.result')
-SIM_TOTAL=$(printf '%s' "$SUMMARY" | jq -r '.totalTestCount')
-SIM_PASSED=$(printf '%s' "$SUMMARY" | jq -r '.passedTests')
-SIM_SKIPPED=$(printf '%s' "$SUMMARY" | jq -r '.skippedTests')
-case "$SIM_TOTAL$SIM_PASSED$SIM_SKIPPED" in
-    *[!0-9]* | "") fail "the test summary holds no test counts: $SUMMARY" ;;
-esac
-[ "$SIM_RESULT" = "Passed" ] || fail "simulator tests did not pass (result: $SIM_RESULT)."
-[ "$SIM_TOTAL" -gt 0 ] || fail "the simulator ran no test, so nothing was verified."
-[ "$SIM_PASSED" -eq "$SIM_TOTAL" ] || fail "only $SIM_PASSED of $SIM_TOTAL simulator tests passed ($SIM_SKIPPED skipped)."
-echo "Simulator tests OK: $SIM_PASSED of $SIM_TOTAL passed$SIM_RETRIED"
+SIM_PASSED=0
+SIM_RETRIES=0
+# simulator_run <name> <run command>: one test run and its one retry (run_simulator_tests and
+# simulator_infrastructure_failure in lib.sh), then the counts its result bundle reports, which
+# must show a passed run of at least one test. Adds the passed tests to SIM_PASSED.
+simulator_run() {
+    local name="$1" run="$2" bundle="$DERIVED/test-$1.xcresult" summary result total passed skipped retried
+    run_simulator_tests "$LOGS/test-$name.log" "$bundle" "$HOME/Library/Logs/DiagnosticReports" \
+        "$GATE_STARTED" "$run" test_tree simulator_shutdown simulator_boot ||
+        replay_and_fail "test-$name"
+    retried="${SIMULATOR_RETRY_REASON:+ after one retry for a test runner that failed to start}"
+    [ -z "$SIMULATOR_RETRY_REASON" ] || SIM_RETRIES=$((SIM_RETRIES + 1))
+    summary=$(xcrun xcresulttool get test-results summary --path "$bundle") ||
+        fail "could not read the test results in $bundle."
+    result=$(printf '%s' "$summary" | jq -r '.result')
+    total=$(printf '%s' "$summary" | jq -r '.totalTestCount')
+    passed=$(printf '%s' "$summary" | jq -r '.passedTests')
+    skipped=$(printf '%s' "$summary" | jq -r '.skippedTests')
+    case "$total$passed$skipped" in
+        *[!0-9]* | "") fail "the $name test summary holds no test counts: $summary" ;;
+    esac
+    [ "$result" = "Passed" ] || fail "$name simulator tests did not pass (result: $result)."
+    [ "$total" -gt 0 ] || fail "the $name simulator run ran no test, so nothing was verified."
+    [ "$passed" -eq "$total" ] || fail "only $passed of $total $name simulator tests passed ($skipped skipped)."
+    SIM_PASSED=$((SIM_PASSED + passed))
+    echo "Simulator tests OK ($name): $passed of $total passed$retried"
+}
+simulator_run packages package_tests
+simulator_run ui ui_tests
+SIM_RETRIED=""
+if [ "$SIM_RETRIES" -gt 0 ]; then
+    SIM_RETRIED=" after $SIM_RETRIES retried run(s) for a test runner that failed to start"
+fi
 
 # ---------------------------------------------------------------------------
 echo ""
