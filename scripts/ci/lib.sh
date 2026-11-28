@@ -64,10 +64,15 @@ top_level_dirs() {
 }
 
 # iphone_simulator: reads the output of `xcrun simctl list -j` on stdin and prints one line,
-# "<udid><TAB><device name><TAB><runtime name>", for the simulator the tests run on: of the newest
-# available iOS runtime that has an available iPhone, the first one by device type identifier, then
-# by name. simctl promises no order for its device list, and the same machine must pick the same
-# phone on every run. A runtime's devices are the ones listed under its own identifier.
+# "<udid><TAB><device name><TAB><runtime name>", for the simulator the tests run on: of the
+# available iPhones on the newest available iOS version that has one, the first by device type
+# identifier, then by name, then by udid.
+#
+# The choice never depends on the order of the listing, which simctl does not promise: the same
+# machine must pick the same phone on every run. Two runtimes can carry one version (a runner image
+# ships a device-specific build of iOS beside the general one), so the phones of every runtime of
+# the newest version are ordered together. A runtime's devices are the ones listed under its own
+# identifier.
 #
 # Nothing is read out of an identifier or a name, because neither is a contract: a runtime key can
 # carry any suffix after its version, and a device can be renamed. A runtime is an iOS one by its
@@ -82,15 +87,16 @@ iphone_simulator() {
         | .devices as $devices
         | [ .runtimes[]?
             | select(.isAvailable == true and .platform == "iOS")
-            | { name: (.name // .identifier),
-                version: [(.version // "") | scan("[0-9]+") | tonumber],
-                phones: [ ($devices[.identifier] // [])[]
-                          | select(.isAvailable == true)
-                          | select(.deviceTypeIdentifier as $type | $iphones | index($type)) ]
-                        | sort_by(.deviceTypeIdentifier, .name) }
-            | select(.phones | length > 0) ]
-        | sort_by(.version) | last
-        | if . == null then empty else [.phones[0].udid, .phones[0].name, .name] | @tsv end' 2> /dev/null) || {
+            | (.name // .identifier) as $runtime
+            | ([(.version // "") | scan("[0-9]+") | tonumber]) as $version
+            | ($devices[.identifier] // [])[]
+            | select(.isAvailable == true)
+            | select(.deviceTypeIdentifier as $type | $iphones | index($type))
+            | { udid, name, deviceTypeIdentifier, runtime: $runtime, version: $version } ]
+        | (map(.version) | max) as $newest
+        | map(select(.version == $newest))
+        | sort_by(.deviceTypeIdentifier, .name, .udid) | first
+        | if . == null then empty else [.udid, .name, .runtime] | @tsv end' 2> /dev/null) || {
         echo "ERROR: 'xcrun simctl list -j' did not print the JSON the simulator choice reads" >&2
         return 1
     }

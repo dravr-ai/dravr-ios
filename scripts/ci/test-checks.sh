@@ -256,6 +256,11 @@ expect_simulator FIRST-BY-NAME "simulator: of two iPhones of one device type, th
 expect_simulator FIRST-BY-TYPE "simulator: the device type identifier orders iPhones before the name does" \
     "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone A"/'), $(printf '%s' "$PHONE" | sed 's/"PHONE"/"FIRST-BY-TYPE"/; s/"type.phone"/"type.a-phone"/; s/"iPhone 18 Pro"/"iPhone Z"/')" |
         sed 's/^  "devicetypes": \[$/&{"productFamily": "iPhone", "identifier": "type.a-phone", "name": "iPhone Z"},/')"
+SAME_VERSION=com.apple.CoreSimulator.SimRuntime.iOS-26-9-iPhone19-4
+expect_simulator OLDER-PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed first" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone Z"/')" "$SAME_VERSION" 26.9)"
+expect_simulator PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed last" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone 10"/')" "$SAME_VERSION" 26.9)"
 expect_simulator OLDER-PHONE "simulator: iPhones listed under a key that is not the newest runtime's identifier are not that runtime's" \
     "$(simctl_listing "$PHONE" | sed 's/^    "com.apple.CoreSimulator.SimRuntime.iOS-27-2": \[/    "com.apple.CoreSimulator.SimRuntime.iOS-27-2-other": [/')"
 expect_simulator OLDER-PHONE "simulator: a newest runtime with no iPhone falls to the next one that has one" \
