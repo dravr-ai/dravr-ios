@@ -281,8 +281,20 @@ public enum BorealTokens {
         /// `xs`: 4 pt.
         public static let extraSmall: CGFloat = 4
 
+        /// `xsPlus`: 6 pt.
+        public static let xsPlus: CGFloat = 6
+
         /// `sm`: 8 pt.
         public static let small: CGFloat = 8
+
+        /// `smPlus`: 10 pt.
+        public static let smPlus: CGFloat = 10
+
+        /// `smMd`: 12 pt.
+        public static let smMd: CGFloat = 12
+
+        /// `mdMinus`: 14 pt.
+        public static let mdMinus: CGFloat = 14
 
         /// `md`: 16 pt.
         public static let medium: CGFloat = 16
@@ -310,6 +322,9 @@ public enum BorealTokens {
 
         /// `xl`: 12 pt.
         public static let extraLarge: CGFloat = 12
+
+        /// `xxl`: 16 pt.
+        public static let extraExtraLarge: CGFloat = 16
 
         /// `full`: 9999 pt.
         public static let full: CGFloat = 9999

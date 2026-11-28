@@ -1,0 +1,11 @@
+{
+  "message": "Your account and its data were deleted",
+  "disconnected_providers": [
+    "strava"
+  ],
+  "receipt": {
+    "id": "fb572f1a-4e3b-4f2e-aa07-e5be1769da69",
+    "seq": 1,
+    "hash": "692b78d190cedbd4d2fbdba2010d1140502e0a5eb0622d756bc4d43800b33bf5"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "providers": [
+    {
+      "provider": "sciotte",
+      "display_name": "Strava",
+      "description": "Running, cycling, and swimming activities",
+      "requires_oauth": false,
+      "connected": true,
+      "connected_backend": "strava",
+      "connection_type": "oauth",
+      "needs_reauth": false,
+      "capabilities": [
+        "activities"
+      ],
+      "recommended_backend": "mirror",
+      "seats_left": 0,
+      "connect_order": "extension_first",
+      "consent_required": false,
+      "own_app_required": false,
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": "strava_archive"
+      }
+    },
+    {
+      "provider": "sciotte_garmin",
+      "display_name": "Garmin",
+      "description": "Activities and health metrics from Garmin devices",
+      "requires_oauth": false,
+      "connected": false,
+      "needs_reauth": false,
+      "capabilities": [
+        "activities",
+        "sleep",
+        "recovery",
+        "health"
+      ],
+      "recommended_backend": "mirror",
+      "seats_left": 1000,
+      "connect_order": "extension_first",
+      "consent_required": false,
+      "own_app_required": false,
+      "ai_consent": false,
+      "transfer_consent": false,
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": "garmin_archive"
+      }
+    },
+    {
+      "provider": "sciotte_trainingpeaks",
+      "display_name": "TrainingPeaks",
+      "description": "Completed workouts and their training load from TrainingPeaks",
+      "requires_oauth": false,
+      "connected": true,
+      "connected_backend": "sciotte_trainingpeaks",
+      "connection_type": "manual",
+      "needs_reauth": false,
+      "capabilities": [
+        "activities",
+        "planned_workouts"
+      ],
+      "connect_order": "extension_first",
+      "consent_required": false,
+      "own_app_required": false,
+      "account_role": "coach",
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": null
+      }
+    },
+    {
+      "provider": "sciotte_coros",
+      "display_name": "COROS",
+      "description": "Activities and recovery metrics from COROS watches",
+      "requires_oauth": false,
+      "connected": false,
+      "needs_reauth": false,
+      "capabilities": [
+        "activities",
+        "recovery",
+        "health"
+      ],
+      "connect_order": "extension_first",
+      "consent_required": false,
+      "own_app_required": false,
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": "coros_archive"
+      }
+    },
+    {
+      "provider": "whoop",
+      "display_name": "WHOOP",
+      "description": "Recovery, strain, and sleep metrics",
+      "requires_oauth": true,
+      "connected": false,
+      "needs_reauth": false,
+      "capabilities": [
+        "activities",
+        "sleep",
+        "recovery",
+        "health"
+      ],
+      "consent_required": true,
+      "own_app_required": true,
+      "oauth_callback_url": "http://127.0.0.1:8091/api/oauth/callback/whoop",
+      "ai_consent": false,
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": "whoop_archive"
+      }
+    },
+    {
+      "provider": "intervals_icu",
+      "display_name": "Intervals.icu",
+      "description": "Endurance analytics, activities, and wellness",
+      "requires_oauth": true,
+      "connected": false,
+      "needs_reauth": false,
+      "capabilities": [
+        "activities",
+        "sleep",
+        "recovery",
+        "health",
+        "planned_workouts"
+      ],
+      "consent_required": false,
+      "own_app_required": true,
+      "oauth_callback_url": "http://127.0.0.1:8091/api/oauth/callback/intervals_icu",
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": null
+      }
+    },
+    {
+      "provider": "wahoo",
+      "display_name": "Wahoo",
+      "description": "Fitness data provider",
+      "requires_oauth": true,
+      "connected": false,
+      "needs_reauth": false,
+      "capabilities": [
+        "activities"
+      ],
+      "consent_required": false,
+      "own_app_required": true,
+      "oauth_callback_url": "http://127.0.0.1:8091/api/oauth/callback/wahoo",
+      "history": {
+        "state": "not_applicable",
+        "sign_in_target": null,
+        "archive_source": null
+      }
+    }
+  ]
+}

@@ -81,6 +81,12 @@ struct BorealTokensTests {
     func scalesCarryTheirSteps() {
         #expect(BorealTokens.Spacing.extraSmall == 4)
         #expect(BorealTokens.Spacing.medium == 16)
+        // The companion's in-between steps.
+        #expect(BorealTokens.Spacing.xsPlus == 6)
+        #expect(BorealTokens.Spacing.smPlus == 10)
+        #expect(BorealTokens.Spacing.smMd == 12)
+        #expect(BorealTokens.Spacing.mdMinus == 14)
+        #expect(BorealTokens.Radius.extraExtraLarge == 16)
         #expect(BorealTokens.Spacing.extraExtraLarge == 48)
         #expect(BorealTokens.Radius.small == 2)
         #expect(BorealTokens.Radius.extraLarge == 12)

@@ -70,4 +70,11 @@ struct LiveEnvironment {
     var client: APIClient {
         APIClient(configuration: configuration, locale: locale, transport: URLSessionTransport())
     }
+
+    /// A session on the live client that keeps its tokens in `store`, with the live App Attest.
+    func session(store: KeychainStore) -> SessionManager {
+        SessionManager(
+            client: client, store: store,
+            evidence: DeviceEvidenceProvider(service: DeviceCheckAppAttest(), store: store))
+    }
 }

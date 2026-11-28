@@ -1,0 +1,16 @@
+{
+  "state": "active",
+  "hour": 7,
+  "reasons_off": [],
+  "muted": [],
+  "last_run": {
+    "ran_at": "2026-11-28T08:56:12.891Z",
+    "outcome": "withheld",
+    "items": 0,
+    "not_sharing": 3,
+    "unreadable": 0,
+    "missed_unreadable": 0,
+    "missed_off": 0
+  },
+  "next_run": "2026-11-29T07:00:00Z"
+}

@@ -34,13 +34,23 @@ var targets: [Target] = [
 // gate neither runs nor reports it: no test is skipped, disabled or passed without running. Once
 // the variable is set the target is built and every test in it fails when the server cannot be
 // reached. See Packages/DravrAPI/README.md, "Live tests".
+//
+// The chat turn test costs one LLM turn per run, so it is compiled in only when DRAVR_LIVE_STREAM=1
+// as well: the same reasoning, one level down, with a compilation condition instead of a target
+// because it shares the suite's sign-in support.
 let liveBaseURLVariable = "DRAVR_LIVE_BASE_URL"
+let liveStreamVariable = "DRAVR_LIVE_STREAM"
+let liveStreamEnabled = "1"
 if let liveBaseURL = Context.environment[liveBaseURLVariable], !liveBaseURL.isEmpty {
+    var liveSettings = strictSettings
+    if Context.environment[liveStreamVariable] == liveStreamEnabled {
+        liveSettings.append(.define(liveStreamVariable))
+    }
     targets.append(
         .testTarget(
             name: "DravrAPILiveTests",
             dependencies: ["DravrAPI"],
-            swiftSettings: strictSettings
+            swiftSettings: liveSettings
         )
     )
 }

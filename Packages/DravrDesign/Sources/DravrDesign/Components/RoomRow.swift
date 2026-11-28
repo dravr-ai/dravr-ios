@@ -1,0 +1,217 @@
+// ABOUTME: A room as the list shows it and as a thread's title shows it: avatar, name, last words, time and unread count.
+// ABOUTME: One VoiceOver element per row; an unread row says so in words, and in the tint of its time and its badge.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import SwiftUI
+
+/// One room in the list of threads.
+///
+/// ```swift
+/// RoomRow(
+///     name: room.title, avatar: .symbol("person.2"), shape: .roundedSquare, preview: room.lastMessage?.preview,
+///     time: room.lastMessageTime, unreadCount: room.unreadCount, unreadLabel: unreadSentence)
+/// ```
+public struct RoomRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var badgeSide = ComponentMetrics.badgeSide
+    private let name: String
+    private let avatar: BorealAvatar.Content
+    private let shape: BorealAvatar.Shape
+    private let preview: String?
+    private let time: String?
+    private let unreadCount: Int
+    private let unreadLabel: String?
+
+    /// Creates a row.
+    ///
+    /// - Parameters:
+    ///   - name: The room's name.
+    ///   - avatar: What the avatar shows.
+    ///   - shape: A circle for one counterpart, a rounded square for several people.
+    ///   - preview: The last message, already prefixed with its author.
+    ///   - time: When that message was written, already formatted.
+    ///   - unreadCount: How many messages the reader has not seen. Zero hides the badge.
+    ///   - unreadLabel: The unread count in words, for VoiceOver.
+    public init(
+        name: String, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle, preview: String? = nil,
+        time: String? = nil, unreadCount: Int = 0, unreadLabel: String? = nil
+    ) {
+        self.name = name
+        self.avatar = avatar
+        self.shape = shape
+        self.preview = preview
+        self.time = time
+        self.unreadCount = unreadCount
+        self.unreadLabel = unreadLabel
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // The avatar is dropped and the facts stack, so the name and the last words keep the width.
+                VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+                    nameText
+                    previewText(lineLimit: 2)
+                    HStack(spacing: BorealTokens.Spacing.small) {
+                        timeText
+                        badge
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: BorealTokens.Spacing.smMd) {
+                    BorealAvatar(avatar, shape: shape, size: .row)
+                    VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+                        HStack(alignment: .firstTextBaseline, spacing: BorealTokens.Spacing.small) {
+                            nameText.frame(maxWidth: .infinity, alignment: .leading)
+                            timeText
+                        }
+                        HStack(spacing: BorealTokens.Spacing.small) {
+                            previewText(lineLimit: 1).frame(maxWidth: .infinity, alignment: .leading)
+                            badge
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, BorealTokens.Spacing.small)
+        .frame(minHeight: ComponentMetrics.roomRowHeight)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            Text(
+                verbatim: Self.spokenLabel(
+                    name: name, unreadLabel: isUnread ? unreadLabel : nil, preview: preview, time: time)))
+    }
+
+    private var isUnread: Bool { unreadCount > 0 }
+
+    private var nameText: some View {
+        Text(verbatim: name)
+            .borealText(.callout)
+            .fontWeight(BorealTokens.Weight.semibold)
+            .foregroundStyle(BorealTokens.Colors.onSurface)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+    }
+
+    @ViewBuilder private func previewText(lineLimit: Int) -> some View {
+        if let preview, !preview.isEmpty {
+            Text(verbatim: preview)
+                .borealText(.subheadline)
+                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                .lineLimit(lineLimit)
+        }
+    }
+
+    @ViewBuilder private var timeText: some View {
+        if let time, !time.isEmpty {
+            Text(verbatim: time)
+                .borealNumber(.caption, weight: isUnread ? .medium : .regular)
+                .foregroundStyle(isUnread ? BorealTokens.Colors.primary : BorealTokens.Colors.outline)
+        }
+    }
+
+    @ViewBuilder private var badge: some View {
+        if isUnread {
+            Text(verbatim: unreadCount.formatted())
+                .borealNumber(.caption)
+                .foregroundStyle(BorealTokens.Colors.onPrimary)
+                .padding(.horizontal, BorealTokens.Spacing.xsPlus)
+                .frame(minWidth: badgeSide, minHeight: badgeSide)
+                .background(BorealTokens.Colors.primary, in: Capsule())
+        }
+    }
+
+    /// What VoiceOver reads: the room, that it has unread messages, the last words and when.
+    static func spokenLabel(name: String, unreadLabel: String?, preview: String?, time: String?) -> String {
+        StyledLine.spoken([name, unreadLabel, preview, time])
+    }
+}
+
+/// A room's avatar, name and one line about it, for the title of its thread.
+///
+/// It draws no glass of its own: placed in a toolbar's principal item, the system bar gives it its glass.
+///
+/// ```swift
+/// .toolbar { ToolbarItem(placement: .principal) { RoomTitle(name: room.title, subtitle: members, avatar: .mark) } }
+/// ```
+public struct RoomTitle: View {
+    private let name: String
+    private let subtitle: String?
+    private let avatar: BorealAvatar.Content
+    private let shape: BorealAvatar.Shape
+
+    /// Creates a room title.
+    public init(
+        name: String, subtitle: String? = nil, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle
+    ) {
+        self.name = name
+        self.subtitle = subtitle
+        self.avatar = avatar
+        self.shape = shape
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        HStack(spacing: BorealTokens.Spacing.smPlus) {
+            BorealAvatar(avatar, shape: shape, size: .title)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: name)
+                    .borealText(.callout)
+                    .fontWeight(BorealTokens.Weight.semibold)
+                    .foregroundStyle(BorealTokens.Colors.onSurface)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(verbatim: subtitle)
+                        .borealText(.caption)
+                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                }
+            }
+            .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The header over a group of rows: a short title, and optionally a figure after it.
+///
+/// ```swift
+/// SectionHeader(weekLabel, trailing: sessionCount)
+/// ```
+public struct SectionHeader: View {
+    private let title: String
+    private let trailing: String?
+
+    /// Creates a header. `trailing` is a figure set after the title in the number face.
+    public init(_ title: String, trailing: String? = nil) {
+        self.title = title
+        self.trailing = trailing
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: BorealTokens.Spacing.xsPlus) {
+            Text(verbatim: title)
+                .borealText(.footnote)
+                .fontWeight(BorealTokens.Weight.semibold)
+            if let trailing, !trailing.isEmpty {
+                Text(verbatim: trailing)
+                    .borealNumber(.footnote, weight: .medium)
+            }
+        }
+        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, BorealTokens.Spacing.extraSmall)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+#if DEBUG
+    #Preview("Rooms") {
+        ComponentSamples.rooms.padding().background(BorealTokens.Colors.surface)
+    }
+#endif

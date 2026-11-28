@@ -1,0 +1,21 @@
+{
+  "reads": [
+    {
+      "coach_name": "Coach Home",
+      "tool": "plan_view",
+      "data_class": "training",
+      "read_at": "2026-11-28T14:44:23.463730+00:00",
+      "served_to_assistant": false,
+      "support_read": false
+    },
+    {
+      "coach_name": "Coach Home",
+      "tool": "roster",
+      "data_class": "training",
+      "read_at": "2026-11-28T14:44:23.332312+00:00",
+      "served_to_assistant": false,
+      "support_read": false
+    }
+  ],
+  "retention_months": 12
+}

@@ -1,0 +1,8 @@
+{
+  "code": "ResourceUnavailable",
+  "message": "The resource is temporarily unavailable",
+  "details": {
+    "reason": "no_seat"
+  },
+  "timestamp": "2026-11-28T14:43:30.076821+00:00"
+}

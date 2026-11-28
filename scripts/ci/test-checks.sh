@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
-# ABOUTME: Self-test of the file checks, the marker decision, the simulator choice and the drift checks: each case makes one fire.
+# ABOUTME: Self-test of the file checks, the marker decision, the simulator choice and retry, and the drift checks.
 # ABOUTME: A check that cannot fail proves nothing, so the gate runs this before trusting either one.
 
 set -euo pipefail
@@ -272,6 +272,10 @@ expect_simulator none "simulator: no iPhone on any iOS runtime is refused, whate
 expect_simulator none "simulator: a listing with no runtime is refused" '{"devices": {}, "devicetypes": [], "runtimes": []}'
 expect_simulator none "simulator: an empty listing is refused" ""
 expect_simulator none "simulator: output that is not JSON is refused" "xcrun: error: unable to find utility"
+
+# The tier 8 retry: its decision and its orchestration, with stand-ins for xcodebuild and simctl.
+# shellcheck source=scripts/ci/test-simulator-retry.sh
+. "$SCRIPT_DIR/test-simulator-retry.sh"
 
 # The drift checks. Each compares committed generated files with a fresh run of its generator, so
 # each must fail on a copy where the two differ, and for that reason.

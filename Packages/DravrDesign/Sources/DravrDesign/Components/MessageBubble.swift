@@ -1,0 +1,238 @@
+// ABOUTME: A person's message in the thread: the reader's own on the tint at the trailing edge, anyone else's on a card.
+// ABOUTME: One VoiceOver element per message, at most a share of the thread wide; tail and avatar follow the direction.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import SwiftUI
+
+/// A message a person wrote. The agent does not speak in a bubble: see `AgentMessage`.
+///
+/// ```swift
+/// MessageBubble(entry.content, sender: .other(name: "Marc", role: coachLabel, initials: "M"), time: "19:02")
+/// MessageBubble(draft.text, sender: .own(spokenName: youLabel), footnote: notSentLabel, isPending: true)
+/// ```
+public struct MessageBubble: View {
+    /// Who wrote the message.
+    public enum Sender: Sendable, Equatable {
+        /// The reader. `spokenName` is what VoiceOver says before the text, since nothing on screen names them.
+        case own(spokenName: String? = nil)
+        /// Someone else in the room: the name over the bubble, an optional role after it, and the avatar's initials.
+        case other(name: String, role: String? = nil, initials: String)
+    }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.fontResolutionContext) private var fontContext
+    private let text: String
+    private let sender: Sender
+    private let time: String?
+    private let footnote: String?
+    private let isEmphasised: Bool
+    private let isPending: Bool
+
+    /// Creates a bubble.
+    ///
+    /// - Parameters:
+    ///   - text: The message, as the server stored it.
+    ///   - sender: Who wrote it.
+    ///   - time: The time of day, already formatted; it is set after the text in the 11 pt bubble time.
+    ///   - footnote: A line under the reader's own bubble: where the message came from, or why it has not left.
+    ///   - isEmphasised: Sets the text semibold, for an answer chosen from a fixed list.
+    ///   - isPending: Draws the dashed outline of a message that has not reached the server.
+    public init(
+        _ text: String, sender: Sender, time: String? = nil, footnote: String? = nil, isEmphasised: Bool = false,
+        isPending: Bool = false
+    ) {
+        self.text = text
+        self.sender = sender
+        self.time = time
+        self.footnote = footnote
+        self.isEmphasised = isEmphasised
+        self.isPending = isPending
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        row
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Text(verbatim: Self.spokenLabel(text: text, sender: sender, time: time, footnote: footnote)))
+    }
+
+    @ViewBuilder private var row: some View {
+        switch sender {
+        case .own:
+            BubbleColumn(
+                edge: .trailing, width: Self.columnWidth(isOwn: true, isAccessibilitySize: isAccessibilitySize)
+            ) {
+                VStack(alignment: .trailing, spacing: BorealTokens.Spacing.extraSmall) {
+                    bubble
+                    footnoteLine
+                }
+            }
+        case .other(let name, let role, let initials):
+            BubbleColumn(
+                edge: .leading, width: Self.columnWidth(isOwn: false, isAccessibilitySize: isAccessibilitySize)
+            ) {
+                HStack(alignment: .bottom, spacing: BorealTokens.Spacing.small) {
+                    // At the accessibility sizes the name line alone says who speaks, and the width goes to the text.
+                    if !isAccessibilitySize {
+                        BorealAvatar(.initials(initials))
+                    }
+                    VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+                        Text(Self.nameLine(name: name, role: role))
+                            .padding(.leading, BorealTokens.Spacing.extraSmall)
+                        bubble
+                    }
+                }
+            }
+        }
+    }
+
+    private var bubble: some View {
+        Text(content)
+            .padding(.vertical, BorealTokens.Spacing.small)
+            .padding(.horizontal, BorealTokens.Spacing.smMd)
+            .background(fill, in: outline)
+            .overlay {
+                if isOwn {
+                    if isPending {
+                        outline
+                            .strokeBorder(
+                                BorealTokens.Colors.primary,
+                                style: StrokeStyle(
+                                    lineWidth: ComponentMetrics.pendingOutline, dash: ComponentMetrics.pendingDash))
+                    }
+                } else {
+                    outline.strokeBorder(BorealTokens.Colors.ghostBorder, lineWidth: ComponentMetrics.hairline)
+                }
+            }
+    }
+
+    @ViewBuilder private var footnoteLine: some View {
+        if let footnote, !footnote.isEmpty {
+            HStack(spacing: BorealTokens.Spacing.xsPlus) {
+                if isPending {
+                    Image(systemName: "clock").accessibilityHidden(true)
+                }
+                Text(verbatim: footnote)
+            }
+            .borealText(.caption)
+            .foregroundStyle(isPending ? BorealTokens.Colors.onSurfaceVariant : BorealTokens.Colors.outline)
+            .padding(.horizontal, BorealTokens.Spacing.extraSmall)
+        }
+    }
+
+    /// The message and, after it, its time: one text, so the time follows the last word and wraps with it.
+    private var content: AttributedString {
+        var parts = [
+            StyledLine.Part(
+                text, color: ink, style: .callout,
+                weight: isEmphasised ? BorealTokens.Weight.semibold : BorealTokens.Weight.normal)
+        ]
+        if let time, !time.isEmpty {
+            parts.append(
+                StyledLine.Part(
+                    ComponentMetrics.timeSeparator + time,
+                    color: isOwn ? ink : BorealTokens.Colors.outline,
+                    font: BorealTextStyle.bubbleTimestamp.numberFont(in: fontContext)))
+        }
+        return StyledLine.make(parts)
+    }
+
+    private var isOwn: Bool {
+        if case .own = sender { true } else { false }
+    }
+
+    private var isAccessibilitySize: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
+    /// The most width a message takes out of the thread's `width`: a share of it, as the canvas sets
+    /// a max-width, except at the accessibility sizes, where it leaves only a narrow gutter.
+    static func columnWidth(isOwn: Bool, isAccessibilitySize: Bool) -> @Sendable (CGFloat) -> CGFloat {
+        if isAccessibilitySize {
+            return { width in max(width - ComponentMetrics.bubbleGutterAccessibility, 0) }
+        }
+        let share = isOwn ? ComponentMetrics.ownBubbleShare : ComponentMetrics.otherBubbleShare
+        return { width in width * share }
+    }
+
+    private var ink: Color {
+        isOwn ? BorealTokens.Colors.onPrimaryContainer : BorealTokens.Colors.onSurface
+    }
+
+    private var fill: AnyShapeStyle {
+        isOwn ? AnyShapeStyle(BorealTokens.Colors.primaryContainer) : AnyShapeStyle(.borealCard)
+    }
+
+    /// Three round corners and a small one on the speaker's side, at the bottom.
+    ///
+    /// The canvas rounds a bubble 18 pt; the token scale steps from 16 to 9999 with nothing between,
+    /// so the bubble takes the largest finite radius the tokens carry rather than a number of its own.
+    private var outline: UnevenRoundedRectangle {
+        let round = BorealTokens.Radius.extraExtraLarge
+        let tail = BorealTokens.Radius.medium
+        return UnevenRoundedRectangle(
+            topLeadingRadius: round, bottomLeadingRadius: isOwn ? round : tail,
+            bottomTrailingRadius: isOwn ? tail : round, topTrailingRadius: round, style: .continuous)
+    }
+
+    /// The line over someone else's bubble: the name, then the role in a lighter ink.
+    static func nameLine(name: String, role: String?) -> AttributedString {
+        var parts = [
+            StyledLine.Part(
+                name, color: BorealTokens.Colors.onSurfaceVariant, style: .caption, weight: BorealTokens.Weight.semibold
+            )
+        ]
+        if let role, !role.isEmpty {
+            parts.append(
+                StyledLine.Part(
+                    ComponentMetrics.inlineSeparator + role, color: BorealTokens.Colors.outline, style: .caption))
+        }
+        return StyledLine.make(parts)
+    }
+
+    /// What VoiceOver reads: who, in what role, the words, when, and the line under the bubble.
+    static func spokenLabel(text: String, sender: Sender, time: String?, footnote: String?) -> String {
+        switch sender {
+        case .own(let spokenName):
+            StyledLine.spoken([spokenName, text, time, footnote])
+        case .other(let name, let role, _):
+            StyledLine.spoken([name, role, text, time, footnote])
+        }
+    }
+}
+
+/// Lays one message out at the edge of its speaker, no wider than `width` gives it of the thread.
+///
+/// A layout and not a spacer, because the canvas limits a message to a share of the thread's width
+/// and only a layout reads the width it is offered. SwiftUI mirrors a layout's placement in a
+/// right-to-left direction, so the trailing edge stays the reader's side.
+struct BubbleColumn: Layout {
+    /// The side of the thread the message keeps to.
+    let edge: HorizontalEdge
+    /// The most width the message takes out of the width the thread offers.
+    let width: @Sendable (CGFloat) -> CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let message = subviews.first else { return .zero }
+        // An unbounded offer (a horizontal scroll) has no share to take, so the message keeps its own width.
+        let offered = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        let size = message.sizeThatFits(ProposedViewSize(width: offered.map(width), height: proposal.height))
+        return CGSize(width: offered ?? size.width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let message = subviews.first else { return }
+        let size = message.sizeThatFits(ProposedViewSize(width: width(bounds.width), height: bounds.height))
+        let leadingX = edge == .leading ? bounds.minX : bounds.maxX - size.width
+        message.place(at: CGPoint(x: leadingX, y: bounds.minY), proposal: ProposedViewSize(size))
+    }
+}
+
+#if DEBUG
+    #Preview("Bubbles") {
+        ComponentSamples.bubbles.padding().background(BorealTokens.Colors.surface)
+    }
+#endif

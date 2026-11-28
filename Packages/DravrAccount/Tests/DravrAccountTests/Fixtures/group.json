@@ -1,0 +1,19 @@
+{
+  "id": "b4b0d3a0-5b2e-5dcc-a4d6-f30b137c5e89",
+  "tenant_id": "87f5845d-56da-496c-ac21-3280e6a52c9a",
+  "name": "Tri — longue distance",
+  "description": "A squad Coach Home is walked with",
+  "agent_id": "2eb47b5f-d72d-59a8-8838-9be9eabd119c",
+  "agent_title": "Tri — longue distance Agent",
+  "agent_handle": null,
+  "owner_id": "81114cf4-34b0-4f66-96ad-349720a05f12",
+  "coach_user_id": "81114cf4-34b0-4f66-96ad-349720a05f12",
+  "coach_display_name": "Coach Home",
+  "peer_data_sharing": false,
+  "respond_mode": "all",
+  "digest_mode": "off",
+  "max_members": 30,
+  "is_active": true,
+  "created_at": "2026-11-28T08:55:22.256330+00:00",
+  "updated_at": "2026-11-28T08:55:22.256330+00:00"
+}

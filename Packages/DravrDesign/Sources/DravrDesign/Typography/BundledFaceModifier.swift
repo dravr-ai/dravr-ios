@@ -29,6 +29,14 @@ extension BorealFontFace {
     }
 }
 
+extension BorealTextStyle {
+    /// JetBrains Mono at the size the system font of this role has in `context`, for a number set
+    /// inside a run of text, where a view modifier cannot reach it.
+    func numberFont(weight: BorealNumberWeight = .regular, in context: Font.Context) -> Font {
+        weight.face.font(pointSize: font.resolve(in: context).pointSize)
+    }
+}
+
 /// Sets text in a bundled face at the size the system font of a text style has here and now.
 ///
 /// The size is read from the system font itself, resolved in the view's environment, and not from a

@@ -58,6 +58,8 @@ packages:
     path: Packages/DravrDesign
   DravrStrings:
     path: Packages/DravrStrings
+  DravrAccount:
+    path: Packages/DravrAccount
 
 targets:
   Dravr:
@@ -182,6 +184,7 @@ schemes:
         - package: DravrAPI/DravrAPITests
         - package: DravrDesign/DravrDesignTests
         - package: DravrStrings/DravrStringsTests
+        - package: DravrAccount/DravrAccountTests
   DravrWidgets:
     build:
       targets:

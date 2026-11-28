@@ -39,17 +39,11 @@ struct LiveSessionTests {
         }
     }
 
-    private func makeSession(_ environment: LiveEnvironment, store: KeychainStore) -> SessionManager {
-        SessionManager(
-            client: environment.client, store: store,
-            evidence: DeviceEvidenceProvider(service: DeviceCheckAppAttest(), store: store))
-    }
-
     @Test("signs in on the hosted page, restores, reads rooms, refreshes and logs out")
     func fullSession() async throws {
         let environment = try LiveEnvironment.load()
         defer { removeAll() }
-        let session = makeSession(environment, store: store)
+        let session = environment.session(store: store)
         let model = SessionModel(
             session: session, configuration: environment.configuration, locale: environment.locale)
 
@@ -64,7 +58,7 @@ struct LiveSessionTests {
         let firstRefresh = try #require(try stored(.refreshToken), "scope=offline_access must return a refresh token")
 
         // Restore, as a cold start does: a second owner reads the Keychain and asks the server.
-        let relaunched = makeSession(environment, store: store)
+        let relaunched = environment.session(store: store)
         let restored = await relaunched.restore()
         #expect(restored.user?.id == user.id)
         #expect(try stored(.refreshToken) == firstRefresh, "session restore must not spend the refresh token")
@@ -124,7 +118,7 @@ struct LiveSessionTests {
         try leftover.set(Data(accessToken.utf8), for: .accessToken)
         try leftover.set(Data(refreshToken.utf8), for: .refreshToken)
         try leftover.set(try WireCoding.makeEncoder().encode(user), for: .user)
-        let revoked = makeSession(environment, store: leftover)
+        let revoked = environment.session(store: leftover)
         await #expect(throws: APIError.signedOut) {
             try await revoked.renew()
         }

@@ -1,0 +1,26 @@
+{
+  "access_token": "<redacted jwt>",
+  "token_type": "Bearer",
+  "expires_in": 86399,
+  "refresh_token": "<redacted>",
+  "scope": "offline_access",
+  "user": {
+    "id": "a323f4b5-33a7-435e-beaf-469828a49682",
+    "user_id": "a323f4b5-33a7-435e-beaf-469828a49682",
+    "email": "eve@pending.com",
+    "display_name": "Eve Wilson",
+    "is_admin": false,
+    "role": "user",
+    "user_status": "pending",
+    "tenant_id": "585a947c-dbe5-42e6-886f-7341733fe396",
+    "email_verified": false,
+    "activation": "review",
+    "created_at": "2026-11-28T08:54:59.207834+00:00",
+    "locale": "en",
+    "coaching_persona": "casual",
+    "manages_roster": false,
+    "analytics_consent": false,
+    "analytics_consent_answered": true
+  },
+  "csrf_token": "<redacted>"
+}

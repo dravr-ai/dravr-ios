@@ -10,18 +10,6 @@ import Testing
 
 @testable import DravrDesign
 
-/// What a view measures when SwiftUI lays it out at its ideal size.
-@MainActor
-private func measure(_ view: some View) throws -> CGSize {
-    var measured: CGSize?
-    ImageRenderer(content: view.fixedSize()).render { size, _ in
-        measured = size
-    }
-    let size = try #require(measured)
-    try #require(size.width > 0 && size.height > 0)
-    return size
-}
-
 /// The width Core Text gives `text` set in `face` at `pointSize`, without tracking.
 private func advance(of text: String, in face: BorealFontFace, pointSize: CGFloat) -> CGFloat {
     let font = CTFontCreateWithName(face.postScriptName as CFString, pointSize, nil)

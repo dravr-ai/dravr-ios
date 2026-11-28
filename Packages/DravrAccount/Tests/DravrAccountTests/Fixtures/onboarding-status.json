@@ -1,0 +1,19 @@
+{
+  "needs_provider_connection": false,
+  "pillars_covered": 0,
+  "pillars_total": 7,
+  "onboarding_complete": false,
+  "steps": [
+    {
+      "step_id": "coach_proposal",
+      "status": "skipped"
+    },
+    {
+      "step_id": "connect_provider",
+      "status": "complete"
+    }
+  ],
+  "chosen_channel": null,
+  "coaches_others": false,
+  "settled_by_invite": false
+}

@@ -1,0 +1,22 @@
+{
+  "user": {
+    "id": "aaab789f-866b-43d5-a62e-ab83fe50da82",
+    "user_id": "aaab789f-866b-43d5-a62e-ab83fe50da82",
+    "email": "alice@acme.com",
+    "display_name": "Alice Johnson",
+    "is_admin": false,
+    "role": "user",
+    "user_status": "active",
+    "tenant_id": "59ff1a52-9606-412c-b64f-022dd3f5abdb",
+    "email_verified": false,
+    "activation": "active",
+    "created_at": "2026-11-28T08:54:58.575672+00:00",
+    "locale": "en",
+    "coaching_persona": "casual",
+    "manages_roster": true,
+    "analytics_consent": false,
+    "analytics_consent_answered": true
+  },
+  "access_token": "<redacted>",
+  "csrf_token": "<redacted>"
+}

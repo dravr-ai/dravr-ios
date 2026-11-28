@@ -1,0 +1,159 @@
+// ABOUTME: The strip above the composer that names the next session: when, what, and whether something about it is pending.
+// ABOUTME: A system glass control that opens the Today sheet; its spoken sentence is written for it, not joined from parts.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import SwiftUI
+
+/// The Today strip.
+///
+/// ```swift
+/// TodayStrip(overline: whenAndWhere, title: day.workout, suffix: pendingLabel, accessibilityLabel: sentence) {
+///     isTodayPresented = true
+/// }
+/// ```
+public struct TodayStrip: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let overline: String
+    private let title: String
+    private let suffix: String?
+    private let tone: StatusTone?
+    private let accessibilityLabel: String
+    private let action: (() -> Void)?
+
+    /// Creates a strip.
+    ///
+    /// - Parameters:
+    ///   - overline: When the session is and where it lives.
+    ///   - title: The session.
+    ///   - suffix: What is pending about it, set after the title in a lighter ink.
+    ///   - tone: A dot before the overline when the state needs attention.
+    ///   - accessibilityLabel: The sentence VoiceOver reads for the whole strip.
+    ///   - action: What a tap opens. Without one the strip is a plain label with no chevron.
+    public init(
+        overline: String, title: String, suffix: String? = nil, tone: StatusTone? = nil, accessibilityLabel: String,
+        action: (() -> Void)? = nil
+    ) {
+        self.overline = overline
+        self.title = title
+        self.suffix = suffix
+        self.tone = tone
+        self.accessibilityLabel = accessibilityLabel
+        self.action = action
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        if let action {
+            Button(action: action) { label(isInteractive: true) }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: outline)
+                .accessibilityLabel(Text(verbatim: accessibilityLabel))
+        } else {
+            label(isInteractive: false)
+                .glassEffect(.regular, in: outline)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: accessibilityLabel))
+        }
+    }
+
+    private func label(isInteractive: Bool) -> some View {
+        HStack(spacing: BorealTokens.Spacing.smMd) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: BorealTokens.Spacing.xsPlus) {
+                    if let tone {
+                        StatusDot(tone: tone)
+                    }
+                    Text(verbatim: overline)
+                        .borealText(.caption)
+                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .lineLimit(Self.overlineLineLimit(at: dynamicTypeSize))
+                }
+                Text(titleLine)
+                    .lineLimit(Self.titleLineLimit(at: dynamicTypeSize))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if isInteractive {
+                Image(systemName: "chevron.forward")
+                    .font(BorealTextStyle.footnote.font.weight(BorealTokens.Weight.semibold))
+                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    .accessibilityHidden(true)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, BorealTokens.Spacing.xsPlus)
+        .padding(.leading, BorealTokens.Spacing.medium)
+        .padding(.trailing, BorealTokens.Spacing.smMd)
+        .frame(minHeight: ComponentMetrics.minimumHitTarget + BorealTokens.Spacing.small)
+        .contentShape(outline)
+    }
+
+    private var titleLine: AttributedString {
+        var parts = [
+            StyledLine.Part(
+                title, color: BorealTokens.Colors.onSurface, style: .subheadline, weight: BorealTokens.Weight.semibold)
+        ]
+        if let suffix, !suffix.isEmpty {
+            parts.append(
+                StyledLine.Part(
+                    ComponentMetrics.inlineSeparator + suffix, color: BorealTokens.Colors.onSurfaceVariant,
+                    style: .subheadline))
+        }
+        return StyledLine.make(parts)
+    }
+
+    /// At the accessibility sizes the strip caps its lines, so with the composer under it the dock
+    /// leaves most of the screen to the thread. What is cut stays in the spoken sentence, which the
+    /// caller writes whole.
+    static func overlineLineLimit(at size: DynamicTypeSize) -> Int? {
+        size.isAccessibilitySize ? ComponentMetrics.stripOverlineLineLimit : nil
+    }
+
+    /// The most lines the title and its suffix take: capped at the accessibility sizes, free below.
+    static func titleLineLimit(at size: DynamicTypeSize) -> Int? {
+        size.isAccessibilitySize ? ComponentMetrics.stripTitleLineLimit : nil
+    }
+
+    /// A capsule at one line, the same corner once the text wraps to several.
+    private var outline: RoundedRectangle {
+        RoundedRectangle(
+            cornerRadius: ComponentMetrics.chromeRadius + BorealTokens.Spacing.extraSmall, style: .continuous)
+    }
+}
+
+/// The floating foot of a thread: the Today strip over the composer, in one glass container so the
+/// two pieces of system glass sample and blend as one group.
+///
+/// ```swift
+/// thread.safeAreaInset(edge: .bottom) { ThreadDock { strip } composer: { composer } }
+/// ```
+public struct ThreadDock<Strip: View, Composer: View>: View {
+    private let strip: Strip
+    private let composer: Composer
+
+    /// Creates a dock from a strip and a composer.
+    public init(@ViewBuilder strip: () -> Strip, @ViewBuilder composer: () -> Composer) {
+        self.strip = strip()
+        self.composer = composer()
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        GlassEffectContainer(spacing: BorealTokens.Spacing.small) {
+            VStack(spacing: BorealTokens.Spacing.small) {
+                strip
+                composer
+            }
+            .environment(\.isInGlassGroup, true)
+        }
+        .padding(.horizontal, BorealTokens.Spacing.smMd)
+        .padding(.bottom, BorealTokens.Spacing.small)
+    }
+}
+
+#if DEBUG
+    #Preview("Today strip") {
+        ComponentSamples.strips.padding().background(BorealTokens.Colors.surface)
+    }
+#endif

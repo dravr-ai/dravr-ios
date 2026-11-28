@@ -1,0 +1,5 @@
+{
+  "code": "AuthInvalid",
+  "message": "The provided authentication credentials are invalid",
+  "timestamp": "2026-11-28T09:56:08.398680+00:00"
+}

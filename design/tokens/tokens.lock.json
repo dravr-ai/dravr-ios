@@ -1,6 +1,6 @@
 {
   "path" : "packages/shared-constants/boreal-tokens.json",
   "repository" : "https://github.com/dravr-ai/dravr-platform",
-  "revision" : "b376f1f7e0fe190507cd26d9470ce9c11189c2ab",
-  "sha256" : "1a67a020273ba50ef51e76a7c53488348b0999a2770dcb1503277d820eb35614"
+  "revision" : "60314d9fd8412433a918c5694efa9d725731d46a",
+  "sha256" : "b24ff007a1eabab4be0096aa2c59857379f5e1eb4e4b55b245a325575d3328ef"
 }

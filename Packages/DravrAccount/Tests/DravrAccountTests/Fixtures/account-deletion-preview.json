@@ -1,0 +1,14 @@
+{
+  "email": "alice@acme.com",
+  "requires_password": true,
+  "providers": [
+    "strava",
+    "trainingpeaks"
+  ],
+  "blockers": [
+    {
+      "kind": "coaches_coaching_group",
+      "detail": "TrainingPeaks Squad"
+    }
+  ]
+}

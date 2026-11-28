@@ -56,8 +56,9 @@ package per layer.
 |---|---|---|---|
 | `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
 | `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store, the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | no target until a screen signs in; the gate builds and tests it |
-| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`) | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
+| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold), driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors | nothing | no target until one reads an `L10n` accessor; the gate builds and tests it |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, account deletion | `DravrAPI` | no target until a screen reads it; the gate builds and tests it |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
 that embeds it, so each bundle that draws a bundled face (the app, the widget, the watch app)
@@ -107,7 +108,7 @@ app's Info.plist and validated at launch by `DravrFoundation.AppConfiguration`.
 
   `/$()/` keeps xcconfig from reading `//` as the start of a comment.
 
-No environment variable is read at run time. Three are read by `DravrAPI`'s live test suite, and
+No environment variable is read at run time. Four are read by `DravrAPI`'s live test suite, and
 only there:
 
 | Variable | Read by | Meaning |
@@ -115,6 +116,7 @@ only there:
 | `DRAVR_LIVE_BASE_URL` | `Packages/DravrAPI/Package.swift` and the live tests | The server to test against, for example `http://127.0.0.1:8081`. Setting it adds the `DravrAPILiveTests` target; unset, the target does not exist and nothing is skipped |
 | `DRAVR_LIVE_EMAIL` | the live tests | An **active** account on that server (a pending one is refused the conversation list) |
 | `DRAVR_LIVE_PASSWORD` | the live tests | Its password |
+| `DRAVR_LIVE_STREAM` | `Packages/DravrAPI/Package.swift` | `1` also compiles the chat turn test, which sends one real message and costs one LLM turn; any other value or unset leaves it out of the target |
 
 A rejected base URL is never written to the log: a URL that carries `user:password@` or a query is
 one of the rejections, so the log names the Info.plist key and the defect, not the value.
@@ -146,7 +148,8 @@ output goes to the git-ignored `.derived/` directory.
 # One package's tests on the Mac, no simulator (the same form works for Tools/<Name>)
 swift test --package-path Packages/DravrFoundation --scratch-path .derived/spm/DravrFoundation --disable-xctest
 
-# DravrAPI against a real server: sign-in, restore, refresh, logout (see Packages/DravrAPI/README.md)
+# DravrAPI against a real server: sign-in, restore, refresh, logout (see Packages/DravrAPI/README.md);
+# add DRAVR_LIVE_STREAM=1 to send one chat turn as well, which costs one LLM turn
 DRAVR_LIVE_BASE_URL=http://127.0.0.1:8081 DRAVR_LIVE_EMAIL=… DRAVR_LIVE_PASSWORD=… \
     swift test --package-path Packages/DravrAPI --scratch-path .derived/spm/DravrAPI --disable-xctest
 
@@ -170,14 +173,14 @@ One script, run locally before a push and by CI on every push:
 | Tier | What it checks |
 |---|---|
 | 0 | Toolchain: Swift 6.4 or later, the tools, the `.build` submodule |
-| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
+| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice, the tier 8 retry decision and its run-and-retry with stand-ins for xcodebuild and simctl (`test-simulator-retry.sh`), and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
 | 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`), over every directory that holds a Swift file |
 | 3 | `swift-format lint --strict` and `swiftlint lint --strict` over the same list of files, all of them linted |
 | 4 | `xcodegen generate` |
 | 5 | Generators: `swift test` for every package under `Tools/`, with a test count above zero, then `check-generated-tokens.sh` and `check-generated-strings.sh`: the committed tokens and strings are byte for byte what a fresh run writes |
-| 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite is compiled and not run |
+| 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite, its chat turn test included, is compiled and not run |
 | 7 | Simulator builds of all five targets (Debug), the app in Release, the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
-| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime: the UI launch test and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign` and `DravrStrings` on iOS |
+| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime: the UI launch test and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings` and `DravrAccount` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) before `xcodebuild test`, and the tests run a second time, once, only when every failure is the simulator failing to launch a process (see Troubleshooting) |
 
 The gate never sets `DRAVR_LIVE_BASE_URL` for a test run, so it runs no test against a server. Run
 it with the variable unset: with it set, tier 6 runs the live suite as well and fails without a
@@ -271,6 +274,8 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
 | `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
 | `BLOCKED: no iPhone simulator can run the tests` | The lines above it list the runtimes and devices `xcrun simctl list -j` reported. Install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
+| `BLOCKED: boot-simulator failed` | `xcrun simctl bootstatus` could not boot the chosen simulator. Its log, `.derived/logs/boot-simulator.log`, names the reason; `xcrun simctl shutdown all`, then run the gate again |
+| `DravrUITests-Runner … crashed with signal term before establishing connection` | The UI test runner was launched into a simulator that had not finished booting. The gate boots it to the end first; if it recurs, read `.derived/logs/test-Dravr.log` for the launch time |
 | `FAIL generated tokens: …` | `Packages/DravrDesign`'s catalog or `BorealTokens.swift` is not what the generator writes from `design/tokens`, or the lockfile does not match the vendored file. Never edit either side by hand: regenerate, or re-pin (see "Generators"). `scripts/ci/check-generated-tokens.sh --self-test` shows every defect the check catches |
 | `Generated strings: …` | The same for `Packages/DravrStrings` and `design/strings`. `the generator failed` with a digest in the log means a vendored locale was edited after it was pinned: vendor again from the catalogue |
 | `… is not in Dravr.app/…, so that bundle draws without it` | The app, the widget or the watch app lost its `DravrDesign` dependency in `project.yml` |
@@ -279,6 +284,8 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | A `.build` or `.swiftpm` directory appears inside a package under `Packages/` or `Tools/` | A `swift` command was run without `--scratch-path`. Both are git-ignored; delete them and pass `--scratch-path .derived/spm/<Name>` |
 | The gate rejects the Swift version | Select Xcode 27.2: `sudo xcode-select -s /Applications/Xcode.app` |
 | The disk fills up | Delete `.derived/`; everything in it is rebuilt |
+| `!!!!!!!! simulator tests failed before a test could run (…)` | The simulator could not launch or connect a process: the app (`Timed out while launching application via Xcode`) or the UI test runner (`Test crashed with signal term before establishing connection` or `… while preparing to run tests`, often beside `Simulator service hub … IS NOT still alive`, `DTServiceHub` or `unable to connect to "com.apple.instruments.deviceservice.lockdown"` in the log). On the hosted `xcode-27` runner, CoreSimulator's host process `SimLaunchHost.arm64` crashes (`EXC_BAD_ACCESS`, `SIGBUS`, `KERN_MEMORY_ERROR` in dyld's `Reaper::finalizeDeadImages`, reading the simulator runtime volume) and the simulator shuts down mid-run: `logd` is killed, the runner gets signal 15, and xcodebuild reports `Timed out waiting 120 seconds for simulator to boot, current state is 1`. That happened in runs 46116438873 (attempt 1; `SimLaunchHost.arm64-2026-11-28-062526.ips`, `-063550.ips`), 46122262969 (attempt 1; `-074114.ips`, `-075405.ips`) and 46152897910 (attempt 2; `-142747.ips`, during tier 7, and `-143747.ips`), found in each result bundle's `simctl_diagnostics/DiagnosticReports`. Once, in run 46119943569, an app launch via Xcode stalled for 318 s instead (`Launch ai.dravr.app` at t = 3.37 s, `Tear Down` at t = 321.23 s in the UI test session log), with no host crash in its report. A settled boot does not prevent either. Tier 8 restarts the simulator and runs the tests once more; the first attempt is kept as `.derived/logs/test-Dravr-attempt-1.log` and `.derived/test-attempt-1.xcresult`, the `SimLaunchHost*.ips` reports written since the gate started (`~/Library/Logs/DiagnosticReports`) are named in the `!!!!!!!!` line and copied to `.derived/logs/test-Dravr-attempt-1-crash-reports/`, and CI uploads all of them. Any other failure, or a second one, blocks |
+| `BLOCKED: the simulator … did not finish booting` | `xcrun simctl bootstatus` did not report a finished boot within 600 s. `.derived/logs/simulator-boot.log` has its output. Locally, quit Simulator.app and run `xcrun simctl shutdown all` |
 
 ## License
 

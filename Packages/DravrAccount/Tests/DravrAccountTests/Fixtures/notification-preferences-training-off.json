@@ -1,0 +1,15 @@
+{
+  "user_id": "8766b791-971b-4e8a-9513-1e62d11fcb0e",
+  "tenant_id": "d7acf0eb-5e39-4c59-92d6-28510b2196ff",
+  "preferences": [
+    {
+      "category": "training",
+      "enabled": false,
+      "sub_preferences": null,
+      "quiet_hours_start": null,
+      "quiet_hours_end": null,
+      "timezone": null,
+      "max_per_day": null
+    }
+  ]
+}

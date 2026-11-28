@@ -15,7 +15,8 @@
 #      strings compared with what the generators write
 #   6  swift test on the host for every package under Packages/; the live-server suite is compiled
 #   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed
-#   8  simulator tests of the Dravr scheme (UI launch test + package tests on iOS)
+#   8  simulator tests of the Dravr scheme (UI launch test + package tests on iOS) on a simulator
+#      booted and settled first; one retry only when the simulator failed to launch a process
 #
 # Nothing is signed: every xcodebuild call passes CODE_SIGNING_ALLOWED=NO. Build output goes to
 # the git-ignored .derived/ directory. No simulator runtime is downloaded: the watch app is built
@@ -39,6 +40,9 @@ START_STATUS=$(git status --porcelain)
 DERIVED="$PROJECT_ROOT/.derived"
 LOGS="$DERIVED/logs"
 mkdir -p "$LOGS"
+# When this run started, for the simulator host crash reports a tier 8 retry names.
+GATE_STARTED="$DERIVED/gate-started"
+touch "$GATE_STARTED"
 
 PROJECT=Dravr.xcodeproj
 APP_SCHEME=Dravr
@@ -48,6 +52,10 @@ MIN_SWIFT_MAJOR=6
 MIN_SWIFT_MINOR=4
 # How much of a failed tool's log is replayed. The full log stays in .derived/logs/.
 LOG_TAIL_LINES=60
+# How long a simulator may take to boot and settle, and to shut down before a retry. A cold boot on
+# the hosted runner took up to 170 s inside xcodebuild; the bound only stops a hung boot.
+SIMULATOR_BOOT_SECONDS=600
+SIMULATOR_SHUTDOWN_SECONDS=120
 
 fail() {
     echo ""
@@ -60,16 +68,36 @@ tier() {
     echo "--- $1 ---"
 }
 
+# replay_and_fail <log name>: replays the diagnostics and the tail of a failed tool's log, then blocks.
+replay_and_fail() {
+    local name="$1" log="$LOGS/$1.log"
+    grep -E '(error|warning):' "$log" | sort -u | head -n "$LOG_TAIL_LINES" || true
+    tail -n "$LOG_TAIL_LINES" "$log"
+    fail "$name failed. Full log: $log"
+}
+
 # run_logged <log name> <command...>: runs the command with its output in a log file, and on
 # failure replays the diagnostics and the tail of the log before blocking.
 run_logged() {
-    local name="$1" log="$LOGS/$1.log"
+    local name="$1"
     shift
-    if ! "$@" > "$log" 2>&1; then
-        grep -E '(error|warning):' "$log" | sort -u | head -n "$LOG_TAIL_LINES" || true
-        tail -n "$LOG_TAIL_LINES" "$log"
-        fail "$name failed. Full log: $log"
+    "$@" > "$LOGS/$name.log" 2>&1 || replay_and_fail "$name"
+}
+
+# boot_simulator <udid>: boots the simulator when it is not booted yet and waits until it has
+# finished booting, bounded by SIMULATOR_BOOT_SECONDS. xcodebuild boots a shut-down simulator by
+# itself, but starts launching the test runner before the boot has settled. A settled boot does not
+# stop the hosted runner's simulator host from crashing mid-run (README, "Troubleshooting"); the
+# retry in run_simulator_tests (lib.sh) answers that.
+boot_simulator() {
+    local udid="$1" started=$SECONDS status=0
+    run_bounded "$SIMULATOR_BOOT_SECONDS" xcrun simctl bootstatus "$udid" -b > "$LOGS/simulator-boot.log" 2>&1 ||
+        status=$?
+    if [ "$status" -ne 0 ]; then
+        tail -n "$LOG_TAIL_LINES" "$LOGS/simulator-boot.log"
+        fail "the simulator $udid did not finish booting (status $status; 124 is the ${SIMULATOR_BOOT_SECONDS} s bound). Log: $LOGS/simulator-boot.log"
     fi
+    echo "Simulator booted and settled in $((SECONDS - started)) s"
 }
 
 # host_tests <package directory>: runs the package's tests on the Mac and sets HOST_TEST_COUNT to
@@ -190,11 +218,12 @@ for manifest in Packages/*/Package.swift; do
     HOST_TESTS=$((HOST_TESTS + HOST_TEST_COUNT))
 done
 [ "$PACKAGES" -gt 0 ] || fail "no package found under Packages/."
-# DravrAPI's live-server suite is a target only when DRAVR_LIVE_BASE_URL is set, so the loop above
-# never compiles it. It is built here, and nothing in it runs, so it cannot stop compiling unseen.
-run_logged swift-build-DravrAPI-live env DRAVR_LIVE_BASE_URL=build-only swift build --build-tests \
+# DravrAPI's live-server suite is a target only when DRAVR_LIVE_BASE_URL is set, and its chat turn
+# test is compiled in only with DRAVR_LIVE_STREAM=1, so the loop above never compiles either. Both
+# are built here, and nothing in them runs, so neither can stop compiling unseen.
+run_logged swift-build-DravrAPI-live env DRAVR_LIVE_BASE_URL=build-only DRAVR_LIVE_STREAM=1 swift build --build-tests \
     --package-path Packages/DravrAPI --scratch-path "$DERIVED/spm/DravrAPI-live"
-echo "DravrAPI: live-server suite compiles (run it with DRAVR_LIVE_BASE_URL, see README)"
+echo "DravrAPI: live-server suite compiles, chat turn test included (run it with DRAVR_LIVE_BASE_URL, see README)"
 
 # ---------------------------------------------------------------------------
 tier "Tier 7: simulator builds (unsigned)"
@@ -237,9 +266,27 @@ PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
 IFS=$'\t' read -r SIMULATOR SIMULATOR_NAME SIMULATOR_RUNTIME <<< "$PICKED"
 echo "Simulator: $SIMULATOR_NAME on $SIMULATOR_RUNTIME ($SIMULATOR)"
 RESULT_BUNDLE="$DERIVED/test.xcresult"
-rm -rf "$RESULT_BUNDLE"
-run_logged "test-$APP_SCHEME" xcb test -scheme "$APP_SCHEME" -configuration Debug \
-    -destination "platform=iOS Simulator,id=$SIMULATOR" -resultBundlePath "$RESULT_BUNDLE"
+TEST_LOG_NAME="test-$APP_SCHEME"
+boot_simulator "$SIMULATOR"
+simulator_tests() {
+    xcb test -scheme "$APP_SCHEME" -configuration Debug \
+        -destination "platform=iOS Simulator,id=$SIMULATOR" -resultBundlePath "$1"
+}
+simulator_summary() {
+    xcrun xcresulttool get test-results summary --path "$1"
+}
+simulator_shutdown() {
+    run_bounded "$SIMULATOR_SHUTDOWN_SECONDS" xcrun simctl shutdown "$SIMULATOR"
+}
+simulator_boot() {
+    boot_simulator "$SIMULATOR"
+}
+# One retry, and only when every failure is the simulator failing to launch a process
+# (run_simulator_tests and simulator_infrastructure_failure in lib.sh).
+run_simulator_tests "$LOGS/$TEST_LOG_NAME.log" "$RESULT_BUNDLE" "$HOME/Library/Logs/DiagnosticReports" \
+    "$GATE_STARTED" simulator_tests simulator_summary simulator_shutdown simulator_boot ||
+    replay_and_fail "$TEST_LOG_NAME"
+SIM_RETRIED="${SIMULATOR_RETRY_REASON:+ after one retry for a simulator launch failure}"
 SUMMARY=$(xcrun xcresulttool get test-results summary --path "$RESULT_BUNDLE") ||
     fail "could not read the test results in $RESULT_BUNDLE."
 SIM_RESULT=$(printf '%s' "$SUMMARY" | jq -r '.result')
@@ -252,11 +299,11 @@ esac
 [ "$SIM_RESULT" = "Passed" ] || fail "simulator tests did not pass (result: $SIM_RESULT)."
 [ "$SIM_TOTAL" -gt 0 ] || fail "the simulator ran no test, so nothing was verified."
 [ "$SIM_PASSED" -eq "$SIM_TOTAL" ] || fail "only $SIM_PASSED of $SIM_TOTAL simulator tests passed ($SIM_SKIPPED skipped)."
-echo "Simulator tests OK: $SIM_PASSED of $SIM_TOTAL passed"
+echo "Simulator tests OK: $SIM_PASSED of $SIM_TOTAL passed$SIM_RETRIED"
 
 # ---------------------------------------------------------------------------
 echo ""
-echo "Tests: $TOOL_TESTS generator + $HOST_TESTS package tests on the host (swift test) + $SIM_PASSED on the iOS simulator, all passed"
+echo "Tests: $TOOL_TESTS generator + $HOST_TESTS package tests on the host (swift test) + $SIM_PASSED on the iOS simulator, all passed$SIM_RETRIED"
 DECISION=$(marker_decision "$PROJECT_ROOT" "$START_HEAD" "$START_STATUS") || fail "could not decide whether to write the marker."
 case "$DECISION" in
     write)

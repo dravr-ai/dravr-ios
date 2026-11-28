@@ -124,13 +124,20 @@ memory. That double exists to produce what a real server does not produce on dem
 
 `DravrAPILiveTests` signs in on the server's hosted page (scripted the way dravr-platform's
 `scripts/auth/first-party-sign-in.sh` does), restores the session, reads the conversation list,
-refreshes, and logs out, against a real server and the real Keychain.
+refreshes, and logs out, against a real server and the real Keychain. With `DRAVR_LIVE_STREAM=1` it
+also sends one chat turn: it opens a topic in the account's personal thread, sends one message
+through `SessionManager.open`, and checks that the answer streams `progress` frames, then `block`
+frames, then exactly one `done` frame last, whose turn envelope decodes and carries the same blocks,
+compared as whole JSON values so a block's text must match too. It then signs out, which revokes
+the run's refresh-token family on the server, and it fails after 3 minutes: the server's 15 s
+keepalive would otherwise keep a stalled turn open indefinitely.
 
 | Variable | Meaning |
 |---|---|
 | `DRAVR_LIVE_BASE_URL` | The server, for example `http://127.0.0.1:8081`. Setting it adds the live target to the package |
 | `DRAVR_LIVE_EMAIL` | An **active** account on that server, for example a seeded test user |
 | `DRAVR_LIVE_PASSWORD` | Its password |
+| `DRAVR_LIVE_STREAM` | `1` compiles the chat turn test in. It costs one LLM turn per run and needs a server whose LLM provider answers; a `failed` frame fails it with the server's reason |
 
 ```bash
 DRAVR_LIVE_BASE_URL=http://127.0.0.1:8081 DRAVR_LIVE_EMAIL=… DRAVR_LIVE_PASSWORD=… \
@@ -144,11 +151,15 @@ missing, or when the server answers differently from what the client expects. Th
 standards forbid `.enabled(if:)`, `.disabled` and `XCTSkip`, which would report a skipped test in
 a green run; a target that is absent reports nothing.
 
+The chat turn test is gated the same way one level down: `Package.swift` defines the
+`DRAVR_LIVE_STREAM` compilation condition only when the variable is `1`, and the test is compiled
+inside `#if DRAVR_LIVE_STREAM`, so without it the test does not exist rather than being skipped.
+
 The gate never runs this target. So that it cannot stop compiling without a red run, the gate
-builds it, with no server and running nothing:
+builds it, the chat turn test included, with no server and running nothing:
 
 ```bash
-DRAVR_LIVE_BASE_URL=build-only swift build --build-tests \
+DRAVR_LIVE_BASE_URL=build-only DRAVR_LIVE_STREAM=1 swift build --build-tests \
     --package-path Packages/DravrAPI --scratch-path .derived/spm/DravrAPI-live
 ```
 

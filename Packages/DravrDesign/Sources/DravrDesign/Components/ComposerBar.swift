@@ -1,0 +1,108 @@
+// ABOUTME: The composer at the foot of a thread: a glass field that grows with the draft, and one round button to send or stop.
+// ABOUTME: Both pieces are system Liquid Glass in one container, the dock's when it has one; send waits for a draft.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import SwiftUI
+
+/// The message composer.
+///
+/// ```swift
+/// ComposerBar(text: $draft, prompt: placeholder, fieldLabel: fieldLabel, primary: .send(label: sendLabel) { send() })
+/// ```
+public struct ComposerBar: View {
+    /// What the round button does.
+    public enum Primary {
+        /// Sends the draft. The button is disabled while the draft is blank.
+        case send(label: String, action: () -> Void)
+        /// Stops the reply that is streaming.
+        case stop(label: String, action: () -> Void)
+    }
+
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isInGlassGroup) private var isInGlassGroup
+    @Binding private var text: String
+    private let prompt: String
+    private let fieldLabel: String
+    private let primary: Primary
+
+    /// Creates a composer.
+    ///
+    /// - Parameters:
+    ///   - text: The draft.
+    ///   - prompt: The placeholder, which also says who will read the message.
+    ///   - fieldLabel: What VoiceOver calls the field.
+    ///   - primary: The round button: send, or stop while a reply streams.
+    public init(text: Binding<String>, prompt: String, fieldLabel: String, primary: Primary) {
+        _text = text
+        self.prompt = prompt
+        self.fieldLabel = fieldLabel
+        self.primary = primary
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    ///
+    /// Alone, the bar groups its field and button in a glass container of its own. Inside a
+    /// `ThreadDock` it joins the dock's container instead, since a nested container would keep its
+    /// glass from blending with the Today strip's.
+    public var body: some View {
+        if isInGlassGroup {
+            controls
+        } else {
+            GlassEffectContainer(spacing: BorealTokens.Spacing.small) { controls }
+        }
+    }
+
+    private var controls: some View {
+        HStack(alignment: .bottom, spacing: BorealTokens.Spacing.small) {
+            field
+            button
+        }
+    }
+
+    private var field: some View {
+        TextField(
+            text: $text,
+            prompt: Text(verbatim: prompt).foregroundStyle(BorealTokens.Colors.outline),
+            axis: .vertical
+        ) {
+            Text(verbatim: fieldLabel)
+        }
+        .lineLimit(1...ComponentMetrics.composerLineLimit)
+        .borealText(.callout)
+        .foregroundStyle(BorealTokens.Colors.onSurface)
+        .padding(.vertical, BorealTokens.Spacing.smPlus)
+        .padding(.horizontal, BorealTokens.Spacing.medium)
+        .frame(minHeight: ComponentMetrics.minimumHitTarget)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: ComponentMetrics.chromeRadius))
+    }
+
+    @ViewBuilder private var button: some View {
+        switch primary {
+        case .send(let label, let action):
+            GlassCircleButton(symbol: "arrow.up", accessibilityLabel: label, isProminent: true, action: action)
+                // Written through the environment, as the system's disabling is, and kept off while a
+                // container above has turned the bar off.
+                .environment(\.isEnabled, isEnabled && Self.canSend(text))
+        case .stop(let label, let action):
+            GlassCircleButton(symbol: "stop.fill", accessibilityLabel: label, action: action)
+        }
+    }
+
+    /// Whether a draft holds anything worth sending: at least one character that is not white space.
+    static func canSend(_ draft: String) -> Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+extension EnvironmentValues {
+    /// Whether a view sits inside a glass container that groups the glass around it, so it must not open its own.
+    @Entry var isInGlassGroup = false
+}
+
+#if DEBUG
+    #Preview("Composer") {
+        ComponentSamples.composers.padding().background(BorealTokens.Colors.surface)
+    }
+#endif

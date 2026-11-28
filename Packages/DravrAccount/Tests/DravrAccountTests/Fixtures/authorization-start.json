@@ -1,0 +1,6 @@
+{
+  "authorization_url": "http://127.0.0.1:9555/oauth2Confirm?client_id=redacted&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fapi%2Foauth%2Fcallback%2Fgarmin&state=opbfrdI2Y9NO60hw53FtxHkZoAR9vUm31dCHDMwXcFg&code_challenge=UP7rNUK2z7E8SzOqUfu8TKdiuHMq90H-0bk6kS_-beI&code_challenge_method=S256",
+  "provider": "garmin",
+  "state": "opbfrdI2Y9NO60hw53FtxHkZoAR9vUm31dCHDMwXcFg",
+  "message": "Visit the authorization URL to connect your garmin account"
+}
