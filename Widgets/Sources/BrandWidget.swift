@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrDesign
 import SwiftUI
 import WidgetKit
 
@@ -45,9 +46,9 @@ struct BrandTimelineProvider: TimelineProvider {
 struct BrandWidgetView: View {
     var body: some View {
         Text("brand.name")
-            .font(.title2.weight(.semibold))
-            .foregroundStyle(.tint)
+            .borealWordmark(.title2)
             .widgetAccentable()
+            .tint(BorealTokens.Colors.primary)
             .accessibilityAddTraits(.isHeader)
             .containerBackground(.background, for: .widget)
     }

@@ -1,0 +1,210 @@
+{
+  "account": {
+    "signOut": "Abmelden",
+    "signOutHint": "Melde dich auf diesem Gerät von deinem Konto ab."
+  },
+  "accountDeletion": {
+    "action": "Konto löschen",
+    "adminBody": "Ein Admin-Konto kann sich nicht selbst löschen. Ein anderer Admin entfernt es.",
+    "blockedBody": "Andere verlassen sich darauf. Übergib oder entferne sie und komm dann zurück.",
+    "blockedTitle": "Kläre zuerst diese Punkte",
+    "blocker": {
+      "admin_config_audit": "Du hast die Konfiguration {{detail}} geändert",
+      "admin_config_override": "Du hast die Konfiguration {{detail}} gesetzt",
+      "approved_user": "Du hast {{detail}} freigegeben",
+      "authored_agent": "Andere nutzen deinen Agenten „{{detail}}“",
+      "billing_subscription": "Dein Abo ist noch aktiv: {{detail}}",
+      "coaches_coaching_group": "Du trainierst die Gruppe „{{detail}}“",
+      "created_group_invite": "Du hast eine Einladung zu „{{detail}}“ erstellt",
+      "llm_credentials": "Du hast KI-Zugangsdaten für {{detail}} hinzugefügt",
+      "owns_coaching_group": "Dir gehört die Gruppe „{{detail}}“",
+      "owns_tenant": "Du bist der einzige Inhaber des Bereichs „{{detail}}“",
+      "tenant_oauth_credentials": "Du hast {{detail}} konfiguriert"
+    },
+    "cancel": "Abbrechen",
+    "confirmAction": "Mein Konto löschen",
+    "confirmBody": "Alles wird sofort gelöscht und kann nicht wiederhergestellt werden.",
+    "confirmTitle": "Dein Konto löschen?",
+    "description": "Lösche dein Dravr-Konto und alles darin endgültig: dein Profil, deine Unterhaltungen, dein Gedächtnis, deine Pläne und synchronisierten Aktivitäten. Verbundene Anbieter werden getrennt und ihr Zugriff wird widerrufen. Das lässt sich nicht rückgängig machen.",
+    "emailHint": "Gib {{email}} ein",
+    "emailLabel": "Gib zur Bestätigung deine E-Mail ein",
+    "emailMismatch": "Diese E-Mail passt nicht zu deinem Konto.",
+    "failed": "Dein Konto konnte nicht gelöscht werden. Versuch es gleich noch einmal.",
+    "loading": "Dein Konto wird geprüft…",
+    "passwordIncorrect": "Dieses Passwort ist falsch.",
+    "passwordLabel": "Passwort",
+    "passwordRequired": "Gib dein Passwort ein.",
+    "providersLine": "Diese Anbieter werden getrennt: {{providers}}",
+    "title": "Konto löschen",
+    "tooManyAttempts": "Zu viele Passwortversuche. Warte eine Minute und versuch es dann noch einmal."
+  },
+  "app": {
+    "pendingApprovalTitle": "Konto wartet auf Freigabe"
+  },
+  "chat": {
+    "stopTurnAria": "Diese Antwort stoppen"
+  },
+  "common": {
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "save": "Speichern",
+    "search": "Suchen",
+    "settings": "Einstellungen"
+  },
+  "companion": {
+    "errors": {
+      "rateLimited": "Zu viele Anfragen auf einmal. Versuche es gleich noch einmal."
+    },
+    "rooms": {
+      "empty": "Noch keine Verläufe.",
+      "loadFailed": "Deine Verläufe konnten nicht geladen werden.",
+      "openProfile": "Profil und Einstellungen",
+      "previewOther": "{{name}}: {{preview}}",
+      "previewOwn": "Du: {{preview}}",
+      "title": "Verläufe",
+      "unread_one": "{{count}} ungelesen",
+      "unread_other": "{{count}} ungelesen"
+    },
+    "session": {
+      "continueWithEmail": "Mit meiner E-Mail fortfahren",
+      "expiredAction": "Erneut anmelden",
+      "offlineBanner": "Offline · dein Plan bleibt lesbar",
+      "pendingBody": "Dein Konto ist noch nicht aktiv. Sobald es so weit ist, öffnet sich dein Verlauf hier.",
+      "pendingCheckAgain": "Erneut prüfen",
+      "signInCancelled": "Anmeldung abgebrochen.",
+      "signInFailed": "Die Anmeldung hat nicht geklappt. Versuche es erneut.",
+      "signOutConfirm": "Von diesem Gerät abmelden?",
+      "signedOutTitle": "Melde dich an, um deinen Verlauf und deinen Plan zu sehen.",
+      "signingIn": "Anmeldung läuft…"
+    },
+    "settings": {
+      "signedInAs": "Angemeldet als {{email}}",
+      "version": "Version {{version}}"
+    },
+    "sources": {
+      "activitiesOnly": "nur Einheiten, kein Plan",
+      "appleHealthDescription": "Schlaf und Trainings von deiner Uhr",
+      "appleHealthName": "Health (Apple)",
+      "connect": "Verbinden",
+      "connectFailed": "{{provider}} konnte nicht verbunden werden. Versuche es erneut.",
+      "connectProvider": "{{provider}} verbinden",
+      "connected": "Verbunden",
+      "connecting": "Verbindung zu {{provider}} wird hergestellt…",
+      "disconnect": "{{provider}} trennen",
+      "disconnectConfirm": "{{provider}} trennen?",
+      "intro": "Eine einzige Quelle reicht für den Anfang. Dort liest Dravr deinen Schlaf und deine Einheiten, und dort kommt dein Plan an.",
+      "later": "Später",
+      "loadFailed": "Deine Quellen konnten nicht geladen werden.",
+      "needsReconnect": "Muss neu verbunden werden",
+      "reconnect": "{{provider}} erneut verbinden",
+      "settingsRow": "Datenquellen",
+      "title": "Woher kommen deine Einheiten?"
+    },
+    "thread": {
+      "agentByline": "Agent",
+      "awaitingReply": "{{name}} antwortet…",
+      "backToRooms": "Zurück zu den Verläufen",
+      "composer": {
+        "dictate": "Diktieren",
+        "label": "Nachricht an {{name}}",
+        "labelGroup": "Nachricht an die Gruppe",
+        "placeholder": "Schreib an {{name}}",
+        "placeholderGroup": "Schreib an die Gruppe",
+        "send": "Senden"
+      },
+      "dayToday": "Heute",
+      "dayYesterday": "Gestern",
+      "empty": "Noch nichts hier. Schreib die erste Nachricht.",
+      "loadEarlier": "Frühere Nachrichten",
+      "loadFailed": "Dieser Verlauf konnte nicht geladen werden.",
+      "openPlan": "Wochenplan",
+      "queuedOffline": "Noch nicht gesendet · geht von selbst raus, sobald du wieder Netz hast",
+      "replyFailed": "Die Antwort ist nicht angekommen. Versuche es erneut.",
+      "sendFailed": "Nachricht nicht gesendet",
+      "sending": "Wird gesendet…",
+      "stop": "Stoppen",
+      "via": "über {{channel}}",
+      "you": "Du"
+    },
+    "today": {
+      "a11yDone": "Erledigt: {{title}}",
+      "a11yUpcoming": "Steht an: {{title}}",
+      "askChange": "Änderung für diese Einheit anfragen",
+      "dismiss": "OK",
+      "done": "erledigt",
+      "loadFailed": "Dein Plan konnte nicht geladen werden.",
+      "noPlan": "Noch kein Plan",
+      "nothingPlanned": "Nichts geplant",
+      "rest": "Ruhe",
+      "session": "Einheit",
+      "sessionLine": "{{title}} · {{duration}}",
+      "sessions_one": "{{count}} Einheit",
+      "sessions_other": "{{count}} Einheiten",
+      "stepRepeat": "{{count}} × {{step}}",
+      "steps": "Schritte",
+      "strip": {
+        "a11yToday": "Heute: {{session}}. Heute öffnen.",
+        "a11yTomorrow": "Morgen, {{weekday}}: {{session}}. Plan öffnen.",
+        "today": "Heute",
+        "tomorrow": "Morgen · {{weekday}}"
+      },
+      "tabToday": "Heute",
+      "tabWeek": "Woche",
+      "viewPicker": "Ansicht",
+      "week": {
+        "empty": "Der Plan sagt nichts zu diesen Tagen.",
+        "title": "Diese Woche · {{range}}"
+      }
+    }
+  },
+  "errors": {
+    "forbidden": "Dafür fehlt dir die Berechtigung.",
+    "generic": "Dravr ist vorübergehend nicht verfügbar. Das Team wurde benachrichtigt — versuch es in ein paar Minuten erneut.",
+    "network": "Netzwerkfehler. Prüf deine Verbindung.",
+    "offline": "Du bist offline. Prüfe deine Verbindung und versuche es erneut.",
+    "serverError": "Serverfehler. Versuch es etwas später erneut.",
+    "timeout": "Zeitüberschreitung. Versuch es erneut.",
+    "unauthorized": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+    "unknown": "Etwas ist schiefgelaufen"
+  },
+  "notifPrefs": {
+    "blurbAchievement": "Persönliche Bestleistungen, Serien und Meilensteine.",
+    "blurbCoach": "Nachrichten von deinem Agenten und deinem menschlichen Coach: Nachfragen zu deinen Vorsätzen und die für dich veröffentlichten Pläne.",
+    "blurbRecovery": "Hinweise zu Schlaf, HRV und Bereitschaft von deinen verbundenen Geräten.",
+    "blurbSystem": "Hinweise zu Konto, Verbindungen und Dienst.",
+    "blurbTraining": "Geplante Einheiten, Trainingserinnerungen und Änderungen der Trainingsbelastung.",
+    "catAchievement": "Erfolge",
+    "catAll": "Alle",
+    "catCoach": "Coaching",
+    "catRecovery": "Erholung",
+    "catSystem": "System",
+    "catTraining": "Training",
+    "categoryBlurbFallback": "Benachrichtigungen in dieser Kategorie.",
+    "categoryNotifications": "Benachrichtigungen: {{category}}",
+    "hideQuietHours": "Ruhezeiten & Limit ausblenden",
+    "intro": "Wähle, was dich erreicht, wann es kommen darf und wie oft. Diese Einstellungen gelten für Push-Benachrichtigungen und für alles, was dein Agent dir zwischen den Unterhaltungen schickt.",
+    "loadFailed": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden. Lade die Seite neu und versuch es erneut.",
+    "loadFailedMobile": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden. Geh zurück und versuch es erneut.",
+    "loading": "Benachrichtigungseinstellungen werden geladen…",
+    "maxPerDay": "Maximal pro Tag",
+    "off": "Aus",
+    "quietFrom": "Ruhe ab",
+    "quietHoursAndLimit": "Ruhezeiten & Limit",
+    "quietUntil": "Ruhe bis",
+    "title": "Benachrichtigungen"
+  },
+  "settings": {
+    "account": "Konto",
+    "language": "Sprache",
+    "languageDescription": "Die Oberfläche und die Antworten deines Agenten folgen beide dieser Einstellung.",
+    "languageSyncFailed": "Die Sprache der Oberfläche wurde geändert, die Antwortsprache deines Agenten konnte aber nicht gespeichert werden. Versuch es erneut.",
+    "notifications": "Benachrichtigungseinstellungen"
+  },
+  "shell": {
+    "accountSuspendedBody": "Dein Konto wurde gesperrt. Wende dich an einen Administrator, um Hilfe zu erhalten.",
+    "accountSuspendedTitle": "Konto gesperrt"
+  }
+}

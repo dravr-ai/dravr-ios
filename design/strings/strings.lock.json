@@ -1,0 +1,14 @@
+{
+  "files": {
+    "de.json": "4cdd649c363d18da863d88b6da8a95256721fea3dbd425da8106d0437c0b04d4",
+    "en.json": "7565f8e1df63f21820e73ac3d33a9d4c8098b0be396d417a51cc91320d9b9f2a",
+    "es.json": "f2d27705a8b5bb62d165005e2cfe0adf6594f9efd0b7bb99eff8bf227a32906d",
+    "fr.json": "1474c3bc5cacbc6b08b34f89ba2288a7354d8f529f73d8967445cd35a3221dea",
+    "pt.json": "5bbf88599ccfeb7209117378deec4b5d49f6f3106b416dff7d5c352a3398d4d2",
+    "strings.include": "be5fc5523fc45193e86c86f00a0fad56032d25eeff7e5eab6048bd23021f925d"
+  },
+  "source": {
+    "commit": "e90e7604a6126dac3753875921222c3f143bef25",
+    "repository": "dravr-ai/dravr-contremaitre"
+  }
+}

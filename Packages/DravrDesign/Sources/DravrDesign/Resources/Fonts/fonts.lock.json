@@ -1,0 +1,45 @@
+{
+  "fonts": [
+    {
+      "file": "JetBrainsMono-Regular.ttf",
+      "postScriptName": "JetBrainsMono-Regular",
+      "sha256": "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f",
+      "archive": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archiveSha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "archivePath": "fonts/ttf/JetBrainsMono-Regular.ttf",
+      "license": "OFL-JetBrainsMono.txt"
+    },
+    {
+      "file": "JetBrainsMono-Medium.ttf",
+      "postScriptName": "JetBrainsMono-Medium",
+      "sha256": "31c92d01a8a08528b718a43addf0ad3df0af2ca4b7b3290a452f70f358e14d3d",
+      "archive": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archiveSha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "archivePath": "fonts/ttf/JetBrainsMono-Medium.ttf",
+      "license": "OFL-JetBrainsMono.txt"
+    },
+    {
+      "file": "SchibstedGrotesk-SemiBold.ttf",
+      "postScriptName": "SchibstedGrotesk-SemiBold",
+      "sha256": "50194ce05ce38abcaa95d1e3e6c21b9aa12ec919652c6963e6ec72b40c27523b",
+      "archive": "https://github.com/schibsted/schibsted-grotesk/releases/download/1.100/schibsted-grotesk-fonts.zip",
+      "archiveSha256": "5a97f39b2d2185aada4790b3bbc4e2df719244daeaa656ebf8f4a4d78a95505c",
+      "archivePath": "schibsted-grotesk-fonts/fonts/ttf/SchibstedGrotesk-SemiBold.ttf",
+      "license": "OFL-SchibstedGrotesk.txt"
+    }
+  ],
+  "licenses": [
+    {
+      "file": "OFL-JetBrainsMono.txt",
+      "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
+      "source": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "sourcePath": "OFL.txt"
+    },
+    {
+      "file": "OFL-SchibstedGrotesk.txt",
+      "sha256": "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce",
+      "source": "https://raw.githubusercontent.com/schibsted/schibsted-grotesk/1.100/OFL.txt",
+      "sourcePath": "OFL.txt"
+    }
+  ]
+}

@@ -146,11 +146,14 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
   UI tests pin it. Which language a person sees is the system's choice among those five.
 - Colours come from an Asset Catalog. No hex value, `Color(red:green:blue:)` or `UIColor(red:…)`
   in Swift.
-- Generated tokens and generated strings are the only source of colours and copy once their
-  generators land (carnet#1853). Until then the scaffold's few strings and its one accent colour
-  are authored by hand in the targets' catalogs. Each bundle that draws with `.tint` (the app, the
-  widget extension, the watch app) has its own catalog with `AccentColor` and sets
-  `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME`: an extension inherits nothing from the app.
+- Generated tokens and generated strings are the only source of colours and copy: `BorealTokens`
+  (`DravrDesign`, from `design/tokens`) and `L10n` (`DravrStrings`, from `design/strings`). Never
+  edit a generated file; change the source, re-pin and regenerate (README, "Generators"). No target
+  has a colour catalog: each scene root sets `.tint(BorealTokens.Colors.primary)`. A target's own
+  catalog holds only the strings the shared catalogue does not carry (README lists them).
+- A bundle links `DravrDesign` or `DravrStrings` itself once its code draws with them: an extension
+  inherits nothing from the app. A bundle that draws a bundled face calls
+  `BorealFonts.registerAtLaunch(reportingTo:)` once at launch.
 - Widget content that should take the system's tint in the accented and tinted rendering modes is
   marked `.widgetAccentable()`.
 
@@ -176,7 +179,7 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
 **Privacy manifest**
 
 - `App/Resources/PrivacyInfo.xcprivacy` declares what the app collects and which required-reason
-  APIs it calls. Today it declares none, because the code uses none.
+  APIs it calls: the email address and the user id sign-in collects, and no required-reason API.
 - The first use of a required-reason API (`UserDefaults`, including `UserDefaults(suiteName:)` for
   the App Group, file timestamps, system boot time, disk space, the active keyboard list) adds its
   `NSPrivacyAccessedAPITypes` entry with an approved reason **in the same change**. So does any new
@@ -213,6 +216,11 @@ Watch/                   watchOS app
 UITests/                 end-to-end UI tests (XCTest)
 Packages/
   DravrFoundation/       build configuration resolution, logging entry points
+  DravrAPI/              HTTP transport, hosted sign-in, session, SSE (on DravrFoundation)
+  DravrDesign/           generated Boreal tokens, bundled fonts, type rules (no dependency)
+  DravrStrings/          generated String Catalog and L10n accessors (no dependency)
+Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked
+design/                  tokens/ and strings/: vendored generator inputs, each pinned by a lockfile
 scripts/ci/              the gate and its checks
 .build/                  submodule: shared hooks and the limitation register gates
 ```
@@ -233,7 +241,7 @@ Apply the pattern whose trigger matches. Do not invent a new structural idiom.
 | A pure transformation (parse, validate, format, redact, map) | **Caseless enum namespace**: an `enum` with only `static func`, no cases, no stored state | `Redaction`, `Log`, `AppLaunch` |
 | A value that crosses actors or the network | **Sendable value model**: a `struct` or `enum`, `Sendable`, `Equatable`, validated in its initializer | `AppConfiguration`, `AppEnvironment` |
 | An operation that can fail | **Typed error enum**: one `Error` enum per domain with a case per cause carrying the offending value, unless that value can hold a secret (a URL, a header); `throws(DomainError)` where one type covers the function | `ConfigurationError` |
-| A colour or a user-facing string | **Generated tokens and strings**: asset catalog colours and String Catalog keys are the only source. Swift never holds a hex value or a sentence | `AccentColor`, `Localizable.xcstrings` |
+| A colour or a user-facing string | **Generated tokens and strings**: the generated asset catalog colours and String Catalog keys are the only source. Swift never holds a hex value or a sentence | `BorealTokens.Colors.primary`, `L10n.Common.retry` |
 | Shared mutable state used from several tasks | **Actor**: an `actor` that owns the state; callers `await` it | token storage, caches |
 | A widget, a notification extension, the watch app | **Thin target**: the target holds the entry point and the system protocol conformances, and calls a package for everything else | `DravrWidgetBundle`, `NotificationService` |
 | A system action (widget button, control, Shortcut) | **App Intent in a package**: the `AppIntent` lives in a package both the app and the extension link | intents added with the first interactive widget |
@@ -451,8 +459,8 @@ scripts/ci/pre-push-validate.sh
 
 It is the one local gate and exactly what CI runs: the header, size and suppression checks (after
 their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict mode,
-`xcodegen generate`, `swift test` for every package, unsigned simulator builds of every target,
-and the simulator tests. One list of Swift files (every file git knows that is not ignored) drives
+`xcodegen generate`, the generators' tests and both drift checks, `swift test` for every package,
+unsigned simulator builds of every target, and the simulator tests. One list of Swift files (every file git knows that is not ignored) drives
 the checks, the formatter and SwiftLint, and the gate fails unless SwiftLint linted all of them and
 `registre.toml` scans every directory that holds one.
 

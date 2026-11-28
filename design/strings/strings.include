@@ -1,0 +1,46 @@
+# The catalogue keys the companion app ships, one entry per line.
+# An entry ending in a dot selects a whole namespace; any other entry is one dotted key.
+# The catalogue is authored in dravr-ai/dravr-contremaitre (strings/<locale>.json). After editing
+# this list, vendor again: Tools/StringsGenerator, `strings-generator vendor`.
+
+# The app's own namespace.
+companion.
+
+# Shared words and sentences the companion's screens show unchanged.
+common.back
+common.cancel
+common.close
+common.loading
+common.retry
+common.save
+common.search
+common.settings
+
+# Generic failures.
+errors.forbidden
+errors.generic
+errors.network
+errors.offline
+errors.serverError
+errors.timeout
+errors.unauthorized
+errors.unknown
+
+# Account states.
+app.pendingApprovalTitle
+shell.accountSuspendedBody
+shell.accountSuspendedTitle
+
+# The thread's stop control.
+chat.stopTurnAria
+
+# Settings: account, language, notifications, sign out, account deletion.
+account.signOut
+account.signOutHint
+settings.account
+settings.language
+settings.languageDescription
+settings.languageSyncFailed
+settings.notifications
+accountDeletion.
+notifPrefs.

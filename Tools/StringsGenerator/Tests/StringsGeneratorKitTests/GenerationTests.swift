@@ -1,0 +1,210 @@
+// ABOUTME: Tests a whole generation run: the String Catalog, the accessor files, determinism and the empty-output refusal.
+// ABOUTME: Runs the generator against a design directory on disk, the way the drift check does.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import Foundation
+import Testing
+
+@testable import StringsGeneratorKit
+
+@Suite("Generation")
+struct GenerationTests {
+    private static let catalogPath = "Sources/DravrStrings/Resources/Localizable.xcstrings"
+
+    private func generated() throws -> (summary: StringsGenerator.Summary, files: [String: Data]) {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.vendor()
+        let summary = try StringsGenerator.generate(design: fixture.design, package: fixture.package)
+        return (summary, try fixture.files(under: fixture.package))
+    }
+
+    private func text(_ files: [String: Data], _ path: String) throws -> String {
+        let data = try #require(files[path], "\(path) was not written")
+        return try #require(String(bytes: data, encoding: .utf8))
+    }
+
+    @Test("a run writes the catalog, one accessor file per namespace and the samples")
+    func writtenFiles() throws {
+        let (summary, files) = try generated()
+        #expect(summary.entries == 5)
+        #expect(summary.locales == Fixture.locales)
+        #expect(
+            Set(files.keys) == [
+                Self.catalogPath,
+                "Sources/DravrStrings/Generated/L10n.swift",
+                "Sources/DravrStrings/Generated/L10n+Common.swift",
+                "Sources/DravrStrings/Generated/L10n+Companion.swift",
+                "Sources/DravrStrings/Generated/L10n+CompanionRooms.swift",
+                "Sources/DravrStrings/Generated/L10n+CompanionThread.swift",
+                "Sources/DravrStrings/Generated/L10n+CompanionThreadComposer.swift",
+                "Tests/DravrStringsTests/Generated/L10nSamples.swift",
+            ])
+        #expect(Set(summary.files) == Set(files.keys))
+    }
+
+    @Test("the catalog names English as its source and carries every locale of every entry")
+    func catalogDocument() throws {
+        let (_, files) = try generated()
+        let document = try JSONValue.parse(try #require(files[Self.catalogPath]), path: "catalog")
+        guard case .object(let root) = document, case .object(let strings) = root["strings"] else {
+            Issue.record("the catalog has no strings object")
+            return
+        }
+        #expect(root["sourceLanguage"] == .string("en"))
+        #expect(root["version"] == .string("1.0"))
+        #expect(
+            Set(strings.keys) == [
+                "common.cancel", "companion.rooms.previewOther", "companion.rooms.title", "companion.rooms.unread",
+                "companion.thread.composer.send",
+            ])
+        for (key, value) in strings {
+            guard case .object(let entry) = value, case .object(let localizations) = entry["localizations"] else {
+                Issue.record("\(key) has no localizations")
+                continue
+            }
+            #expect(Set(localizations.keys) == Set(Fixture.locales), "\(key)")
+            #expect(entry["extractionState"] == .string("manual"), "\(key)")
+        }
+    }
+
+    @Test("a catalog entry carries the format, the plural forms and a translator comment")
+    func catalogEntries() throws {
+        let (_, files) = try generated()
+        let catalog = try text(files, Self.catalogPath)
+        #expect(catalog.contains(#""value": "[fr] %1$@: %2$@""#))
+        #expect(catalog.contains(#""value": "%1$lld unread threads""#))
+        #expect(catalog.contains("%1$@ is name. %2$@ is preview."))
+        #expect(catalog.contains("companion.rooms.unread_one, companion.rooms.unread_other"))
+        #expect(!catalog.contains("{{"))
+        #expect(!catalog.contains("Never vendored"))
+    }
+
+    @Test("accessors are typed by their slots and never nest one enum in another")
+    func accessors() throws {
+        let (_, files) = try generated()
+        let rooms = try text(files, "Sources/DravrStrings/Generated/L10n+CompanionRooms.swift")
+        #expect(rooms.contains("extension L10n.Companion {"))
+        #expect(rooms.contains("public static var title: LocalizedStringResource {"))
+        #expect(rooms.contains("public static func unread(count: Int) -> LocalizedStringResource {"))
+        #expect(
+            rooms.contains(
+                "public static func previewOther(name: String, preview: String) -> LocalizedStringResource {"))
+        #expect(rooms.contains(#"L10n.text("companion.rooms.previewOther", "\(name) \(preview)")"#))
+        #expect(rooms.components(separatedBy: "public enum ").count == 2)
+        let samples = try text(files, "Tests/DravrStringsTests/Generated/L10nSamples.swift")
+        #expect(samples.contains("L10n.Companion.Rooms.unread(count: 2),"))
+        #expect(samples.contains(#"L10n.Companion.Rooms.previewOther(name: "<name>", preview: "<preview>"),"#))
+        #expect(samples.contains("L10n.Companion.Thread.Composer.send,"))
+    }
+
+    @Test("every generated Swift file opens with the repository's header and stays under the line cap")
+    func headersAndLength() throws {
+        let (_, files) = try generated()
+        let swiftFiles = files.filter { $0.key.hasSuffix(".swift") }
+        #expect(swiftFiles.count == 7)
+        for (path, data) in swiftFiles {
+            let source = try #require(String(bytes: data, encoding: .utf8))
+            let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
+            #expect(lines.count <= AccessorRenderer.lineCap, "\(path)")
+            #expect(lines[0].hasPrefix("// ABOUTME: ") && lines[1].hasPrefix("// ABOUTME: "), "\(path)")
+            #expect(lines[3] == "// SPDX-License-Identifier: MIT OR Apache-2.0", "\(path)")
+        }
+    }
+
+    @Test("two runs over the same input write the same bytes")
+    func determinism() throws {
+        let first = try generated()
+        let second = try generated()
+        #expect(first.files == second.files)
+        #expect(first.files.count == 8)
+    }
+
+    @Test("the order keys arrive in does not change the output")
+    func orderIndependence() throws {
+        let keys = Array(Fixture.english.keys).filter { $0 != "admin.secret" }
+        func outputs(_ order: [String]) throws -> [String: String] {
+            let catalogues = Fixture.locales.map { locale in
+                var strings: [String: String] = [:]
+                for key in order { strings[key] = Fixture.english[key] }
+                return LocaleCatalogue(locale: locale, strings: strings)
+            }
+            return try StringsGenerator.outputs(for: catalogues).files
+        }
+        #expect(try outputs(keys.sorted()) == outputs(keys.sorted().reversed()))
+    }
+
+    @Test("a run removes the accessor file of a namespace that left the catalogue")
+    func staleFiles() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.vendor()
+        let stale = fixture.package.appending(path: "Sources/DravrStrings/Generated/L10n+Gone.swift")
+        try FileStore.write("// stale\n", to: stale)
+        _ = try StringsGenerator.generate(design: fixture.design, package: fixture.package)
+        #expect(!FileManager.default.fileExists(atPath: stale.path))
+    }
+
+    @Test("a namespace too long for one file continues in numbered files")
+    func longNamespace() throws {
+        var strings: [String: String] = [:]
+        for index in 0..<150 { strings["big.key\(index)"] = "Text \(index)" }
+        let catalogues = Fixture.locales.map { LocaleCatalogue(locale: $0, strings: strings) }
+        let files = try StringsGenerator.outputs(for: catalogues).files
+        let parts = files.keys.filter { $0.contains("L10n+Big") }.sorted()
+        #expect(parts.count > 1)
+        #expect(parts.contains("Sources/DravrStrings/Generated/L10n+Big+2.swift"))
+        let continuation = try #require(files["Sources/DravrStrings/Generated/L10n+Big+2.swift"])
+        #expect(continuation.contains("extension L10n.Big {"))
+        #expect(!continuation.contains("public enum"))
+        for part in parts {
+            let lines = try #require(files[part]).split(separator: "\n", omittingEmptySubsequences: false).count
+            #expect(lines <= AccessorRenderer.lineCap, "\(part) has \(lines) lines")
+        }
+        let accessors = parts.compactMap { files[$0] }.joined().components(separatedBy: "public static var ").count - 1
+        #expect(accessors == 150)
+    }
+
+    @Test("keys in other spellings become Swift identifiers")
+    func naming() {
+        #expect(SwiftNaming.typeName("accountDeletion") == "AccountDeletion")
+        #expect(SwiftNaming.typeName("agent-add") == "AgentAdd")
+        #expect(SwiftNaming.memberName("owns_coaching_group") == "ownsCoachingGroup")
+        #expect(SwiftNaming.memberName("placeholderGroup") == "placeholderGroup")
+        #expect(SwiftNaming.memberName("default") == "`default`")
+        #expect(SwiftNaming.argumentName(Placeholder(name: "0", kind: .text)) == "value0")
+    }
+
+    @Test("two keys that map to one accessor are refused")
+    func accessorCollision() {
+        let strings = ["a.some_key": "one", "a.someKey": "two"]
+        let catalogues = Fixture.locales.map { LocaleCatalogue(locale: $0, strings: strings) }
+        #expect(throws: GeneratorError.accessorCollision(path: "L10n.A.someKey")) {
+            try StringsGenerator.outputs(for: catalogues)
+        }
+    }
+
+    @Test("an empty catalogue writes nothing and fails")
+    func emptyOutput() {
+        #expect(throws: GeneratorError.emptyOutput) {
+            try StringsGenerator.outputs(for: [])
+        }
+        #expect(throws: GeneratorError.emptyOutput) {
+            try StringsGenerator.outputs(for: Fixture.locales.map { LocaleCatalogue(locale: $0, strings: [:]) })
+        }
+    }
+
+    @Test("a missing design directory fails, naming the file it could not read")
+    func missingDesign() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        #expect {
+            try StringsGenerator.generate(design: fixture.root.appending(path: "absent"), package: fixture.package)
+        } throws: { error in
+            guard case .unreadable(let path, _) = error as? GeneratorError else { return false }
+            return path.hasSuffix("absent/strings.lock.json")
+        }
+    }
+}

@@ -4,11 +4,18 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrDesign
+import DravrFoundation
 import SwiftUI
 import WidgetKit
 
 @main
 struct DravrWidgetBundle: WidgetBundle {
+    /// The extension is its own process: the faces the app registered are not registered here.
+    init() {
+        BorealFonts.registerAtLaunch(reportingTo: Log.logger(.design))
+    }
+
     var body: some Widget {
         BrandWidget()
     }

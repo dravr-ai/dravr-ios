@@ -1,0 +1,210 @@
+{
+  "account": {
+    "signOut": "Sign Out",
+    "signOutHint": "Sign out of your account on this device."
+  },
+  "accountDeletion": {
+    "action": "Delete account",
+    "adminBody": "An admin account can't delete itself. Another admin removes it.",
+    "blockedBody": "Other people rely on these. Hand them over or remove them, then come back.",
+    "blockedTitle": "Resolve these first",
+    "blocker": {
+      "admin_config_audit": "You changed the configuration {{detail}}",
+      "admin_config_override": "You set the configuration {{detail}}",
+      "approved_user": "You approved {{detail}}",
+      "authored_agent": "Others use your agent “{{detail}}”",
+      "billing_subscription": "Your subscription is still active: {{detail}}",
+      "coaches_coaching_group": "You train the group “{{detail}}”",
+      "created_group_invite": "You created an invite to “{{detail}}”",
+      "llm_credentials": "You added AI credentials for {{detail}}",
+      "owns_coaching_group": "You own the group “{{detail}}”",
+      "owns_tenant": "You are the only owner of the workspace “{{detail}}”",
+      "tenant_oauth_credentials": "You configured {{detail}}"
+    },
+    "cancel": "Cancel",
+    "confirmAction": "Delete my account",
+    "confirmBody": "Everything is erased right away and cannot be recovered.",
+    "confirmTitle": "Delete your account?",
+    "description": "Permanently delete your Dravr account and everything in it: your profile, conversations, memory, plans and synced activities. Connected providers are disconnected and their access is revoked. This cannot be undone.",
+    "emailHint": "Type {{email}}",
+    "emailLabel": "Type your email to confirm",
+    "emailMismatch": "That email does not match your account.",
+    "failed": "Your account could not be deleted. Try again in a moment.",
+    "loading": "Checking your account…",
+    "passwordIncorrect": "That password is incorrect.",
+    "passwordLabel": "Password",
+    "passwordRequired": "Enter your password.",
+    "providersLine": "These providers will be disconnected: {{providers}}",
+    "title": "Delete account",
+    "tooManyAttempts": "Too many password attempts. Wait a minute, then try again."
+  },
+  "app": {
+    "pendingApprovalTitle": "Account Pending Approval"
+  },
+  "chat": {
+    "stopTurnAria": "Stop this reply"
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "save": "Save",
+    "search": "Search",
+    "settings": "Settings"
+  },
+  "companion": {
+    "errors": {
+      "rateLimited": "Too many requests at once. Try again in a moment."
+    },
+    "rooms": {
+      "empty": "No threads yet.",
+      "loadFailed": "Your threads couldn't be loaded.",
+      "openProfile": "Profile and settings",
+      "previewOther": "{{name}}: {{preview}}",
+      "previewOwn": "You: {{preview}}",
+      "title": "Threads",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread"
+    },
+    "session": {
+      "continueWithEmail": "Continue with my email",
+      "expiredAction": "Sign in again",
+      "offlineBanner": "Offline · your plan stays readable",
+      "pendingBody": "Your account isn't active yet. As soon as it is, your thread opens here.",
+      "pendingCheckAgain": "Check again",
+      "signInCancelled": "Sign-in cancelled.",
+      "signInFailed": "Sign-in didn't go through. Try again.",
+      "signOutConfirm": "Sign out of this device?",
+      "signedOutTitle": "Sign in to pick up your thread and your plan.",
+      "signingIn": "Signing in…"
+    },
+    "settings": {
+      "signedInAs": "Signed in as {{email}}",
+      "version": "Version {{version}}"
+    },
+    "sources": {
+      "activitiesOnly": "sessions only, no plan",
+      "appleHealthDescription": "sleep and workouts from your watch",
+      "appleHealthName": "Health (Apple)",
+      "connect": "Connect",
+      "connectFailed": "{{provider}} couldn't be connected. Try again.",
+      "connectProvider": "Connect {{provider}}",
+      "connected": "Connected",
+      "connecting": "Connecting to {{provider}}…",
+      "disconnect": "Disconnect {{provider}}",
+      "disconnectConfirm": "Disconnect {{provider}}?",
+      "intro": "One source is enough to get started. It's where Dravr reads your sleep and your sessions, and where your plan arrives.",
+      "later": "Later",
+      "loadFailed": "Your sources couldn't be loaded.",
+      "needsReconnect": "Needs reconnecting",
+      "reconnect": "Reconnect {{provider}}",
+      "settingsRow": "Data sources",
+      "title": "Where do your sessions come from?"
+    },
+    "thread": {
+      "agentByline": "agent",
+      "awaitingReply": "{{name}} is replying…",
+      "backToRooms": "Back to threads",
+      "composer": {
+        "dictate": "Dictate",
+        "label": "Message to {{name}}",
+        "labelGroup": "Message to the group",
+        "placeholder": "Message {{name}}",
+        "placeholderGroup": "Message the group",
+        "send": "Send"
+      },
+      "dayToday": "Today",
+      "dayYesterday": "Yesterday",
+      "empty": "Nothing here yet. Write the first message.",
+      "loadEarlier": "Earlier messages",
+      "loadFailed": "This thread couldn't be loaded.",
+      "openPlan": "This week's plan",
+      "queuedOffline": "Not sent yet · it will go on its own as soon as you're back online",
+      "replyFailed": "The reply didn't arrive. Try again.",
+      "sendFailed": "Message not sent",
+      "sending": "Sending…",
+      "stop": "Stop",
+      "via": "via {{channel}}",
+      "you": "You"
+    },
+    "today": {
+      "a11yDone": "Done: {{title}}",
+      "a11yUpcoming": "Coming up: {{title}}",
+      "askChange": "Ask for a change to this session",
+      "dismiss": "OK",
+      "done": "done",
+      "loadFailed": "Your plan couldn't be loaded.",
+      "noPlan": "No plan yet",
+      "nothingPlanned": "Nothing planned",
+      "rest": "Rest",
+      "session": "Session",
+      "sessionLine": "{{title}} · {{duration}}",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "stepRepeat": "{{count}} × {{step}}",
+      "steps": "Steps",
+      "strip": {
+        "a11yToday": "Today: {{session}}. Open Today.",
+        "a11yTomorrow": "Tomorrow, {{weekday}}: {{session}}. Open the plan.",
+        "today": "Today",
+        "tomorrow": "Tomorrow · {{weekday}}"
+      },
+      "tabToday": "Today",
+      "tabWeek": "Week",
+      "viewPicker": "View",
+      "week": {
+        "empty": "The plan says nothing for these days.",
+        "title": "This week · {{range}}"
+      }
+    }
+  },
+  "errors": {
+    "forbidden": "You don't have permission to do that.",
+    "generic": "Dravr is temporarily unavailable. The team has been notified — try again in a few minutes.",
+    "network": "Network error. Check your connection.",
+    "offline": "You're offline. Check your connection and try again.",
+    "serverError": "Server error. Try again a bit later.",
+    "timeout": "The request timed out. Try again.",
+    "unauthorized": "Your session expired. Sign in again.",
+    "unknown": "Something went wrong"
+  },
+  "notifPrefs": {
+    "blurbAchievement": "Personal bests, streaks and milestones.",
+    "blurbCoach": "Messages from your agent and your human coach: commitment check-ins, and the plans published for you.",
+    "blurbRecovery": "Sleep, HRV and readiness alerts from your connected devices.",
+    "blurbSystem": "Account, connection and service notices.",
+    "blurbTraining": "Planned sessions, workout reminders and training-load changes.",
+    "catAchievement": "Achievements",
+    "catAll": "All",
+    "catCoach": "Coaching",
+    "catRecovery": "Recovery",
+    "catSystem": "System",
+    "catTraining": "Training",
+    "categoryBlurbFallback": "Notifications in this category.",
+    "categoryNotifications": "{{category}} notifications",
+    "hideQuietHours": "Hide quiet hours & limit",
+    "intro": "Choose what reaches you, when it may arrive, and how often. These settings apply to push notifications and to anything your agent sends you between conversations.",
+    "loadFailed": "Could not load your notification preferences. Reload the page to try again.",
+    "loadFailedMobile": "Could not load your notification preferences. Go back and try again.",
+    "loading": "Loading notification preferences…",
+    "maxPerDay": "Max per day",
+    "off": "Off",
+    "quietFrom": "Quiet from",
+    "quietHoursAndLimit": "Quiet hours & limit",
+    "quietUntil": "Quiet until",
+    "title": "Notifications"
+  },
+  "settings": {
+    "account": "Account",
+    "language": "Language",
+    "languageDescription": "The app and your agent's replies both follow this setting.",
+    "languageSyncFailed": "The app language changed, but your agent's reply language could not be saved. Try again.",
+    "notifications": "Notification settings"
+  },
+  "shell": {
+    "accountSuspendedBody": "Your account has been suspended. Contact an administrator for help.",
+    "accountSuspendedTitle": "Account suspended"
+  }
+}

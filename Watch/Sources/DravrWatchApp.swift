@@ -4,13 +4,22 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrDesign
+import DravrFoundation
 import SwiftUI
 
 @main
 struct DravrWatchApp: App {
+    /// The watch app is its own process on another device: it registers the bundled faces itself.
+    init() {
+        BorealFonts.registerAtLaunch(reportingTo: Log.logger(.design))
+    }
+
     var body: some Scene {
         WindowGroup {
             WatchWordmarkView()
+                // The accent of every system control is the generated primary token.
+                .tint(BorealTokens.Colors.primary)
         }
     }
 }
@@ -18,8 +27,7 @@ struct DravrWatchApp: App {
 struct WatchWordmarkView: View {
     var body: some View {
         Text("brand.name")
-            .font(.title2.weight(.semibold))
-            .foregroundStyle(.tint)
+            .borealWordmark(.title2)
             .accessibilityAddTraits(.isHeader)
     }
 }

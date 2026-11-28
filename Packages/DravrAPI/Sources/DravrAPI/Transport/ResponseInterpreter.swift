@@ -1,0 +1,109 @@
+// ABOUTME: Turns an HTTP error response into an APIError by decoding whichever envelope it carries.
+// ABOUTME: Reads the request id and Retry-After from the headers, with the body as the second source.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import Foundation
+
+/// The API envelope, `crates/pierre-core/src/errors/mod.rs` (`ErrorResponse`).
+private struct ServerEnvelope: Decodable {
+    let code: ServerErrorCode
+    let message: String
+    let requestID: String?
+    let details: JSONValue?
+    let timestamp: String?
+
+    enum CodingKeys: String, CodingKey {
+        case code
+        case message
+        case requestID = "request_id"
+        case details
+        case timestamp
+    }
+}
+
+/// The OAuth envelope, `crates/pierre-auth/src/dto/auth.rs` (`OAuth2ErrorResponse`).
+private struct OAuthEnvelope: Decodable {
+    let error: OAuthErrorCode
+    let errorDescription: String?
+
+    enum CodingKeys: String, CodingKey {
+        case error
+        case errorDescription = "error_description"
+    }
+}
+
+/// Reads error responses.
+///
+/// Two envelopes exist on the wire and a route can answer with either: `/oauth/token` uses the
+/// OAuth one for a refused grant and the API one for a fault raised past its own error mapping.
+/// So the body decides, not the path.
+enum ResponseInterpreter {
+    /// The `details` members the client reads.
+    private enum DetailKey {
+        static let reason = "reason"
+        static let retryAfterSeconds = "retry_after_secs"
+    }
+
+    /// The request id the server stamped on `response`.
+    static func requestID(of response: HTTPURLResponse) -> String? {
+        response.value(forHTTPHeaderField: HTTPHeader.requestID)
+    }
+
+    /// The error an unsuccessful `response` with `body` stands for.
+    static func failure(response: HTTPURLResponse, body: Data) -> APIError {
+        let status = response.statusCode
+        let headerRequestID = requestID(of: response)
+        let headerRetryAfter = retryAfter(
+            header: response.value(forHTTPHeaderField: HTTPHeader.retryAfter), status: status)
+        let decoder = WireCoding.makeDecoder()
+
+        // Each envelope is tried in turn; a body that is neither is a proxy's page, which the
+        // last return reports by status alone.
+        if let envelope = try? decoder.decode(ServerEnvelope.self, from: body) {
+            let bodyRetryAfter = retryAfter(
+                seconds: envelope.details?[DetailKey.retryAfterSeconds]?.numberValue, status: status)
+            return .server(
+                ServerError(
+                    status: status,
+                    code: envelope.code,
+                    message: envelope.message,
+                    reason: envelope.details?[DetailKey.reason]?.stringValue,
+                    details: envelope.details,
+                    requestID: headerRequestID ?? envelope.requestID,
+                    timestamp: envelope.timestamp.flatMap(WireCoding.timestamp),
+                    retryAfter: headerRetryAfter ?? bodyRetryAfter
+                ))
+        }
+        if let envelope = try? decoder.decode(OAuthEnvelope.self, from: body) {
+            return .oauth(
+                OAuthError(
+                    status: status,
+                    code: envelope.error,
+                    description: envelope.errorDescription,
+                    requestID: headerRequestID,
+                    retryAfter: headerRetryAfter
+                ))
+        }
+        return .unexpectedStatus(status: status, requestID: headerRequestID, retryAfter: headerRetryAfter)
+    }
+
+    /// The wait a `Retry-After` header asks for. The server writes whole seconds; any other
+    /// form is ignored, and so is the header on a status that waiting does not lift.
+    static func retryAfter(header: String?, status: Int) -> Duration? {
+        guard let header, let seconds = Double(header.trimmingCharacters(in: .whitespaces)) else {
+            return nil
+        }
+        return retryAfter(seconds: seconds, status: status)
+    }
+
+    private static func retryAfter(seconds: Double?, status: Int) -> Duration? {
+        guard let seconds, seconds.isFinite, seconds >= 0,
+            status == HTTPStatus.tooManyRequests || status == HTTPStatus.serviceUnavailable
+        else {
+            return nil
+        }
+        return .seconds(seconds)
+    }
+}

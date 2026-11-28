@@ -26,6 +26,8 @@ public struct LogCategory: RawRepresentable, Hashable, Sendable {
 
     /// Build configuration resolution.
     public static let configuration = Self(rawValue: "configuration")
+    /// Design resources a bundle loads at launch: the bundled font faces.
+    public static let design = Self(rawValue: "design")
 }
 
 /// Entry point for logging.

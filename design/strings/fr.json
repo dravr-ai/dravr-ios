@@ -1,0 +1,210 @@
+{
+  "account": {
+    "signOut": "Se déconnecter",
+    "signOutHint": "Déconnecte-toi de ton compte sur cet appareil."
+  },
+  "accountDeletion": {
+    "action": "Supprimer le compte",
+    "adminBody": "Un compte admin ne peut pas se supprimer lui-même. Un autre admin s’en charge.",
+    "blockedBody": "D’autres personnes en dépendent. Transfère-les ou supprime-les, puis reviens.",
+    "blockedTitle": "Règle d’abord ces points",
+    "blocker": {
+      "admin_config_audit": "Tu as modifié la configuration {{detail}}",
+      "admin_config_override": "Tu as défini la configuration {{detail}}",
+      "approved_user": "Tu as approuvé {{detail}}",
+      "authored_agent": "D’autres utilisent ton agent « {{detail}} »",
+      "billing_subscription": "Ton abonnement est toujours actif : {{detail}}",
+      "coaches_coaching_group": "Tu entraînes le groupe « {{detail}} »",
+      "created_group_invite": "Tu as créé une invitation pour « {{detail}} »",
+      "llm_credentials": "Tu as ajouté des identifiants IA pour {{detail}}",
+      "owns_coaching_group": "Tu es propriétaire du groupe « {{detail}} »",
+      "owns_tenant": "Tu es le seul propriétaire de l’espace « {{detail}} »",
+      "tenant_oauth_credentials": "Tu as configuré {{detail}}"
+    },
+    "cancel": "Annuler",
+    "confirmAction": "Supprimer mon compte",
+    "confirmBody": "Tout est effacé immédiatement et ne pourra pas être récupéré.",
+    "confirmTitle": "Supprimer ton compte ?",
+    "description": "Supprime définitivement ton compte Dravr et tout ce qu’il contient : ton profil, tes conversations, ta mémoire, tes plans et tes activités synchronisées. Tes fournisseurs connectés sont déconnectés et leur accès est révoqué. C’est irréversible.",
+    "emailHint": "Saisis {{email}}",
+    "emailLabel": "Saisis ton courriel pour confirmer",
+    "emailMismatch": "Ce courriel ne correspond pas à ton compte.",
+    "failed": "Ton compte n’a pas pu être supprimé. Réessaie dans un instant.",
+    "loading": "Vérification de ton compte…",
+    "passwordIncorrect": "Ce mot de passe est incorrect.",
+    "passwordLabel": "Mot de passe",
+    "passwordRequired": "Saisis ton mot de passe.",
+    "providersLine": "Ces fournisseurs seront déconnectés : {{providers}}",
+    "title": "Supprimer le compte",
+    "tooManyAttempts": "Trop de tentatives de mot de passe. Attends une minute, puis réessaie."
+  },
+  "app": {
+    "pendingApprovalTitle": "Compte en attente d'approbation"
+  },
+  "chat": {
+    "stopTurnAria": "Arrêter cette réponse"
+  },
+  "common": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "settings": "Réglages"
+  },
+  "companion": {
+    "errors": {
+      "rateLimited": "Trop de demandes d'un coup. Réessaie dans un instant."
+    },
+    "rooms": {
+      "empty": "Aucun fil pour l'instant.",
+      "loadFailed": "Tes fils n'ont pas pu être chargés.",
+      "openProfile": "Profil et réglages",
+      "previewOther": "{{name}} : {{preview}}",
+      "previewOwn": "Toi : {{preview}}",
+      "title": "Fils",
+      "unread_one": "{{count}} non lu",
+      "unread_other": "{{count}} non lus"
+    },
+    "session": {
+      "continueWithEmail": "Continuer avec mon courriel",
+      "expiredAction": "Se reconnecter",
+      "offlineBanner": "Hors ligne · ton plan reste lisible",
+      "pendingBody": "Ton compte n'est pas encore actif. Dès qu'il l'est, ton fil s'ouvre ici.",
+      "pendingCheckAgain": "Vérifier à nouveau",
+      "signInCancelled": "Connexion annulée.",
+      "signInFailed": "La connexion n'a pas abouti. Réessaie.",
+      "signOutConfirm": "Te déconnecter de cet appareil ?",
+      "signedOutTitle": "Connecte-toi pour retrouver ton fil et ton plan.",
+      "signingIn": "Connexion…"
+    },
+    "settings": {
+      "signedInAs": "Connecté en tant que {{email}}",
+      "version": "Version {{version}}"
+    },
+    "sources": {
+      "activitiesOnly": "séances seulement, pas de plan",
+      "appleHealthDescription": "sommeil et entraînements de ta montre",
+      "appleHealthName": "Santé (Apple)",
+      "connect": "Connecter",
+      "connectFailed": "{{provider}} n'a pas pu être connecté. Réessaie.",
+      "connectProvider": "Connecter {{provider}}",
+      "connected": "Connecté",
+      "connecting": "Connexion à {{provider}}…",
+      "disconnect": "Déconnecter {{provider}}",
+      "disconnectConfirm": "Déconnecter {{provider}} ?",
+      "intro": "Une seule source suffit pour commencer. C'est là que Dravr lit ton sommeil et tes séances, et que ton plan arrive.",
+      "later": "Plus tard",
+      "loadFailed": "Tes sources n'ont pas pu être chargées.",
+      "needsReconnect": "À reconnecter",
+      "reconnect": "Reconnecter {{provider}}",
+      "settingsRow": "Sources de données",
+      "title": "D'où viennent tes séances ?"
+    },
+    "thread": {
+      "agentByline": "agent",
+      "awaitingReply": "{{name}} répond…",
+      "backToRooms": "Retour aux fils",
+      "composer": {
+        "dictate": "Dicter",
+        "label": "Message à {{name}}",
+        "labelGroup": "Message au groupe",
+        "placeholder": "Écris à {{name}}",
+        "placeholderGroup": "Écris au groupe",
+        "send": "Envoyer"
+      },
+      "dayToday": "Aujourd'hui",
+      "dayYesterday": "Hier",
+      "empty": "Rien ici pour l'instant. Écris le premier message.",
+      "loadEarlier": "Messages précédents",
+      "loadFailed": "Ce fil n'a pas pu être chargé.",
+      "openPlan": "Plan de la semaine",
+      "queuedOffline": "Pas encore envoyée · partira toute seule dès que tu as du réseau",
+      "replyFailed": "La réponse n'est pas arrivée. Réessaie.",
+      "sendFailed": "Message non envoyé",
+      "sending": "Envoi…",
+      "stop": "Arrêter",
+      "via": "via {{channel}}",
+      "you": "Toi"
+    },
+    "today": {
+      "a11yDone": "Fait : {{title}}",
+      "a11yUpcoming": "À venir : {{title}}",
+      "askChange": "Demander un changement pour cette séance",
+      "dismiss": "OK",
+      "done": "fait",
+      "loadFailed": "Ton plan n'a pas pu être chargé.",
+      "noPlan": "Pas encore de plan",
+      "nothingPlanned": "Rien de prévu",
+      "rest": "Repos",
+      "session": "Séance",
+      "sessionLine": "{{title}} · {{duration}}",
+      "sessions_one": "{{count}} séance",
+      "sessions_other": "{{count}} séances",
+      "stepRepeat": "{{count}} × {{step}}",
+      "steps": "Étapes",
+      "strip": {
+        "a11yToday": "Aujourd'hui : {{session}}. Ouvrir Aujourd'hui.",
+        "a11yTomorrow": "Demain {{weekday}} : {{session}}. Ouvrir le plan.",
+        "today": "Aujourd'hui",
+        "tomorrow": "Demain · {{weekday}}"
+      },
+      "tabToday": "Aujourd'hui",
+      "tabWeek": "Semaine",
+      "viewPicker": "Vue",
+      "week": {
+        "empty": "Le plan ne dit rien pour ces jours.",
+        "title": "Cette semaine · {{range}}"
+      }
+    }
+  },
+  "errors": {
+    "forbidden": "Tu n’as pas la permission de faire ça.",
+    "generic": "Dravr est temporairement indisponible. L’équipe a été notifiée — réessaie dans quelques minutes.",
+    "network": "Erreur réseau. Vérifie ta connexion.",
+    "offline": "Tu es hors ligne. Vérifie ta connexion et réessaie.",
+    "serverError": "Erreur du serveur. Réessaie un peu plus tard.",
+    "timeout": "Le délai d’attente est dépassé. Réessaie.",
+    "unauthorized": "Ta session a expiré. Reconnecte-toi.",
+    "unknown": "Quelque chose s’est mal passé"
+  },
+  "notifPrefs": {
+    "blurbAchievement": "Records personnels, séries et étapes clés.",
+    "blurbCoach": "Les messages de ton agent et de ton coach humain : les relances sur tes engagements et les plans publiés pour toi.",
+    "blurbRecovery": "Alertes de sommeil, HRV et niveau de forme depuis tes appareils connectés.",
+    "blurbSystem": "Avis concernant le compte, les connexions et le service.",
+    "blurbTraining": "Entraînements prévus, rappels de séance et variations de la charge d’entraînement.",
+    "catAchievement": "Réussites",
+    "catAll": "Tout",
+    "catCoach": "Coaching",
+    "catRecovery": "Récupération",
+    "catSystem": "Système",
+    "catTraining": "Entraînement",
+    "categoryBlurbFallback": "Notifications de cette catégorie.",
+    "categoryNotifications": "Notifications {{category}}",
+    "hideQuietHours": "Masquer heures de silence et limite",
+    "intro": "Choisis ce qui te parvient, quand ça peut arriver et à quelle fréquence. Ces réglages s’appliquent aux notifications push et à tout ce que ton agent t’envoie entre deux conversations.",
+    "loadFailed": "Impossible de charger tes préférences de notification. Recharge la page pour réessayer.",
+    "loadFailedMobile": "Impossible de charger tes préférences de notification. Reviens en arrière pour réessayer.",
+    "loading": "Chargement des préférences de notification…",
+    "maxPerDay": "Maximum par jour",
+    "off": "Désactivé",
+    "quietFrom": "Silence à partir de",
+    "quietHoursAndLimit": "Heures de silence et limite",
+    "quietUntil": "Silence jusqu’à",
+    "title": "Notifications"
+  },
+  "settings": {
+    "account": "Compte",
+    "language": "Langue",
+    "languageDescription": "L’interface et les réponses de ton agent suivent toutes deux ce réglage.",
+    "languageSyncFailed": "La langue de l’interface a changé, mais celle des réponses de ton agent n’a pas pu être enregistrée. Réessaie.",
+    "notifications": "Réglages des notifications"
+  },
+  "shell": {
+    "accountSuspendedBody": "Ton compte a été suspendu. Contacte un administrateur pour obtenir de l'aide.",
+    "accountSuspendedTitle": "Compte suspendu"
+  }
+}

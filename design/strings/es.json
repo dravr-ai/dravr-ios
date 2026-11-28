@@ -1,0 +1,210 @@
+{
+  "account": {
+    "signOut": "Cerrar sesión",
+    "signOutHint": "Cierra la sesión de tu cuenta en este dispositivo."
+  },
+  "accountDeletion": {
+    "action": "Eliminar cuenta",
+    "adminBody": "Una cuenta de admin no puede eliminarse a sí misma. Otro admin la elimina.",
+    "blockedBody": "Otras personas dependen de esto. Transfiérelo o elimínalo y vuelve.",
+    "blockedTitle": "Resuelve esto primero",
+    "blocker": {
+      "admin_config_audit": "Cambiaste la configuración {{detail}}",
+      "admin_config_override": "Definiste la configuración {{detail}}",
+      "approved_user": "Aprobaste a {{detail}}",
+      "authored_agent": "Otras personas usan tu agente «{{detail}}»",
+      "billing_subscription": "Tu suscripción sigue activa: {{detail}}",
+      "coaches_coaching_group": "Entrenas al grupo «{{detail}}»",
+      "created_group_invite": "Creaste una invitación a «{{detail}}»",
+      "llm_credentials": "Añadiste credenciales de IA para {{detail}}",
+      "owns_coaching_group": "Eres propietario del grupo «{{detail}}»",
+      "owns_tenant": "Eres el único propietario del espacio «{{detail}}»",
+      "tenant_oauth_credentials": "Configuraste {{detail}}"
+    },
+    "cancel": "Cancelar",
+    "confirmAction": "Eliminar mi cuenta",
+    "confirmBody": "Todo se borra al instante y no se podrá recuperar.",
+    "confirmTitle": "¿Eliminar tu cuenta?",
+    "description": "Elimina para siempre tu cuenta de Dravr y todo lo que contiene: tu perfil, conversaciones, memoria, planes y actividades sincronizadas. Los proveedores conectados se desconectan y se revoca su acceso. No se puede deshacer.",
+    "emailHint": "Escribe {{email}}",
+    "emailLabel": "Escribe tu correo para confirmar",
+    "emailMismatch": "Ese correo no coincide con tu cuenta.",
+    "failed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo en un momento.",
+    "loading": "Revisando tu cuenta…",
+    "passwordIncorrect": "Esa contraseña es incorrecta.",
+    "passwordLabel": "Contraseña",
+    "passwordRequired": "Escribe tu contraseña.",
+    "providersLine": "Se desconectarán estos proveedores: {{providers}}",
+    "title": "Eliminar cuenta",
+    "tooManyAttempts": "Demasiados intentos de contraseña. Espera un minuto y vuelve a intentarlo."
+  },
+  "app": {
+    "pendingApprovalTitle": "Cuenta pendiente de aprobación"
+  },
+  "chat": {
+    "stopTurnAria": "Detener esta respuesta"
+  },
+  "common": {
+    "back": "Atrás",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "search": "Buscar",
+    "settings": "Ajustes"
+  },
+  "companion": {
+    "errors": {
+      "rateLimited": "Demasiadas solicitudes a la vez. Inténtalo en un momento."
+    },
+    "rooms": {
+      "empty": "Aún no hay hilos.",
+      "loadFailed": "No se pudieron cargar tus hilos.",
+      "openProfile": "Perfil y ajustes",
+      "previewOther": "{{name}}: {{preview}}",
+      "previewOwn": "Tú: {{preview}}",
+      "title": "Hilos",
+      "unread_one": "{{count}} sin leer",
+      "unread_other": "{{count}} sin leer"
+    },
+    "session": {
+      "continueWithEmail": "Continuar con mi correo",
+      "expiredAction": "Volver a iniciar sesión",
+      "offlineBanner": "Sin conexión · tu plan sigue legible",
+      "pendingBody": "Tu cuenta aún no está activa. En cuanto lo esté, tu hilo se abrirá aquí.",
+      "pendingCheckAgain": "Comprobar de nuevo",
+      "signInCancelled": "Inicio de sesión cancelado.",
+      "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      "signOutConfirm": "¿Cerrar sesión en este dispositivo?",
+      "signedOutTitle": "Inicia sesión para retomar tu hilo y tu plan.",
+      "signingIn": "Iniciando sesión…"
+    },
+    "settings": {
+      "signedInAs": "Sesión iniciada como {{email}}",
+      "version": "Versión {{version}}"
+    },
+    "sources": {
+      "activitiesOnly": "solo sesiones, sin plan",
+      "appleHealthDescription": "sueño y entrenamientos de tu reloj",
+      "appleHealthName": "Salud (Apple)",
+      "connect": "Conectar",
+      "connectFailed": "No se pudo conectar {{provider}}. Inténtalo de nuevo.",
+      "connectProvider": "Conectar {{provider}}",
+      "connected": "Conectado",
+      "connecting": "Conectando con {{provider}}…",
+      "disconnect": "Desconectar {{provider}}",
+      "disconnectConfirm": "¿Desconectar {{provider}}?",
+      "intro": "Con una sola fuente basta para empezar. Ahí es donde Dravr lee tu sueño y tus sesiones, y adonde llega tu plan.",
+      "later": "Más tarde",
+      "loadFailed": "No se pudieron cargar tus fuentes.",
+      "needsReconnect": "Hay que volver a conectar",
+      "reconnect": "Volver a conectar {{provider}}",
+      "settingsRow": "Fuentes de datos",
+      "title": "¿De dónde vienen tus sesiones?"
+    },
+    "thread": {
+      "agentByline": "agente",
+      "awaitingReply": "{{name}} está respondiendo…",
+      "backToRooms": "Volver a los hilos",
+      "composer": {
+        "dictate": "Dictar",
+        "label": "Mensaje para {{name}}",
+        "labelGroup": "Mensaje para el grupo",
+        "placeholder": "Escribe a {{name}}",
+        "placeholderGroup": "Escribe al grupo",
+        "send": "Enviar"
+      },
+      "dayToday": "Hoy",
+      "dayYesterday": "Ayer",
+      "empty": "Aún no hay nada aquí. Escribe el primer mensaje.",
+      "loadEarlier": "Mensajes anteriores",
+      "loadFailed": "No se pudo cargar este hilo.",
+      "openPlan": "Plan de la semana",
+      "queuedOffline": "Aún no enviada · saldrá sola en cuanto tengas red",
+      "replyFailed": "La respuesta no llegó. Inténtalo de nuevo.",
+      "sendFailed": "Mensaje no enviado",
+      "sending": "Enviando…",
+      "stop": "Detener",
+      "via": "vía {{channel}}",
+      "you": "Tú"
+    },
+    "today": {
+      "a11yDone": "Hecho: {{title}}",
+      "a11yUpcoming": "Próximo: {{title}}",
+      "askChange": "Pedir un cambio para esta sesión",
+      "dismiss": "OK",
+      "done": "hecho",
+      "loadFailed": "No se pudo cargar tu plan.",
+      "noPlan": "Aún no hay plan",
+      "nothingPlanned": "Nada previsto",
+      "rest": "Descanso",
+      "session": "Sesión",
+      "sessionLine": "{{title}} · {{duration}}",
+      "sessions_one": "{{count}} sesión",
+      "sessions_other": "{{count}} sesiones",
+      "stepRepeat": "{{count}} × {{step}}",
+      "steps": "Pasos",
+      "strip": {
+        "a11yToday": "Hoy: {{session}}. Abrir Hoy.",
+        "a11yTomorrow": "Mañana, {{weekday}}: {{session}}. Abrir el plan.",
+        "today": "Hoy",
+        "tomorrow": "Mañana · {{weekday}}"
+      },
+      "tabToday": "Hoy",
+      "tabWeek": "Semana",
+      "viewPicker": "Vista",
+      "week": {
+        "empty": "El plan no dice nada para estos días.",
+        "title": "Esta semana · {{range}}"
+      }
+    }
+  },
+  "errors": {
+    "forbidden": "No tienes permiso para hacer eso.",
+    "generic": "Dravr no está disponible temporalmente. El equipo ha sido avisado — inténtalo de nuevo en unos minutos.",
+    "network": "Error de red. Revisa tu conexión.",
+    "offline": "Estás sin conexión. Comprueba tu conexión e inténtalo de nuevo.",
+    "serverError": "Error del servidor. Inténtalo un poco más tarde.",
+    "timeout": "Se agotó el tiempo de espera. Inténtalo de nuevo.",
+    "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "unknown": "Algo salió mal"
+  },
+  "notifPrefs": {
+    "blurbAchievement": "Récords personales, rachas e hitos.",
+    "blurbCoach": "Los mensajes de tu agente y de tu entrenador humano: los seguimientos de tus compromisos y los planes publicados para ti.",
+    "blurbRecovery": "Alertas de sueño, HRV y nivel de preparación desde tus dispositivos conectados.",
+    "blurbSystem": "Avisos sobre la cuenta, las conexiones y el servicio.",
+    "blurbTraining": "Sesiones planificadas, recordatorios de entrenamiento y cambios en la carga de entrenamiento.",
+    "catAchievement": "Logros",
+    "catAll": "Todas",
+    "catCoach": "Coaching",
+    "catRecovery": "Recuperación",
+    "catSystem": "Sistema",
+    "catTraining": "Entrenamiento",
+    "categoryBlurbFallback": "Notificaciones de esta categoría.",
+    "categoryNotifications": "Notificaciones de {{category}}",
+    "hideQuietHours": "Ocultar horas de silencio y límite",
+    "intro": "Elige qué te llega, cuándo puede llegar y con qué frecuencia. Estos ajustes se aplican a las notificaciones push y a todo lo que tu agente te envía entre conversaciones.",
+    "loadFailed": "No pudimos cargar tus preferencias de notificación. Recarga la página para intentarlo de nuevo.",
+    "loadFailedMobile": "No pudimos cargar tus preferencias de notificación. Vuelve atrás para intentarlo de nuevo.",
+    "loading": "Cargando preferencias de notificación…",
+    "maxPerDay": "Máximo por día",
+    "off": "Desactivado",
+    "quietFrom": "Silencio desde",
+    "quietHoursAndLimit": "Horas de silencio y límite",
+    "quietUntil": "Silencio hasta",
+    "title": "Notificaciones"
+  },
+  "settings": {
+    "account": "Cuenta",
+    "language": "Idioma",
+    "languageDescription": "La interfaz y las respuestas de tu agente siguen este ajuste.",
+    "languageSyncFailed": "El idioma de la interfaz cambió, pero no se pudo guardar el de las respuestas de tu agente. Inténtalo de nuevo.",
+    "notifications": "Ajustes de notificaciones"
+  },
+  "shell": {
+    "accountSuspendedBody": "Tu cuenta ha sido suspendida. Contacta con un administrador para obtener ayuda.",
+    "accountSuspendedTitle": "Cuenta suspendida"
+  }
+}

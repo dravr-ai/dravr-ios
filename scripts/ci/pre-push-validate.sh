@@ -6,13 +6,16 @@
 #
 # Tiers, in order (the cheap ones first):
 #   0  toolchain: Swift 6.4+, xcodegen, swiftlint, ripgrep, jq, the .build submodule
-#   1  check self-test, file headers, 500-line cap, no inline lint or format suppression
+#   1  check self-test (the drift checks included), file headers, 500-line cap, no inline lint or
+#      format suppression
 #   2  limitation register gates (.build/vendor/llm-registre, registre.toml) over every source directory
 #   3  swift-format lint --strict, swiftlint --strict, both over the one list of Swift files
 #   4  xcodegen generate
-#   5  swift test on the host for every package under Packages/
-#   6  simulator builds of every target (Debug), and of the app in Release; what the app must embed
-#   7  simulator tests of the Dravr scheme (UI launch test + package tests on iOS)
+#   5  generators: swift test for every package under Tools/, then the committed design tokens and
+#      strings compared with what the generators write
+#   6  swift test on the host for every package under Packages/; the live-server suite is compiled
+#   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed
+#   8  simulator tests of the Dravr scheme (UI launch test + package tests on iOS)
 #
 # Nothing is signed: every xcodebuild call passes CODE_SIGNING_ALLOWED=NO. Build output goes to
 # the git-ignored .derived/ directory. No simulator runtime is downloaded: the watch app is built
@@ -67,6 +70,21 @@ run_logged() {
         tail -n "$LOG_TAIL_LINES" "$log"
         fail "$name failed. Full log: $log"
     fi
+}
+
+# host_tests <package directory>: runs the package's tests on the Mac and sets HOST_TEST_COUNT to
+# how many passed. swift test exits 0 when a package has no test at all, so the count is read from
+# the summary and zero blocks.
+host_tests() {
+    local package_dir="$1" package
+    package=$(basename "$package_dir")
+    run_logged "swift-test-$package" swift test --package-path "$package_dir" \
+        --scratch-path "$DERIVED/spm/$package" --disable-xctest
+    HOST_TEST_COUNT=$(sed -n 's/.*Test run with \([0-9][0-9]*\) tests\{0,1\} in [0-9][0-9]* suites\{0,1\} passed.*/\1/p' \
+        "$LOGS/swift-test-$package.log" | tail -n 1)
+    [ "${HOST_TEST_COUNT:-0}" -gt 0 ] ||
+        fail "$package ran no test on the host, so nothing was verified. Log: $LOGS/swift-test-$package.log"
+    echo "$package: $HOST_TEST_COUNT tests passed"
 }
 
 xcb() {
@@ -146,27 +164,40 @@ run_logged xcodegen xcodegen generate --spec project.yml
 echo "Project generated"
 
 # ---------------------------------------------------------------------------
-tier "Tier 5: package tests on the host (swift test)"
+tier "Tier 5: generators and generated sources"
+# A generator is trusted only after its own tests, and the files it wrote are trusted only when a
+# fresh run writes the same bytes: a stale or hand-edited colour or sentence reads like a real one.
+TOOL_TESTS=0
+TOOLS=0
+for manifest in Tools/*/Package.swift; do
+    [ -f "$manifest" ] || fail "no generator found under Tools/."
+    TOOLS=$((TOOLS + 1))
+    host_tests "$(dirname "$manifest")"
+    TOOL_TESTS=$((TOOL_TESTS + HOST_TEST_COUNT))
+done
+[ "$TOOLS" -gt 0 ] || fail "no generator found under Tools/."
+bash scripts/ci/check-generated-tokens.sh "$PROJECT_ROOT" || fail "the generated design tokens are stale."
+bash scripts/ci/check-generated-strings.sh "$PROJECT_ROOT" || fail "the generated strings are stale."
+
+# ---------------------------------------------------------------------------
+tier "Tier 6: package tests on the host (swift test)"
 HOST_TESTS=0
 PACKAGES=0
 for manifest in Packages/*/Package.swift; do
     [ -f "$manifest" ] || fail "no package found under Packages/."
-    package_dir=$(dirname "$manifest")
-    package=$(basename "$package_dir")
     PACKAGES=$((PACKAGES + 1))
-    run_logged "swift-test-$package" swift test --package-path "$package_dir" \
-        --scratch-path "$DERIVED/spm/$package" --disable-xctest
-    # swift test exits 0 when a package has no test at all, so the count is read from the summary.
-    count=$(sed -n 's/.*Test run with \([0-9][0-9]*\) tests\{0,1\} in [0-9][0-9]* suites\{0,1\} passed.*/\1/p' \
-        "$LOGS/swift-test-$package.log" | tail -n 1)
-    [ "${count:-0}" -gt 0 ] || fail "$package ran no test on the host, so nothing was verified. Log: $LOGS/swift-test-$package.log"
-    echo "$package: $count tests passed"
-    HOST_TESTS=$((HOST_TESTS + count))
+    host_tests "$(dirname "$manifest")"
+    HOST_TESTS=$((HOST_TESTS + HOST_TEST_COUNT))
 done
 [ "$PACKAGES" -gt 0 ] || fail "no package found under Packages/."
+# DravrAPI's live-server suite is a target only when DRAVR_LIVE_BASE_URL is set, so the loop above
+# never compiles it. It is built here, and nothing in it runs, so it cannot stop compiling unseen.
+run_logged swift-build-DravrAPI-live env DRAVR_LIVE_BASE_URL=build-only swift build --build-tests \
+    --package-path Packages/DravrAPI --scratch-path "$DERIVED/spm/DravrAPI-live"
+echo "DravrAPI: live-server suite compiles (run it with DRAVR_LIVE_BASE_URL, see README)"
 
 # ---------------------------------------------------------------------------
-tier "Tier 6: simulator builds (unsigned)"
+tier "Tier 7: simulator builds (unsigned)"
 for scheme in "${IOS_SCHEMES[@]}"; do
     run_logged "build-$scheme" xcb build -scheme "$scheme" -configuration Debug \
         -destination 'generic/platform=iOS Simulator'
@@ -185,22 +216,26 @@ for product in PlugIns/DravrWidgets.appex PlugIns/DravrNotificationService.appex
     [ -d "$APP/$product" ] || fail "$product is not embedded in Dravr.app."
 done
 echo "Dravr.app embeds the three extensions and the watch app"
-# The privacy manifest ships in the app bundle, and the widget carries its own compiled catalog
-# (an extension is its own bundle and inherits no accent colour from the app).
 [ -f "$APP/PrivacyInfo.xcprivacy" ] || fail "PrivacyInfo.xcprivacy is not in Dravr.app."
-[ -f "$APP/PlugIns/DravrWidgets.appex/Assets.car" ] || fail "DravrWidgets.appex has no asset catalog, so no accent colour."
-echo "Dravr.app carries its privacy manifest; the widget carries its asset catalog"
+# A bundle inherits no resource from the app that embeds it: each one that draws the wordmark
+# carries its own copy of the generated colours and of the brand face. A bundle is checked only for
+# what its code draws with, so the list grows with the first call, never ahead of it.
+for bundle in "" PlugIns/DravrWidgets.appex/ Watch/DravrWatch.app/; do
+    for resource in DravrDesign_DravrDesign.bundle/Assets.car \
+        DravrDesign_DravrDesign.bundle/SchibstedGrotesk-SemiBold.ttf; do
+        [ -f "$APP/$bundle$resource" ] || fail "$resource is not in Dravr.app/$bundle, so that bundle draws without it."
+    done
+done
+echo "Dravr.app carries its privacy manifest; every bundle that draws the wordmark carries the tokens and the brand face"
 
 # ---------------------------------------------------------------------------
-tier "Tier 7: simulator tests"
-# The newest installed iOS runtime's first iPhone. Nothing is created or downloaded.
-SIMULATOR=$(xcrun simctl list devices available -j | jq -r '
-    [ .devices | to_entries[]
-      | select(.key | contains("SimRuntime.iOS-"))
-      | { runtime: (.key | sub(".*SimRuntime.iOS-"; "") | split("-") | map(tonumber)),
-          device: (.value[] | select(.name | startswith("iPhone"))) } ]
-    | sort_by(.runtime) | last | .device.udid // empty')
-[ -n "$SIMULATOR" ] || fail "no iPhone simulator is available. Install an iOS simulator runtime in Xcode."
+tier "Tier 8: simulator tests"
+# An installed iPhone simulator on the newest iOS runtime. Nothing is created or downloaded.
+SIMCTL_LIST=$(xcrun simctl list -j) || fail "xcrun simctl could not list the simulators."
+PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
+    fail "no iPhone simulator can run the tests. Install an iOS simulator runtime in Xcode."
+IFS=$'\t' read -r SIMULATOR SIMULATOR_NAME SIMULATOR_RUNTIME <<< "$PICKED"
+echo "Simulator: $SIMULATOR_NAME on $SIMULATOR_RUNTIME ($SIMULATOR)"
 RESULT_BUNDLE="$DERIVED/test.xcresult"
 rm -rf "$RESULT_BUNDLE"
 run_logged "test-$APP_SCHEME" xcb test -scheme "$APP_SCHEME" -configuration Debug \
@@ -221,7 +256,7 @@ echo "Simulator tests OK: $SIM_PASSED of $SIM_TOTAL passed"
 
 # ---------------------------------------------------------------------------
 echo ""
-echo "Tests: $HOST_TESTS on the host (swift test) + $SIM_PASSED on the iOS simulator, all passed"
+echo "Tests: $TOOL_TESTS generator + $HOST_TESTS package tests on the host (swift test) + $SIM_PASSED on the iOS simulator, all passed"
 DECISION=$(marker_decision "$PROJECT_ROOT" "$START_HEAD" "$START_STATUS") || fail "could not decide whether to write the marker."
 case "$DECISION" in
     write)

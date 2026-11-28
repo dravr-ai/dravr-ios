@@ -4,9 +4,10 @@ The native Swift companion app for [Dravr](https://app.dravr.ai): an iOS app wit
 extension, a notification service extension, a notification content extension and a watchOS app.
 It is a fresh code track; nothing is ported from the React Native app.
 
-This repository currently holds the scaffold: every target builds, the app launches to the Dravr
-wordmark, and the gate and CI are in place. Product features are built on top of it, one local
-Swift package per layer.
+This repository currently holds the scaffold and the first three layers: every target builds, the
+app launches to the Dravr wordmark drawn with the design tokens, the network layer and the strings
+are packages the gate builds and tests, and the gate and CI are in place. Screens are built on top of it, one
+local Swift package per layer.
 
 ## Requirements
 
@@ -41,13 +42,36 @@ after pulling a change to `project.yml`, or after adding or removing a file outs
 | `NotificationContent/` | Notification content extension (`ai.dravr.app.notification-content`) |
 | `Watch/` | watchOS app `DravrWatch` (`ai.dravr.app.watch`) |
 | `UITests/` | End-to-end UI tests: the built app on a simulator |
-| `Packages/DravrFoundation/` | Build configuration resolution and logging entry points |
+| `Packages/` | The layers, one local Swift package each (table below) |
+| `Tools/` | The two generators, host-only Swift packages that no target links (see "Generators") |
+| `design/tokens/`, `design/strings/` | What the generators read: vendored, pinned by a lockfile, never edited by hand |
 | `scripts/ci/` | The gate and its checks |
 | `.build/` | Submodule `dravr-ai/dravr-build-config`: shared git hooks and the limitation register gates |
 | `AGENTS.md` | The engineering standards of this repository |
 
 App and extension targets stay thin. Code lives in local Swift packages under `Packages/`, one
 package per layer.
+
+| Package | What it holds | Depends on | Linked by |
+|---|---|---|---|
+| `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
+| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store, the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | no target until a screen signs in; the gate builds and tests it |
+| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`) | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
+| `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors | nothing | no target until one reads an `L10n` accessor; the gate builds and tests it |
+
+A target links a package only once its code calls it. A bundle inherits no resource from the app
+that embeds it, so each bundle that draws a bundled face (the app, the widget, the watch app)
+carries its own copy of the colours and the fonts and calls
+`BorealFonts.registerAtLaunch(reportingTo:)` once when its process starts. A face that fails to
+register is logged under category `design` and drawn in a system face; that handling lives in
+`DravrDesign`, not in the targets. The notification content extension shows the server's text in
+system faces, so it registers nothing. The accent of system controls is the generated `primary` token, set with `.tint` at
+each scene root; no target has a colour catalog of its own.
+
+Three strings are still authored by hand in the targets' own `Localizable.xcstrings`, because the
+shared catalogue does not carry them: `brand.name` (app, widget, watch), `launch.misconfigured.title`
+and `launch.misconfigured.message` (app), and `widget.brand.description` (widget). Each moves to
+`DravrStrings` when the catalogue gains its key, and is deleted from the target in that change.
 
 ### Identity
 
@@ -83,17 +107,35 @@ app's Info.plist and validated at launch by `DravrFoundation.AppConfiguration`.
 
   `/$()/` keeps xcconfig from reading `//` as the start of a comment.
 
-No environment variable is read at run time.
+No environment variable is read at run time. Three are read by `DravrAPI`'s live test suite, and
+only there:
+
+| Variable | Read by | Meaning |
+|---|---|---|
+| `DRAVR_LIVE_BASE_URL` | `Packages/DravrAPI/Package.swift` and the live tests | The server to test against, for example `http://127.0.0.1:8081`. Setting it adds the `DravrAPILiveTests` target; unset, the target does not exist and nothing is skipped |
+| `DRAVR_LIVE_EMAIL` | the live tests | An **active** account on that server (a pending one is refused the conversation list) |
+| `DRAVR_LIVE_PASSWORD` | the live tests | Its password |
 
 A rejected base URL is never written to the log: a URL that carries `user:password@` or a query is
 one of the rejections, so the log names the Info.plist key and the defect, not the value.
 
 ### Privacy manifest
 
-`App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking, no collected
-data and no required-reason API, which is what the code does today. A change that starts using a
-required-reason API (`UserDefaults`, file timestamps, …) or collecting a data type updates it in
-the same change; see `AGENTS.md`, "Privacy manifest".
+`App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking and no
+required-reason API, and two collected data types, both linked to the person and used for app
+functionality only: the email address and the user id that signing in stores on the device
+(`DravrAPI`'s `UserInfo`). A change that starts using a required-reason API (`UserDefaults`, file
+timestamps, …) or collecting another data type updates it in the same change; see `AGENTS.md`,
+"Privacy manifest".
+
+### Entitlements
+
+`App/Dravr.entitlements` carries the App Group, `aps-environment` and
+`com.apple.developer.devicecheck.appattest-environment`, both set to `development`. App Attest is
+what lets a device prove to the server that a sign-in comes from this app; without the entitlement
+`DCAppAttestService` reports no support and the sign-in sends no evidence. Nothing built here is
+signed, so no entitlement takes effect until signing exists (see "What is not here"), and the
+Simulator never attests.
 
 ## Building and testing
 
@@ -101,8 +143,12 @@ Nothing is signed. Every build passes `CODE_SIGNING_ALLOWED=NO` and targets a si
 output goes to the git-ignored `.derived/` directory.
 
 ```bash
-# Package tests on the Mac, no simulator
+# One package's tests on the Mac, no simulator (the same form works for Tools/<Name>)
 swift test --package-path Packages/DravrFoundation --scratch-path .derived/spm/DravrFoundation --disable-xctest
+
+# DravrAPI against a real server: sign-in, restore, refresh, logout (see Packages/DravrAPI/README.md)
+DRAVR_LIVE_BASE_URL=http://127.0.0.1:8081 DRAVR_LIVE_EMAIL=… DRAVR_LIVE_PASSWORD=… \
+    swift test --package-path Packages/DravrAPI --scratch-path .derived/spm/DravrAPI --disable-xctest
 
 # The app, with its extensions and the embedded watch app
 xcodebuild build -project Dravr.xcodeproj -scheme Dravr \
@@ -124,19 +170,72 @@ One script, run locally before a push and by CI on every push:
 | Tier | What it checks |
 |---|---|
 | 0 | Toolchain: Swift 6.4 or later, the tools, the `.build` submodule |
-| 1 | The checks' own self-test, the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
+| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
 | 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`), over every directory that holds a Swift file |
 | 3 | `swift-format lint --strict` and `swiftlint lint --strict` over the same list of files, all of them linted |
 | 4 | `xcodegen generate` |
-| 5 | `swift test` on the host for every package, with a test count above zero |
-| 6 | Simulator builds of all five targets (Debug), the app in Release, the embedded products, the app's privacy manifest and the widget's asset catalog |
-| 7 | Simulator tests of the `Dravr` scheme: the UI launch test and the package tests on iOS |
+| 5 | Generators: `swift test` for every package under `Tools/`, with a test count above zero, then `check-generated-tokens.sh` and `check-generated-strings.sh`: the committed tokens and strings are byte for byte what a fresh run writes |
+| 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite is compiled and not run |
+| 7 | Simulator builds of all five targets (Debug), the app in Release, the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
+| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime: the UI launch test and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign` and `DravrStrings` on iOS |
+
+The gate never sets `DRAVR_LIVE_BASE_URL` for a test run, so it runs no test against a server. Run
+it with the variable unset: with it set, tier 6 runs the live suite as well and fails without a
+reachable server and both credentials.
+
+Some tests exist on one platform only, by what the platform can do and not by a skip: `DravrAPI`'s
+Keychain suite runs on the Mac alone (a package test bundle on the simulator has no host app, so
+every Keychain call answers `errSecMissingEntitlement`), and `DravrDesign`'s Dynamic Type render
+tests run on the simulator alone.
 
 The script records `HEAD` and the working tree state when it starts. When every tier passes, the
 tree was clean at the start and neither has changed since, it writes `.git/validation-passed` for
 that commit. A commit or an edit made while it runs fails the run, because what passed is no longer
 what is checked out. The shared pre-push hook refuses a push whose `HEAD` has no marker younger
 than 15 minutes. Logs are kept in `.derived/logs/`.
+
+### Generators
+
+Colours and copy are generated, never typed. Each generator reads a vendored input pinned by a
+lockfile and writes files that are committed; tier 5 fails when the committed files are not what
+it writes.
+
+| | Design tokens | Strings |
+|---|---|---|
+| Authored in | `dravr-ai/dravr-platform`, `packages/shared-constants/boreal-tokens.json` | `dravr-ai/dravr-contremaitre`, `strings/<locale>.json` |
+| Vendored to | `design/tokens/` (`tokens.lock.json`) | `design/strings/` (`strings.lock.json`, `strings.include` lists the keys the app ships) |
+| Generator | `Tools/TokenGenerator` (`token-generator pin`, `generate`) | `Tools/StringsGenerator` (`strings-generator vendor`, `generate`) |
+| Writes | `Packages/DravrDesign/Sources/DravrDesign/Resources/Boreal.xcassets`, `Generated/BorealTokens.swift` | `Packages/DravrStrings/Sources/DravrStrings/Resources/Localizable.xcstrings`, `Generated/L10n*.swift`, `Tests/DravrStringsTests/Generated/L10nSamples.swift` |
+| Drift check | `scripts/ci/check-generated-tokens.sh` (`--self-test` plants its defects) | `scripts/ci/check-generated-strings.sh` |
+| Details | [`design/tokens/README.md`](design/tokens/README.md) | [`design/strings/README.md`](design/strings/README.md) |
+
+**Re-pin the tokens** to a commit of dravr-platform's `main` (a lockfile must name a commit that
+stays reachable, so never a branch that will be squashed):
+
+```bash
+REV=<full 40-character dravr-platform commit>
+curl -fsSL -o /tmp/boreal-tokens.json \
+    "https://raw.githubusercontent.com/dravr-ai/dravr-platform/$REV/packages/shared-constants/boreal-tokens.json"
+TOOL="swift run --package-path Tools/TokenGenerator --scratch-path .derived/spm/TokenGenerator token-generator"
+$TOOL pin --from /tmp/boreal-tokens.json --revision "$REV" --tokens design/tokens
+$TOOL generate --tokens design/tokens --output Packages/DravrDesign/Sources/DravrDesign
+scripts/ci/check-generated-tokens.sh
+```
+
+Commit `design/tokens` and `Packages/DravrDesign` together.
+
+**Re-pin the strings** from a checkout of dravr-contremaitre at the landed commit (`vendor` reads
+the checkout's `HEAD` and refuses uncommitted changes under `strings/`):
+
+```bash
+TOOL="swift run --package-path Tools/StringsGenerator --scratch-path .derived/spm/StringsGenerator strings-generator"
+$TOOL vendor --source ../dravr-contremaitre --design design/strings
+$TOOL generate --design design/strings --package Packages/DravrStrings
+scripts/ci/check-generated-strings.sh
+```
+
+Commit `design/strings` and `Packages/DravrStrings` together. To ship one more key, add it to
+`design/strings/strings.include` first.
 
 ### CI
 
@@ -150,10 +249,13 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
   Connect key (carnet#1647), so there is no archive, signing or upload lane.
 - **An app icon.** No icon artwork is in the repository, so the targets build without one. The App
   Store requires it.
-- **Product features.** Sign-in, the thread, check-ins, plans, push registration, widgets with
-  server data and the watch experience are built by later work against the server.
-- **Generated strings and design tokens.** The scaffold's few strings and its accent colour are
-  authored by hand in the targets' catalogs until the generators exist (carnet#1853).
+- **Product features.** The sign-in screens, the thread, check-ins, plans, push registration,
+  widgets with server data and the watch experience are built by later work against the server.
+  `DravrAPI` holds the session and the hosted sign-in, and no screen calls them yet.
+- **A proof of the Keychain on iOS.** `KeychainStore` is tested on the Mac's keychain only; its
+  protection class and its behaviour inside the app are unproven until a test hosted by the app
+  exists (see `Packages/DravrAPI/README.md`, "What is proven, and what is not yet").
+- **A run of the live suite.** It has never run against a server; the gate only compiles it.
 
 ## Troubleshooting
 
@@ -168,7 +270,13 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | `BLOCKED: swiftlint linted N of M Swift files` | SwiftLint skipped a file, usually an `excluded` path in `.swiftlint.yml` that matches source. Narrow the exclusion |
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
 | `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
-| The gate says no iPhone simulator is available | Install an iOS simulator runtime from Xcode, Settings, Components |
+| `BLOCKED: no iPhone simulator can run the tests` | The lines above it list the runtimes and devices `xcrun simctl list -j` reported. Install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
+| `FAIL generated tokens: …` | `Packages/DravrDesign`'s catalog or `BorealTokens.swift` is not what the generator writes from `design/tokens`, or the lockfile does not match the vendored file. Never edit either side by hand: regenerate, or re-pin (see "Generators"). `scripts/ci/check-generated-tokens.sh --self-test` shows every defect the check catches |
+| `Generated strings: …` | The same for `Packages/DravrStrings` and `design/strings`. `the generator failed` with a digest in the log means a vendored locale was edited after it was pinned: vendor again from the catalogue |
+| `… is not in Dravr.app/…, so that bundle draws without it` | The app, the widget or the watch app lost its `DravrDesign` dependency in `project.yml` |
+| The wordmark or a number is drawn in a system face | `BorealFonts.registerAtLaunch(reportingTo:)` was not called in that process, or a face was refused: look in Console under subsystem `ai.dravr.app`, category `design` |
+| Sign-in fails with `issuer mismatch` | The server's issuer is not the base URL the app was built with. A local server started without `BASE_URL` answers `http://localhost:8081` while a Debug build expects `http://127.0.0.1:8081`: set `BASE_URL=http://127.0.0.1:8081` on the server |
+| A `.build` or `.swiftpm` directory appears inside a package under `Packages/` or `Tools/` | A `swift` command was run without `--scratch-path`. Both are git-ignored; delete them and pass `--scratch-path .derived/spm/<Name>` |
 | The gate rejects the Swift version | Select Xcode 27.2: `sudo xcode-select -s /Applications/Xcode.app` |
 | The disk fills up | Delete `.derived/`; everything in it is rebuilt |
 

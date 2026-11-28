@@ -6,6 +6,8 @@ Dravr.xcodeproj/
 # SwiftPM's default scratch directory inside a package (the root .build is a submodule, not this).
 Packages/*/.build/
 Packages/*/.swiftpm/
+Tools/*/.build/
+Tools/*/.swiftpm/
 *.xcresult
 
 # Per-developer build overrides (see Config/Base.xcconfig).

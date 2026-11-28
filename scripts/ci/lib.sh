@@ -62,3 +62,44 @@ marker_decision() {
 top_level_dirs() {
     sed -n 's|^\([^/]*\)/.*|\1|p' | sort -u
 }
+
+# iphone_simulator: reads the output of `xcrun simctl list -j` on stdin and prints one line,
+# "<udid><TAB><device name><TAB><runtime name>", for the simulator the tests run on: of the newest
+# available iOS runtime that has an available iPhone, the first one by device type identifier, then
+# by name. simctl promises no order for its device list, and the same machine must pick the same
+# phone on every run. A runtime's devices are the ones listed under its own identifier.
+#
+# Nothing is read out of an identifier or a name, because neither is a contract: a runtime key can
+# carry any suffix after its version, and a device can be renamed. A runtime is an iOS one by its
+# `platform` field and is ordered by its `version` field; a device is an iPhone when its device
+# type's `productFamily` says so. Returns non-zero, with the reason and what the machine does have
+# on stderr, when the input is not that JSON or holds no such simulator.
+iphone_simulator() {
+    local listing picked
+    listing=$(cat)
+    picked=$(printf '%s' "$listing" | jq -r '
+        ([.devicetypes[]? | select(.productFamily == "iPhone") | .identifier]) as $iphones
+        | .devices as $devices
+        | [ .runtimes[]?
+            | select(.isAvailable == true and .platform == "iOS")
+            | { name: (.name // .identifier),
+                version: [(.version // "") | scan("[0-9]+") | tonumber],
+                phones: [ ($devices[.identifier] // [])[]
+                          | select(.isAvailable == true)
+                          | select(.deviceTypeIdentifier as $type | $iphones | index($type)) ]
+                        | sort_by(.deviceTypeIdentifier, .name) }
+            | select(.phones | length > 0) ]
+        | sort_by(.version) | last
+        | if . == null then empty else [.phones[0].udid, .phones[0].name, .name] | @tsv end' 2> /dev/null) || {
+        echo "ERROR: 'xcrun simctl list -j' did not print the JSON the simulator choice reads" >&2
+        return 1
+    }
+    if [ -z "$picked" ] || [ -z "${picked%%$'\t'*}" ]; then
+        echo "ERROR: no available iPhone simulator on an available iOS runtime. This machine has:" >&2
+        printf '%s' "$listing" | jq -r '
+            (.runtimes[]? | "  runtime \(.name // .identifier) (platform \(.platform // "?"), available: \(.isAvailable // false))"),
+            (.devices | to_entries[]? | "  \(.value | length) device(s) under \(.key)")' >&2 || true
+        return 1
+    fi
+    printf '%s\n' "$picked"
+}

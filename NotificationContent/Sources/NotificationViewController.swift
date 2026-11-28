@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrDesign
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -53,10 +54,10 @@ struct NotificationContentView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(verbatim: model.title)
-                .font(.headline)
+                .borealText(.headline)
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: model.body)
-                .font(.body)
+                .borealText(.body)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
