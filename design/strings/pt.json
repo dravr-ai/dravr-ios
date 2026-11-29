@@ -68,6 +68,12 @@
     "roomEntryHidden": "Mensagem oculta: de acordo com as definições de partilha, este membro mantém as mensagens privadas",
     "roomReplyHidden": "Resposta do agente oculta: responde a um membro que, de acordo com as definições de partilha, mantém as mensagens privadas",
     "roomReplyTo": "para {{name}}",
+    "routeAlt": "Mapa do percurso registado",
+    "routeAltTitled": "Mapa do percurso registado: {{title}}",
+    "routeClimbCategory": "Cat. {{category}}",
+    "routeClimbs": "Subidas",
+    "routeProposedAlt": "Mapa do percurso proposto",
+    "routeProposedAltTitled": "Mapa do percurso proposto: {{title}}",
     "stopTurnAria": "Parar esta resposta",
     "theClaim": "A afirmação",
     "trainingPlanTitle": "Plano de treino",
@@ -276,6 +282,17 @@
       "queuedOffline": "Ainda não enviada · segue sozinha assim que tiveres rede",
       "replyFailed": "A resposta não chegou. Tenta de novo.",
       "replyInterrupted": "A ligação caiu enquanto a resposta chegava. Ainda pode chegar aqui.",
+      "route": {
+        "climb": "Subida {{number}}",
+        "climbGradient": "Declive médio: {{gradient}}",
+        "climbs_one": "{{count}} subida",
+        "climbs_other": "{{count}} subidas",
+        "distance": "Distância: {{distance}}",
+        "elevation": "Altitude de {{low}} a {{high}}",
+        "open": "Abre o percurso num mapa em ecrã inteiro",
+        "privacy": "O Apple Maps desenha este mapa e recebe a área mostrada. O Dravr nunca te pede a localização.",
+        "profile": "Perfil de altitude"
+      },
       "sendFailed": "Mensagem não enviada",
       "sending": "A enviar…",
       "stepFailed": "não resultou",
@@ -348,6 +365,10 @@
     "sole": "Criado com dados fornecidos por dispositivos Garmin."
   },
   "home": {
+    "activities": {
+      "mapLoading": "A carregar o mapa…",
+      "routeFailed": "Não foi possível carregar o mapa."
+    },
     "calendar": {
       "notKept": "Este dia é anterior às suas atividades guardadas."
     },

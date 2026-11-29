@@ -61,6 +61,12 @@ chat.roomCorrectionToNamed
 chat.roomEntryHidden
 chat.roomReplyHidden
 chat.roomReplyTo
+chat.routeAlt
+chat.routeAltTitled
+chat.routeClimbCategory
+chat.routeClimbs
+chat.routeProposedAlt
+chat.routeProposedAltTitled
 chat.stopTurnAria
 chat.theClaim
 chat.turn.elapsedHours
@@ -115,6 +121,8 @@ humanCoach.whoSees.sharing
 # The plan: phases, goal race, evidence sheet and Garmin attribution.
 garminAttribution.part
 garminAttribution.sole
+home.activities.mapLoading
+home.activities.routeFailed
 home.calendar.notKept
 home.gettingStarted.rows.checkIn.hintDaily
 home.gettingStarted.rows.checkIn.hintThreePerWeek

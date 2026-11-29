@@ -68,10 +68,10 @@ package per layer.
 |---|---|---|---|
 | `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
 | `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
-| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart and table cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
+| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
 | `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables and plan card of its `scene_blocks`, `RenderBlock`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
@@ -148,6 +148,12 @@ functionality only: the email address and the user id that signing in stores on 
 timestamps, …) or collecting another data type updates it in the same change; see `AGENTS.md`,
 "Privacy manifest".
 
+A reply's route is drawn on Apple Maps (MapKit): a static `MKMapSnapshotter` picture in the thread
+and an interactive `Map` when the person taps it. Apple receives the area shown, and the card says
+so in the catalogue's words (`companion.thread.route.privacy`). The app asks for no location
+permission and shows no position of the device: the track comes from the server, and no
+`NSLocationWhenInUseUsageDescription` is declared.
+
 ### Entitlements
 
 `App/Dravr.entitlements` carries the App Group, `aps-environment` and
@@ -197,7 +203,8 @@ tier. Two routers script it:
   stream held or failed where the test says. The tests drive send, "Sending…", Stop, the streamed
   reply, a failed turn and Retry, reading back with the way down in the dock, the keyboard, and a
   history row's chart, table and plan card (the captured `scene-blocks.message.json` of
-  `DravrChat`'s fixtures, served as it is) with the evidence sheet behind a chip.
+  `DravrChat`'s fixtures, served as it is) with the evidence sheet behind a chip, and a history row's
+  route (`photograveur.route-loop.json`), whose map opens full screen and closes again.
 - `UITests/ScriptedAccount.swift`, for `TodayUITests`: one athlete's empty home and plan week. The
   tests read the Today strip, open the sheet, flick it, and switch to the week, with a plan and
   without one.
@@ -263,7 +270,7 @@ it writes.
 | Authored in | `dravr-ai/dravr-platform`, `packages/shared-constants/boreal-tokens.json` | `dravr-ai/dravr-contremaitre`, `strings/<locale>.json` |
 | Vendored to | `design/tokens/` (`tokens.lock.json`) | `design/strings/` (`strings.lock.json`, `strings.include` lists the keys the app ships) |
 | Generator | `Tools/TokenGenerator` (`token-generator pin`, `generate`) | `Tools/StringsGenerator` (`strings-generator vendor`, `generate`) |
-| Writes | `Packages/DravrDesign/Sources/DravrDesign/Resources/Boreal.xcassets`, `Generated/BorealTokens.swift` | `Packages/DravrStrings/Sources/DravrStrings/Resources/Localizable.xcstrings`, `Generated/L10n*.swift`, `Tests/DravrStringsTests/Generated/L10nSamples.swift` |
+| Writes | `Packages/DravrDesign/Sources/DravrDesign/Resources/Boreal.xcassets`, `Generated/BorealTokens.swift` | `Packages/DravrStrings/Sources/DravrStrings/Resources/Localizable.xcstrings`, `Generated/L10n*.swift`, `Tests/DravrStringsTests/Generated/L10nSamples*.swift` |
 | Drift check | `scripts/ci/check-generated-tokens.sh` (`--self-test` plants its defects) | `scripts/ci/check-generated-strings.sh` |
 | Details | [`design/tokens/README.md`](design/tokens/README.md) | [`design/strings/README.md`](design/strings/README.md) |
 
@@ -307,8 +314,6 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
   Connect key (carnet#1647), so there is no archive, signing or upload lane.
 - **An app icon.** No icon artwork is in the repository, so the targets build without one. The App
   Store requires it.
-- **A map for a route block** (carnet#1893). A reply's chart, table and plan card are drawn; a
-  route block is kept in its scene array and drawn nowhere until the basemap is chosen.
 - **Most product features.** The screens past the shell's entry views (the thread's header sheet, the list's search, the settings rows), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
 - **Parts of the Today sheet the server gives no data for.** A time of day for a planned session

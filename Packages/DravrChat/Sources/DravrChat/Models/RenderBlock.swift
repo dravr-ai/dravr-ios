@@ -1,4 +1,4 @@
-// ABOUTME: One visual block of a reply's scene_blocks: a chart, a table or a plan, decoded from the array it travels in.
+// ABOUTME: One visual block of a reply's scene_blocks: a chart, a table, a plan or a route, decoded from the array it travels in.
 // ABOUTME: Reading is lenient per block: one that does not parse costs that block, never the reply or its siblings.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -20,7 +20,9 @@ public enum RenderBlock: Decodable, Equatable, Sendable {
     case table(SceneTable)
     /// The saved plan, as the card the server projects from it.
     case workoutPlan(PlanCard)
-    /// A block this build does not draw: a route, or a kind the server added, or one that did not parse.
+    /// A recorded or proposed track, carried in degrees for a map to draw.
+    case route(RouteScene)
+    /// A block this build does not draw: a kind the server added, or one that did not parse.
     case unsupported(kind: String)
 
     private enum CodingKeys: String, CodingKey {
@@ -35,6 +37,7 @@ public enum RenderBlock: Decodable, Equatable, Sendable {
         static let chart = "chart"
         static let table = "table"
         static let workoutPlan = "workout_plan"
+        static let route = "route"
     }
 
     /// Decodes the block its `kind` names; a block whose body does not parse is ``unsupported(kind:)``.
@@ -49,6 +52,8 @@ public enum RenderBlock: Decodable, Equatable, Sendable {
                 self = .table(try SceneTable(from: decoder))
             case Kind.workoutPlan:
                 self = .workoutPlan(try container.decode(PlanCard.self, forKey: .plan))
+            case Kind.route:
+                self = .route(try RouteScene(from: decoder))
             default:
                 self = .unsupported(kind: kind)
             }
@@ -57,10 +62,10 @@ public enum RenderBlock: Decodable, Equatable, Sendable {
         }
     }
 
-    /// Whether a scene card draws the block: a chart or a table. A plan has its own card.
+    /// Whether a scene card draws the block: a chart, a table or a route. A plan has its own card.
     public var isDrawn: Bool {
         switch self {
-        case .chart, .table: true
+        case .chart, .table, .route: true
         case .workoutPlan, .unsupported: false
         }
     }

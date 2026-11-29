@@ -128,6 +128,48 @@ extension L10n {
             L10n.text("chat.roomReplyTo", "\(name)")
         }
 
+        /// Map of the recorded route
+        ///
+        /// Catalogue key `chat.routeAlt`.
+        public static var routeAlt: LocalizedStringResource {
+            L10n.text("chat.routeAlt")
+        }
+
+        /// Map of the recorded route: {{title}}
+        ///
+        /// Catalogue key `chat.routeAltTitled`.
+        public static func routeAltTitled(title: String) -> LocalizedStringResource {
+            L10n.text("chat.routeAltTitled", "\(title)")
+        }
+
+        /// Cat {{category}}
+        ///
+        /// Catalogue key `chat.routeClimbCategory`.
+        public static func routeClimbCategory(category: String) -> LocalizedStringResource {
+            L10n.text("chat.routeClimbCategory", "\(category)")
+        }
+
+        /// Climbs
+        ///
+        /// Catalogue key `chat.routeClimbs`.
+        public static var routeClimbs: LocalizedStringResource {
+            L10n.text("chat.routeClimbs")
+        }
+
+        /// Map of the proposed route
+        ///
+        /// Catalogue key `chat.routeProposedAlt`.
+        public static var routeProposedAlt: LocalizedStringResource {
+            L10n.text("chat.routeProposedAlt")
+        }
+
+        /// Map of the proposed route: {{title}}
+        ///
+        /// Catalogue key `chat.routeProposedAltTitled`.
+        public static func routeProposedAltTitled(title: String) -> LocalizedStringResource {
+            L10n.text("chat.routeProposedAltTitled", "\(title)")
+        }
+
         /// Stop this reply
         ///
         /// Catalogue key `chat.stopTurnAria`.

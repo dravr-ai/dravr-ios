@@ -69,6 +69,12 @@ enum Fixture: String {
     case longLabels = "photograveur.long-labels.json"
     /// A table of three sessions with a missing cell, as photograveur v0.9.3 resolves it.
     case sessionTable = "photograveur.session-table.json"
+    /// A recorded ride around Mont-Royal with its altitude, its distances and two climbs (one
+    /// graded, one below the threshold), as photograveur v0.9.3 resolves it: one `RenderBlock`.
+    case routeLoop = "photograveur.route-loop.json"
+    /// A route the coach proposes, an out-and-back with distances and no altitude and no climbs, as
+    /// photograveur v0.9.3 resolves it.
+    case routeProposed = "photograveur.route-proposed.json"
     /// A live `workout_plan` block: the plan card of a build week, with the shapes of
     /// `plan_card_block_test.rs` of the platform (a threshold session with steps and a catalogue
     /// template, a rest entry, an outside-evidence mark, withheld fuelling).

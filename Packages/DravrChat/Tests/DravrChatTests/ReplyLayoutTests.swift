@@ -36,7 +36,7 @@ struct ReplyLayoutTests {
         }
         let message = ChatMessage(id: "m", role: .assistant, content: "", createdAt: .now)
         let cards = ReplyLayout.cards(
-            for: message, streamed: blocks + [.scene(blocks: [.unsupported(kind: "route")]), .unsupported(type: "x")])
+            for: message, streamed: blocks + [.scene(blocks: [.unsupported(kind: "spiral")]), .unsupported(type: "x")])
         #expect(cards.count == 1)
         guard case .actions(let actions) = cards.first else {
             Issue.record("the status command's controls are not its card")
@@ -84,13 +84,15 @@ struct ReplyLayoutTests {
         #expect(ReplyLayout.isCard(verdict.block) == verdict.isCard)
     }
 
-    @Test("a scene is a card when it holds a chart or a table, and a plan is always one")
+    @Test("a scene is a card when it holds a chart, a table or a route, and a plan is always one")
     func sceneAndPlanVerdicts() throws {
         let chart = try Fixture.loadTrend.decode(RenderBlock.self)
         let table = try Fixture.sessionTable.decode(RenderBlock.self)
+        let route = try Fixture.routeLoop.decode(RenderBlock.self)
         let plan = try planCard()
-        #expect(ReplyLayout.isCard(.scene(blocks: [.unsupported(kind: "route"), chart])))
+        #expect(ReplyLayout.isCard(.scene(blocks: [.unsupported(kind: "spiral"), chart])))
         #expect(ReplyLayout.isCard(.scene(blocks: [table])))
+        #expect(ReplyLayout.isCard(.scene(blocks: [route])))
         #expect(!ReplyLayout.isCard(.scene(blocks: [.workoutPlan(plan)])))
         #expect(ReplyLayout.isCard(.workoutPlan(plan: plan, subject: nil, draft: nil)))
     }
@@ -227,7 +229,9 @@ struct CardVerdict: Sendable, CustomTestStringConvertible {
 
     static let all: [Self] = [
         Self(name: "prose", block: .prose(text: "Rest."), isCard: false),
-        Self(name: "scene with a route only", block: .scene(blocks: [.unsupported(kind: "route")]), isCard: false),
+        Self(
+            name: "scene with a kind this build does not know", block: .scene(blocks: [.unsupported(kind: "spiral")]),
+            isCard: false),
         Self(name: "scene with no block", block: .scene(blocks: []), isCard: false),
         Self(
             name: "scene image",

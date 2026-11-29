@@ -41,6 +41,7 @@ struct GenerationTests {
                 "Sources/DravrStrings/Generated/L10n+CompanionThread.swift",
                 "Sources/DravrStrings/Generated/L10n+CompanionThreadComposer.swift",
                 "Tests/DravrStringsTests/Generated/L10nSamples.swift",
+                "Tests/DravrStringsTests/Generated/L10nSamples+Part1.swift",
             ])
         #expect(Set(summary.files) == Set(files.keys))
     }
@@ -94,10 +95,30 @@ struct GenerationTests {
                 "public static func previewOther(name: String, preview: String) -> LocalizedStringResource {"))
         #expect(rooms.contains(#"L10n.text("companion.rooms.previewOther", "\(name) \(preview)")"#))
         #expect(rooms.components(separatedBy: "public enum ").count == 2)
-        let samples = try text(files, "Tests/DravrStringsTests/Generated/L10nSamples.swift")
+        let samples = try text(files, "Tests/DravrStringsTests/Generated/L10nSamples+Part1.swift")
         #expect(samples.contains("L10n.Companion.Rooms.unread(count: 2),"))
         #expect(samples.contains(#"L10n.Companion.Rooms.previewOther(name: "<name>", preview: "<preview>"),"#))
         #expect(samples.contains("L10n.Companion.Thread.Composer.send,"))
+        let joined = try text(files, "Tests/DravrStringsTests/Generated/L10nSamples.swift")
+        #expect(joined.contains("static let all: [LocalizedStringResource] = part1\n"))
+    }
+
+    @Test("a catalogue past one file's worth of calls splits its samples, each file under the cap")
+    func samplesSplit() throws {
+        let entries = (0..<800).map {
+            CatalogEntry(
+                key: "companion.many.key\($0)", sourceKeys: [], arguments: [], sourceText: "", localizations: [:])
+        }
+        let files = try AccessorRenderer.samplesFiles(entries)
+        #expect(
+            files.map(\.name).sorted() == [
+                "L10nSamples+Part1.swift", "L10nSamples+Part2.swift", "L10nSamples+Part3.swift", "L10nSamples.swift",
+            ])
+        for file in files {
+            #expect(file.contents.split(separator: "\n").count <= AccessorRenderer.lineCap, "\(file.name)")
+        }
+        let joined = try #require(files.first { $0.name == "L10nSamples.swift" })
+        #expect(joined.contents.contains("= part1 + part2 + part3\n"))
     }
 
     @Test("a namespace of plain strings with nothing below it can be read by a key the server sends")
@@ -131,7 +152,7 @@ struct GenerationTests {
     func headersAndLength() throws {
         let (_, files) = try generated()
         let swiftFiles = files.filter { $0.key.hasSuffix(".swift") }
-        #expect(swiftFiles.count == 7)
+        #expect(swiftFiles.count == 8)
         for (path, data) in swiftFiles {
             let source = try #require(String(bytes: data, encoding: .utf8))
             let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
@@ -146,7 +167,7 @@ struct GenerationTests {
         let first = try generated()
         let second = try generated()
         #expect(first.files == second.files)
-        #expect(first.files.count == 8)
+        #expect(first.files.count == 9)
     }
 
     @Test("the order keys arrive in does not change the output")

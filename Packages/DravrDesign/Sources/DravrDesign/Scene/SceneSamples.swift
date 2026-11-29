@@ -67,6 +67,9 @@
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.mdMinus) {
                 SceneChartView(loadTrendScene, spokenLabel: "Chart: Charge sur six semaines")
                 SceneTableView(sessionsTable)
+                #if os(iOS)
+                    routeCard
+                #endif
             }
         }
     }

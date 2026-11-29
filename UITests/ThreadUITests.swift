@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of the thread on a simulator: send, the footnote, stop, the reply, a failed turn and its retry.
-// ABOUTME: Also reading back, the keyboard, a turn that moves to a new thread, and a reply's charts, table and plan.
+// ABOUTME: Also reading back, the keyboard, a turn that moves to a new thread, and a reply's charts, table, plan and route.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -163,6 +163,38 @@ final class ThreadUITests: XCTestCase {
             "The sheet does not say why the chip cites no study.")
         sheet.buttons.firstMatch.tap()
         XCTAssertTrue(waitForAbsence(sheet), "The evidence sheet stayed after its confirm button.")
+    }
+
+    /// A reply with a route draws a map card that says what it shows and who draws it, and a tap
+    /// on the map opens it full screen with a way back.
+    @MainActor
+    func testReplyDrawsItsRouteAndOpensItFullScreen() throws {
+        let url = try XCTUnwrap(
+            Bundle(for: Self.self).url(forResource: "photograveur.route-loop", withExtension: "json"),
+            "The captured route is not in the test bundle.")
+        let route = try XCTUnwrap(String(bytes: Data(contentsOf: url), encoding: .utf8))
+        _ = try serve(
+            rows: [
+                ScriptedPierre.Row(
+                    id: "route-q", role: "user", content: "Show me the loop.", createdAt: .now.addingTimeInterval(-120)),
+                ScriptedPierre.Row(
+                    id: "route-a", role: "assistant", content: "Here is the loop you rode.",
+                    createdAt: .now.addingTimeInterval(-60), sceneBlocks: "[\(route)]"),
+            ], turns: [])
+        let app = launchIntoThread()
+        defer { signOut(app) }
+
+        let map = element(app, containing: "Map of the recorded route: Tour du Mont-Royal")
+        XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The reply's route is not on the screen.")
+        XCTAssertTrue(
+            element(app, containing: "Apple Maps draws this map and receives the area shown").exists,
+            "The card does not say who draws the map and what they receive.")
+        XCTAssertTrue(map.isHittable, "The map is not a control on the screen.")
+        map.tap()
+        let screen = app.navigationBars["Tour du Mont-Royal"]
+        XCTAssertTrue(screen.waitForExistence(timeout: Self.stepTimeout), "The map did not open full screen.")
+        screen.buttons.firstMatch.tap()
+        XCTAssertTrue(waitForAbsence(screen), "The full-screen map stayed after its close button.")
     }
 
     // MARK: - Driving the app

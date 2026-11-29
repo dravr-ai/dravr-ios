@@ -112,8 +112,9 @@ public enum StringsGenerator {
         for file in try AccessorRenderer.accessorFiles(entries) {
             files[accessorsPath + "/" + file.name] = file.contents
         }
-        let samples = try AccessorRenderer.samplesFile(entries)
-        files[samplesPath + "/" + samples.name] = samples.contents
+        for samples in try AccessorRenderer.samplesFiles(entries) {
+            files[samplesPath + "/" + samples.name] = samples.contents
+        }
         return (entries.count, files)
     }
 

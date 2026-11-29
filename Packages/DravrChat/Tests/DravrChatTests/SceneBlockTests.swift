@@ -144,7 +144,7 @@ struct SceneBlockTests {
         #expect(blocks.count == 5)
         #expect(blocks[0].isDrawn)
         #expect(blocks[1] == .unsupported(kind: "malformed"))
-        #expect(blocks[2] == .unsupported(kind: "route"))
+        #expect(blocks[2] == .unsupported(kind: "malformed"))
         #expect(blocks[3] == .unsupported(kind: "malformed"))
         #expect(blocks[4] == .unsupported(kind: "malformed"))
     }

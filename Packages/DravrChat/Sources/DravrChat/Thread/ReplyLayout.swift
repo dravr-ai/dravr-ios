@@ -66,11 +66,8 @@ public enum ReplyLayout {
     /// Whether the thread draws `block` as a card under the prose.
     ///
     /// Prose is the row's text. A notice is about the turn and shows at the foot of the thread.
-    /// A scene is a card when it holds a chart or a table. A block of a kind this build does not
-    /// know is drawn nowhere.
-    ///
-    /// LIMITATION(registre#1893): a route block has no map card, so a scene that holds one and no
-    /// chart or table is no card.
+    /// A scene is a card when it holds a chart, a table or a route. A block of a kind this build
+    /// does not know is drawn nowhere.
     public static func isCard(_ block: ReplyBlock) -> Bool {
         switch block {
         case .actions(let actions): !actions.actions.isEmpty

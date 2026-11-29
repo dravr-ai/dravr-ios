@@ -68,6 +68,12 @@
     "roomEntryHidden": "Hidden message: this member keeps their messages private through their sharing settings",
     "roomReplyHidden": "Hidden agent reply: it answers a member who keeps their messages private through their sharing settings",
     "roomReplyTo": "to {{name}}",
+    "routeAlt": "Map of the recorded route",
+    "routeAltTitled": "Map of the recorded route: {{title}}",
+    "routeClimbCategory": "Cat {{category}}",
+    "routeClimbs": "Climbs",
+    "routeProposedAlt": "Map of the proposed route",
+    "routeProposedAltTitled": "Map of the proposed route: {{title}}",
     "stopTurnAria": "Stop this reply",
     "theClaim": "The claim",
     "trainingPlanTitle": "Training plan",
@@ -276,6 +282,17 @@
       "queuedOffline": "Not sent yet · it will go on its own as soon as you're back online",
       "replyFailed": "The reply didn't arrive. Try again.",
       "replyInterrupted": "The connection dropped while the reply was coming. It may still arrive here.",
+      "route": {
+        "climb": "Climb {{number}}",
+        "climbGradient": "Average gradient: {{gradient}}",
+        "climbs_one": "{{count}} climb",
+        "climbs_other": "{{count}} climbs",
+        "distance": "Distance: {{distance}}",
+        "elevation": "Elevation from {{low}} to {{high}}",
+        "open": "Opens the route on a full-screen map",
+        "privacy": "Apple Maps draws this map and receives the area shown. Dravr never asks for your location.",
+        "profile": "Elevation profile"
+      },
       "sendFailed": "Message not sent",
       "sending": "Sending…",
       "stepFailed": "didn't work",
@@ -348,6 +365,10 @@
     "sole": "Created using data provided by Garmin devices."
   },
   "home": {
+    "activities": {
+      "mapLoading": "Loading the map…",
+      "routeFailed": "The map couldn't be loaded."
+    },
     "calendar": {
       "notKept": "This day is older than your stored activities."
     },

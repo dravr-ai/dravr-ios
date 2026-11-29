@@ -68,6 +68,12 @@
     "roomEntryHidden": "Mensaje oculto: según su configuración para compartir, este miembro mantiene sus mensajes en privado",
     "roomReplyHidden": "Respuesta del agente oculta: responde a un miembro que, según su configuración para compartir, mantiene sus mensajes en privado",
     "roomReplyTo": "para {{name}}",
+    "routeAlt": "Mapa de la ruta registrada",
+    "routeAltTitled": "Mapa de la ruta registrada: {{title}}",
+    "routeClimbCategory": "Cat. {{category}}",
+    "routeClimbs": "Subidas",
+    "routeProposedAlt": "Mapa de la ruta propuesta",
+    "routeProposedAltTitled": "Mapa de la ruta propuesta: {{title}}",
     "stopTurnAria": "Detener esta respuesta",
     "theClaim": "La afirmación",
     "trainingPlanTitle": "Plan de entrenamiento",
@@ -276,6 +282,17 @@
       "queuedOffline": "Aún no enviada · saldrá sola en cuanto tengas red",
       "replyFailed": "La respuesta no llegó. Inténtalo de nuevo.",
       "replyInterrupted": "La conexión se cortó mientras llegaba la respuesta. Puede que aún llegue aquí.",
+      "route": {
+        "climb": "Subida {{number}}",
+        "climbGradient": "Pendiente media: {{gradient}}",
+        "climbs_one": "{{count}} subida",
+        "climbs_other": "{{count}} subidas",
+        "distance": "Distancia: {{distance}}",
+        "elevation": "Altitud de {{low}} a {{high}}",
+        "open": "Abre el recorrido en un mapa a pantalla completa",
+        "privacy": "Apple Maps dibuja este mapa y recibe la zona que se muestra. Dravr nunca te pide tu ubicación.",
+        "profile": "Perfil de elevación"
+      },
       "sendFailed": "Mensaje no enviado",
       "sending": "Enviando…",
       "stepFailed": "no funcionó",
@@ -348,6 +365,10 @@
     "sole": "Creado con datos proporcionados por dispositivos Garmin."
   },
   "home": {
+    "activities": {
+      "mapLoading": "Cargando el mapa…",
+      "routeFailed": "No se pudo cargar el mapa."
+    },
     "calendar": {
       "notKept": "Este día es anterior a tus actividades guardadas."
     },

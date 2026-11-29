@@ -1,4 +1,4 @@
-// ABOUTME: Draws the cards under an agent's reply with DravrDesign: choices, a reconnect, claims, a list, charts, a plan.
+// ABOUTME: Draws the cards under an agent's reply with DravrDesign: choices, a reconnect, claims, a list, charts, a route, a plan.
 // ABOUTME: A choice that posts back sends its value as the next message; one that links, and a reconnect, open the URL.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -15,6 +15,7 @@ struct ReplyCardsView: View {
     /// Sends a control's postback as the person's next message, showing its label in the meantime.
     let postback: (_ value: String, _ label: String) -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if !cards.isEmpty {
@@ -64,13 +65,15 @@ struct ReplyCardsView: View {
         }
     }
 
-    /// A chart or a table of a scene block; any other block of the array has no card.
+    /// A chart, a table or a route of a scene block; any other block of the array has no card.
     @ViewBuilder private func scene(_ block: RenderBlock) -> some View {
         switch block {
         case .chart(let chart):
             SceneChartView(chart, spokenLabel: chartLabel(chart.summary))
         case .table(let table):
             SceneTableView(table)
+        case .route(let route):
+            RouteCardView(route: route, words: RouteWording.words(for: route, locale: locale))
         case .workoutPlan, .unsupported:
             EmptyView()
         }

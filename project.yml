@@ -185,6 +185,10 @@ targets:
       # the one capture the thread's end-to-end test serves.
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/scene-blocks.message.json
         buildPhase: resources
+      # A route block as the platform's engine resolves it: the one capture the route's end-to-end
+      # test serves.
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/photograveur.route-loop.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.uitests

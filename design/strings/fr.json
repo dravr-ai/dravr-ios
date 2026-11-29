@@ -68,6 +68,12 @@
     "roomEntryHidden": "Message masqué : selon ses réglages de partage, ce membre garde ses messages privés",
     "roomReplyHidden": "Réponse de l’agent masquée : elle répond à un membre qui, selon ses réglages de partage, garde ses messages privés",
     "roomReplyTo": "à {{name}}",
+    "routeAlt": "Carte du parcours enregistré",
+    "routeAltTitled": "Carte du parcours enregistré : {{title}}",
+    "routeClimbCategory": "Cat. {{category}}",
+    "routeClimbs": "Montées",
+    "routeProposedAlt": "Carte du parcours proposé",
+    "routeProposedAltTitled": "Carte du parcours proposé : {{title}}",
     "stopTurnAria": "Arrêter cette réponse",
     "theClaim": "L’affirmation",
     "trainingPlanTitle": "Plan d’entraînement",
@@ -276,6 +282,17 @@
       "queuedOffline": "Pas encore envoyée · partira toute seule dès que tu as du réseau",
       "replyFailed": "La réponse n'est pas arrivée. Réessaie.",
       "replyInterrupted": "La connexion a coupé pendant que la réponse arrivait. Elle peut encore arriver ici.",
+      "route": {
+        "climb": "Montée {{number}}",
+        "climbGradient": "Pente moyenne : {{gradient}}",
+        "climbs_one": "{{count}} montée",
+        "climbs_other": "{{count}} montées",
+        "distance": "Distance : {{distance}}",
+        "elevation": "Altitude de {{low}} à {{high}}",
+        "open": "Ouvre le parcours sur une carte en plein écran",
+        "privacy": "Apple Maps dessine cette carte et reçoit la zone affichée. Dravr ne demande jamais ta position.",
+        "profile": "Profil d'altitude"
+      },
       "sendFailed": "Message non envoyé",
       "sending": "Envoi…",
       "stepFailed": "n'a pas marché",
@@ -348,6 +365,10 @@
     "sole": "Créé à partir de données fournies par des appareils Garmin."
   },
   "home": {
+    "activities": {
+      "mapLoading": "Chargement de la carte…",
+      "routeFailed": "Impossible de charger la carte."
+    },
     "calendar": {
       "notKept": "Ce jour est plus ancien que tes activités conservées."
     },
