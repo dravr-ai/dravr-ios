@@ -24,6 +24,11 @@ import Foundation
 /// | `error-404-conversation.json` | `GET /api/chat/conversations/{unknown}` | the API's error envelope |
 /// | `athlete.user.json` | `user` of the athlete's `/oauth/token` answer | the signed-in user |
 ///
+/// The four calendar bodies carry one key the server added after they were recorded:
+/// `"time_zone": "UTC"`, what dravr-platform main a2308f83a answered on 2026-11-29 for the same
+/// seeded accounts and spans, none of which stores a zone. Everything else in those answers was
+/// unchanged but `today` and `history_start`, a day later.
+///
 /// The captured week holds three run sessions and nothing else: the seeder wrote no rest entry,
 /// no structure, no fuelling and no evidence. A test of a key the capture lacks decodes an entry
 /// it writes to the server's `DayCard`; ``capturedWeek(adding:)`` puts such entries in the
@@ -66,6 +71,9 @@ enum Fixture {
 
     /// The athlete's today in every capture.
     static let capturedToday = "2026-11-28"
+
+    /// The account's zone in every calendar capture.
+    static let capturedTimeZone = "UTC"
 
     /// `body` with its `today` replaced, as the server answers on another day.
     static func replacingToday(in body: String, with today: String) throws -> String {

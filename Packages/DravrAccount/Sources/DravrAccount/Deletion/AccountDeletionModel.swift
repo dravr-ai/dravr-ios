@@ -81,7 +81,7 @@ public final class AccountDeletionModel {
     }
 
     /// Deletes the account. On success the session on this device ends, which moves
-    /// `SessionModel.state` to signed out; the server has already ended every other device's.
+    /// `SessionModel.state` to signed out with ``SignOutReason/accountDeleted(_:)`` and the receipt; the server has already ended every other device's.
     /// A refusal for blockers reloads the preview, which lists them.
     ///
     /// - Parameters:
@@ -105,7 +105,7 @@ public final class AccountDeletionModel {
             }
             return .refused(refusal)
         }
-        await session.signOut()
+        await session.signOutDeletedAccount(receipt: result.receipt)
         deleting.succeed()
         return .deleted(result)
     }

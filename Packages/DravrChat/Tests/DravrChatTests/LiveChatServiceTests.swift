@@ -69,6 +69,22 @@ struct LiveChatServiceTests {
         #expect(request.query.isEmpty)
     }
 
+    @Test("a topic in the personal thread is opened by a POST of an empty object, and answers the thread")
+    func openPersonalTopic() async throws {
+        let answer = try StubResponse.json(201, .personalTopicOpened)
+        let server = try ChatServer { _ in answer }
+
+        let conversation = try await server.service.openPersonalTopic()
+
+        #expect(conversation == (try Fixture.personalTopicOpened.decode(OpenedTopic.self).conversation))
+        #expect(conversation.personal)
+        let request = try #require(server.requests.first)
+        #expect(request.method == "POST")
+        #expect(request.path == "/api/chat/personal/topics")
+        #expect(String(bytes: request.body, encoding: .utf8) == "{}")
+        #expect(request.header("Content-Type") == "application/json")
+    }
+
     @Test("the newest window is read bare; an older one names its cursor, its size and a peek")
     func messageWindows() async throws {
         let answer = try StubResponse.json(200, .coachRoomMessages)

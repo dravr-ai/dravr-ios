@@ -9,11 +9,88 @@ public import Foundation
 extension L10n.Plan {
     /// The strings under `Card`.
     public enum Card {
+        /// Also racing
+        ///
+        /// Catalogue key `plan.card.alsoRacing`.
+        public static var alsoRacing: LocalizedStringResource {
+            L10n.text("plan.card.alsoRacing")
+        }
+
+        /// Approach
+        ///
+        /// Catalogue key `plan.card.approach`.
+        public static var approach: LocalizedStringResource {
+            L10n.text("plan.card.approach")
+        }
+
         /// Goal race
         ///
         /// Catalogue key `plan.card.goalRace`.
         public static var goalRace: LocalizedStringResource {
             L10n.text("plan.card.goalRace")
+        }
+
+        /// {{count}} hard/wk
+        ///
+        /// Catalogue key `plan.card.hardPerWeek`.
+        public static func hardPerWeek(count: Int) -> LocalizedStringResource {
+            L10n.text("plan.card.hardPerWeek", "\(count)")
+        }
+
+        /// {{hours}} h/wk
+        ///
+        /// Catalogue key `plan.card.hoursPerWeek`.
+        public static func hoursPerWeek(hours: String) -> LocalizedStringResource {
+            L10n.text("plan.card.hoursPerWeek", "\(hours)")
+        }
+
+        /// {{count}} more weeks in the plan
+        ///
+        /// Catalogue key `plan.card.moreWeeks`.
+        public static func moreWeeks(count: Int) -> LocalizedStringResource {
+            L10n.text("plan.card.moreWeeks", "\(count)")
+        }
+
+        /// Next week
+        ///
+        /// Catalogue key `plan.card.nextWeek`.
+        public static var nextWeek: LocalizedStringResource {
+            L10n.text("plan.card.nextWeek")
+        }
+
+        /// now
+        ///
+        /// Catalogue key `plan.card.now`.
+        public static var now: LocalizedStringResource {
+            L10n.text("plan.card.now")
+        }
+
+        /// Season
+        ///
+        /// Catalogue key `plan.card.season`.
+        public static var season: LocalizedStringResource {
+            L10n.text("plan.card.season")
+        }
+
+        /// This week
+        ///
+        /// Catalogue key `plan.card.thisWeek`.
+        public static var thisWeek: LocalizedStringResource {
+            L10n.text("plan.card.thisWeek")
+        }
+
+        /// Week of {{date}}
+        ///
+        /// Catalogue key `plan.card.weekOf`.
+        public static func weekOf(date: String) -> LocalizedStringResource {
+            L10n.text("plan.card.weekOf", "\(date)")
+        }
+
+        /// {{count}} wk
+        ///
+        /// Catalogue key `plan.card.weeksShort`.
+        public static func weeksShort(count: Int) -> LocalizedStringResource {
+            L10n.text("plan.card.weeksShort", "\(count)")
         }
     }
 }

@@ -47,6 +47,10 @@ public final class HomeStore {
 
     private let service: any ChatService
     private var isReading = false
+    /// Counts the reads started. Only the newest read's answer is applied: a refresh that started
+    /// before a turn moved the person to another thread answers a list without that thread, and
+    /// must not replace the home that ``follow(rotationTo:)`` read after it.
+    private var generation = 0
 
     /// Creates the store.
     ///
@@ -82,11 +86,19 @@ public final class HomeStore {
         }
         isReading = true
         defer { isReading = false }
+        generation += 1
+        let ticket = generation
         do {
             let layout = try await resolve()
+            guard ticket == generation else {
+                return
+            }
             state = .loaded(layout)
             refreshError = nil
         } catch {
+            guard ticket == generation else {
+                return
+            }
             if case .loaded = state {
                 refreshError = error
             } else {
@@ -95,11 +107,46 @@ public final class HomeStore {
         }
     }
 
-    private func resolve() async throws(APIError) -> HomeLayout {
-        let list = try await service.conversations(limit: Self.listPageSize, offset: 0)
-        guard ThreadHome.threads(in: list).isEmpty else {
-            return ThreadHome.layout(list: list, personal: nil)
+    /// Reads home again after a turn moved the person to `conversationID` (`/reset`, a group
+    /// created) and returns that thread's address, for the shell to open in place of the one the
+    /// turn ran in; `nil` when the list does not hold it yet, and home is then what the read found.
+    /// A failed read keeps the home shown and says why in ``refreshError``. A read already under
+    /// way when it starts is superseded: its answer predates the move.
+    public func follow(rotationTo conversationID: String) async -> ThreadAddress? {
+        generation += 1
+        let ticket = generation
+        do {
+            let list = try await service.conversations(limit: Self.listPageSize, offset: 0)
+            let layout = try await layout(of: list)
+            if ticket == generation {
+                state = .loaded(layout)
+                refreshError = nil
+            }
+            return ThreadHome.address(of: conversationID, in: list)
+        } catch {
+            if ticket == generation {
+                refreshError = error
+            }
+            return nil
         }
-        return ThreadHome.layout(list: list, personal: try await service.personalConversation())
+    }
+
+    private func resolve() async throws(APIError) -> HomeLayout {
+        try await layout(of: try await service.conversations(limit: Self.listPageSize, offset: 0))
+    }
+
+    /// Home for `list`. A person with no thread listed lands in their personal thread: the one the
+    /// server resolves, else one a topic opens now, so the app never opens on an empty home.
+    private func layout(of list: ConversationList) async throws(APIError) -> HomeLayout {
+        if let layout = ThreadHome.layout(list: list) {
+            return layout
+        }
+        let personal: Conversation =
+            if let resolved = try await service.personalConversation() {
+                resolved
+            } else {
+                try await service.openPersonalTopic()
+            }
+        return .thread(ThreadAddress(personal))
     }
 }

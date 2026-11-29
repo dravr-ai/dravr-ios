@@ -9,6 +9,11 @@ import DravrChat
 import Foundation
 import Synchronization
 
+/// The answer of `POST /api/chat/personal/topics`, as a capture holds it.
+struct OpenedTopic: Decodable {
+    let conversation: Conversation
+}
+
 /// The chat routes, scripted.
 ///
 /// A test double. It exists because a thread store's behaviour depends on timing the server
@@ -27,6 +32,7 @@ final class ScriptedChatService: ChatService, Sendable {
         case markRead(upTo: String?)
         case conversations(limit: Int)
         case personal
+        case openPersonalTopic
     }
 
     private struct State {
@@ -36,7 +42,9 @@ final class ScriptedChatService: ChatService, Sendable {
         var sends: [Result<TurnEventStream, APIError>] = []
         var heldRead: AsyncStream<Void>?
         var lists: [Result<ConversationList, APIError>] = []
+        var heldList: AsyncStream<Void>?
         var personal: Result<Conversation?, APIError> = .success(nil)
+        var openedTopic: Result<Conversation, APIError>?
         var calls: [Call] = []
     }
 
@@ -77,6 +85,14 @@ final class ScriptedChatService: ChatService, Sendable {
         return opener
     }
 
+    /// Makes the next read of the conversation list wait, once it is recorded in ``calls``, until
+    /// the returned gate is finished; it then answers what is queued at that moment.
+    func holdNextList() -> AsyncStream<Void>.Continuation {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        state.withLock { $0.heldList = gate }
+        return opener
+    }
+
     /// Makes the next send answer with a stream the test feeds, and returns its feed.
     func nextTurn() -> AsyncThrowingStream<TurnEvent, any Error>.Continuation {
         let (stream, continuation) = TurnEventStream.makeStream()
@@ -96,15 +112,28 @@ final class ScriptedChatService: ChatService, Sendable {
         state.withLock { $0.personal = answer }
     }
 
+    /// What opening a topic in the personal thread answers; until a test says, the personal
+    /// thread of the `personal-after-send` capture.
+    func answerOpenTopic(_ answer: Result<Conversation, APIError>) {
+        state.withLock { $0.openedTopic = answer }
+    }
+
     /// Makes the next send refused before its turn begins.
     func refuseNextTurn(_ error: APIError) {
         state.withLock { $0.sends.append(.failure(error)) }
     }
 
     func conversations(limit: Int, offset: Int) async throws(APIError) -> ConversationList {
-        let queued: Result<ConversationList, APIError>? = state.withLock { state in
+        let held = state.withLock { state in
             state.calls.append(.conversations(limit: limit))
-            return state.lists.isEmpty ? nil : state.lists.removeFirst()
+            defer { state.heldList = nil }
+            return state.heldList
+        }
+        if let held {
+            for await _ in held {}
+        }
+        let queued: Result<ConversationList, APIError>? = state.withLock { state in
+            state.lists.isEmpty ? nil : state.lists.removeFirst()
         }
         if let queued {
             return try queued.get()
@@ -118,6 +147,17 @@ final class ScriptedChatService: ChatService, Sendable {
             return state.personal
         }
         return try answer.get()
+    }
+
+    func openPersonalTopic() async throws(APIError) -> Conversation {
+        let answer = state.withLock { state in
+            state.calls.append(.openPersonalTopic)
+            return state.openedTopic
+        }
+        if let answer {
+            return try answer.get()
+        }
+        return try Self.capture(.personalTopicOpened, as: OpenedTopic.self).conversation
     }
 
     func roomConversation(groupID: String) async throws(APIError) -> Conversation {

@@ -11,6 +11,7 @@ import Foundation
 enum ChatRoute {
     static let conversations = "/api/chat/conversations"
     static let personal = "/api/chat/personal"
+    static let personalTopics = "/api/chat/personal/topics"
 
     static func messages(_ conversationID: String) -> String {
         "\(conversations)/\(conversationID)/messages"
@@ -55,6 +56,16 @@ private struct PersonalAnswer: Decodable {
     let conversation: Conversation?
 }
 
+/// The body of `POST /api/chat/personal/topics`: no agent named, so the thread keeps its own, and
+/// the agent's welcome is posted, since the person has not written anything yet.
+private struct OpenTopic: Encodable {}
+
+/// The answer of `POST /api/chat/personal/topics`: the thread as it stands with the topic open.
+/// Its divider row, when there is one, is read back with the thread's messages.
+private struct OpenTopicAnswer: Decodable {
+    let conversation: Conversation
+}
+
 /// The answer of `POST /api/chat/conversations/{id}/stop`.
 private struct StopAnswer: Decodable {
     let stopped: Bool
@@ -81,6 +92,12 @@ public struct LiveChatService: ChatService {
     /// The caller's personal thread, or `nil` when they have none yet.
     public func personalConversation() async throws(APIError) -> Conversation? {
         try await session.send(APIRequest(.get, ChatRoute.personal)).decode(PersonalAnswer.self).conversation
+    }
+
+    /// Opens a topic in the caller's personal thread, forging the thread when they have none.
+    public func openPersonalTopic() async throws(APIError) -> Conversation {
+        try await session.send(APIRequest(.post, ChatRoute.personalTopics, body: try .json(encoding: OpenTopic())))
+            .decode(OpenTopicAnswer.self).conversation
     }
 
     /// The caller's conversation in a group's room.

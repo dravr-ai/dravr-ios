@@ -5,6 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 import DravrAPI
+import DravrPlan
 import Foundation
 
 /// The prose and the cards of one reply.
@@ -17,8 +18,9 @@ public enum ReplyLayout {
     /// not `Sendable`, so each use builds its own.
     private static var vizMarker: Regex<Substring> { /⟦viz:\d+⟧/ }
 
-    /// The text a reply writes on the page: `content` without its chart markers, which point at
-    /// scenes this thread does not draw (``isCard(_:)``).
+    /// The text a reply writes on the page: `content` without its chart markers. The scenes they
+    /// point at hang under the prose as cards (``isCard(_:)``), in the array's order, which is the
+    /// order the markers number them in.
     public static func prose(_ content: String) -> String {
         content.replacing(vizMarker, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -42,28 +44,40 @@ public enum ReplyLayout {
             return streamed.filter(isCard)
         }
         var cards: [ReplyBlock] = []
+        let visuals = RenderBlock.blocks(in: message.sceneBlocks)
+        cards.append(.scene(blocks: visuals))
+        if let plan = visuals.lazy.compactMap(Self.plan).first {
+            cards.append(.workoutPlan(plan: plan, subject: nil, draft: nil))
+        }
         if let notice = message.envelopeNotice {
             cards.append(.envelopeNotice(notice))
         }
         if let actions = message.actions, !actions.actions.isEmpty {
             cards.append(.actions(actions))
         }
-        return cards
+        return cards.filter(isCard)
+    }
+
+    /// The plan card a visual block carries, when it is one.
+    private static func plan(_ block: RenderBlock) -> PlanCard? {
+        if case .workoutPlan(let card) = block { card } else { nil }
     }
 
     /// Whether the thread draws `block` as a card under the prose.
     ///
     /// Prose is the row's text. A notice is about the turn and shows at the foot of the thread.
-    /// A block of a type this build does not know is drawn nowhere.
+    /// A scene is a card when it holds a chart or a table. A block of a kind this build does not
+    /// know is drawn nowhere.
+    ///
+    /// LIMITATION(registre#1893): a route block has no map card, so a scene that holds one and no
+    /// chart or table is no card.
     public static func isCard(_ block: ReplyBlock) -> Bool {
         switch block {
         case .actions(let actions): !actions.actions.isEmpty
         case .verdicts(let chips): !chips.isEmpty
-        case .reconnect, .envelopeNotice, .activityList, .sceneImage: true
+        case .scene(let blocks): blocks.contains(where: \.isDrawn)
+        case .reconnect, .envelopeNotice, .activityList, .sceneImage, .workoutPlan: true
         case .prose, .notice, .unsupported: false
-        // LIMITATION(registre#1892): no screen draws a scene or a workout plan (canvas D3's
-        // proposal card), so both blocks are dropped and the reply shows its prose alone.
-        case .scene, .workoutPlan: false
         }
     }
 }

@@ -5,6 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 import DravrAPI
+import DravrPlan
 import Foundation
 import Testing
 
@@ -12,7 +13,7 @@ import Testing
 
 @Suite("A reply lays out as prose and cards")
 struct ReplyLayoutTests {
-    @Test("chart markers leave the prose: the thread does not draw the scenes they point at")
+    @Test("chart markers leave the prose: the scenes they point at hang under it as cards")
     func stripsChartMarkers() {
         #expect(ReplyLayout.prose("Your week ⟦viz:0⟧ looks steady.\n⟦viz:12⟧") == "Your week  looks steady.")
     }
@@ -35,7 +36,7 @@ struct ReplyLayoutTests {
         }
         let message = ChatMessage(id: "m", role: .assistant, content: "", createdAt: .now)
         let cards = ReplyLayout.cards(
-            for: message, streamed: blocks + [.scene(sceneBlocks: "[]"), .unsupported(type: "x")])
+            for: message, streamed: blocks + [.scene(blocks: [.unsupported(kind: "route")]), .unsupported(type: "x")])
         #expect(cards.count == 1)
         guard case .actions(let actions) = cards.first else {
             Issue.record("the status command's controls are not its card")
@@ -81,6 +82,68 @@ struct ReplyLayoutTests {
     @Test("every kind of block is a card or not, as the thread draws it", arguments: CardVerdict.all)
     func cardVerdict(_ verdict: CardVerdict) {
         #expect(ReplyLayout.isCard(verdict.block) == verdict.isCard)
+    }
+
+    @Test("a scene is a card when it holds a chart or a table, and a plan is always one")
+    func sceneAndPlanVerdicts() throws {
+        let chart = try Fixture.loadTrend.decode(RenderBlock.self)
+        let table = try Fixture.sessionTable.decode(RenderBlock.self)
+        let plan = try planCard()
+        #expect(ReplyLayout.isCard(.scene(blocks: [.unsupported(kind: "route"), chart])))
+        #expect(ReplyLayout.isCard(.scene(blocks: [table])))
+        #expect(!ReplyLayout.isCard(.scene(blocks: [.workoutPlan(plan)])))
+        #expect(ReplyLayout.isCard(.workoutPlan(plan: plan, subject: nil, draft: nil)))
+    }
+
+    @Test("a streamed reply keeps its scene and its plan, in the server's order, under the prose")
+    func streamedSceneCards() async throws {
+        let blocks = try await capturedEvents(.sceneStream).compactMap { event -> ReplyBlock? in
+            if case .block(let block) = event { block } else { nil }
+        }
+        let message = ChatMessage(id: "m", role: .assistant, content: "", createdAt: .now)
+        let cards = ReplyLayout.cards(for: message, streamed: blocks)
+        #expect(cards.count == 2)
+        guard case .scene(let scenes) = cards.first, case .workoutPlan(let plan, _, _) = cards.last else {
+            Issue.record("the stream's scene and plan are not its two cards")
+            return
+        }
+        #expect(scenes.count == 2)
+        #expect(plan.goalRace.name == "Parkrun PB")
+    }
+
+    @Test("a reply read from history draws the charts and the plan its row stores, before its notice")
+    func historyCards() throws {
+        let row = try Fixture.sceneMessage.decode(ChatMessage.self)
+        let notice = EnvelopeNotice(heading: "Checked", lines: ["Tuesday: in range"])
+        let withNotice = ChatMessage(
+            id: row.id, role: row.role, content: row.content, createdAt: row.createdAt, sceneBlocks: row.sceneBlocks,
+            envelopeNotice: notice)
+        let cards = ReplyLayout.cards(for: withNotice, streamed: nil)
+        #expect(cards.count == 3)
+        guard case .scene(let scenes) = cards[0], case .workoutPlan(let plan, let subject, let draft) = cards[1] else {
+            Issue.record("the stored charts and plan are not the first two cards")
+            return
+        }
+        #expect(scenes.filter(\.isDrawn).count == 2)
+        #expect(plan.weeks.count == 2)
+        #expect(subject == nil)
+        #expect(draft == nil)
+        #expect(cards[2] == .envelopeNotice(notice))
+    }
+
+    @Test("a row whose scene blocks hold no chart or table and no plan has no card")
+    func noVisuals() {
+        let row = ChatMessage(
+            id: "m", role: .assistant, content: "Done.", createdAt: .now,
+            sceneBlocks: #"[{"kind":"route","source_tool":"x"}]"#)
+        #expect(ReplyLayout.cards(for: row, streamed: nil).isEmpty)
+    }
+
+    private func planCard() throws -> PlanCard {
+        guard case .workoutPlan(let plan, _, _) = try Fixture.planCardBlock.decode(ReplyBlock.self) else {
+            throw Fixture.Missing(name: Fixture.planCardBlock.rawValue)
+        }
+        return plan
     }
 
     private var sampleActions: MessageActions {
@@ -164,12 +227,12 @@ struct CardVerdict: Sendable, CustomTestStringConvertible {
 
     static let all: [Self] = [
         Self(name: "prose", block: .prose(text: "Rest."), isCard: false),
-        Self(name: "scene", block: .scene(sceneBlocks: "[]"), isCard: false),
+        Self(name: "scene with a route only", block: .scene(blocks: [.unsupported(kind: "route")]), isCard: false),
+        Self(name: "scene with no block", block: .scene(blocks: []), isCard: false),
         Self(
             name: "scene image",
             block: .sceneImage(url: "https://app.dravr.ai/chart.png", mimeType: "image/png", caption: "Load"),
             isCard: true),
-        Self(name: "workout plan", block: .workoutPlan(plan: .object([:]), subject: nil, draft: nil), isCard: false),
         Self(name: "activity list", block: .activityList(text: "Mon 10 km"), isCard: true),
         Self(
             name: "verdicts", block: .verdicts(chips: [VerdictChip(claim: "20 km", contradicted: false)]), isCard: true),

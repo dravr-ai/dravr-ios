@@ -10,9 +10,26 @@ public import SwiftUI
 ///
 /// ```swift
 /// MessageBubble(entry.content, sender: .other(name: "Marc", role: coachLabel, initials: "M"), time: "19:02")
-/// MessageBubble(draft.text, sender: .own(spokenName: youLabel), footnote: notSentLabel, isPending: true)
+/// MessageBubble(draft.text, sender: .own(spokenName: youLabel), footnote: queuedLabel, delivery: .pending)
+/// MessageBubble(draft.text, sender: .own(spokenName: youLabel), footnote: notSentLabel, delivery: .failed)
 /// ```
 public struct MessageBubble: View {
+    /// Where the reader's own message stands on its way to the server.
+    public enum Delivery: Sendable, Equatable {
+        /// The server holds it.
+        case sent
+        /// It has not reached the server and will go on its own: the dashed outline and the clock.
+        case pending
+        /// It did not get through and will not be sent again by itself: the error mark, the
+        /// Messages convention for a message that waits on the person.
+        case failed
+    }
+
+    /// The symbol before a footnote and its ink, which says how the message stands.
+    struct FootnoteMark: Equatable {
+        let symbol: String
+        let ink: Color
+    }
     /// Who wrote the message.
     public enum Sender: Sendable, Equatable {
         /// The reader. `spokenName` is what VoiceOver says before the text, since nothing on screen names them.
@@ -29,7 +46,7 @@ public struct MessageBubble: View {
     private let time: String?
     private let footnote: String?
     private let isEmphasised: Bool
-    private let isPending: Bool
+    private let delivery: Delivery
     private let showsSender: Bool
 
     /// Creates a bubble.
@@ -41,19 +58,20 @@ public struct MessageBubble: View {
     ///   - footnote: A line under the bubble: where the message came from, why it has not left, or
     ///     what a correction is about.
     ///   - isEmphasised: Sets the text semibold, for an answer chosen from a fixed list.
-    ///   - isPending: Draws the dashed outline of a message that has not reached the server.
+    ///   - delivery: Where the reader's own message stands: a pending one has the dashed outline
+    ///     and a clock before its footnote, a failed one the error mark.
     ///   - showsSender: Whether someone else's name and avatar are drawn. A message that continues
     ///     their run leaves both out and keeps the avatar's indent; VoiceOver still hears the name.
     public init(
         _ text: String, sender: Sender, time: String? = nil, footnote: String? = nil, isEmphasised: Bool = false,
-        isPending: Bool = false, showsSender: Bool = true
+        delivery: Delivery = .sent, showsSender: Bool = true
     ) {
         self.text = text
         self.sender = sender
         self.time = time
         self.footnote = footnote
         self.isEmphasised = isEmphasised
-        self.isPending = isPending
+        self.delivery = delivery
         self.showsSender = showsSender
     }
 
@@ -106,7 +124,7 @@ public struct MessageBubble: View {
             .background(fill, in: outline)
             .overlay {
                 if isOwn {
-                    if isPending {
+                    if Self.isDashed(delivery) {
                         outline
                             .strokeBorder(
                                 BorealTokens.Colors.primary,
@@ -121,14 +139,15 @@ public struct MessageBubble: View {
 
     @ViewBuilder private var footnoteLine: some View {
         if let footnote, !footnote.isEmpty {
-            HStack(spacing: BorealTokens.Spacing.xsPlus) {
-                if isPending {
-                    Image(systemName: "clock").accessibilityHidden(true)
+            let mark = Self.footnoteMark(for: delivery)
+            HStack(alignment: .firstTextBaseline, spacing: BorealTokens.Spacing.xsPlus) {
+                if let mark {
+                    Image(systemName: mark.symbol).accessibilityHidden(true)
                 }
                 Text(verbatim: footnote)
             }
             .borealText(.caption)
-            .foregroundStyle(isPending ? BorealTokens.Colors.onSurfaceVariant : BorealTokens.Colors.outline)
+            .foregroundStyle(mark?.ink ?? BorealTokens.Colors.outline)
             .padding(.horizontal, BorealTokens.Spacing.extraSmall)
         }
     }
@@ -152,6 +171,21 @@ public struct MessageBubble: View {
 
     private var isOwn: Bool {
         if case .own = sender { true } else { false }
+    }
+
+    /// Whether the bubble has the dashed outline: only a message that will still go on its own.
+    static func isDashed(_ delivery: Delivery) -> Bool {
+        delivery == .pending
+    }
+
+    /// The mark before the footnote: the clock of a message on its way, the error mark of one
+    /// that waits on the person, none for a message the server holds.
+    static func footnoteMark(for delivery: Delivery) -> FootnoteMark? {
+        switch delivery {
+        case .sent: nil
+        case .pending: FootnoteMark(symbol: "clock", ink: BorealTokens.Colors.onSurfaceVariant)
+        case .failed: FootnoteMark(symbol: "exclamationmark.circle", ink: BorealTokens.Colors.error)
+        }
     }
 
     private var isAccessibilitySize: Bool {

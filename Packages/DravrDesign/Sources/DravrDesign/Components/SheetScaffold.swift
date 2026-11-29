@@ -9,7 +9,8 @@
 #if !os(watchOS)
     public import SwiftUI
 
-    /// The scaffold of a sheet. Present it with `.sheet`; the system draws the floating glass panel.
+    /// The scaffold of a sheet. Present it with `.sheet`; the panel is the Boreal surface in both
+    /// appearances, and its bar and buttons stay the system's glass.
     ///
     /// The body always scrolls, so the sheet holds at the largest text sizes. The bar's buttons are the
     /// system's close and confirm buttons, which bring their own symbols, labels and glass.
@@ -79,8 +80,16 @@
                             }
                         }
                     }
+                    .navigationBackground(Self.background)
             }
             .tint(BorealTokens.Colors.primary)
+            .presentationBackground(Self.background)
+        }
+
+        /// What the sheet is drawn on, in both appearances: the Boreal surface every screen sits
+        /// on, so a card or a row reads the same in a sheet as behind it. Its bar stays the system's.
+        static var background: Color {
+            BorealTokens.Colors.surface
         }
 
         /// The body, with the pinned foot under it only when there is one. An empty bar is not
@@ -145,6 +154,15 @@
     }
 
     extension View {
+        /// Sets what a navigation stack draws its screen on, where the platform has one to set.
+        fileprivate func navigationBackground(_ color: Color) -> some View {
+            #if os(macOS)
+                background(color)
+            #else
+                containerBackground(color, for: .navigation)
+            #endif
+        }
+
         /// Keeps a sheet's title in the bar, where the platform has a bar to keep it in.
         fileprivate func inlineNavigationTitle() -> some View {
             #if os(macOS)

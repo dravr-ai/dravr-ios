@@ -22,6 +22,10 @@ public struct TrainingPlanResponse: Decodable, Equatable, Sendable {
 public struct CalendarResponse: Decodable, Equatable, Sendable {
     /// The athlete's civil today.
     public let today: CivilDate
+    /// The zone ``today`` and every workout's day are computed in: the one stored on the account,
+    /// UTC when it holds none or one the server does not know (`time_zone`). A name this device's
+    /// zone database does not know reads as UTC too.
+    public let timeZone: TimeZone
     /// The first day read, as asked (`from`).
     public let first: CivilDate
     /// The last day read, as asked (`to`).
@@ -40,12 +44,26 @@ public struct CalendarResponse: Decodable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case today
+        case timeZone = "time_zone"
         case first = "from"
         case last = "to"
         case historyStart = "history_start"
         case activities
         case planWeeks = "plan_weeks"
         case garminContribution = "garmin_contribution"
+    }
+
+    /// Decodes the answer, reading `time_zone` as a zone.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        today = try container.decode(CivilDate.self, forKey: .today)
+        timeZone = TimeZone(identifier: try container.decode(String.self, forKey: .timeZone)) ?? .gmt
+        first = try container.decode(CivilDate.self, forKey: .first)
+        last = try container.decode(CivilDate.self, forKey: .last)
+        historyStart = try container.decode(CivilDate.self, forKey: .historyStart)
+        activities = try container.decode([CalendarActivity].self, forKey: .activities)
+        planWeeks = try container.decodeIfPresent([PlanWeek].self, forKey: .planWeeks)
+        garminContribution = try container.decodeIfPresent(GarminContribution.self, forKey: .garminContribution)
     }
 }
 

@@ -203,9 +203,20 @@ public actor SessionManager {
     ///
     /// Unregister the push device before calling this: that call needs the access token.
     public func signOut() async {
+        await signOut(reason: .userInitiated)
+    }
+
+    /// Ends the session of the account the person just deleted, so the signed-out screen says the
+    /// account is gone and shows `receipt`. The server has already ended every session; it is
+    /// still asked to revoke this one's refresh token, the same way a sign-out asks.
+    public func signOutDeletedAccount(receipt: DeletionReceipt) async {
+        await signOut(reason: .accountDeleted(receipt))
+    }
+
+    private func signOut(reason: SignOutReason) async {
         loadIfNeeded()
         let refreshToken = session?.refreshToken
-        endSession(.userInitiated)
+        endSession(reason)
         do {
             try await endpoints.logout(refreshToken: refreshToken)
         } catch {

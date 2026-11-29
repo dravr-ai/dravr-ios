@@ -77,6 +77,7 @@ chat.turn.safeToLeave
 chat.turn.showSteps
 chat.turn.step.
 chat.turn.stepDone
+chat.trainingPlanTitle
 chat.turn.stepsLabel
 chat.untitledChat
 chat.verdictStatusContradicted
@@ -119,9 +120,23 @@ home.gettingStarted.rows.checkIn.hintDaily
 home.gettingStarted.rows.checkIn.hintThreePerWeek
 home.gettingStarted.rows.checkIn.hintWeekly
 home.plan.phaseWeek
+plan.card.alsoRacing
+plan.card.approach
 plan.card.evidence.sheetTitle
 plan.card.goalRace
+plan.card.hardPerWeekN
+plan.card.hardPerWeekOne
+plan.card.hoursPerWeek
+plan.card.moreWeeksN
+plan.card.moreWeeksOne
+plan.card.nextWeek
+plan.card.now
 plan.card.phase.
+plan.card.season
+plan.card.selectedBy.
+plan.card.thisWeek
+plan.card.weekOf
+plan.card.weeksShort
 
 # Data sources: connect, consents, history, notices and provider sign-in.
 providers.aiConsent.allowed

@@ -26,7 +26,7 @@ These are decisions, not suggestions. Change one only when ChefFamille says so.
 | Apple team | `RGDD7MLAK7` |
 | URL scheme | `dravr` |
 | Servers | Debug builds: `http://127.0.0.1:8081` (a local Pierre server). Release builds: `https://app.dravr.ai` |
-| Signing | None on developer Macs or in CI. Every build passes `CODE_SIGNING_ALLOWED=NO` and targets a simulator |
+| Signing | No certificate or profile on developer Macs or in CI. A Debug simulator build is ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`, Sign to Run Locally, set in `project.yml`), so the Keychain works and a session survives a relaunch. The gate and CI pass `CODE_SIGNING_ALLOWED=NO`; Release is unchanged |
 | Distribution | Blocked on the Apple team's App Store Connect key (carnet#1647). There is no TestFlight lane |
 | Hooks | `.build` submodule (`dravr-ai/dravr-build-config`), `core.hooksPath=.build/hooks` |
 | Local gate | `scripts/ci/pre-push-validate.sh`, the same script CI runs |
@@ -217,10 +217,10 @@ UITests/                 end-to-end UI tests (XCTest)
 Packages/
   DravrFoundation/       build configuration resolution, logging entry points
   DravrAPI/              HTTP transport, hosted sign-in, session, SSE (on DravrFoundation)
-  DravrDesign/           generated Boreal tokens, bundled fonts, type rules (no dependency)
+  DravrDesign/           generated Boreal tokens, bundled fonts, type rules, components, the scene renderer (no dependency)
   DravrStrings/          generated String Catalog and L10n accessors (no dependency)
   DravrAccount/          profile, data sources, coach relationship, settings, standing, deletion (on DravrAPI)
-  DravrChat/             thread models, chat routes, turn events, room thread, ThreadStore, HomeStore (on DravrAPI)
+  DravrChat/             thread models, chat routes, turn events, reply blocks and scenes, room thread, ThreadStore, HomeStore (on DravrAPI, DravrDesign, DravrPlan)
   DravrPlan/             the athlete's plan and calendar reads, their words, PlanStore (on DravrAPI, DravrFoundation, DravrStrings)
 Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked
 design/                  tokens/ and strings/: vendored generator inputs, each pinned by a lockfile

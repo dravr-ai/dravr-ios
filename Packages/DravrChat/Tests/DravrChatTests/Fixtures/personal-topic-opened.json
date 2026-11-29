@@ -1,0 +1,17 @@
+{
+  "conversation": {
+    "id": "fa372346-0544-47d7-a27f-e335f4e53656",
+    "title": "Discussion 29 nov. 05:46",
+    "model": "sonnet",
+    "agent_id": null,
+    "group_id": null,
+    "total_tokens": 0,
+    "created_at": "2026-11-29T05:46:29.279411+00:00",
+    "updated_at": "2026-11-29T05:46:29.279411+00:00",
+    "personal": true,
+    "subject_user_id": null,
+    "subject_group_id": null,
+    "subject_display_name": null
+  },
+  "divider": null
+}

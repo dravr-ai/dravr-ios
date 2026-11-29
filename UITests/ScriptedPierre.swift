@@ -15,6 +15,9 @@ enum TurnScript: Sendable {
     /// Ends on a `failed` frame the server answers when no model is reachable; nothing is stored,
     /// so the question can be sent again.
     case unavailable
+    /// Ends on `done` moving the person to a new personal thread (`/reset`), which home lists from
+    /// then on in place of the old one; the turn's rows are filed in the new thread.
+    case rotate
 }
 
 /// A personal thread on a scripted server.
@@ -28,6 +31,9 @@ final class ScriptedPierre: Sendable {
     static let conversationID = "c0a80000-0000-4000-8000-0000000000c1"
     /// The agent's name, the thread's title and the name the composer prompt carries.
     static let agentName = "Ultra-Trail Agent"
+    /// The thread a rotating turn moves the person to, and its title.
+    static let rotatedConversationID = "c0a80000-0000-4000-8000-0000000000c2"
+    static let rotatedTitle = "Fresh start"
     /// Answered on the stage frame every turn opens with.
     private static let stage = #"{"kind":"stage","id":"prompt_assembly","title":"prompt_assembly","status":"started"}"#
     private static let unavailableFrame =
@@ -41,11 +47,13 @@ final class ScriptedPierre: Sendable {
         let role: String
         let content: String
         let createdAt: Date
+        /// The row's `scene_blocks`: a JSON array of charts, tables and a plan, as text.
+        var sceneBlocks: String?
 
         fileprivate var json: [String: Any?] {
             [
                 "id": id, "role": role, "content": content, "token_count": nil, "channel_type": "mobile",
-                "created_at": ScriptedPierre.timestamp(createdAt),
+                "scene_blocks": sceneBlocks, "created_at": ScriptedPierre.timestamp(createdAt),
             ]
         }
     }
@@ -55,6 +63,7 @@ final class ScriptedPierre: Sendable {
         var turns: [TurnScript]
         var requests: [String] = []
         var serial = 0
+        var rotated = false
     }
 
     private let state: Mutex<State>
@@ -107,11 +116,17 @@ final class ScriptedPierre: Sendable {
 
     private func thread(_ request: ServedRequest) -> ServedResponse? {
         let conversation = "/api/chat/conversations/\(Self.conversationID)"
+        let rotated = "/api/chat/conversations/\(Self.rotatedConversationID)"
+        let current = state.withLock { $0.rotated } ? Self.rotatedConversation : Self.conversation
         switch (request.method, request.path) {
         case ("GET", "/api/chat/conversations"):
-            return json(["conversations": [Self.conversation], "total": 1])
+            return json(["conversations": [current], "total": 1])
         case ("GET", "/api/chat/personal"):
-            return json(["conversation": Self.conversation])
+            return json(["conversation": current])
+        case ("GET", rotated + "/messages"):
+            return json(["messages": [Any?](), "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
+        case ("POST", rotated + "/read"):
+            return .noContent
         case ("GET", conversation + "/messages"):
             let rows = state.withLock { $0.rows }.map(\.json)
             return json(["messages": rows, "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
@@ -134,8 +149,8 @@ final class ScriptedPierre: Sendable {
             return json(["plan": nil, "today": today])
         case ("GET", "/api/me/calendar"):
             return json([
-                "today": today, "from": request.query["from"] ?? today, "to": request.query["to"] ?? today,
-                "history_start": today, "activities": [Any?](),
+                "today": today, "time_zone": "UTC", "from": request.query["from"] ?? today,
+                "to": request.query["to"] ?? today, "history_start": today, "activities": [Any?](),
             ])
         default:
             return nil
@@ -168,6 +183,11 @@ final class ScriptedPierre: Sendable {
         switch next.script {
         case .unavailable:
             return .eventStream([.frame(event: "failed", data: Self.unavailableFrame)])
+        case .rotate:
+            var envelope = store(question: question, reply: "New thread.", serial: next.serial)
+            state.withLock { $0.rotated = true }
+            envelope["rotated_to_conversation_id"] = Self.rotatedConversationID
+            return .eventStream([.frame(event: "done", data: Self.encode(envelope))])
         case .reply(let reply, let hold, let slices, let pace):
             var steps: [StreamStep] = hold.map { [.gate($0)] } ?? []
             steps.append(.frame(event: "progress", data: Self.stage))
@@ -236,6 +256,14 @@ extension ScriptedPierre {
             "subject_user_id": nil, "subject_group_id": nil, "subject_display_name": nil, "unread_count": 0,
             "created_at": "2026-11-01T08:00:00Z", "updated_at": timestamp(.now),
         ]
+    }
+
+    /// The thread a rotating turn moves the person to: personal, empty, newer than the first.
+    fileprivate static var rotatedConversation: [String: Any?] {
+        var row = conversation
+        row["id"] = rotatedConversationID
+        row["title"] = rotatedTitle
+        return row
     }
 
     /// `text` cut into `count` pieces of about equal length; the pieces join back into `text`.

@@ -22,6 +22,8 @@ final class ScriptedPlanReader: PlanReading, Sendable {
     struct Script: Sendable {
         /// The athlete's today, on every answer.
         var today = Fixture.capturedToday
+        /// The account's zone, on every calendar answer.
+        var timeZone = Fixture.capturedTimeZone
         /// The season read's answer: a body, or the failure it throws.
         var season: Result<Body, APIError> = .success(.planWithWeek)
         /// The calendar's body, its span and today rewritten to the read's.
@@ -113,9 +115,10 @@ final class ScriptedPlanReader: PlanReading, Sendable {
     func calendar(_ span: CalendarSpan) async throws(APIError) -> CalendarResponse {
         state.withLock { $0.spans.append(span) }
         try await gate()
-        let (today, calendar, failure) = state.withLock { state in
+        let (today, zone, calendar, failure) = state.withLock { state in
             (
                 state.script.calendarTodays.isEmpty ? state.script.today : state.script.calendarTodays.removeFirst(),
+                state.script.timeZone,
                 state.script.calendar,
                 state.script.calendarFailures.isEmpty ? nil : state.script.calendarFailures.removeFirst()
             )
@@ -132,7 +135,8 @@ final class ScriptedPlanReader: PlanReading, Sendable {
                             ? "planathlete.calendar-this-week" : "planathlete.calendar-next-week")
                 case .withoutPlan: try Fixture.capture("calendar")
                 }
-            let dated = try Fixture.replacingToday(in: captured, with: today)
+            let dated = try Fixture.replacing(
+                key: "time_zone", in: try Fixture.replacingToday(in: captured, with: today), with: zone)
             let started = try Fixture.replacing(key: "from", in: dated, with: span.first.description)
             return try Fixture.replacing(key: "to", in: started, with: span.last.description)
         }
@@ -193,11 +197,23 @@ struct FixedClock: PlanClock {
     let instant: Date
     let zone: TimeZone
 
+    private static let secondsPerYear = 31_536_000
+
     func now() -> Date {
         instant
     }
 
     func timeZone() -> TimeZone {
         zone
+    }
+
+    /// Waits until the calling task is cancelled: this clock's time never reaches a later instant.
+    func sleep(until deadline: Date) async throws {
+        guard deadline > instant else {
+            return
+        }
+        // A year outlasts any test's time limit, so the wait ends only by cancellation.
+        try await Task.sleep(for: .seconds(Self.secondsPerYear))
+        throw CancellationError()
     }
 }

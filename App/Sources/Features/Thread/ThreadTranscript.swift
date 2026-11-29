@@ -109,15 +109,18 @@ struct ThreadTranscript: View {
         }
     }
 
-    /// The reader's message whose turn is on its way or failed carries that under its bubble.
+    /// The reader's message whose turn is on its way or failed carries that under its bubble. No
+    /// failure here sends itself again (a retry waits on the person), so a failed one has the
+    /// error mark rather than the clock of a message still on its way.
     private func ownState(of entry: ThreadEntry) -> OwnMessageState? {
         if let failed = store.failedTurn, failed.question.id == entry.id {
             return OwnMessageState(
-                footnote: String(localized: ThreadWording.failure(TurnFailureWording(failed.reason))), isPending: true)
+                footnote: String(localized: ThreadWording.failure(TurnFailureWording(failed.reason))),
+                delivery: .failed)
         }
         let isSending = entry.row.isLocal && store.reply?.hasStarted == false
         return isSending
-            ? OwnMessageState(footnote: String(localized: L10n.Companion.Thread.sending), isPending: false) : nil
+            ? OwnMessageState(footnote: String(localized: L10n.Companion.Thread.sending), delivery: .sent) : nil
     }
 
     /// Why a turn failed and, when sending again may work, the way to do it. A failure whose

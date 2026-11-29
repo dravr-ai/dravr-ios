@@ -1,0 +1,221 @@
+{
+  "kind": "chart",
+  "legend": [
+    {
+      "color": "recovery",
+      "label": "Sommeil"
+    }
+  ],
+  "nodes": [
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 249.6,
+      "y2": 249.6
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 191.2,
+      "y2": 191.2
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 132.8,
+      "y2": 132.8
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 74.39999999999999,
+      "y2": 74.39999999999999
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 16.0,
+      "y2": 16.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 56.0,
+      "y1": 16.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "d": "M 56.00 308.00 L 56.00 89.00 L 150.00 71.48 L 150.00 308.00 Z M 432.00 308.00 L 432.00 106.52 L 526.00 80.24 L 620.00 62.72 L 620.00 308.00 Z",
+      "fill": "recovery",
+      "node": "region",
+      "opacity": 0.18
+    },
+    {
+      "d": "M 56.00 89.00 L 150.00 71.48 M 432.00 106.52 L 526.00 80.24 L 620.00 62.72",
+      "node": "path",
+      "stroke": "recovery",
+      "width": 2.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "0 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 308.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "2 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 249.6
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "4 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 191.2
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "6 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 132.8
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "8 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 74.39999999999999
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "10 h",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 16.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "1 juil.",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 56.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "3 juil.",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 244.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "5 juil.",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 432.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "7 juil.",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 620.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Date",
+      "node": "text",
+      "role": "axis_title",
+      "x": 338.0,
+      "y": 352.0
+    },
+    {
+      "anchor": "start",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Durée",
+      "node": "text",
+      "role": "axis_title",
+      "x": 56.0,
+      "y": 10.0
+    }
+  ],
+  "source_tool": "get_sleep",
+  "title": "Sommeil — la coupure est une vraie absence",
+  "view_box": {
+    "height": 360.0,
+    "width": 640.0
+  }
+}

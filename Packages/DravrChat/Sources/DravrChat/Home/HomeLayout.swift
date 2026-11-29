@@ -1,4 +1,4 @@
-// ABOUTME: Decides what home is: the one thread itself, the list of threads, or no thread yet.
+// ABOUTME: Decides what home is: the one thread itself, or the list of threads when there are several.
 // ABOUTME: A pure reading of the conversation list and the personal thread, by the shell rule the design chose.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -13,8 +13,6 @@ public enum HomeLayout: Equatable, Sendable {
     case thread(ThreadAddress)
     /// The person has several threads, newest activity first: the list is the root.
     case threads([ConversationSummary])
-    /// The person has no thread yet: no room and no personal thread.
-    case noThread
 }
 
 extension HomeLayout {
@@ -26,8 +24,6 @@ extension HomeLayout {
             address.isRoom ? [address] : []
         case .threads(let summaries):
             summaries.map(ThreadAddress.init).filter(\.isRoom)
-        case .noThread:
-            []
         }
     }
 }
@@ -46,24 +42,28 @@ public enum ThreadHome {
         }
     }
 
-    /// Home, from the conversation list and, when the list holds no thread, the personal thread
-    /// `GET /api/chat/personal` resolved.
+    /// Home, from the conversation list alone, or `nil` when it lists no thread: home is then the
+    /// personal thread, which `GET /api/chat/personal` resolves, or a topic opens when there is none.
     ///
     /// The personal thread is asked for only when the list shows no thread, because the server
     /// adopts a thread as personal the first time it is asked: until then the list does not flag
     /// it, and that answer is the one every client agrees on.
-    public static func layout(list: ConversationList, personal: Conversation?) -> HomeLayout {
+    public static func layout(list: ConversationList) -> HomeLayout? {
         let threads = threads(in: list)
         switch threads.count {
         case 0:
-            guard let personal, personal.subjectUserID == nil else {
-                return .noThread
-            }
-            return .thread(ThreadAddress(personal))
+            return nil
         case 1:
             return .thread(ThreadAddress(threads[0]))
         default:
             return .threads(threads)
         }
+    }
+
+    /// The thread the list names `conversationID`, addressed the way home opens it; `nil` when the
+    /// list does not hold it. A turn that moved the person to another conversation (`/reset`, a
+    /// group created) is followed to the row the list then holds for it.
+    public static func address(of conversationID: String, in list: ConversationList) -> ThreadAddress? {
+        list.conversations.first { $0.id == conversationID }.map(ThreadAddress.init)
     }
 }

@@ -33,8 +33,8 @@ settings:
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
-    # Identity and signing. No signing material exists outside the Apple team's account, so every
-    # build made here passes CODE_SIGNING_ALLOWED=NO and targets a simulator.
+    # Identity and signing. No signing material exists outside the Apple team's account, so the
+    # gate and CI pass CODE_SIGNING_ALLOWED=NO; a Debug simulator build is ad-hoc signed (below).
     DEVELOPMENT_TEAM: RGDD7MLAK7
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: 0.1.0
@@ -48,6 +48,17 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    # A Debug simulator build is signed to run locally (ad-hoc, no certificate or profile), so the
+    # app carries its simulated entitlements and the Keychain answers: a session survives a
+    # relaunch. An unsigned app gets -34018 (errSecMissingEntitlement) from every Keychain call.
+    Debug:
+      CODE_SIGN_STYLE[sdk=iphonesimulator*]: Manual
+      CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+      PROVISIONING_PROFILE_SPECIFIER[sdk=iphonesimulator*]: ""
+      CODE_SIGN_STYLE[sdk=watchsimulator*]: Manual
+      CODE_SIGN_IDENTITY[sdk=watchsimulator*]: "-"
+      PROVISIONING_PROFILE_SPECIFIER[sdk=watchsimulator*]: ""
 
 packages:
   DravrFoundation:
@@ -170,6 +181,10 @@ targets:
       - path: UITests
         excludes:
           - Info.plist
+      # The history row of a reply with charts and a plan, as the platform's engine resolves them:
+      # the one capture the thread's end-to-end test serves.
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/scene-blocks.message.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.uitests

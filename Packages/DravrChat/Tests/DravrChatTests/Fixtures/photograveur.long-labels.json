@@ -1,0 +1,222 @@
+{
+  "kind": "chart",
+  "legend": [
+    {
+      "color": "activity",
+      "label": "Durée"
+    }
+  ],
+  "nodes": [
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 235.0,
+      "y2": 235.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 162.0,
+      "y2": 162.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 89.0,
+      "y2": 89.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 16.0,
+      "y2": 16.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 56.0,
+      "y1": 16.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "fill": "activity",
+      "height": 262.8,
+      "node": "rect",
+      "width": 112.80000000000001,
+      "x": 70.1,
+      "y": 45.199999999999996
+    },
+    {
+      "fill": "activity",
+      "height": 94.9,
+      "node": "rect",
+      "width": 112.80000000000001,
+      "x": 211.1,
+      "y": 213.1
+    },
+    {
+      "fill": "activity",
+      "height": 65.69999999999999,
+      "node": "rect",
+      "width": 112.80000000000001,
+      "x": 352.1,
+      "y": 242.3
+    },
+    {
+      "fill": "activity",
+      "height": 109.5,
+      "node": "rect",
+      "width": 112.80000000000001,
+      "x": 493.1,
+      "y": 198.5
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "0 min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 308.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "50 min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 235.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "100 min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 162.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "150 min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 89.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "200 min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 16.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "Sortie longue dimanche",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 126.5,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "Fractionné 30/30 piste",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 267.5,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "Récupération active",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 408.5,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "Seuil 3x10min",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 549.5,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Séance",
+      "node": "text",
+      "role": "axis_title",
+      "x": 338.0,
+      "y": 352.0
+    },
+    {
+      "anchor": "start",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Durée",
+      "node": "text",
+      "role": "axis_title",
+      "x": 56.0,
+      "y": 10.0
+    }
+  ],
+  "source_tool": "get_activities",
+  "title": "Étiquettes longues — le cas qui casse le placement par ancrage",
+  "view_box": {
+    "height": 360.0,
+    "width": 640.0
+  }
+}

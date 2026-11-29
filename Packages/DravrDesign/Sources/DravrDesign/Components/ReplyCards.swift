@@ -269,10 +269,16 @@ public struct ChartImageCard: View {
 
 /// Lays its children out left to right and wraps them onto the next line when the width runs out,
 /// as chips and short buttons do. SwiftUI mirrors the placement in a right-to-left direction.
-struct WrappingRow: Layout {
+public struct WrappingRow: Layout {
     let spacing: CGFloat
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    /// Creates a row that leaves `spacing` between its children and between its lines.
+    public init(spacing: CGFloat) {
+        self.spacing = spacing
+    }
+
+    /// The row's size: every line of its children at the width offered, one above the other.
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? .infinity
         let rows = Self.rows(of: subviews, within: width, spacing: spacing)
         let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
@@ -280,7 +286,8 @@ struct WrappingRow: Layout {
         return CGSize(width: width.isFinite ? width : widest, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    /// Places the children left to right, onto the next line where one would pass the width.
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var top = bounds.minY
         for row in Self.rows(of: subviews, within: bounds.width, spacing: spacing) {
             var leading = bounds.minX

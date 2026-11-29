@@ -126,6 +126,11 @@ final class AppModel {
         CoachBriefModel(session: manager)
     }
 
+    /// The groups the person is a live member of, which Settings lists their coaches from.
+    func makeMemberGroupsModel() -> MemberGroupsModel {
+        MemberGroupsModel(session: manager)
+    }
+
     /// The human-coach relationship of one group, for Settings.
     func makeCoachRelationshipModel(groupID: String) -> CoachRelationshipModel {
         CoachRelationshipModel(session: manager, groupID: groupID)

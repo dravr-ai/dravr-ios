@@ -13,7 +13,6 @@ import SwiftUI
 struct TodayPane: View {
     let snapshot: PlanSnapshot
     @Environment(\.locale) private var locale
-    @Environment(\.timeZone) private var timeZone
 
     var body: some View {
         let day = snapshot.todayDay
@@ -32,7 +31,7 @@ struct TodayPane: View {
                     showsLeadingRule: hasTimeline
                 ) {
                     ForEach(Array(session.blocks.enumerated()), id: \.offset) { _, block in
-                        BlockRow(block: block)
+                        SessionBlockRow(block: block)
                     }
                 }
             }
@@ -40,16 +39,14 @@ struct TodayPane: View {
     }
 
     /// What was recorded today, each under a check with its start time, then each planned session
-    /// under a hollow ring. The server sends no time of day for a session, so its time column is empty.
-    ///
-    /// LIMITATION(registre#1891): a start time is formatted in the device's zone, the only one the
-    /// app knows, while the server files the workout under the day of the account's zone.
+    /// under a hollow ring. The server sends no time of day for a session, so its time column is
+    /// empty. A start time is shown in the account's zone, the one the server filed the day in.
     private func timeline(_ activities: [HomeActivity], _ sessions: [PlanDay]) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
             ForEach(activities) { activity in
                 TimelineRow(
                     PlanWords.activityLine(activity, locale: locale),
-                    time: PlanWords.startTime(activity, locale: locale, timeZone: timeZone),
+                    time: PlanWords.startTime(activity, locale: locale, timeZone: snapshot.timeZone),
                     accessibilityLabel: PlanWords.doneSentence(activity, locale: locale))
             }
             ForEach(sessions) { session in
@@ -58,32 +55,5 @@ struct TodayPane: View {
                     accessibilityLabel: PlanWords.upcomingSentence(session, locale: locale))
             }
         }
-    }
-}
-
-/// One block of a session's structure as a row: a step, or a set under its count.
-private struct BlockRow: View {
-    let block: SessionBlock
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        switch block {
-        case .single(let step):
-            MetricRow(step.label, value: PlanWords.figure(step, locale: locale), detail: step.note)
-        case .set(let repeats, let steps):
-            if let first = steps.first {
-                MetricRow(
-                    PlanWords.resolve(
-                        L10n.Companion.Today.stepRepeat(count: repeats, step: first.label), locale: locale),
-                    value: PlanWords.figure(first, locale: locale),
-                    detail: setDetail(first: first, rest: steps.dropFirst()), isEmphasised: true)
-            }
-        }
-    }
-
-    /// Under a set's first step: its note, then each other step of the set on its own line.
-    private func setDetail(first: PlanStep, rest: ArraySlice<PlanStep>) -> String {
-        ([first.note].compactMap { $0 } + rest.map { PlanWords.stepLine($0, locale: locale) })
-            .joined(separator: "\n")
     }
 }

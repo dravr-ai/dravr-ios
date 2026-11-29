@@ -41,6 +41,8 @@ struct WeekPane: View {
         }
     }
 
+    /// A day's row: its date, its sessions and what was recorded on it. It marks nothing done,
+    /// as the strip does not: the server does not say which workout answers which session.
     private func row(_ day: CalendarDay) -> WeekDayRow {
         let recorded = day.activities.map { PlanWords.activityLine($0, locale: locale) }
         let history = PlanWords.historyNote(day).map { PlanWords.resolve($0, locale: locale) }
@@ -50,8 +52,7 @@ struct WeekPane: View {
             spokenDate: PlanFormat.date(day.date, .dateTime.weekday(.wide).day().month(.wide), locale: locale),
             todayLabel: day.isToday ? PlanWords.resolve(L10n.Companion.Thread.dayToday, locale: locale) : nil,
             lines: lines(DayPlan(day)),
-            details: recorded + [history].compactMap { $0 },
-            status: day.activities.isEmpty ? nil : PlanWords.resolve(L10n.Companion.Today.done, locale: locale))
+            details: recorded + [history].compactMap { $0 })
     }
 
     /// One line per session, its length after its title in the lighter ink; the muted word for a

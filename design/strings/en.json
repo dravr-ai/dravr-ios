@@ -70,6 +70,7 @@
     "roomReplyTo": "to {{name}}",
     "stopTurnAria": "Stop this reply",
     "theClaim": "The claim",
+    "trainingPlanTitle": "Training plan",
     "turn": {
       "elapsedHours": "{{hours}} h {{minutes}} min",
       "elapsedMinutes": "{{minutes}} min {{seconds}} s",
@@ -430,10 +431,19 @@
   },
   "plan": {
     "card": {
+      "alsoRacing": "Also racing",
+      "approach": "Approach",
       "evidence": {
         "sheetTitle": "The evidence behind this session"
       },
       "goalRace": "Goal race",
+      "hardPerWeekN": "{{count}} hard/wk",
+      "hardPerWeekOne": "{{count}} hard/wk",
+      "hoursPerWeek": "{{hours}} h/wk",
+      "moreWeeksN": "{{count}} more weeks in the plan",
+      "moreWeeksOne": "{{count}} more week in the plan",
+      "nextWeek": "Next week",
+      "now": "now",
       "phase": {
         "base": "Base",
         "build": "Build",
@@ -444,7 +454,16 @@
         "specialty": "Specialty",
         "taper": "Taper",
         "transition": "Transition"
-      }
+      },
+      "season": "Season",
+      "selectedBy": {
+        "athlete": "chosen by you",
+        "coach": "chosen by your human coach",
+        "rule": "chosen by the rule"
+      },
+      "thisWeek": "This week",
+      "weekOf": "Week of {{date}}",
+      "weeksShort": "{{count}} wk"
     }
   },
   "profile": {

@@ -100,11 +100,9 @@ public enum PlanWords {
         joined(activity.name, PlanFormat.duration(seconds: activity.durationSeconds, locale: locale), locale: locale)
     }
 
-    /// When a recorded workout started, as a time of day in `timeZone`.
-    ///
-    /// LIMITATION(registre#1891): the calendar answer carries no account time zone, so the caller
-    /// passes the device's, and a workout the server files under the athlete's day can read at an
-    /// hour of the day before or after on a phone in another zone.
+    /// When a recorded workout started, as a time of day in `timeZone`: the account's
+    /// (``PlanSnapshot/timeZone``), the zone the server filed the workout under a day in, so the
+    /// hour shown always falls on that day.
     public static func startTime(_ activity: HomeActivity, locale: Locale, timeZone: TimeZone) -> String {
         var style = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)
         style.timeZone = timeZone
@@ -165,7 +163,7 @@ public enum PlanWords {
         return String(localized: localized)
     }
 
-    private static func joined(_ first: String, _ second: String?, locale: Locale) -> String {
+    static func joined(_ first: String, _ second: String?, locale: Locale) -> String {
         guard let second, !second.isEmpty else {
             return first
         }

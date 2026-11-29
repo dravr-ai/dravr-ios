@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+public import Foundation
+
 /// The athlete's plan as last read: the season card and the calendar of the week holding today.
 public struct PlanSnapshot: Equatable, Sendable {
     /// The athlete's active season, or `nil` when they have none.
@@ -24,6 +26,12 @@ public struct PlanSnapshot: Equatable, Sendable {
     /// trail this date until the next refresh.
     public var today: CivilDate {
         calendar.today
+    }
+
+    /// The zone the athlete's days are computed in, the account's: the one a workout's start time
+    /// is shown in and whose midnight turns ``today``.
+    public var timeZone: TimeZone {
+        calendar.timeZone
     }
 
     /// Today: what the plan holds on it and what was recorded on it.

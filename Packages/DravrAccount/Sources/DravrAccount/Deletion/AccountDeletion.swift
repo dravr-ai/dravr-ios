@@ -51,21 +51,11 @@ extension AccountDeletionPreview {
     }
 }
 
-/// The hash-chained record the server keeps of a deletion, for the person to quote.
-public struct DeletionReceipt: Decodable, Equatable, Sendable {
-    /// The receipt's id.
-    public let id: String
-    /// Its position in the server's deletion ledger.
-    public let seq: Int64
-    /// Its chained hash.
-    public let hash: String
-}
-
 /// What the server answers once the account is deleted (`POST /api/user/account-deletion`).
 public struct AccountDeletionResult: Decodable, Equatable, Sendable {
     /// The providers whose authorization was withdrawn at the provider.
     public let disconnectedProviders: [String]
-    /// The deletion's receipt.
+    /// The deletion's receipt (DravrAPI, since the signed-out state carries it).
     public let receipt: DeletionReceipt
 
     enum CodingKeys: String, CodingKey {

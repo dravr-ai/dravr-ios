@@ -204,6 +204,19 @@ struct SessionRestoreTests {
 
 @Suite("Sign-out")
 struct SignOutTests {
+    @Test("a deleted account ends with its receipt, revokes the token and empties the store")
+    func deletedAccount() async throws {
+        let harness = try SessionHarness()
+        await harness.session.restore()
+        let receipt = DeletionReceipt(id: "fb572f1a", seq: 7, hash: "c0ffee")
+        await harness.session.signOutDeletedAccount(receipt: receipt)
+
+        #expect(await harness.session.state == .signedOut(.accountDeleted(receipt)))
+        #expect(await harness.session.restore() == .signedOut(.accountDeleted(receipt)))
+        let logout = try #require(harness.server.requests(to: "/api/auth/logout").first)
+        #expect(logout.bodyText == #"{"refresh_token":"refresh-1"}"#)
+    }
+
     @Test("hands the refresh token back, with no bearer, and empties the store")
     func signsOut() async throws {
         let harness = try SessionHarness()

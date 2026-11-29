@@ -64,7 +64,8 @@ public struct PlanDay: Equatable, Sendable, Identifiable {
     public let presetSport: PresetSport?
     /// The session a coach's edit replaced. Only a day of a coach's draft carries one.
     public let edited: DayEdit?
-    /// The entry's position among its date's entries, from 0, the rest entry included.
+    /// The entry's position among its date's entries, from 0, the rest entry included. A card saved
+    /// before the key travelled has none, which reads as 0: its dates held one entry each.
     public let position: Int
     /// Whether a coach added this session in their draft. Omitted on the wire when false.
     public let isAdded: Bool
@@ -132,7 +133,7 @@ extension PlanDay: Decodable {
         templateParameters = try container.decodeIfPresent(TemplateValues.self, forKey: .templateParameters)
         presetSport = try container.decodeIfPresent(PresetSport.self, forKey: .presetSport)
         edited = try container.decodeIfPresent(DayEdit.self, forKey: .edited)
-        position = try container.decode(Int.self, forKey: .position)
+        position = try container.decodeIfPresent(Int.self, forKey: .position) ?? 0
         isAdded = try container.omittedWhenFalse(forKey: .isAdded)
         isCoachCall = try container.omittedWhenFalse(forKey: .isCoachCall)
     }

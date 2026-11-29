@@ -39,7 +39,7 @@ struct HomeLayoutTests {
     func oneRoom() throws {
         let rooms = try Fixture.roomsList.decode(ConversationList.self)
         let room = try #require(rooms.conversations.first)
-        let layout = ThreadHome.layout(list: rooms, personal: nil)
+        let layout = ThreadHome.layout(list: rooms)
         #expect(layout == .thread(ThreadAddress(room)))
         guard case .thread(let address) = layout else {
             return
@@ -55,7 +55,7 @@ struct HomeLayoutTests {
         // No capture lists the personal thread alone; this one, with its room row dropped, does.
         let threads = try rewritten(.roomsListAfterSend) { row in row["group_id"] is String ? nil : row }
         #expect(threads.conversations.count == 1)
-        guard case .thread(let address) = ThreadHome.layout(list: threads, personal: nil) else {
+        guard case .thread(let address) = ThreadHome.layout(list: threads) else {
             Issue.record("the personal thread alone did not become home")
             return
         }
@@ -66,21 +66,20 @@ struct HomeLayoutTests {
     @Test("several threads make the list, rooms and the personal thread in the server's order")
     func severalThreads() throws {
         let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
-        #expect(ThreadHome.layout(list: threads, personal: nil) == .threads(threads.conversations))
+        #expect(ThreadHome.layout(list: threads) == .threads(threads.conversations))
         #expect(threads.conversations.map(\.personal) == [false, true])
     }
 
     @Test("home's rooms are its group threads, the personal thread left out")
     func rooms() throws {
         let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
-        let layout = ThreadHome.layout(list: threads, personal: nil)
+        let layout = ThreadHome.layout(list: threads)
         let roomGroups = threads.conversations.filter { !$0.personal }.map(\.groupID)
-        #expect(layout.rooms.map(\.groupID) == roomGroups)
-        let everyRoom = layout.rooms.allSatisfy(\.isRoom)
+        #expect(layout?.rooms.map(\.groupID) == roomGroups)
+        let everyRoom = layout?.rooms.allSatisfy(\.isRoom) == true
         #expect(everyRoom)
-        let one = ThreadHome.layout(list: try Fixture.roomsList.decode(ConversationList.self), personal: nil)
-        #expect(one.rooms.count == 1)
-        #expect(HomeLayout.noThread.rooms.isEmpty)
+        let one = ThreadHome.layout(list: try Fixture.roomsList.decode(ConversationList.self))
+        #expect(one?.rooms.count == 1)
     }
 
     @Test("a coach's thread about an athlete is not one of the person's threads")
@@ -94,20 +93,20 @@ struct HomeLayoutTests {
     @Test("an archived thread is not one of the person's threads")
     func archivedLeftOut() throws {
         #expect(ThreadHome.threads(in: try archived(.athleteRoomsList)).isEmpty)
-        #expect(ThreadHome.layout(list: try archived(.athleteRoomsList), personal: nil) == .noThread)
+        #expect(ThreadHome.layout(list: try archived(.athleteRoomsList)) == nil)
     }
 
-    @Test("with no thread listed, the personal thread the server resolved is home")
-    func resolvedPersonal() throws {
-        let conversation = try #require(try Self.personal())
-        #expect(
-            ThreadHome.layout(list: try list(emptyList), personal: conversation)
-                == .thread(ThreadAddress(conversation)))
+    @Test("a list with no thread leaves home to the personal thread")
+    func noThreadListed() throws {
+        #expect(ThreadHome.layout(list: try list(emptyList)) == nil)
     }
 
-    @Test("no room and no personal thread leave home with no thread")
-    func noThread() throws {
-        #expect(ThreadHome.layout(list: try list(emptyList), personal: nil) == .noThread)
+    @Test("a conversation a turn moved the person to is found in the list by its id")
+    func rotationAddress() throws {
+        let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
+        let personal = try #require(threads.conversations.first { $0.personal })
+        #expect(ThreadHome.address(of: personal.id, in: threads) == ThreadAddress(personal))
+        #expect(ThreadHome.address(of: "not-listed", in: threads) == nil)
     }
 
     /// The personal thread of the `personal-after-send` capture.
@@ -132,7 +131,7 @@ struct HomeStoreTests {
         await home.load()
 
         let rooms = try Fixture.roomsList.decode(ConversationList.self)
-        #expect(home.state == .loaded(ThreadHome.layout(list: rooms, personal: nil)))
+        #expect(home.state == .loaded(try #require(ThreadHome.layout(list: rooms))))
         #expect(service.calls == [.conversations(limit: HomeStore.listPageSize)])
     }
 
@@ -150,6 +149,92 @@ struct HomeStoreTests {
         #expect(service.calls == [.conversations(limit: HomeStore.listPageSize), .personal])
     }
 
+    @Test("a person with no thread at all lands in the personal thread a topic opens for them")
+    func noThreadOpensPersonal() async throws {
+        let service = try service()
+        service.queueLists(.success(try list(emptyList)))
+        let home = HomeStore(service: service)
+
+        await home.load()
+
+        let opened = try Fixture.personalTopicOpened.decode(OpenedTopic.self).conversation
+        #expect(home.state == .loaded(.thread(ThreadAddress(opened))))
+        #expect(opened.personal)
+        #expect(
+            service.calls == [.conversations(limit: HomeStore.listPageSize), .personal, .openPersonalTopic])
+    }
+
+    @Test("a topic that cannot be opened is the failed first read, and loading again tries again")
+    func openTopicFails() async throws {
+        let service = try service()
+        service.queueLists(.success(try list(emptyList)), .success(try list(emptyList)))
+        service.answerOpenTopic(.failure(.transport(.offline)))
+        let home = HomeStore(service: service)
+
+        await home.load()
+        #expect(home.state == .failed(.transport(.offline)))
+
+        let opened = try Fixture.personalTopicOpened.decode(OpenedTopic.self).conversation
+        service.answerOpenTopic(.success(opened))
+        await home.load()
+        #expect(home.state == .loaded(.thread(ThreadAddress(opened))))
+    }
+
+    @Test("following a rotation reads home again and returns the new conversation's thread")
+    func followRotation() async throws {
+        let service = try service()
+        let home = HomeStore(service: service)
+        await home.load()
+
+        let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
+        let personal = try #require(threads.conversations.first { $0.personal })
+        service.queueLists(.success(threads))
+        let address = await home.follow(rotationTo: personal.id)
+
+        #expect(address == ThreadAddress(personal))
+        #expect(home.state == .loaded(.threads(threads.conversations)))
+    }
+
+    @Test("a rotation the list does not hold yet, or a failed read, opens nothing and keeps home")
+    func followRotationMissing() async throws {
+        let service = try service()
+        let home = HomeStore(service: service)
+        await home.load()
+        let shown = home.state
+
+        #expect(await home.follow(rotationTo: "not-listed") == nil)
+        #expect(home.state == shown)
+
+        service.queueLists(.failure(.transport(.timedOut)))
+        #expect(await home.follow(rotationTo: "not-listed") == nil)
+        #expect(home.state == shown)
+        #expect(home.refreshError == .transport(.timedOut))
+    }
+
+    @Test("a refresh begun before a rotation does not replace the home the rotation read")
+    func staleRefreshAfterRotation() async throws {
+        let service = try service()
+        let home = HomeStore(service: service)
+        await home.load()
+        let shown = home.state
+
+        let opener = service.holdNextList()
+        let refreshing = Task { await home.refresh() }
+        #expect(await settle { service.calls.count == 2 })
+
+        let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
+        let personal = try #require(threads.conversations.first { $0.personal })
+        service.queueLists(.success(threads))
+        #expect(await home.follow(rotationTo: personal.id) == ThreadAddress(personal))
+        opener.finish()
+        await refreshing.value
+
+        // The held refresh answered the list from before the move, which home showed already.
+        #expect(service.calls.count == 3)
+        #expect(home.state != shown)
+        #expect(home.state == .loaded(.threads(threads.conversations)))
+    }
+
     @Test("a failed first read is shown, and loading again recovers")
     func failedFirstRead() async throws {
         let service = try service()
@@ -161,7 +246,7 @@ struct HomeStoreTests {
 
         await home.load()
         let rooms = try Fixture.roomsList.decode(ConversationList.self)
-        #expect(home.state == .loaded(ThreadHome.layout(list: rooms, personal: nil)))
+        #expect(home.state == .loaded(try #require(ThreadHome.layout(list: rooms))))
     }
 
     @Test("a failed refresh keeps the home shown and says why")

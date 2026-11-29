@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of Today: sign in against the scripted server, read the strip, open the sheet, switch to the week.
-// ABOUTME: Covers a week with a plan and an athlete with none, and that the sheet's body stays on screen after a flick.
+// ABOUTME: Covers a week with a plan, an athlete with none, a flick on the sheet, and home opening the personal thread.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -26,6 +26,13 @@ final class TodayUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += Self.englishLaunchArguments
         app.launch()
+        addTeardownBlock { @MainActor in
+            // A sheet left open covers the avatar; the system's close or confirm button dismisses it.
+            for name in ["Done", "Close"] where app.buttons[name].firstMatch.exists {
+                app.buttons[name].firstMatch.tap()
+            }
+            app.signOut(timeout: Self.settleTimeout)
+        }
         let signIn = app.buttons["Sign in"]
         XCTAssertTrue(signIn.waitForExistence(timeout: Self.launchTimeout), "The app never offered to sign in.")
         signIn.tap()
@@ -65,7 +72,8 @@ final class TodayUITests: XCTestCase {
 
     /// A week with a plan: the strip names today's session with its length; the sheet lists the
     /// ride recorded today and the session still to come, then the session's steps; the week reads
-    /// each day in full, today raised, rest as rest, and the day before the history as unknown.
+    /// each day in full, today raised, rest as rest, and the day before the history as unknown,
+    /// and marks no day done, as the strip does not.
     @MainActor
     func testPlannedWeekReadsOnTheStripTheSheetAndTheWeek() throws {
         let (app, account) = try signIn(plan: .week)
@@ -82,7 +90,7 @@ final class TodayUITests: XCTestCase {
         waitUntilHittable(upcoming, "The sheet's body stayed scrolled off screen after a flick on short content.")
 
         showWeek(app)
-        let sunday = element(app, "Sunday, November 29, Today, Threshold run, 1h 1m, Morning ride · 1h, done")
+        let sunday = element(app, "Sunday, November 29, Today, Threshold run, 1h 1m, Morning ride · 1h")
         XCTAssertTrue(sunday.waitForExistence(timeout: Self.settleTimeout), "Today's row of the week is missing.")
         XCTAssertTrue(element(app, "Tuesday, November 24, Steady run, 50m").exists, "A session day is misread.")
         XCTAssertTrue(element(app, "Saturday, November 28, Rest").exists, "The rest day is misread.")
@@ -116,9 +124,24 @@ final class TodayUITests: XCTestCase {
             wednesday.waitForExistence(timeout: Self.settleTimeout),
             "A day with nothing recorded reads more than its date.")
         XCTAssertTrue(
-            element(app, "Sunday, November 29, Today, Morning ride · 1h, done").exists, "Today's row is misread.")
+            element(app, "Sunday, November 29, Today, Morning ride · 1h").exists,
+            "Today's row reads more than its date and its ride: with no plan, nothing was planned to be done.")
         XCTAssertFalse(
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Nothing planned'"))
                 .firstMatch.exists, "The week repeats on every day what its one line already says.")
+    }
+
+    /// An athlete with no thread at all lands in the personal thread the app opens for them, not
+    /// on an empty home.
+    @MainActor
+    func testNoThreadOpensThePersonalThread() throws {
+        let (app, account) = try signIn(plan: .none)
+
+        XCTAssertTrue(
+            element(app, "Message to Dravr").waitForExistence(timeout: Self.launchTimeout),
+            "Home did not open on the personal thread; the shell shows: \(app.debugDescription)")
+        XCTAssertFalse(app.staticTexts["No threads yet."].exists, "Home still shows an empty list.")
+        XCTAssertTrue(
+            account.requests.contains("POST /api/chat/personal/topics"), "The app never opened a topic.")
     }
 }

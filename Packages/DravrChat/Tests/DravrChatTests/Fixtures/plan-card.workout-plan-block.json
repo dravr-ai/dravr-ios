@@ -1,0 +1,197 @@
+{
+  "type": "workout_plan",
+  "plan": {
+    "goal_race": {
+      "name": "Parkrun PB",
+      "date": "2027-01-23",
+      "discipline": "run_5k",
+      "priority": "A"
+    },
+    "races": [
+      {
+        "name": "Club 10k",
+        "date": "2026-12-20",
+        "discipline": "run_10k",
+        "priority": "B"
+      }
+    ],
+    "season_start": "2026-11-23",
+    "season_end": "2027-01-24",
+    "flavour": {
+      "id": "polarized-classic",
+      "label": "Polarized, two hard days",
+      "selected_by": "coach"
+    },
+    "phases": [
+      {
+        "kind": "build",
+        "start": "2026-11-23",
+        "end": "2027-01-04",
+        "weeks": 6,
+        "purpose": "Raise the aerobic ceiling",
+        "intent": "two hard days, the rest easy",
+        "target_hours": 8.0,
+        "hard_sessions_max": 2,
+        "current": true
+      },
+      {
+        "kind": "taper",
+        "start": "2027-01-04",
+        "end": "2027-01-24",
+        "weeks": 2,
+        "purpose": "Arrive fresh",
+        "intent": "sharpen",
+        "current": false
+      }
+    ],
+    "current_phase_index": 0,
+    "weeks": [
+      {
+        "week_start": "2026-11-23",
+        "focus": "first build week",
+        "phase_index": 0,
+        "current": true,
+        "days": [
+          {
+            "date": "2026-11-24",
+            "sport": "run",
+            "workout": "4 x 8 min at threshold",
+            "duration_min": 65,
+            "intensity": "threshold",
+            "rest": false,
+            "position": 0,
+            "template_slug": "threshold_4x8",
+            "template_source": "catalogue",
+            "family_sport": "run",
+            "template_preset": "threshold",
+            "template_params": {
+              "reps": 4,
+              "work_seconds": 480,
+              "rest_seconds": 120
+            },
+            "evidence": {
+              "kind": "transposed",
+              "label": "Transposed from another sport",
+              "note": "Its trials ran in another sport; it reaches this one through the transposition rules.",
+              "note_kind": "no_basis_transposed"
+            },
+            "steps": [
+              {
+                "label": "Warm-up",
+                "duration_seconds": 900,
+                "target_zone": "Z1",
+                "repeat": 1
+              },
+              {
+                "label": "Threshold",
+                "duration_seconds": 480,
+                "target_zone": "Threshold",
+                "repeat": 4,
+                "repeat_group": 1
+              },
+              {
+                "label": "Recovery jog",
+                "duration_seconds": 120,
+                "target_zone": "Z1",
+                "repeat": 4,
+                "repeat_group": 1
+              },
+              {
+                "label": "Cool-down",
+                "duration_seconds": 600,
+                "target_zone": "Z1",
+                "repeat": 1
+              }
+            ],
+            "fueling": {
+              "carbs_g_per_h": 60.0,
+              "fluid_ml_per_h": 500.0,
+              "sodium_mg_per_h": 400.0
+            }
+          },
+          {
+            "date": "2026-11-26",
+            "sport": "run",
+            "workout": "Easy run",
+            "duration_min": 60,
+            "intensity": "Z2",
+            "rest": false,
+            "position": 0
+          },
+          {
+            "date": "2026-11-27",
+            "sport": "rest",
+            "workout": "Rest",
+            "intensity": "",
+            "rest": true,
+            "position": 0
+          },
+          {
+            "date": "2026-11-28",
+            "sport": "run",
+            "workout": "30/15 intervals",
+            "duration_min": 50,
+            "intensity": "hard",
+            "rest": false,
+            "position": 0,
+            "outside": true,
+            "outside_evidence": "Outside the evidence",
+            "coach_call": true,
+            "counts_as": "Counts as vo2max_short",
+            "counts_as_purpose": "vo2max_short"
+          },
+          {
+            "date": "2026-11-29",
+            "sport": "run",
+            "workout": "Long run",
+            "duration_min": 90,
+            "intensity": "Z2",
+            "rest": false,
+            "position": 0,
+            "fueling_withheld": {
+              "reason": "medical_flag",
+              "set_by": "clinician",
+              "note": "Amounts withheld: a medical flag is on file, so your clinician sets them."
+            }
+          }
+        ]
+      },
+      {
+        "week_start": "2026-11-30",
+        "focus": "consolidate",
+        "phase_index": 0,
+        "current": false,
+        "days": [
+          {
+            "date": "2026-12-01",
+            "sport": "run",
+            "workout": "Tempo 3 x 10 min",
+            "duration_min": 60,
+            "intensity": "tempo",
+            "rest": false,
+            "position": 0
+          },
+          {
+            "date": "2026-12-03",
+            "sport": "run",
+            "workout": "Easy run",
+            "duration_min": 45,
+            "intensity": "Z2",
+            "rest": false,
+            "position": 0
+          },
+          {
+            "date": "2026-12-03",
+            "sport": "mobility",
+            "workout": "Mobility",
+            "duration_min": 20,
+            "intensity": "easy",
+            "rest": false,
+            "position": 1
+          }
+        ]
+      }
+    ],
+    "weeks_deferred": 4
+  }
+}

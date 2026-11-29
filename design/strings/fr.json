@@ -70,6 +70,7 @@
     "roomReplyTo": "à {{name}}",
     "stopTurnAria": "Arrêter cette réponse",
     "theClaim": "L’affirmation",
+    "trainingPlanTitle": "Plan d’entraînement",
     "turn": {
       "elapsedHours": "{{hours}} h {{minutes}} min",
       "elapsedMinutes": "{{minutes}} min {{seconds}} s",
@@ -430,10 +431,19 @@
   },
   "plan": {
     "card": {
+      "alsoRacing": "Aussi au calendrier",
+      "approach": "Approche",
       "evidence": {
         "sheetTitle": "Les données derrière cette séance"
       },
       "goalRace": "Course objectif",
+      "hardPerWeekN": "{{count}} dures/sem",
+      "hardPerWeekOne": "{{count}} dure/sem",
+      "hoursPerWeek": "{{hours}} h/sem",
+      "moreWeeksN": "{{count}} semaines de plus dans le plan",
+      "moreWeeksOne": "{{count}} semaine de plus dans le plan",
+      "nextWeek": "Semaine prochaine",
+      "now": "en cours",
       "phase": {
         "base": "Base",
         "build": "Développement",
@@ -444,7 +454,16 @@
         "specialty": "Spécifique",
         "taper": "Affûtage",
         "transition": "Transition"
-      }
+      },
+      "season": "Saison",
+      "selectedBy": {
+        "athlete": "choisie par toi",
+        "coach": "choisie par ton coach humain",
+        "rule": "choisie par la règle"
+      },
+      "thisWeek": "Cette semaine",
+      "weekOf": "Semaine du {{date}}",
+      "weeksShort": "{{count}} sem"
     }
   },
   "profile": {

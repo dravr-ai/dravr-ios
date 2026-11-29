@@ -67,12 +67,12 @@ package per layer.
 | Package | What it holds | Depends on | Linked by |
 |---|---|---|---|
 | `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
-| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store, the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
-| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold), driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
+| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
+| `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart and table cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
 | `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, the live-update policy, the observable `ThreadStore`, and home: which threads a person has and whether the shell opens on one or on the list (`HomeStore`, `HomeLayout`) | `DravrAPI` | the app |
-| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces show (`PlanWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables and plan card of its `scene_blocks`, `RenderBlock`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
+| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
 that embeds it, so each bundle that draws a bundled face (the app, the widget, the watch app)
@@ -153,14 +153,19 @@ timestamps, …) or collecting another data type updates it in the same change; 
 `App/Dravr.entitlements` carries the App Group, `aps-environment` and
 `com.apple.developer.devicecheck.appattest-environment`, both set to `development`. App Attest is
 what lets a device prove to the server that a sign-in comes from this app; without the entitlement
-`DCAppAttestService` reports no support and the sign-in sends no evidence. Nothing built here is
-signed, so no entitlement takes effect until signing exists (see "What is not here"), and the
-Simulator never attests.
+`DCAppAttestService` reports no support and the sign-in sends no evidence. A Debug simulator build
+is ad-hoc signed, which gives the app its simulated entitlements (the Keychain works); nothing is
+signed for a device, so App Attest and push take effect only once distribution signing exists (see
+"What is not here"), and the Simulator never attests.
 
 ## Building and testing
 
-Nothing is signed. Every build passes `CODE_SIGNING_ALLOWED=NO` and targets a simulator, and build
-output goes to the git-ignored `.derived/` directory.
+Nothing is signed for a device. A Debug simulator build is ad-hoc signed by the project
+(`CODE_SIGN_IDENTITY = "-"`, "Sign to Run Locally", no certificate or profile), so the app has its
+entitlements and the Keychain answers: a session survives a relaunch, as on a phone. The gate and
+CI pass `CODE_SIGNING_ALLOWED=NO`, as do the commands below; leave it off to run the app on a
+simulator with its Keychain (Xcode's Run does). Build output goes to the git-ignored `.derived/`
+directory.
 
 ```bash
 # One package's tests on the Mac, no simulator (the same form works for Tools/<Name>)
@@ -190,7 +195,9 @@ tier. Two routers script it:
 
 - `UITests/ScriptedPierre.swift`, for `ThreadUITests`: home, the thread and its turns, with the
   stream held or failed where the test says. The tests drive send, "Sending…", Stop, the streamed
-  reply, a failed turn and Retry, reading back with the way down in the dock, and the keyboard.
+  reply, a failed turn and Retry, reading back with the way down in the dock, the keyboard, and a
+  history row's chart, table and plan card (the captured `scene-blocks.message.json` of
+  `DravrChat`'s fixtures, served as it is) with the evidence sheet behind a chip.
 - `UITests/ScriptedAccount.swift`, for `TodayUITests`: one athlete's empty home and plan week. The
   tests read the Today strip, open the sheet, flick it, and switch to the week, with a plan and
   without one.
@@ -207,7 +214,8 @@ xcodebuild test -project Dravr.xcodeproj -scheme Dravr -destination 'platform=iO
     DRAVR_API_BASE_URL=http://127.0.0.1:24117
 ```
 
-Each thread test signs out at its end, so the launch test still finds no session.
+Each signed-in test signs out at its end (`UITests/SignOut.swift`), so the launch test still finds
+no session when the tests run in a signed build, which keeps the session in the Keychain.
 
 ### The gate
 
@@ -299,22 +307,17 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
   Connect key (carnet#1647), so there is no archive, signing or upload lane.
 - **An app icon.** No icon artwork is in the repository, so the targets build without one. The App
   Store requires it.
-- **Most product features.** The screens past the shell's entry views (the thread's cards and
-  header sheet, the list's search, the settings rows), check-ins, push registration, widgets with
+- **A map for a route block** (carnet#1893). A reply's chart, table and plan card are drawn; a
+  route block is kept in its scene array and drawn nowhere until the basemap is chosen.
+- **Most product features.** The screens past the shell's entry views (the thread's header sheet, the list's search, the settings rows), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
 - **Parts of the Today sheet the server gives no data for.** A time of day for a planned session
   (the timeline lists it with an empty time column), the coach's note and the "ask for a change"
   link under a session, and the session's structure chart: the canvas draws each step's height by
   its intensity, and a step carries only a zone label, never a number to scale a bar by, so
   drawing heights would be the app inventing training science. The steps are listed as rows instead.
-- **Today at the athlete's own midnight** (carnet#1891). The calendar answer carries no account
-  time zone, so the plan is read again at the device's midnight and on a return to the foreground,
-  and a workout's start time is shown in the device's zone. A phone in another zone than the account
-  keeps yesterday's plan until one of those happens.
-- **A session that survives a relaunch in an unsigned simulator build.** An unsigned app has no
-  entitlements, so every Keychain call answers `-34018` (`errSecMissingEntitlement`): the session
-  reports `storageUnavailable` at launch and a sign-in lasts until the app quits. Signed builds
-  read and write the Keychain.
+  Neither the strip nor a week row marks a day "done": the server does not say which recorded
+  workout answers which planned session, so a recorded workout is listed beside the plan instead.
 - **A proof of the Keychain on iOS.** `KeychainStore` is tested on the Mac's keychain only; its
   protection class and its behaviour inside the app are unproven until a test hosted by the app
   exists (see `Packages/DravrAPI/README.md`, "What is proven, and what is not yet").
@@ -342,7 +345,8 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | `Generated strings: …` | The same for `Packages/DravrStrings` and `design/strings`. `the generator failed` with a digest in the log means a vendored locale was edited after it was pinned: vendor again from the catalogue |
 | `… is not in Dravr.app/…, so that bundle draws without it` | The app, the widget or the watch app lost its `DravrDesign` dependency in `project.yml` |
 | The wordmark or a number is drawn in a system face | `BorealFonts.registerAtLaunch(reportingTo:)` was not called in that process, or a face was refused: look in Console under subsystem `ai.dravr.app`, category `design` |
-| A simulator build opens on "Your sign-in couldn't be read on this iPhone" and forgets the session on every relaunch | The build is unsigned, so the Keychain answers `-34018` (`errSecMissingEntitlement`; Console, subsystem `ai.dravr.app`, category `session`). Sign-in still works for the life of the process |
+| A simulator build opens on "Your sign-in couldn't be read on this iPhone" and forgets the session on every relaunch | The build was made with `CODE_SIGNING_ALLOWED=NO` (the gate's builds are), so the app has no entitlements and the Keychain answers `-34018` (`errSecMissingEntitlement`; Console, subsystem `ai.dravr.app`, category `session`). Build Debug without it: the project signs a simulator build to run locally |
+| Screenshots stay light after `xcrun simctl ui booted appearance dark` | With several simulators booted, `booted` names one of them, not necessarily the one under test, and a capture script that never sets the appearance shoots light. Name the device: `xcrun simctl ui <UDID> appearance dark`, check it with `xcrun simctl ui <UDID> appearance`, then launch. The app sets no colour scheme of its own |
 | A UI test fails with `the scripted server could not listen` | Something else took the scripted server's port between the gate's pick and the test, often a second gate on the same Mac. The gate prints the port (`UI tests' scripted server:`); `lsof -nP -iTCP:<port> -sTCP:LISTEN` names the holder. With `the local Pierre server's port` instead, the UI tests were run without `DRAVR_API_BASE_URL`: pass it as the gate does |
 | Sign-in fails with `issuer mismatch` | The server's issuer is not the base URL the app was built with. A local server started without `BASE_URL` answers `http://localhost:8081` while a Debug build expects `http://127.0.0.1:8081`: set `BASE_URL=http://127.0.0.1:8081` on the server |
 | A `.build` or `.swiftpm` directory appears inside a package under `Packages/` or `Tools/` | A `swift` command was run without `--scratch-path`. Both are git-ignored; delete them and pass `--scratch-path .derived/spm/<Name>` |

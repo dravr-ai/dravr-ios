@@ -1,0 +1,258 @@
+{
+  "kind": "chart",
+  "legend": [
+    {
+      "color": "activity",
+      "label": "Course"
+    }
+  ],
+  "nodes": [
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 235.0,
+      "y2": 235.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 162.0,
+      "y2": 162.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 89.0,
+      "y2": 89.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 16.0,
+      "y2": 16.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 56.0,
+      "y1": 16.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "fill": "activity",
+      "height": 153.3,
+      "node": "rect",
+      "width": 75.2,
+      "x": 65.4,
+      "y": 154.7
+    },
+    {
+      "fill": "activity",
+      "height": 186.14999999999998,
+      "node": "rect",
+      "width": 75.2,
+      "x": 159.4,
+      "y": 121.85000000000001
+    },
+    {
+      "fill": "activity",
+      "height": 138.7,
+      "node": "rect",
+      "width": 75.2,
+      "x": 253.4,
+      "y": 169.3
+    },
+    {
+      "fill": "activity",
+      "height": 233.60000000000002,
+      "node": "rect",
+      "width": 75.2,
+      "x": 347.4,
+      "y": 74.39999999999999
+    },
+    {
+      "fill": "activity",
+      "height": 211.7,
+      "node": "rect",
+      "width": 75.2,
+      "x": 441.4,
+      "y": 96.30000000000001
+    },
+    {
+      "fill": "activity",
+      "height": 259.15,
+      "node": "rect",
+      "width": 75.2,
+      "x": 535.4,
+      "y": 48.850000000000016
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "0 km",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 308.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "20 km",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 235.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "40 km",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 162.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "60 km",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 89.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "80 km",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 16.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S1",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 103.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S2",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 197.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S3",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 291.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S4",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 385.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S5",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 479.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "S6",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 573.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Semaine",
+      "node": "text",
+      "role": "axis_title",
+      "x": 338.0,
+      "y": 352.0
+    },
+    {
+      "anchor": "start",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Distance",
+      "node": "text",
+      "role": "axis_title",
+      "x": 56.0,
+      "y": 10.0
+    }
+  ],
+  "source_tool": "get_activities",
+  "title": "Volume hebdomadaire",
+  "view_box": {
+    "height": 360.0,
+    "width": 640.0
+  }
+}

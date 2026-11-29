@@ -13,8 +13,8 @@ import SwiftUI
 struct OwnMessageState: Equatable {
     /// The line under the bubble: on its way, or why it failed.
     let footnote: String
-    /// Whether the bubble is drawn as not having reached the server.
-    let isPending: Bool
+    /// Where the message stands: sent while its reply is on its way, failed when it did not get one.
+    let delivery: MessageBubble.Delivery
 }
 
 /// One entry, drawn by who speaks it.
@@ -33,7 +33,7 @@ struct ThreadEntryView: View {
         case .own:
             MessageBubble(
                 message.content, sender: .own(spokenName: you), time: time, footnote: ownState?.footnote ?? via,
-                isPending: ownState?.isPending ?? false)
+                delivery: ownState?.delivery ?? .sent)
         case .agent:
             AgentMessage(
                 prose, name: agentName, role: agentRole,

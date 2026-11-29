@@ -1,0 +1,11 @@
+{
+  "groups": [
+    {
+      "id": "388cf181-48b3-5451-ace7-a53a264f36bb",
+      "name": "Course — marathon",
+      "role": "member",
+      "coach_user_id": "8e143676-681c-4726-a150-de5fad1940d2",
+      "coach_display_name": "Coach Home"
+    }
+  ]
+}

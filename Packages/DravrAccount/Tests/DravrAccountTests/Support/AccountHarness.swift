@@ -33,6 +33,11 @@ import Synchronization
 /// - `coach-reads`: the coached athlete's record after their coach read the roster and the plan;
 /// - `notification-preferences-training-off`: alice's preferences after a `PUT` turning training
 ///   off, and `preference-coach` the row a `PUT` of the coach category's quiet hours stored.
+///
+/// A third capture ran against dravr-platform main a2308f83a on 2026-11-29, on a freshly seeded
+/// local stack: `groups-mine` is `GET /api/groups/mine` for the Coach Home athlete
+/// `coach-home-01@pierre.dev`, a member of one coached group who never opened its room, and
+/// `groups-mine-empty` alice's, who is in no group.
 enum Fixture: String {
     case providers
     case providersAthlete = "providers-athlete"
@@ -57,6 +62,8 @@ enum Fixture: String {
     case groupInvite = "group-invite"
     case notificationPreferencesTrainingOff = "notification-preferences-training-off"
     case preferenceCoach = "preference-coach"
+    case groupsMine = "groups-mine"
+    case groupsMineEmpty = "groups-mine-empty"
 
     /// The captured body.
     func data() throws -> Data {

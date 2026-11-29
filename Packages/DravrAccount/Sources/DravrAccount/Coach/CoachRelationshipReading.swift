@@ -34,10 +34,7 @@ extension CoachRelationship {
     /// is not the person reading: a coach reads their own group's settings as its coach, not as
     /// someone coached.
     public func coachName(viewerID: String) -> String? {
-        guard let coach = group.coachUserID, coach != viewerID else {
-            return nil
-        }
-        return group.coachDisplayName
+        CoachNaming.name(coachID: group.coachUserID, displayName: group.coachDisplayName, viewerID: viewerID)
     }
 
     /// The consents the relationship offers, in the order settings lists them. A consent the

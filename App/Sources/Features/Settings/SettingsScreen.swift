@@ -6,7 +6,6 @@
 
 import DravrAPI
 import DravrAccount
-import DravrChat
 import DravrDesign
 import DravrStrings
 import SwiftUI
@@ -30,42 +29,40 @@ enum SettingsRoute: Hashable {
 }
 
 /// Settings: it reads the app's wiring from the environment and hands it to the list, which
-/// makes its stores once. `home` is the shell's own, so opening Settings reads no room again.
+/// makes its stores once.
 struct SettingsScreen: View {
-    let home: HomeStore
     let email: String
     let version: String
     let signOut: () -> Void
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        SettingsList(app: app, home: home, email: email, version: version, signOut: signOut)
+        SettingsList(app: app, email: email, version: version, signOut: signOut)
     }
 }
 
 /// The settings list and the screens it pushes.
 private struct SettingsList: View {
     let app: AppModel
-    let home: HomeStore
     let email: String
     let version: String
     let signOut: () -> Void
     @State private var profile: ProfileModel
     @State private var checkIn: CheckInModel
     @State private var brief: CoachBriefModel
-    @State private var coaches: [CoachEntry] = []
+    @State private var groups: MemberGroupsModel
     @State private var isConfirmingSignOut = false
     @Environment(\.dismiss) private var dismiss
 
-    init(app: AppModel, home: HomeStore, email: String, version: String, signOut: @escaping () -> Void) {
+    init(app: AppModel, email: String, version: String, signOut: @escaping () -> Void) {
         self.app = app
-        self.home = home
         self.email = email
         self.version = version
         self.signOut = signOut
         _profile = State(initialValue: app.makeProfileModel())
         _checkIn = State(initialValue: app.makeCheckInModel())
         _brief = State(initialValue: app.makeCoachBriefModel())
+        _groups = State(initialValue: app.makeMemberGroupsModel())
     }
 
     var body: some View {
@@ -97,7 +94,7 @@ private struct SettingsList: View {
             .task { await profile.load() }
             .task { await checkIn.load() }
             .task { await brief.load() }
-            .task(id: home.state) { await loadCoaches() }
+            .task { await groups.load() }
             .refreshable { await refresh() }
         }
         .tint(BorealTokens.Colors.primary)
@@ -119,39 +116,40 @@ private struct SettingsList: View {
     private var routinesSection: some View {
         Section {
             NavigationLink(value: SettingsRoute.sources) {
-                SettingsRowLabel(
-                    L10n.Companion.Sources.settingsRow, symbol: "arrow.triangle.2.circlepath",
+                SymbolRowLabel(
+                    String(localized: L10n.Companion.Sources.settingsRow), symbol: "arrow.triangle.2.circlepath",
                     detail: profile.onboarding.value?.needsProviderConnection == true
-                        ? L10n.Shell.connectBannerTitle : nil)
+                        ? String(localized: L10n.Shell.connectBannerTitle) : nil)
             }
             NavigationLink(value: SettingsRoute.notifications) {
-                SettingsRowLabel(L10n.NotifPrefs.title, symbol: "bell")
+                SymbolRowLabel(String(localized: L10n.NotifPrefs.title), symbol: "bell")
             }
             NavigationLink(value: SettingsRoute.checkIn) {
-                SettingsRowLabel(
-                    L10n.Settings.checkIn, symbol: "sun.max",
-                    value: checkIn.checkIn.value.flatMap { SettingsWording.name(of: CheckInChoice.selected($0)) })
+                SymbolRowLabel(
+                    String(localized: L10n.Settings.checkIn), symbol: "sun.max",
+                    value: checkIn.checkIn.value.flatMap { SettingsWording.name(of: CheckInChoice.selected($0)) }
+                        .map { String(localized: $0) })
             }
             if let current = brief.brief.value {
                 NavigationLink(value: SettingsRoute.brief) {
-                    SettingsRowLabel(
-                        L10n.Routines.Settings.Name.morningBrief, symbol: "sunrise",
-                        value: current.isActive
-                            ? L10n.Routines.Settings.State.active : L10n.Routines.Settings.State.paused)
+                    SymbolRowLabel(
+                        String(localized: L10n.Routines.Settings.Name.morningBrief), symbol: "sunrise",
+                        value: String(
+                            localized: current.isActive
+                                ? L10n.Routines.Settings.State.active : L10n.Routines.Settings.State.paused))
                 }
             }
         }
     }
 
+    /// One row per group whose human coach is someone else, in the server's order.
     @ViewBuilder private var coachSection: some View {
-        let named = coaches.compactMap { entry in
-            user.flatMap { entry.model.relationship.value?.coachName(viewerID: $0.id) }.map { (entry, $0) }
-        }
-        if !named.isEmpty {
+        let coached = user.flatMap { viewer in groups.groups.value?.coached(viewerID: viewer.id) } ?? []
+        if !coached.isEmpty {
             Section {
-                ForEach(named, id: \.0.id) { entry, coach in
-                    NavigationLink(value: SettingsRoute.coach(entry.id)) {
-                        CoachRowLabel(coach: coach, group: entry.model.relationship.value?.group.name)
+                ForEach(coached, id: \.group.id) { group, coach in
+                    NavigationLink(value: SettingsRoute.coach(group.id)) {
+                        CoachRowLabel(coach: coach, group: group.name)
                     }
                 }
             }
@@ -207,29 +205,9 @@ private struct SettingsList: View {
         case .brief:
             BriefScreen(model: brief)
         case .coach(let groupID):
-            if let entry = coaches.first(where: { $0.id == groupID }) {
-                CoachRelationshipScreen(model: entry.model, viewerID: user?.id ?? "")
-            }
+            CoachRelationshipDestination(app: app, groupID: groupID, viewerID: user?.id ?? "")
         case .deletion:
             AccountDeletionScreen(app: app)
-        }
-    }
-
-    /// Rebuilds the coach rows from the rooms the shell read, keeping the model of a group still
-    /// listed, then reads each group's coach relationship.
-    /// LIMITATION(registre#1890): `loadCoaches` finds a group only through the member's room row,
-    /// which the server files on the room's first open; no route lists the groups a member is in.
-    private func loadCoaches() async {
-        guard case .loaded(let layout) = home.state else {
-            return
-        }
-        var seen = Set<String>()
-        let groupIDs = layout.rooms.compactMap(\.groupID).filter { seen.insert($0).inserted }
-        coaches = groupIDs.map { id in
-            coaches.first { $0.id == id } ?? CoachEntry(id: id, model: app.makeCoachRelationshipModel(groupID: id))
-        }
-        for entry in coaches {
-            await entry.model.load()
         }
     }
 
@@ -237,17 +215,25 @@ private struct SettingsList: View {
         async let profileRead: Void = profile.load()
         async let checkInRead: Void = checkIn.load()
         async let briefRead: Void = brief.load()
-        _ = await (profileRead, checkInRead, briefRead)
-        await home.refresh()
-        await loadCoaches()
+        async let groupsRead: Void = groups.load()
+        _ = await (profileRead, checkInRead, briefRead, groupsRead)
     }
 }
 
-/// One room's coach relationship, kept by the list so the screen it pushes reads the same model.
-private struct CoachEntry: Identifiable {
-    /// The group's id.
-    let id: String
-    let model: CoachRelationshipModel
+/// The coach screen of one group: makes the group's relationship model once and reads it.
+private struct CoachRelationshipDestination: View {
+    let viewerID: String
+    @State private var model: CoachRelationshipModel
+
+    init(app: AppModel, groupID: String, viewerID: String) {
+        self.viewerID = viewerID
+        _model = State(initialValue: app.makeCoachRelationshipModel(groupID: groupID))
+    }
+
+    var body: some View {
+        CoachRelationshipScreen(model: model, viewerID: viewerID)
+            .task { await model.load() }
+    }
 }
 
 #if DEBUG

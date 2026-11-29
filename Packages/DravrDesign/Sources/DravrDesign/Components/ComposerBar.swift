@@ -76,20 +76,28 @@ public struct ComposerBar: View {
         }
     }
 
+    /// The field over its placeholder. The system draws a vertical field's prompt on one line and
+    /// cuts it short at the largest text sizes ("Message U…"), so the placeholder is drawn here, as
+    /// text that wraps, and the field grows to hold it. VoiceOver hears the field's label instead.
     private var textField: some View {
-        TextField(
-            text: $text,
-            prompt: Text(verbatim: prompt).foregroundStyle(BorealTokens.Colors.outline),
-            axis: .vertical
-        ) {
-            Text(verbatim: fieldLabel)
+        ZStack(alignment: .topLeading) {
+            if text.isEmpty {
+                Text(verbatim: prompt)
+                    .foregroundStyle(BorealTokens.Colors.outline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+            // An empty prompt, since a field without one draws its label as the placeholder.
+            TextField(text: $text, prompt: Text(verbatim: ""), axis: .vertical) {
+                Text(verbatim: fieldLabel)
+            }
+            .lineLimit(1...ComponentMetrics.composerLineLimit)
+            // A vertical field is a text view, which does not take its label view as its name: the
+            // name is set here, or VoiceOver reads nothing for an empty field.
+            .accessibilityLabel(Text(verbatim: fieldLabel))
+            .foregroundStyle(BorealTokens.Colors.onSurface)
         }
-        .lineLimit(1...ComponentMetrics.composerLineLimit)
-        // A vertical field is a text view, which does not take its label view as its name: the
-        // name is set here, or VoiceOver reads only the placeholder.
-        .accessibilityLabel(Text(verbatim: fieldLabel))
         .borealText(.callout)
-        .foregroundStyle(BorealTokens.Colors.onSurface)
         .padding(.vertical, BorealTokens.Spacing.smPlus)
         .padding(.horizontal, BorealTokens.Spacing.medium)
         .frame(minHeight: ComponentMetrics.minimumHitTarget)

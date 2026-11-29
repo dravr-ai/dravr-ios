@@ -31,6 +31,9 @@ public enum SignOutReason: Equatable, Sendable {
     case sessionExpired
     /// The server refused to renew the session because the account is suspended.
     case accountSuspended
+    /// The person deleted their account on this device. The server erased it and ended every
+    /// session; `receipt` is the deletion's record, shown once for the person to quote.
+    case accountDeleted(DeletionReceipt)
     /// The Keychain could not be read, so a stored session, if any, is out of reach for this
     /// launch. Nothing was deleted.
     case storageUnavailable

@@ -1,5 +1,5 @@
 // ABOUTME: The observable plan for SwiftUI: the last snapshot and whether a read is under way or failed.
-// ABOUTME: Asks for the week of the device's day first, then follows the server's own today.
+// ABOUTME: Asks for the week of the device's day first, then follows the server's today and reads again at its midnight.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -43,12 +43,14 @@ public enum PlanLoadState: Equatable, Sendable {
 /// says the refresh failed, instead of emptying the screen.
 ///
 /// The store reads only when asked, so a snapshot's today stays the day it was read on. The view
-/// that shows it hands ``follow(_:on:)`` the notifications after which a held today can have gone
-/// stale (the day turning, the app coming back to the foreground), and the store reads again
-/// after each:
+/// that shows it keeps it current two ways: ``followMidnight()`` reads again when the athlete's
+/// day turns, at midnight in the zone the server computes it in, and ``follow(_:on:)`` reads
+/// again after each notification that can leave a held today stale (the app coming back to the
+/// foreground, after a night the app spent suspended):
 ///
 /// ```swift
-/// .task { await plan.follow([.NSCalendarDayChanged, UIApplication.willEnterForegroundNotification]) }
+/// .task(id: plan.timeZone) { await plan.followMidnight() }
+/// .task { await plan.follow([UIApplication.willEnterForegroundNotification]) }
 /// ```
 @MainActor
 @Observable
@@ -73,7 +75,8 @@ public final class PlanStore {
     ///
     /// - Parameters:
     ///   - reader: where the plan is read from; ``PlanClient`` in the app.
-    ///   - clock: the device's day, used only to choose the first week asked for.
+    ///   - clock: the current instant and the device's zone, which choose the first week asked
+    ///     for, and the waits of ``followMidnight()``.
     public init(reader: any PlanReading, clock: any PlanClock = SystemPlanClock()) {
         self.reader = reader
         self.clock = clock
@@ -118,6 +121,42 @@ public final class PlanStore {
             }
         }
     }
+
+    /// The zone the athlete's day turns in: the last answer's, the account's, else the device's
+    /// before any answer. Give it to the `.task(id:)` that runs ``followMidnight()``, so an answer
+    /// naming another zone restarts the wait on that zone's midnight.
+    public var timeZone: TimeZone {
+        snapshot?.timeZone ?? clock.timeZone()
+    }
+
+    /// Reads the plan again each time the athlete's day turns, until the calling task is
+    /// cancelled. Call it from a view's `.task(id: store.timeZone)`.
+    ///
+    /// It waits until the start of the day after the held today in ``timeZone``, then reads. When
+    /// that instant has already passed, the server's today trails the device's clock (the read
+    /// that answered was made just before midnight, the read at midnight failed, or the device's
+    /// clock runs ahead), so it waits a minute before reading again, doubling the wait each time
+    /// the held today still trails, up to an hour.
+    public func followMidnight() async {
+        var retry = Self.midnightRetry
+        while !Task.isCancelled {
+            let now = clock.now()
+            let midnight = (snapshot?.today ?? clock.today()).adding(days: 1).start(in: timeZone)
+            let trailing = midnight <= now
+            do {
+                try await clock.sleep(until: trailing ? now.addingTimeInterval(retry) : midnight)
+            } catch {
+                return
+            }
+            retry = trailing ? min(retry * 2, Self.midnightRetryLimit) : Self.midnightRetry
+            await refresh()
+        }
+    }
+
+    /// The first wait of ``followMidnight()`` while the server's today trails the device's clock.
+    static let midnightRetry: TimeInterval = 60
+    /// The longest such wait.
+    static let midnightRetryLimit: TimeInterval = 3_600
 
     /// Forgets the plan. Call it when the person signs out, so the next account never sees it.
     public func reset() {

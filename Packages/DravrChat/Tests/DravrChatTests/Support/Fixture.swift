@@ -23,6 +23,9 @@ enum Fixture: String {
     case personalNone = "personal.json"
     /// `GET /api/chat/personal` once the account has one.
     case personal = "personal-after-send.json"
+    /// `POST /api/chat/personal/topics` for an account with no thread: the thread forged for the
+    /// topic, and no divider, since a fresh thread already starts clean.
+    case personalTopicOpened = "personal-topic-opened.json"
     /// `GET /api/chat/conversations/{id}`.
     case conversation = "conversation.json"
     /// `POST /api/chat/groups/{id}/room` answered 200: the row the caller already held.
@@ -53,6 +56,29 @@ enum Fixture: String {
     case notFound = "error-404-conversation.json"
     /// `GET /api/auth/session`: the signed-in user.
     case session = "session.json"
+    /// A line chart of two series on a time axis, as photograveur v0.9.3 (the engine the platform
+    /// pins) resolves it: one `RenderBlock`.
+    case loadTrend = "photograveur.load-trend.json"
+    /// A bar chart on a category axis, as photograveur v0.9.3 resolves it.
+    case weeklyVolume = "photograveur.weekly-volume.json"
+    /// An area chart with a gap, as photograveur v0.9.3 resolves it.
+    case gapAndRecovery = "photograveur.gap-and-recovery.json"
+    /// A line chart of the four pillar accents, as photograveur v0.9.3 resolves it.
+    case fourSeries = "photograveur.four-series.json"
+    /// A bar chart whose category labels are long, as photograveur v0.9.3 resolves it.
+    case longLabels = "photograveur.long-labels.json"
+    /// A table of three sessions with a missing cell, as photograveur v0.9.3 resolves it.
+    case sessionTable = "photograveur.session-table.json"
+    /// A live `workout_plan` block: the plan card of a build week, with the shapes of
+    /// `plan_card_block_test.rs` of the platform (a threshold session with steps and a catalogue
+    /// template, a rest entry, an outside-evidence mark, withheld fuelling).
+    case planCardBlock = "plan-card.workout-plan-block.json"
+    /// A history row whose `scene_blocks` holds a chart, a table and the plan card, and whose text
+    /// holds the `⟦viz:N⟧` markers that point at the first two.
+    case sceneMessage = "scene-blocks.message.json"
+    /// A send route's event stream of a reply with a scene block and a `workout_plan` block, closed
+    /// by the `done` frame of the `/status` capture.
+    case sceneStream = "scene-blocks.stream.txt"
 
     /// Why a capture could not be read.
     struct Missing: Error {

@@ -9,7 +9,7 @@ import Foundation
 import Testing
 
 @MainActor
-@Suite("Plan store follows the day")
+@Suite("Plan store follows notifications")
 struct PlanStoreFollowTests {
     private static let foreground = Notification.Name("ai.dravr.tests.foreground")
 
@@ -33,8 +33,8 @@ struct PlanStoreFollowTests {
         return (store, reader)
     }
 
-    @Test("the day turning reads the plan again", .timeLimit(.minutes(1)))
-    func dayChange() async throws {
+    @Test("a followed notification reads the plan again", .timeLimit(.minutes(1)))
+    func followed() async throws {
         let (store, reader) = try await loadedStore()
         let center = NotificationCenter()
         let following = Task { await store.follow([.NSCalendarDayChanged, Self.foreground], on: center) }

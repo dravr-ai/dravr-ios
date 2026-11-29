@@ -142,6 +142,13 @@ extension L10n {
             L10n.text("chat.theClaim")
         }
 
+        /// Training plan
+        ///
+        /// Catalogue key `chat.trainingPlanTitle`.
+        public static var trainingPlanTitle: LocalizedStringResource {
+            L10n.text("chat.trainingPlanTitle")
+        }
+
         /// Untitled Chat
         ///
         /// Catalogue key `chat.untitledChat`.

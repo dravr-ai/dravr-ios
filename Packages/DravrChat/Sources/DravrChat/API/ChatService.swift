@@ -89,6 +89,12 @@ public protocol ChatService: Sendable {
     /// first time, so every client names the same thread.
     func personalConversation() async throws(APIError) -> Conversation?
 
+    /// Opens a topic in the caller's personal thread, forging the thread when they have none
+    /// (`POST /api/chat/personal/topics`), and returns the thread. Its agent's welcome opens the
+    /// topic. Home calls it for a person with no thread at all, so the app opens on their
+    /// personal thread rather than on nothing.
+    func openPersonalTopic() async throws(APIError) -> Conversation
+
     /// The caller's conversation in a group's room, opened now when they hold none. Refused
     /// with a 403 when the caller is neither a member nor the group's human coach.
     func roomConversation(groupID: String) async throws(APIError) -> Conversation

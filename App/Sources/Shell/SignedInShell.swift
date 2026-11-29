@@ -30,6 +30,8 @@ struct SignedInShell: View {
     @State private var home: HomeStore
     @State private var plan: PlanStore
     @State private var sheet: ShellSheet?
+    /// The threads pushed over home: one opened from the list, or the one a turn moved the person to.
+    @State private var path: [ThreadAddress] = []
     @Environment(\.scenePhase) private var scenePhase
 
     init(app: AppModel, user: UserInfo) {
@@ -40,19 +42,18 @@ struct SignedInShell: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             root
                 .toolbar { profileItem }
                 .navigationDestination(for: ThreadAddress.self) { address in
-                    ThreadHost(app: app, address: address, strip: strip)
+                    ThreadHost(app: app, address: address, strip: strip, follow: follow)
                         .toolbar { planItem }
+                        .id(address.id)
                 }
         }
         .task { await home.load() }
         .task { await plan.load() }
-        // LIMITATION(registre#1891): the device's midnight stands in for the athlete's, whose zone
-        // the calendar answer does not carry, so a phone in another zone than the account keeps
-        // yesterday's plan until its own midnight or the next return to the foreground.
+        .task(id: plan.timeZone) { await plan.followMidnight() }
         .task { await plan.follow(Self.planTriggers) }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
@@ -63,7 +64,7 @@ struct SignedInShell: View {
         .sheet(item: $sheet) { presented in
             switch presented {
             case .settings:
-                SettingsScreen(home: home, email: user.email, version: app.version) {
+                SettingsScreen(email: user.email, version: app.version) {
                     sheet = nil
                     Task { await app.session.signOut() }
                 }
@@ -88,18 +89,29 @@ struct SignedInShell: View {
             }
             .background(BorealTokens.Colors.surface)
         case .loaded(.thread(let address)):
-            ThreadHost(app: app, address: address, strip: strip)
+            ThreadHost(app: app, address: address, strip: strip, follow: follow)
                 .toolbar { planItem }
                 .id(address.id)
         case .loaded(.threads(let threads)):
             RoomsScreen(threads: threads, refreshError: home.refreshError) { await home.refresh() }
                 .safeAreaInset(edge: .bottom) { stripDock }
-        case .loaded(.noThread):
-            ContentState(
-                .empty, symbol: "bubble.left.and.bubble.right", title: String(localized: L10n.Companion.Rooms.empty)
-            )
-            .background(BorealTokens.Colors.surface)
-            .safeAreaInset(edge: .bottom) { stripDock }
+        }
+    }
+
+    /// Opens the conversation a turn moved the person to (`/reset`, a group created) in place of
+    /// the thread it ran in: home is read again, and the new thread becomes the root when home is
+    /// that one thread, else the one thread pushed over the list.
+    private func follow(_ conversationID: String) {
+        Task {
+            guard let address = await home.follow(rotationTo: conversationID) else {
+                path = []
+                return
+            }
+            if case .loaded(.thread(let root)) = home.state, root.id == address.id {
+                path = []
+            } else {
+                path = [address]
+            }
         }
     }
 
@@ -142,10 +154,9 @@ struct SignedInShell: View {
         }
     }
 
-    /// When a held today can have gone stale: the day turning, the app coming back to the foreground.
-    private static let planTriggers: [Notification.Name] = [
-        .NSCalendarDayChanged, UIApplication.willEnterForegroundNotification,
-    ]
+    /// When a held today can have gone stale besides the athlete's midnight, which the store
+    /// waits for itself: the app coming back to the foreground after time spent suspended.
+    private static let planTriggers: [Notification.Name] = [UIApplication.willEnterForegroundNotification]
 
     /// The letter the avatar shows: the first of the person's name, else of their email.
     private static func initial(of user: UserInfo) -> String {
@@ -155,21 +166,33 @@ struct SignedInShell: View {
 }
 
 /// One thread on screen: makes its store, and its group's model when it is a room, once, and
-/// draws it with the strip in its dock.
+/// draws it with the strip in its dock. A turn that moved the person to another conversation is
+/// handed to `follow`, which opens it in this thread's place.
 struct ThreadHost: View {
     @State private var store: ThreadStore
     @State private var group: RoomGroupModel?
     private let address: ThreadAddress
     private let strip: TodayStripButton
+    private let follow: (_ conversationID: String) -> Void
 
-    init(app: AppModel, address: ThreadAddress, strip: TodayStripButton) {
+    init(
+        app: AppModel, address: ThreadAddress, strip: TodayStripButton,
+        follow: @escaping (_ conversationID: String) -> Void
+    ) {
         _store = State(initialValue: app.makeThreadStore(for: address))
         _group = State(initialValue: address.groupID.map { app.makeRoomGroupModel(groupID: $0) })
         self.address = address
         self.strip = strip
+        self.follow = follow
     }
 
     var body: some View {
         ThreadScreen(store: store, group: group, address: address) { strip }
+            .onChange(of: store.rotatedToConversationID) { _, rotated in
+                guard let rotated, rotated != address.conversationID else {
+                    return
+                }
+                follow(rotated)
+            }
     }
 }

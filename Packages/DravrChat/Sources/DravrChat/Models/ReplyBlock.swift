@@ -5,6 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 public import DravrAPI
+public import DravrPlan
 public import Foundation
 
 /// One claim a reply made that the platform flagged.
@@ -104,18 +105,19 @@ public enum ReplyNotice: Decodable, Equatable, Sendable {
 /// One renderable piece of a reply, in the order the server decided.
 ///
 /// The server has already chosen which pieces this client gets; the client lays out what it is
-/// given. Scenes and plans are kept exactly as they arrived: the packages that draw them decode
-/// them, and this one never reads inside.
+/// given. A scene block keeps its blocks whole and in the array's order, since the prose points at
+/// them by position; a block that does not parse is kept as one this build does not draw.
 public enum ReplyBlock: Decodable, Equatable, Sendable {
     /// Markdown text. May hold `⟦viz:N⟧` markers.
     case prose(text: String)
-    /// Charts or tables already resolved into positioned primitives: a JSON-encoded array.
-    case scene(sceneBlocks: String)
+    /// Charts or tables already resolved into positioned primitives, in the array's order.
+    case scene(blocks: [RenderBlock])
     /// A chart to fetch as an image, from a signed short-lived URL.
     case sceneImage(url: String, mimeType: String, caption: String?)
     /// A workout plan card. `subject` and `draft` are present only in a coach's thread about
-    /// one athlete; `draft` is JSON `null` there when no draft is open.
-    case workoutPlan(plan: JSONValue, subject: PlanSubject?, draft: JSONValue?)
+    /// one athlete; `draft` is JSON `null` there when no draft is open. A plan that is not a card
+    /// (the server's own check, ``PlanCard``) decodes as ``unsupported(type:)``.
+    case workoutPlan(plan: PlanCard, subject: PlanSubject?, draft: JSONValue?)
     /// The athlete's activities, as pre-formatted text.
     case activityList(text: String)
     /// The claims the platform flagged in the reply.
@@ -166,16 +168,19 @@ public enum ReplyBlock: Decodable, Equatable, Sendable {
         case BlockType.prose:
             self = .prose(text: try container.decode(String.self, forKey: .text))
         case BlockType.scene:
-            self = .scene(sceneBlocks: try container.decode(String.self, forKey: .sceneBlocks))
+            self = .scene(blocks: RenderBlock.blocks(in: try container.decode(String.self, forKey: .sceneBlocks)))
         case BlockType.sceneImage:
             self = .sceneImage(
                 url: try container.decode(String.self, forKey: .url),
                 mimeType: try container.decode(String.self, forKey: .mimeType),
                 caption: try container.decodeIfPresent(String.self, forKey: .caption))
         case BlockType.workoutPlan:
+            guard let plan = try? container.decode(PlanCard.self, forKey: .plan) else {
+                self = .unsupported(type: type)
+                return
+            }
             self = .workoutPlan(
-                plan: try container.decode(JSONValue.self, forKey: .plan),
-                subject: try container.decodeIfPresent(PlanSubject.self, forKey: .subject),
+                plan: plan, subject: try container.decodeIfPresent(PlanSubject.self, forKey: .subject),
                 draft: container.contains(.draft) ? try container.decode(JSONValue.self, forKey: .draft) : nil)
         case BlockType.activityList:
             self = .activityList(text: try container.decode(String.self, forKey: .text))

@@ -18,7 +18,7 @@
                 ("composers", AnyView(composers)), ("strips", AnyView(strips)), ("planDay", AnyView(planDay)),
                 ("rooms", AnyView(rooms)),
                 ("loading", AnyView(loading)), ("empty", AnyView(empty)), ("failure", AnyView(failure)),
-                ("replyCards", AnyView(replyCards)),
+                ("replyCards", AnyView(replyCards)), ("scenes", AnyView(scenes)),
             ]
         }
 
@@ -53,6 +53,7 @@
         static let groupField = "Message to the group"
         static let replying = "Ultra-Trail Agent is replying…"
         static let queued = "Not sent yet · it will go on its own as soon as you're back online"
+        static let notSent = "Message not sent"
         static let offline = "Offline · your plan stays readable"
 
         static var avatars: some View {
@@ -74,7 +75,8 @@
                 MessageBubble(question, sender: own, footnote: "via mobile · 09:54")
                 MessageBubble(groupQuestion, sender: own, time: "09:57")
                 MessageBubble(groupAnswer, sender: groupCoach, time: "09:57")
-                MessageBubble("Say hello in five words.", sender: own, footnote: queued, isPending: true)
+                MessageBubble("Say hello in five words.", sender: own, footnote: queued, delivery: .pending)
+                MessageBubble("And my long run?", sender: own, footnote: notSent, delivery: .failed)
             }
         }
 

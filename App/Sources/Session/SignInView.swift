@@ -26,13 +26,20 @@ struct SignInView: View {
                 Text("brand.name")
                     .borealWordmark(.largeTitle)
                     .accessibilityAddTraits(.isHeader)
-                Text(L10n.Companion.Session.signedOutTitle)
+                Text(title)
                     .borealText(.title3)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                 if let notice {
                     Text(notice)
                         .borealText(.callout)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                }
+                if failure == nil, case .accountDeleted(let receipt) = reason {
+                    // Selectable, so the person can copy the id they would quote to support.
+                    Text(L10n.Companion.Deletion.receipt(id: receipt.id))
+                        .borealText(.footnote)
+                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .textSelection(.enabled)
                 }
             }
             .multilineTextAlignment(.center)
@@ -55,6 +62,14 @@ struct SignInView: View {
         .background(BorealTokens.Colors.surface)
     }
 
+    /// The screen's sentence: that the account is gone after a deletion, else the invitation to sign in.
+    private var title: LocalizedStringResource {
+        if case .accountDeleted = reason {
+            return L10n.Companion.Deletion.doneTitle
+        }
+        return L10n.Companion.Session.signedOutTitle
+    }
+
     private var buttonTitle: LocalizedStringResource {
         if isSigningIn {
             return L10n.Companion.Session.signingIn
@@ -73,6 +88,7 @@ struct SignInView: View {
         case .userInitiated: return L10n.Auth.logoutSuccess
         case .sessionExpired: return L10n.Errors.unauthorized
         case .storageUnavailable: return L10n.Companion.Session.storageUnavailable
+        case .accountDeleted: return L10n.Companion.Deletion.doneBody
         // A suspension opens the suspended screen, never this one.
         case .accountSuspended, nil: return nil
         }
@@ -85,6 +101,13 @@ struct SignInView: View {
 
 #Preview("Session expired") {
     SignInView(reason: .sessionExpired, failure: nil, isSigningIn: false) {}
+}
+
+#Preview("Account deleted") {
+    SignInView(
+        reason: .accountDeleted(DeletionReceipt(id: "fb572f1a-4e3b-4f2e-aa07-e5be1769da69", seq: 1, hash: "")),
+        failure: nil, isSigningIn: false
+    ) {}
 }
 
 #Preview("Device not verified") {

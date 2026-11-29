@@ -1,4 +1,4 @@
-// ABOUTME: Draws the cards under an agent's reply with DravrDesign: choices, a reconnect, claims, a list, a chart image.
+// ABOUTME: Draws the cards under an agent's reply with DravrDesign: choices, a reconnect, claims, a list, charts, a plan.
 // ABOUTME: A choice that posts back sends its value as the next message; one that links, and a reconnect, open the URL.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -52,9 +52,26 @@ struct ReplyCardsView: View {
             if let address = URL(string: url) {
                 ChartImageCard(url: address, caption: caption, spokenLabel: chartLabel(caption))
             }
-        case .prose, .scene, .workoutPlan, .notice, .unsupported:
-            // Not cards: `ReplyLayout.isCard` keeps them out of the list this view is given, and
-            // says why a scene and a workout plan are drawn nowhere.
+        case .scene(let blocks):
+            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+                scene(block)
+            }
+        case .workoutPlan(let plan, _, _):
+            PlanCardView(plan: plan)
+        case .prose, .notice, .unsupported:
+            // Not cards: `ReplyLayout.isCard` keeps them out of the list this view is given.
+            EmptyView()
+        }
+    }
+
+    /// A chart or a table of a scene block; any other block of the array has no card.
+    @ViewBuilder private func scene(_ block: RenderBlock) -> some View {
+        switch block {
+        case .chart(let chart):
+            SceneChartView(chart, spokenLabel: chartLabel(chart.summary))
+        case .table(let table):
+            SceneTableView(table)
+        case .workoutPlan, .unsupported:
             EmptyView()
         }
     }

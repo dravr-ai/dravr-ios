@@ -1,4 +1,4 @@
-// ABOUTME: The account the scripted server signs in: its user, an empty home, and a week with a plan or none.
+// ABOUTME: The account the scripted server signs in: its user, no thread until home opens one, and a week with a plan or none.
 // ABOUTME: Bodies keep the shapes recorded from a live server (DravrPlan's Captures); only names and dates are chosen.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -54,16 +54,31 @@ final class ScriptedAccount: Sendable {
             return Self.json(#"{"user": \#(Self.user), "access_token": "scripted-access"}"#)
         case ("POST", "/api/auth/logout"):
             return .noContent
-        case ("GET", "/api/chat/conversations"):
-            return Self.json(#"{"conversations": [], "total": 0}"#)
-        case ("GET", "/api/chat/personal"):
-            return Self.json(#"{"conversation": null}"#)
         case ("GET", "/api/me/training-plan"):
             return Self.json(plan == .week ? Self.trainingPlanWithWeek : Self.trainingPlanWithout)
         case ("GET", "/api/me/calendar"):
             return Self.json(Self.calendar(planWeeks: plan == .week ? "[\(Self.week)]" : "null"))
         default:
-            return .json(404, Data(#"{"error": {"code": "not_found", "message": "not scripted"}}"#.utf8))
+            return thread(request)
+                ?? .json(404, Data(#"{"error": {"code": "not_found", "message": "not scripted"}}"#.utf8))
+        }
+    }
+
+    /// Home and the thread: no thread until the app opens a topic, then that empty personal thread.
+    private func thread(_ request: ServedRequest) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("GET", "/api/chat/conversations"):
+            Self.json(#"{"conversations": [], "total": 0}"#)
+        case ("GET", "/api/chat/personal"):
+            Self.json(#"{"conversation": null}"#)
+        case ("POST", "/api/chat/personal/topics"):
+            .json(201, Data(#"{"conversation": \#(Self.personalThread), "divider": null}"#.utf8))
+        case ("GET", "/api/chat/conversations/\(Self.personalThreadID)/messages"):
+            Self.json(#"{"messages": [], "feedback": [], "has_more": false, "awaiting_reply": null}"#)
+        case ("POST", "/api/chat/conversations/\(Self.personalThreadID)/read"):
+            .noContent
+        default:
+            nil
         }
     }
 
@@ -83,6 +98,17 @@ final class ScriptedAccount: Sendable {
         ]
         return components.string ?? ""
     }
+
+    /// The personal thread a topic opens for the athlete, who has no thread until then.
+    private static let personalThreadID = "fa372346-0544-47d7-a27f-e335f4e53656"
+
+    /// That thread, in the shape `POST /api/chat/personal/topics` answers it.
+    private static let personalThread = """
+        {"id": "\(personalThreadID)", "title": "Chat 29 Nov 05:46", "model": "sonnet", "agent_id": null,
+         "group_id": null, "total_tokens": 0, "created_at": "2026-11-29T05:46:29.279411+00:00",
+         "updated_at": "2026-11-29T05:46:29.279411+00:00", "personal": true, "subject_user_id": null,
+         "subject_group_id": null, "subject_display_name": null}
+        """
 
     private static let user = """
         {"id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10", "user_id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10",
@@ -120,7 +146,7 @@ final class ScriptedAccount: Sendable {
 
     private static func calendar(planWeeks: String) -> String {
         """
-        {"today": "2026-11-29", "from": "2026-11-23", "to": "2026-11-29", "history_start": "2026-11-24",
+        {"today": "2026-11-29", "time_zone": "America/Toronto", "from": "2026-11-23", "to": "2026-11-29", "history_start": "2026-11-24",
          "activities": [{"date": "2026-11-29", "activity": {"id": "4815162342", "provider": "strava",
            "name": "Morning ride", "sport_type": "ride", "start_date": "2026-11-29T14:05:00Z",
            "duration_seconds": 3600, "distance_meters": 30000.0, "elevation_gain_meters": null,

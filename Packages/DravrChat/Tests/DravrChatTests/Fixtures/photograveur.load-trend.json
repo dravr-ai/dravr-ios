@@ -1,0 +1,226 @@
+{
+  "kind": "chart",
+  "legend": [
+    {
+      "color": "activity",
+      "label": "CTL"
+    },
+    {
+      "color": "recovery",
+      "label": "ATL"
+    }
+  ],
+  "nodes": [
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 235.0,
+      "y2": 235.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 162.0,
+      "y2": 162.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 89.0,
+      "y2": 89.0
+    },
+    {
+      "node": "line",
+      "stroke": "grid",
+      "width": 1.0,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 16.0,
+      "y2": 16.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 56.0,
+      "y1": 16.0,
+      "y2": 308.0
+    },
+    {
+      "node": "line",
+      "stroke": "axis",
+      "width": 1.5,
+      "x1": 56.0,
+      "x2": 620.0,
+      "y1": 308.0,
+      "y2": 308.0
+    },
+    {
+      "d": "M 56.00 293.40 L 168.80 271.50 L 281.60 242.30 L 394.40 220.40 L 507.20 198.50 L 620.00 176.60",
+      "node": "path",
+      "stroke": "activity",
+      "width": 2.0
+    },
+    {
+      "d": "M 56.00 198.50 L 168.80 154.70 L 281.60 249.60 L 394.40 74.40 L 507.20 118.20 L 620.00 227.70",
+      "node": "path",
+      "stroke": "recovery",
+      "width": 2.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "40",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 308.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "50",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 235.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "60",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 162.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "70",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 89.0
+    },
+    {
+      "anchor": "end",
+      "baseline": "middle",
+      "color": "label",
+      "content": "80",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 48.0,
+      "y": 16.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "1 juin",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 56.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "8 juin",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 168.8,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "15 juin",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 281.6,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "22 juin",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 394.4,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "29 juin",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 507.20000000000005,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "hanging",
+      "color": "label",
+      "content": "6 juil.",
+      "node": "text",
+      "role": "axis_tick",
+      "x": 620.0,
+      "y": 318.0
+    },
+    {
+      "anchor": "middle",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Date",
+      "node": "text",
+      "role": "axis_title",
+      "x": 338.0,
+      "y": 352.0
+    },
+    {
+      "anchor": "start",
+      "baseline": "alphabetic",
+      "color": "label",
+      "content": "Charge",
+      "node": "text",
+      "role": "axis_title",
+      "x": 56.0,
+      "y": 10.0
+    }
+  ],
+  "source_tool": "analyze_training_load",
+  "title": "Charge sur six semaines",
+  "view_box": {
+    "height": 360.0,
+    "width": 640.0
+  }
+}

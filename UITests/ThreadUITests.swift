@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of the thread on a simulator: send, the footnote, stop, the reply, a failed turn and its retry.
-// ABOUTME: Also reading back: the way down appears in the dock, a streaming reply holds what is read, the keyboard counts.
+// ABOUTME: Also reading back, the keyboard, a turn that moves to a new thread, and a reply's charts, table and plan.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -11,6 +11,8 @@ final class ThreadUITests: XCTestCase {
     private static let launchTimeout: TimeInterval = 60
     /// Seconds allowed for one step of a turn to reach the screen.
     private static let stepTimeout: TimeInterval = 20
+    /// Screens scrolled at most to reach a card.
+    private static let scrollAttempts = 8
     /// Pins the interface language so the assertions below match the English catalog values.
     private static let englishLaunchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 
@@ -125,7 +127,66 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(waitForAbsence(latest), "The way down stayed after it brought the end into view.")
     }
 
+    /// A reply read from history draws what its row stores: the chart and the table as one element
+    /// each that says what they show, and the plan card with its goal race, its season and a
+    /// session whose evidence chip opens the sheet behind it.
+    @MainActor
+    func testReplyDrawsItsChartTableAndPlan() throws {
+        let stored = try capturedSceneRow()
+        _ = try serve(
+            rows: [
+                ScriptedPierre.Row(
+                    id: "scene-q", role: "user", content: "Show me my load.", createdAt: .now.addingTimeInterval(-120)),
+                ScriptedPierre.Row(
+                    id: "scene-a", role: "assistant", content: stored.content,
+                    createdAt: .now.addingTimeInterval(-60), sceneBlocks: stored.sceneBlocks),
+            ], turns: [])
+        let app = launchIntoThread()
+        defer { signOut(app) }
+
+        let chart = app.descendants(matching: .any)["Chart: Charge sur six semaines"]
+        XCTAssertTrue(chart.waitForExistence(timeout: Self.stepTimeout), "The reply's chart is not on the screen.")
+        XCTAssertFalse(element(app, containing: "⟦viz").exists, "A chart marker reached the reader as text.")
+        let row = element(app, containing: "Séance Sortie longue, Distance 24.5")
+        XCTAssertTrue(row.exists, "The reply's table row is not one element that reads its cells with their headers.")
+
+        let evidence = app.buttons["Transposed from another sport"]
+        scrollTo(evidence, in: app)
+        XCTAssertTrue(
+            element(app, containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
+        XCTAssertTrue(evidence.isHittable, "The session's evidence chip is not a button on the screen.")
+        evidence.tap()
+        let sheet = app.navigationBars["The evidence behind this session"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: Self.stepTimeout), "The evidence chip did not open the sheet.")
+        XCTAssertTrue(
+            element(app, containing: "reaches this one through the transposition rules").exists,
+            "The sheet does not say why the chip cites no study.")
+        sheet.buttons.firstMatch.tap()
+        XCTAssertTrue(waitForAbsence(sheet), "The evidence sheet stayed after its confirm button.")
+    }
+
     // MARK: - Driving the app
+
+    /// The text and stored scene blocks of the captured reply the platform's engine resolved.
+    private func capturedSceneRow() throws -> (content: String, sceneBlocks: String) {
+        let url = try XCTUnwrap(
+            Bundle(for: Self.self).url(forResource: "scene-blocks.message", withExtension: "json"),
+            "The captured scene row is not in the test bundle.")
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return (
+            try XCTUnwrap(object["content"] as? String), try XCTUnwrap(object["scene_blocks"] as? String)
+        )
+    }
+
+    /// Scrolls the transcript back until `target` is on the screen, or gives up after a few screens.
+    @MainActor
+    private func scrollTo(_ target: XCUIElement, in app: XCUIApplication) {
+        var attempts = 0
+        while !target.isHittable, attempts < Self.scrollAttempts {
+            app.scrollViews.firstMatch.swipeDown()
+            attempts += 1
+        }
+    }
 
     /// Starts the scripted server on the port the app was built against.
     private func serve(rows: [ScriptedPierre.Row], turns: [TurnScript]) throws -> ScriptedPierre {
@@ -174,6 +235,25 @@ final class ThreadUITests: XCTestCase {
         app.buttons["Send"].tap()
     }
 
+    /// A turn that moves the person to another thread (`/reset`) is followed: the shell opens
+    /// the new thread in place of the one the turn ran in.
+    @MainActor
+    func testATurnThatRotatesOpensTheNewThread() throws {
+        let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.rotate])
+        let app = launchIntoThread()
+        defer { signOut(app) }
+
+        send("/reset", in: app)
+        XCTAssertTrue(
+            element(app, containing: ScriptedPierre.rotatedTitle).waitForExistence(timeout: Self.stepTimeout),
+            "The shell stayed on the thread the turn left; it shows: \(app.debugDescription)")
+        XCTAssertTrue(
+            waitForAbsence(element(app, containing: "Question 0")), "The old thread's rows are still on screen.")
+        XCTAssertTrue(
+            pierre.requests.contains("GET /api/chat/conversations/\(ScriptedPierre.rotatedConversationID)/messages"),
+            "The new thread was never read.")
+    }
+
     /// Drags the transcript down from its upper half, above where the keyboard sits, until its
     /// first rows are on screen.
     @MainActor
@@ -198,25 +278,9 @@ final class ThreadUITests: XCTestCase {
     @MainActor
     private func signOut(_ app: XCUIApplication) {
         if app.keyboards.firstMatch.exists {
-            transcriptView(app).swipeDown()
+            app.scrollViews.firstMatch.swipeDown()
         }
-        let profile = app.buttons["Profile and settings"]
-        guard profile.waitForExistence(timeout: Self.stepTimeout) else {
-            XCTFail("The profile button is missing, so the session could not be ended.")
-            return
-        }
-        profile.tap()
-        let signOut = app.buttons["Sign Out"].firstMatch
-        XCTAssertTrue(signOut.waitForExistence(timeout: Self.stepTimeout), "Settings offer no sign-out.")
-        signOut.tap()
-        let confirm = app.buttons.matching(identifier: "Sign Out")
-        let deadline = Date.now.addingTimeInterval(Self.stepTimeout)
-        while Date.now < deadline, confirm.count < 2 {
-            _ = confirm.element(boundBy: 1).waitForExistence(timeout: 1)
-        }
-        confirm.element(boundBy: confirm.count - 1).tap()
-        XCTAssertTrue(
-            app.buttons["Sign in"].waitForExistence(timeout: Self.stepTimeout), "Signing out did not reach sign-in.")
+        app.signOut(timeout: Self.stepTimeout)
     }
 
     // MARK: - Reading the screen and the server

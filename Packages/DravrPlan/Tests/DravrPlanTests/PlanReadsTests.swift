@@ -227,4 +227,16 @@ struct PlanSnapshotTests {
         #expect(snapshot.week.allSatisfy { $0.plan == nil })
         #expect(snapshot.week.map(\.activities.count) == [0, 0, 1, 2, 0, 0, 0])
     }
+
+    @Test("a week with no plan words its rows by date and recorded workouts alone: no note")
+    func noPlanRows() throws {
+        let snapshot = PlanSnapshot(
+            season: try Fixture.decode(TrainingPlanResponse.self, from: try Fixture.capture("training-plan")).plan,
+            calendar: try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("calendar")))
+        #expect(snapshot.weekPlan == .noPlan)
+        #expect(snapshot.week.contains { !$0.activities.isEmpty })
+        for day in snapshot.week {
+            #expect(PlanWords.dayNote(DayPlan(day), in: snapshot.weekPlan) == nil)
+        }
+    }
 }

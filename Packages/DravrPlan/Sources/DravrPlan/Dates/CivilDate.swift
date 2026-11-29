@@ -97,6 +97,18 @@ public struct CivilDate: Hashable, Sendable {
         adding(days: -daysSinceMonday)
     }
 
+    /// The instant this day starts at in `timeZone`: its midnight, or the first instant of the day
+    /// where a daylight-saving change skips midnight.
+    public func start(in timeZone: TimeZone) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        // Noon of the day in the zone is inside the day whatever the zone's offset, so the
+        // calendar's start of that instant's day is this day's start.
+        let noonUTC = utcMidnight.addingTimeInterval(TimeInterval(Gregorian.secondsPerDay / 2))
+        let noonThere = noonUTC.addingTimeInterval(-TimeInterval(timeZone.secondsFromGMT(for: noonUTC)))
+        return calendar.startOfDay(for: noonThere)
+    }
+
     /// Days since 1970-01-01, negative before it.
     var dayNumber: Int {
         Gregorian.dayNumber(year: year, month: month, day: day)

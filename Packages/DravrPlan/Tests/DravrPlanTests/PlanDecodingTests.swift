@@ -288,7 +288,7 @@ struct PlanDayDecodingTests {
         #expect(day.fuelingWithheld?.note.isEmpty == false)
     }
 
-    @Test("a captured day without its position does not decode")
+    @Test("a day without its position reads as the first of its date, as a card saved before the key travelled")
     func missingPosition() throws {
         let captured = try Fixture.capture("planathlete.calendar-this-week")
         let range = try #require(captured.firstRange(of: #/\{\s*"date": "2026-11-28"[^}]*\}/#))
@@ -296,9 +296,7 @@ struct PlanDayDecodingTests {
         #expect(try Fixture.decode(PlanDay.self, from: entry).position == 0)
         let withoutPosition = entry.replacing(#/,\s*"position": 0/#, with: "")
         #expect(!withoutPosition.contains("position"))
-        #expect(throws: DecodingError.self) {
-            try Fixture.decode(PlanDay.self, from: withoutPosition)
-        }
+        #expect(try Fixture.decode(PlanDay.self, from: withoutPosition).position == 0)
     }
 }
 

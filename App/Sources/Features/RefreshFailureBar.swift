@@ -13,10 +13,18 @@ import SwiftUI
 struct RefreshFailureBar: View {
     let error: APIError
     let retry: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: BorealTokens.Spacing.small) {
+        // At the accessibility sizes the sentence takes the bar's width and the button goes under
+        // it; side by side, the sentence was cut short ("Check your co…").
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: BorealTokens.Spacing.small))
+            : AnyLayout(HStackLayout(spacing: BorealTokens.Spacing.small))
+        layout {
             StatusLine(String(localized: error.failureMessage), tone: .error)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(String(localized: L10n.Common.retry), action: retry)
                 .buttonStyle(BorealPillButtonStyle(.tonal))

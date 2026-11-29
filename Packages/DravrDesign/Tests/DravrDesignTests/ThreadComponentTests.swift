@@ -47,6 +47,20 @@ struct ThreadComponentTests {
         #expect(noted.height > bare.height)
     }
 
+    @Test("a message on its way has the dashed outline and the clock; a failed one only the error mark")
+    func deliveryMarks() {
+        #expect(MessageBubble.footnoteMark(for: .sent) == nil)
+        #expect(
+            MessageBubble.footnoteMark(for: .pending)
+                == .init(symbol: "clock", ink: BorealTokens.Colors.onSurfaceVariant))
+        #expect(
+            MessageBubble.footnoteMark(for: .failed)
+                == .init(symbol: "exclamationmark.circle", ink: BorealTokens.Colors.error))
+        #expect(MessageBubble.isDashed(.pending))
+        #expect(!MessageBubble.isDashed(.failed))
+        #expect(!MessageBubble.isDashed(.sent))
+    }
+
     @Test("choices that fit share a line, and wrap onto the next when they do not")
     func choicesWrap() throws {
         let few = ReplyChoices(title: nil, choices: [.init(id: 0, label: "Yes", opensLink: false) {}])
@@ -131,6 +145,21 @@ struct ThreadComponentTests {
     }
 
     #if os(iOS)
+        @Test("a placeholder too long for the field's line wraps at the accessibility sizes instead of being cut")
+        func composerPlaceholderWraps() throws {
+            func composer(_ prompt: String) -> some View {
+                ComposerBar(
+                    text: .constant(""), prompt: prompt, fieldLabel: "Message to Ultra-Trail Agent",
+                    primary: .send(label: "Send") {}
+                )
+                .environment(\.dynamicTypeSize, .accessibility5)
+            }
+            let short = try measure(composer("Hi"), width: Self.phoneWidth)
+            let long = try measure(composer("Message Ultra-Trail Agent"), width: Self.phoneWidth)
+            #expect(long.height > short.height)
+            #expect(long.width <= Self.phoneWidth)
+        }
+
         @Test("choices stack one per line at the accessibility sizes")
         func choicesStack() throws {
             let choices = ReplyChoices(
