@@ -1,0 +1,137 @@
+// ABOUTME: Tests the Today words: a session's line and facts, a step's figure in each of its four shapes, a day's note.
+// ABOUTME: Resolves the catalogue in English and French, so a missing key or a separator typed in Swift fails here.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import DravrPlan
+import Foundation
+import Testing
+
+private let english = Locale(identifier: "en_US")
+private let french = Locale(identifier: "fr_FR")
+
+private func step(_ fields: String) throws -> PlanStep {
+    try Fixture.decode(PlanStep.self, from: #"{"label": "Interval", "repeat": 1, \#(fields)}"#)
+}
+
+private func entry(_ fields: String) throws -> PlanDay {
+    try Fixture.decode(
+        PlanDay.self,
+        from:
+            #"{"date": "2026-11-28", "sport": "run", "workout": "Threshold", "rest": false, "position": 0, \#(fields)}"#
+    )
+}
+
+private func activity() throws -> HomeActivity {
+    try Fixture.decode(
+        HomeActivity.self,
+        from: """
+            {"id": "1", "provider": "strava", "name": "Morning Run", "sport_type": "run",
+             "start_date": "2026-11-28T13:05:00Z", "duration_seconds": 3120, "distance_meters": 10000.0,
+             "elevation_gain_meters": null, "has_gps": true, "summary_polyline": null, "attribution": null}
+            """)
+}
+
+@Suite("Today words")
+struct PlanWordsTests {
+    @Test("a session's line is its title and its length, joined by the catalogue's template")
+    func sessionLine() throws {
+        let day = try entry(#""duration_min": 61, "intensity": "Z4""#)
+        #expect(PlanWords.sessionLine(day, locale: english) == "Threshold · 1h 1m")
+        let untimed = try entry(#""intensity": "Z4""#)
+        #expect(PlanWords.sessionLine(untimed, locale: english) == "Threshold")
+    }
+
+    @Test("a session's facts are its length then its intensity, each only when the day gives it")
+    func detail() throws {
+        #expect(PlanWords.detail(try entry(#""duration_min": 50, "intensity": "Z2""#), locale: english) == "50m · Z2")
+        #expect(PlanWords.detail(try entry(#""duration_min": 50, "intensity": """#), locale: english) == "50m")
+        #expect(PlanWords.detail(try entry(#""intensity": "Z2""#), locale: english) == "Z2")
+        #expect(PlanWords.detail(try entry(#""intensity": """#), locale: english) == nil)
+    }
+
+    @Test("a step's figure: length and zone, distance and zone, zone alone, and nothing for a step with none")
+    func figure() throws {
+        #expect(
+            PlanWords.figure(try step(#""duration_seconds": 480, "target_zone": "Threshold""#), locale: english)
+                == "8m · Threshold")
+        #expect(
+            PlanWords.figure(
+                try step(#""duration_seconds": 0, "distance_meters": 5000, "target_zone": "Z2""#), locale: french)
+                == "5\u{202F}km · Z2")
+        #expect(PlanWords.figure(try step(#""duration_seconds": 0, "target_zone": "Z1""#), locale: english) == "Z1")
+        #expect(PlanWords.figure(try step(#""duration_seconds": 0, "target_zone": """#), locale: english) == nil)
+    }
+
+    @Test("a step's line is its label, then its figure when it has one")
+    func stepLine() throws {
+        let timed = try step(#""duration_seconds": 240, "target_zone": "Z1""#)
+        #expect(PlanWords.stepLine(timed, locale: english) == "Interval · 4m · Z1")
+        let bare = try step(#""duration_seconds": 0, "target_zone": """#)
+        #expect(PlanWords.stepLine(bare, locale: english) == "Interval")
+    }
+
+    @Test("a recorded workout reads its name and length, and VoiceOver hears that it is done")
+    func activityWords() throws {
+        let run = try activity()
+        #expect(PlanWords.activityLine(run, locale: english) == "Morning Run · 52m")
+        #expect(PlanWords.doneSentence(run, locale: english) == "Done: Morning Run · 52m")
+        #expect(PlanWords.startTime(run, locale: english, timeZone: .gmt) == "1:05\u{202F}PM")
+    }
+
+    @Test("a planned session in the timeline is spoken as coming up")
+    func upcoming() throws {
+        let day = try entry(#""duration_min": 61, "intensity": "Z4""#)
+        #expect(PlanWords.upcomingSentence(day, locale: english) == "Coming up: Threshold · 1h 1m")
+    }
+
+    @Test("a day without a session has its note; a day with sessions has none")
+    func dayNote() throws {
+        func resolved(_ plan: DayPlan) -> String? {
+            PlanWords.note(for: plan).map { PlanWords.resolve($0, locale: english) }
+        }
+        #expect(resolved(.noPlan) == "No plan yet")
+        #expect(resolved(.uncovered) == "Nothing planned")
+        #expect(resolved(.rest) == "Rest")
+        #expect(resolved(.sessions([try entry(#""intensity": "Z2""#)])) == nil)
+    }
+
+    @Test("a week row repeats no note the week already states")
+    func weekRowNote() throws {
+        func resolved(_ plan: DayPlan, _ week: WeekPlan) -> String? {
+            PlanWords.dayNote(plan, in: week).map { PlanWords.resolve($0, locale: english) }
+        }
+        #expect(resolved(.rest, .covered) == "Rest")
+        #expect(resolved(.uncovered, .covered) == "Nothing planned")
+        #expect(resolved(.noPlan, .noPlan) == nil)
+        #expect(resolved(.uncovered, .silent) == nil)
+        #expect(resolved(.sessions([try entry(#""intensity": "Z2""#)]), .covered) == nil)
+        #expect(PlanWords.note(for: WeekPlan.noPlan).map { PlanWords.resolve($0, locale: english) } == "No plan yet")
+        #expect(PlanWords.note(for: WeekPlan.covered) == nil)
+    }
+
+    @Test("the strip names one session with its length after it, counts several, and notes a day with none")
+    func strip() throws {
+        let threshold = try entry(#""duration_min": 61, "intensity": "Z4""#)
+        let one = PlanWords.stripLine(.sessions([threshold]), locale: english)
+        #expect(one.title == "Threshold")
+        #expect(one.suffix == "1h 1m")
+        #expect(one.spoken == "Threshold · 1h 1m")
+        let two = PlanWords.stripLine(.sessions([threshold, threshold]), locale: english)
+        #expect(two.title == "2 sessions")
+        #expect(two.suffix == nil)
+        #expect(PlanWords.stripLine(.rest, locale: french).title == "Repos")
+    }
+
+    @Test("a day before the server's workout history says so; a day inside it says nothing")
+    func history() throws {
+        let calendar = try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("calendar"))
+        let before = calendar.day(on: try #require(CivilDate("2026-06-01")))
+        let inside = calendar.day(on: try #require(CivilDate("2026-11-25")))
+        #expect(
+            PlanWords.historyNote(before).map { PlanWords.resolve($0, locale: english) }
+                == "This day is older than your stored activities.")
+        #expect(PlanWords.historyNote(inside) == nil)
+    }
+}

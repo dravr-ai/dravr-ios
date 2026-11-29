@@ -27,6 +27,7 @@
         private let title: String
         private let onClose: (() -> Void)?
         private let onConfirm: (() -> Void)?
+        private let refresh: (@Sendable () async -> Void)?
         private let principal: Principal
         private let content: Content
         private let footer: Footer
@@ -38,17 +39,20 @@
         ///     calls the sheet.
         ///   - onClose: Shows the system close button at the leading edge.
         ///   - onConfirm: Shows the system confirm button at the trailing edge.
+        ///   - refresh: What a pull on the body reads again; without one the body has no pull to refresh.
         ///   - principal: What replaces the title in the bar, usually a `ViewSwitcher`.
         ///   - content: The scrolling body.
         ///   - footer: What stays pinned under the body, usually the sheet's one filled button.
         public init(
             title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
+            refresh: (@Sendable () async -> Void)? = nil,
             @ViewBuilder principal: () -> Principal, @ViewBuilder content: () -> Content,
             @ViewBuilder footer: () -> Footer
         ) {
             self.title = title
             self.onClose = onClose
             self.onConfirm = onConfirm
+            self.refresh = refresh
             self.principal = principal()
             self.content = content()
             self.footer = footer()
@@ -57,39 +61,61 @@
         /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
         public var body: some View {
             NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
-                        content
+                scrolling
+                    .navigationTitle(Text(verbatim: title))
+                    .inlineNavigationTitle()
+                    .toolbar {
+                        if let onClose {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close, action: onClose)
+                            }
+                        }
+                        if Principal.self != EmptyView.self {
+                            ToolbarItem(placement: .principal) { principal }
+                        }
+                        if let onConfirm {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(role: .confirm, action: onConfirm)
+                            }
+                        }
                     }
-                    .padding(.horizontal, BorealTokens.Spacing.medium)
-                    .padding(.vertical, BorealTokens.Spacing.small)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .safeAreaBar(edge: .bottom) {
+            }
+            .tint(BorealTokens.Colors.primary)
+        }
+
+        /// The body, with the pinned foot under it only when there is one. An empty bar is not
+        /// harmless: with one, a flick on a body shorter than the sheet left the body scrolled past
+        /// its end and the sheet blank (`TodayUITests` flicks and checks the first row is still on
+        /// screen). The bounce is kept, so a short body can still be pulled to refresh.
+        @ViewBuilder private var scrolling: some View {
+            if Footer.self == EmptyView.self {
+                scrollView
+            } else {
+                scrollView.safeAreaBar(edge: .bottom) {
                     footer
                         .buttonStyle(BorealPillButtonStyle(.filled))
                         .padding(.horizontal, BorealTokens.Spacing.medium)
                         .padding(.bottom, BorealTokens.Spacing.small)
                 }
-                .navigationTitle(Text(verbatim: title))
-                .inlineNavigationTitle()
-                .toolbar {
-                    if let onClose {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close, action: onClose)
-                        }
-                    }
-                    if Principal.self != EmptyView.self {
-                        ToolbarItem(placement: .principal) { principal }
-                    }
-                    if let onConfirm {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(role: .confirm, action: onConfirm)
-                        }
-                    }
-                }
             }
-            .tint(BorealTokens.Colors.primary)
+        }
+
+        /// The scroll view itself, which carries the pull to refresh so the refresh reaches the
+        /// scroll view it belongs to, inside the sheet's navigation stack.
+        @ViewBuilder private var scrollView: some View {
+            let view = ScrollView {
+                VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
+                    content
+                }
+                .padding(.horizontal, BorealTokens.Spacing.medium)
+                .padding(.vertical, BorealTokens.Spacing.small)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let refresh {
+                view.refreshable { await refresh() }
+            } else {
+                view
+            }
         }
     }
 
@@ -97,11 +123,11 @@
         /// Creates a sheet scaffold that shows its title in the bar and has no pinned foot.
         public init(
             title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
-            @ViewBuilder content: () -> Content
+            refresh: (@Sendable () async -> Void)? = nil, @ViewBuilder content: () -> Content
         ) {
             self.init(
-                title: title, onClose: onClose, onConfirm: onConfirm, principal: { EmptyView() }, content: content,
-                footer: { EmptyView() })
+                title: title, onClose: onClose, onConfirm: onConfirm, refresh: refresh, principal: { EmptyView() },
+                content: content, footer: { EmptyView() })
         }
     }
 
@@ -109,11 +135,12 @@
         /// Creates a sheet scaffold with no pinned foot.
         public init(
             title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
-            @ViewBuilder principal: () -> Principal, @ViewBuilder content: () -> Content
+            refresh: (@Sendable () async -> Void)? = nil, @ViewBuilder principal: () -> Principal,
+            @ViewBuilder content: () -> Content
         ) {
             self.init(
-                title: title, onClose: onClose, onConfirm: onConfirm, principal: principal, content: content,
-                footer: { EmptyView() })
+                title: title, onClose: onClose, onConfirm: onConfirm, refresh: refresh, principal: principal,
+                content: content, footer: { EmptyView() })
         }
     }
 
@@ -129,6 +156,10 @@
     }
 
     /// The switch between the views of one sheet, such as Today and Week: the system's segmented picker.
+    ///
+    /// The segmented picker keeps its own small type at the accessibility text sizes, so there the
+    /// options become side-by-side pill buttons that grow with the text (the large-type board's
+    /// 52 pt segments), the selected one filled. VoiceOver hears each as a button and which is selected.
     ///
     /// ```swift
     /// ViewSwitcher(viewLabel, selection: $view, options: [.init(.today, todayTitle), .init(.week, weekTitle)])
@@ -146,6 +177,7 @@
             }
         }
 
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Binding private var selection: Value
         private let label: String
         private let options: [Option]
@@ -159,6 +191,31 @@
 
         /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
         public var body: some View {
+            if dynamicTypeSize.isAccessibilitySize {
+                pills
+            } else {
+                segmented
+            }
+        }
+
+        private var pills: some View {
+            HStack(spacing: BorealTokens.Spacing.small) {
+                ForEach(options, id: \.value) { option in
+                    let isSelected = option.value == selection
+                    Button {
+                        selection = option.value
+                    } label: {
+                        Text(verbatim: option.title).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(BorealPillButtonStyle(isSelected ? .filled : .neutral))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: label))
+        }
+
+        private var segmented: some View {
             Picker(selection: $selection) {
                 ForEach(options, id: \.value) { option in
                     Text(verbatim: option.title).tag(option.value)

@@ -17,20 +17,21 @@ public struct MetricRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let label: String
     private let detail: String?
-    private let value: String
+    private let value: String?
     private let isEmphasised: Bool
 
     /// Creates a row.
     ///
     /// - Parameters:
     ///   - label: What the figure measures.
-    ///   - value: The figure, already formatted with its unit; it is set in the number face.
+    ///   - value: The figure, already formatted with its unit; it is set in the number face. A row
+    ///     with no figure (a step the plan gives no length, distance or zone) draws no value column.
     ///   - detail: A second line under the label.
     ///   - isEmphasised: Sets the label semibold, for the row a card is about.
-    public init(_ label: String, value: String, detail: String? = nil, isEmphasised: Bool = false) {
+    public init(_ label: String, value: String?, detail: String? = nil, isEmphasised: Bool = false) {
         self.label = label
         self.detail = detail
-        self.value = value
+        self.value = value.flatMap { $0.isEmpty ? nil : $0 }
         self.isEmphasised = isEmphasised
     }
 
@@ -55,7 +56,7 @@ public struct MetricRow: View {
         .frame(minHeight: ComponentMetrics.minimumHitTarget)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: StyledLine.spoken([label, detail])))
-        .accessibilityValue(Text(verbatim: value))
+        .accessibilityValue(Text(verbatim: value ?? ""))
     }
 
     private var labels: some View {
@@ -72,10 +73,12 @@ public struct MetricRow: View {
         }
     }
 
-    private var figure: some View {
-        Text(verbatim: value)
-            .borealNumber(.footnote)
-            .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+    @ViewBuilder private var figure: some View {
+        if let value {
+            Text(verbatim: value)
+                .borealNumber(.footnote)
+                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+        }
     }
 }
 
@@ -166,12 +169,12 @@ public struct SessionCard<Rows: View>: View {
             heading
             Group(subviews: rows) { subviews in
                 ForEach(subviews) { row in
-                    hairline
+                    Hairline()
                     row
                 }
             }
             if let status {
-                hairline
+                Hairline()
                 StatusLine(status.text, tone: status.tone)
                     .padding(.vertical, BorealTokens.Spacing.smPlus)
             }
@@ -201,13 +204,6 @@ public struct SessionCard<Rows: View>: View {
             }
         }
         .padding(.vertical, BorealTokens.Spacing.smMd)
-    }
-
-    private var hairline: some View {
-        Rectangle()
-            .fill(BorealTokens.Colors.ghostBorderFaint)
-            .frame(height: ComponentMetrics.hairline)
-            .accessibilityHidden(true)
     }
 }
 

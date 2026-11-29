@@ -22,5 +22,14 @@ extension L10n.Routines.Settings {
         public static var paused: LocalizedStringResource {
             L10n.text("routines.settings.state.paused")
         }
+
+        /// The string the full catalogue key `key` under `routines.settings.state` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "routines.settings.state.active": Self.active,
+                "routines.settings.state.paused": Self.paused,
+            ][key]
+        }
     }
 }

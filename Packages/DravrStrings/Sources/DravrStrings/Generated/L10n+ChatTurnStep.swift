@@ -267,5 +267,49 @@ extension L10n.Chat.Turn {
         public static var writing: LocalizedStringResource {
             L10n.text("chat.turn.step.writing")
         }
+
+        /// The string the full catalogue key `key` under `chat.turn.step` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "chat.turn.step.addAgent": Self.addAgent,
+                "chat.turn.step.analysing": Self.analysing,
+                "chat.turn.step.browseAgents": Self.browseAgents,
+                "chat.turn.step.checkConnections": Self.checkConnections,
+                "chat.turn.step.checkWeather": Self.checkWeather,
+                "chat.turn.step.chooseMobility": Self.chooseMobility,
+                "chat.turn.step.choosePlanApproach": Self.choosePlanApproach,
+                "chat.turn.step.deleteRecipe": Self.deleteRecipe,
+                "chat.turn.step.findRoutes": Self.findRoutes,
+                "chat.turn.step.linkMember": Self.linkMember,
+                "chat.turn.step.lookUpFood": Self.lookUpFood,
+                "chat.turn.step.lookingUp": Self.lookingUp,
+                "chat.turn.step.manageConnection": Self.manageConnection,
+                "chat.turn.step.nutrition": Self.nutrition,
+                "chat.turn.step.pickWorkouts": Self.pickWorkouts,
+                "chat.turn.step.predict": Self.predict,
+                "chat.turn.step.readActivities": Self.readActivities,
+                "chat.turn.step.readGroup": Self.readGroup,
+                "chat.turn.step.readHistory": Self.readHistory,
+                "chat.turn.step.readMemberActivities": Self.readMemberActivities,
+                "chat.turn.step.readPlan": Self.readPlan,
+                "chat.turn.step.readProfile": Self.readProfile,
+                "chat.turn.step.readRecovery": Self.readRecovery,
+                "chat.turn.step.readingQuestion": Self.readingQuestion,
+                "chat.turn.step.recipes": Self.recipes,
+                "chat.turn.step.recommend": Self.recommend,
+                "chat.turn.step.reviewGoals": Self.reviewGoals,
+                "chat.turn.step.reviewNotes": Self.reviewNotes,
+                "chat.turn.step.savePlan": Self.savePlan,
+                "chat.turn.step.saveToLibrary": Self.saveToLibrary,
+                "chat.turn.step.setGoal": Self.setGoal,
+                "chat.turn.step.syncData": Self.syncData,
+                "chat.turn.step.thinking": Self.thinking,
+                "chat.turn.step.updateCalendar": Self.updateCalendar,
+                "chat.turn.step.updateNotes": Self.updateNotes,
+                "chat.turn.step.updateProfile": Self.updateProfile,
+                "chat.turn.step.writing": Self.writing,
+            ][key]
+        }
     }
 }

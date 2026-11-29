@@ -319,6 +319,12 @@
       "todayDescription": "Tu sesión de hoy, según tu plan."
     }
   },
+  "delegation": {
+    "coachConsentsHint": "Estas opciones van más allá de compartir tu entrenamiento con {{coach}}, y solo tú las activas o desactivas.",
+    "coachConsentsTitle": "Lo que tu coach humano puede hacer",
+    "sensitiveT2Label": "Dejar que {{coach}} lea tus registros de salud (resultados de laboratorio, historias clínicas, glucosa)",
+    "wellnessAppsLabel": "Dejar que {{coach}} vea tu sueño, VFC, frecuencia cardiaca en reposo, peso, estado de forma y notas diarias de tus apps conectadas"
+  },
   "errors": {
     "dailyMessageLimitReached": "Límite diario de mensajes alcanzado ({{current, number}}/{{limit, number}}). Se reinicia mañana.",
     "dailyTokenLimitReached": "Límite diario de tokens alcanzado ({{current, number}}/{{limit, number}}). Se reinicia mañana.",
@@ -341,6 +347,9 @@
     "sole": "Creado con datos proporcionados por dispositivos Garmin."
   },
   "home": {
+    "calendar": {
+      "notKept": "Este día es anterior a tus actividades guardadas."
+    },
     "gettingStarted": {
       "rows": {
         "checkIn": {
@@ -355,16 +364,43 @@
     }
   },
   "humanCoach": {
+    "assistantOptIn": {
+      "label": "Permitir que las herramientas de IA que {{coach}} conecta a Dravr te vean en el resumen del grupo"
+    },
     "coachCall": {
       "badge": "Decisión del entrenador"
+    },
+    "inviteJourney": {
+      "yourCoach": "{{name}} · tu coach"
+    },
+    "missedSessionCheck": {
+      "label": "Avisar a {{coach}} cuando no se realicen sesiones planificadas"
     },
     "privateLane": {
       "bubbleAria": "Este mensaje solo es visible para ti y {{agent}}",
       "divider": "Lo que sigue solo es visible para ti y {{agent}}",
       "replyTag": "Solo tú"
     },
+    "readLog": {
+      "empty": "Tu entrenador humano no ha consultado tus datos en los últimos {{months}} meses.",
+      "formerCoach": "Un antiguo entrenador",
+      "hint": "Cada vez que el agente de tu entrenador humano consulta tus datos, aparece aquí durante {{months}} meses.",
+      "loadFailed": "No se pudieron cargar las consultas de tu entrenador.",
+      "servedToAssistant": "Leído por una herramienta de IA que tu entrenador conecta a Dravr. La empresa que la opera recibió estos datos.",
+      "supportRead": "Leído por el soporte de Dravr mientras ayudaba a tu entrenador.",
+      "title": "Lo que tu entrenador ha consultado",
+      "training": "entrenamiento",
+      "wellness": "bienestar"
+    },
+    "routineDetection": {
+      "label": "Avisar a {{coach}} cuando una pausa sea inusual para ti"
+    },
     "threadByline": "coach",
-    "threadHeader": "{{coach}}, coach · {{agent}}, agente"
+    "threadHeader": "{{coach}}, coach · {{agent}}, agente",
+    "whoSees": {
+      "notSharing": "{{coach}} no ve tu entrenamiento, tu plan ni tus mensajes aquí mientras no compartas.",
+      "sharing": "{{coach}} ve tu entrenamiento, tu plan y tus mensajes aquí."
+    }
   },
   "notifPrefs": {
     "blurbAchievement": "Récords personales, rachas e hitos.",
@@ -410,6 +446,10 @@
         "transition": "Transición"
       }
     }
+  },
+  "profile": {
+    "displayName": "Nombre visible",
+    "displayNamePlaceholder": "Escribe tu nombre visible"
   },
   "providers": {
     "aiConsent": {

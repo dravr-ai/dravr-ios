@@ -64,5 +64,20 @@ extension L10n {
         public static var settings: LocalizedStringResource {
             L10n.text("common.settings")
         }
+
+        /// The string the full catalogue key `key` under `common` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "common.back": Self.back,
+                "common.cancel": Self.cancel,
+                "common.close": Self.close,
+                "common.loading": Self.loading,
+                "common.retry": Self.retry,
+                "common.save": Self.save,
+                "common.search": Self.search,
+                "common.settings": Self.settings,
+            ][key]
+        }
     }
 }

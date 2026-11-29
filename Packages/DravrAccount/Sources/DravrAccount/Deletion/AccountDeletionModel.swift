@@ -36,23 +36,47 @@ public final class AccountDeletionModel {
     public private(set) var preview = Loadable<AccountDeletionPreview>()
     /// The delete in flight, or why the last one failed.
     public private(set) var deleting = SaveState()
+    /// The provider cards, read for the names the preview's provider keys stand for.
+    public private(set) var cards = Loadable<[ProviderCard]>()
 
     private let session: SessionManager
     private let endpoints: AccountDeletionEndpoints
+    private let providers: ProviderEndpoints
 
     /// Creates the model over the signed-in session.
     public init(session: SessionManager) {
         self.session = session
         self.endpoints = AccountDeletionEndpoints(session: session)
+        self.providers = ProviderEndpoints(session: session)
     }
 
-    /// Loads the preview. Call it again to refresh.
+    /// The providers the delete disconnects, by the names on their cards once the cards are read.
+    public var providerNames: [String] {
+        preview.value?.providerNames(cards: cards.value ?? []) ?? []
+    }
+
+    /// Loads the preview and the provider cards. Call it again to refresh.
     public func load() async {
+        async let previewRead: Void = loadPreview()
+        async let cardsRead: Void = loadCards()
+        _ = await (previewRead, cardsRead)
+    }
+
+    private func loadPreview() async {
         let ticket = preview.begin()
         do {
             preview.succeed(try await endpoints.preview(), for: ticket)
         } catch {
             preview.fail(error, for: ticket)
+        }
+    }
+
+    private func loadCards() async {
+        let ticket = cards.begin()
+        do {
+            cards.succeed(try await providers.cards(), for: ticket)
+        } catch {
+            cards.fail(error, for: ticket)
         }
     }
 
@@ -77,7 +101,7 @@ public final class AccountDeletionModel {
                 return .failed
             }
             if refusal == .blocked {
-                await load()
+                await loadPreview()
             }
             return .refused(refusal)
         }

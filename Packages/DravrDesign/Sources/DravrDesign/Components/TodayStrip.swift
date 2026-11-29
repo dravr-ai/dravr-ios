@@ -122,18 +122,28 @@ public struct TodayStrip: View {
     }
 }
 
-/// The floating foot of a thread: the Today strip over the composer, in one glass container so the
-/// two pieces of system glass sample and blend as one group.
+/// The floating foot of a thread: an optional control over the Today strip and the composer, in
+/// one glass container so the pieces of system glass sample and blend as one group.
+///
+/// The accessory sits at the trailing edge above the strip, such as the way down to the latest
+/// messages: in the dock it floats over the gutter the dock already claims, where an overlay on
+/// the transcript would cover the text being read.
 ///
 /// ```swift
 /// thread.safeAreaInset(edge: .bottom) { ThreadDock { strip } composer: { composer } }
+/// thread.safeAreaInset(edge: .bottom) { ThreadDock { jumpButton } strip: { strip } composer: { composer } }
 /// ```
-public struct ThreadDock<Strip: View, Composer: View>: View {
+public struct ThreadDock<Accessory: View, Strip: View, Composer: View>: View {
+    private let accessory: Accessory
     private let strip: Strip
     private let composer: Composer
 
-    /// Creates a dock from a strip and a composer.
-    public init(@ViewBuilder strip: () -> Strip, @ViewBuilder composer: () -> Composer) {
+    /// Creates a dock from a trailing accessory, a strip and a composer.
+    public init(
+        @ViewBuilder accessory: () -> Accessory, @ViewBuilder strip: () -> Strip,
+        @ViewBuilder composer: () -> Composer
+    ) {
+        self.accessory = accessory()
         self.strip = strip()
         self.composer = composer()
     }
@@ -142,6 +152,8 @@ public struct ThreadDock<Strip: View, Composer: View>: View {
     public var body: some View {
         GlassEffectContainer(spacing: BorealTokens.Spacing.small) {
             VStack(spacing: BorealTokens.Spacing.small) {
+                accessory
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 strip
                 composer
             }
@@ -149,6 +161,13 @@ public struct ThreadDock<Strip: View, Composer: View>: View {
         }
         .padding(.horizontal, BorealTokens.Spacing.smMd)
         .padding(.bottom, BorealTokens.Spacing.small)
+    }
+}
+
+extension ThreadDock where Accessory == EmptyView {
+    /// Creates a dock from a strip and a composer, with no accessory.
+    public init(@ViewBuilder strip: () -> Strip, @ViewBuilder composer: () -> Composer) {
+        self.init(accessory: { EmptyView() }, strip: strip, composer: composer)
     }
 }
 

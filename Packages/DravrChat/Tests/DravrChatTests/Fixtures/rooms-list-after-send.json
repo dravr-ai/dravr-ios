@@ -1,0 +1,52 @@
+{
+  "conversations": [
+    {
+      "id": "7e612e4e-43c7-4798-b1cd-dabd7b90e42d",
+      "title": "Ultra-Trail Agent",
+      "model": "claude-sonnet-5",
+      "message_count": 14,
+      "total_tokens": 93,
+      "agent_id": "a0149a39-aaf0-4059-a14d-326f7e26b346",
+      "agent_handle": "ultra-trail-agent",
+      "agent_title": "Ultra-Trail Agent",
+      "group_id": null,
+      "group_name": null,
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": true,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "last_message": {
+        "preview": "Your Dravr status: Providers: sciotte_trainingpeaks, strava Groups: 0 Channel: mobile",
+        "role": "assistant",
+        "created_at": "2026-11-28T09:55:32.976845+00:00"
+      },
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:53:42.373498+00:00",
+      "updated_at": "2026-11-28T09:55:32.976845+00:00"
+    },
+    {
+      "id": "f16b34c5-5d28-42b2-8049-5052c6e39d63",
+      "title": "TrainingPeaks Squad",
+      "model": "claude-sonnet-5",
+      "message_count": 0,
+      "total_tokens": 0,
+      "agent_id": "91a11b2f-5e5f-5cb5-85fa-2d8f386abda0",
+      "agent_handle": null,
+      "agent_title": "TrainingPeaks Squad Agent",
+      "group_id": "107fc634-465d-5a99-9057-5b92eecaff38",
+      "group_name": "TrainingPeaks Squad",
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": false,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "unread_count": 0,
+      "created_at": "2026-11-28T08:55:21.341952+00:00",
+      "updated_at": "2026-11-28T08:55:21.341952+00:00"
+    }
+  ],
+  "total": 2
+}

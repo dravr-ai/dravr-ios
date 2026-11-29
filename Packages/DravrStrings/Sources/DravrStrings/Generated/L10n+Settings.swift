@@ -162,5 +162,34 @@ extension L10n {
         public static var themeSyncFailed: LocalizedStringResource {
             L10n.text("settings.themeSyncFailed")
         }
+
+        /// The string the full catalogue key `key` under `settings` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "settings.account": Self.account,
+                "settings.appearance": Self.appearance,
+                "settings.appearanceDark": Self.appearanceDark,
+                "settings.appearanceDarkHint": Self.appearanceDarkHint,
+                "settings.appearanceLight": Self.appearanceLight,
+                "settings.appearanceLightHint": Self.appearanceLightHint,
+                "settings.appearanceSystem": Self.appearanceSystem,
+                "settings.appearanceSystemHint": Self.appearanceSystemHint,
+                "settings.changesFailed": Self.changesFailed,
+                "settings.checkIn": Self.checkIn,
+                "settings.checkInDaily": Self.checkInDaily,
+                "settings.checkInDescription": Self.checkInDescription,
+                "settings.checkInOff": Self.checkInOff,
+                "settings.checkInSaveFailed": Self.checkInSaveFailed,
+                "settings.checkInThreePerWeek": Self.checkInThreePerWeek,
+                "settings.checkInWeekly": Self.checkInWeekly,
+                "settings.language": Self.language,
+                "settings.languageDescription": Self.languageDescription,
+                "settings.languageSyncFailed": Self.languageSyncFailed,
+                "settings.notifications": Self.notifications,
+                "settings.selectCheckIn": Self.selectCheckIn,
+                "settings.themeSyncFailed": Self.themeSyncFailed,
+            ][key]
+        }
     }
 }

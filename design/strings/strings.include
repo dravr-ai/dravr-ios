@@ -84,17 +84,37 @@ chat.verdictStatusUnsupported
 usage.burst.messageQuota
 usage.used.messageQuota
 
-# The human coach in a room and on the plan.
+# The human coach: in a room, on the plan, and what the athlete lets them see and do.
+delegation.coachConsentsHint
+delegation.coachConsentsTitle
+delegation.sensitiveT2Label
+delegation.wellnessAppsLabel
+humanCoach.assistantOptIn.label
 humanCoach.coachCall.badge
+humanCoach.inviteJourney.yourCoach
+humanCoach.missedSessionCheck.label
 humanCoach.privateLane.bubbleAria
 humanCoach.privateLane.divider
 humanCoach.privateLane.replyTag
+humanCoach.readLog.empty
+humanCoach.readLog.formerCoach
+humanCoach.readLog.hint
+humanCoach.readLog.loadFailed
+humanCoach.readLog.servedToAssistant
+humanCoach.readLog.supportRead
+humanCoach.readLog.title
+humanCoach.readLog.training
+humanCoach.readLog.wellness
+humanCoach.routineDetection.label
 humanCoach.threadByline
 humanCoach.threadHeader
+humanCoach.whoSees.notSharing
+humanCoach.whoSees.sharing
 
 # The plan: phases, goal race, evidence sheet and Garmin attribution.
 garminAttribution.part
 garminAttribution.sole
+home.calendar.notKept
 home.gettingStarted.rows.checkIn.hintDaily
 home.gettingStarted.rows.checkIn.hintThreePerWeek
 home.gettingStarted.rows.checkIn.hintWeekly
@@ -165,11 +185,13 @@ shell.sciotteVerificationCode
 shell.sciotteVerify
 shell.sciotteWaitingForTap
 
-# Settings: account, appearance, language, check-ins, the morning brief, notifications, help and legal, account deletion.
+# Settings: account, profile, appearance, language, check-ins, the morning brief, notifications, help and legal, account deletion.
 about.helpCenter
 about.legalDocuments
 accountDeletion.
 notifPrefs.
+profile.displayName
+profile.displayNamePlaceholder
 routines.settings.about.morningBrief
 routines.settings.editor.hourLabel
 routines.settings.lastRun.empty

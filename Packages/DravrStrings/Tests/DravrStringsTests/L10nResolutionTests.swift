@@ -111,3 +111,23 @@ struct L10nResolutionTests {
         #expect(Self.resolve(L10n.Companion.Rooms.unread(count: count), in: locale) == expected)
     }
 }
+
+@Suite("A key the server sends resolves through its namespace's lookup")
+struct L10nLookupTests {
+    @Test("a step key the catalogue carries resolves to its string, in every locale")
+    func knownKey() throws {
+        let resource = try #require(L10n.Chat.Turn.Step.named("chat.turn.step.readPlan"))
+        #expect(resource.key == L10n.Chat.Turn.Step.readPlan.key)
+        for locale in L10nResolutionTests.locales {
+            #expect(L10nResolutionTests.resolve(resource, in: locale) != "chat.turn.step.readPlan")
+        }
+    }
+
+    @Test("a key the catalogue lacks, or one from another namespace, is nil")
+    func unknownKey() {
+        #expect(L10n.Chat.Turn.Step.named("chat.turn.step.notAStep") == nil)
+        #expect(L10n.Chat.Turn.Step.named("companion.channels.telegram") == nil)
+        #expect(
+            L10n.Companion.Channels.named("companion.channels.telegram")?.key == L10n.Companion.Channels.telegram.key)
+    }
+}

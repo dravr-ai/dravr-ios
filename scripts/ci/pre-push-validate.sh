@@ -17,7 +17,8 @@
 #   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed
 #   8  simulator tests of the Dravr scheme on a simulator booted and settled first: the package test
 #      bundles on iOS, then the UI tests in their own run; each run is retried once, and only when a
-#      test runner failed to start before any test case of its bundle ran
+#      test runner failed to start before any test case of its bundle ran. The test build talks to
+#      the UI tests' scripted server (SCRIPTED_SERVER_URL), never to the local Pierre server
 #
 # Nothing is signed: every xcodebuild call passes CODE_SIGNING_ALLOWED=NO. Build output goes to
 # the git-ignored .derived/ directory. No simulator runtime is downloaded: the watch app is built
@@ -267,6 +268,14 @@ PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
 IFS=$'\t' read -r SIMULATOR SIMULATOR_NAME SIMULATOR_RUNTIME <<< "$PICKED"
 echo "Simulator: $SIMULATOR_NAME on $SIMULATOR_RUNTIME ($SIMULATOR)"
 UI_TEST_TARGET=DravrUITests
+# The end-to-end tests sign in against a server they run themselves (UITests/ScriptedServer.swift),
+# listening where the app is built to call. Port 8081 is the local Pierre server's, so the test
+# build is pointed at a free loopback port of its own; the UI test bundle reads the same setting
+# from its Info.plist. The port starts from this run's process id, so two gates on one Mac start
+# apart. Both test runs build with it, so the second reuses the first one's build.
+UI_TEST_PORT=$(free_loopback_port $((20000 + $$ % 10000))) || fail "no free loopback port for the UI tests."
+SCRIPTED_SERVER_URL="http://127.0.0.1:$UI_TEST_PORT"
+echo "UI tests' scripted server: $SCRIPTED_SERVER_URL"
 boot_simulator "$SIMULATOR"
 # The package test bundles and the UI tests run in two xcodebuild invocations, the UI tests last.
 # Every runner that failed to start on the hosted runner was the UI test runner, beside 249 to 308
@@ -274,11 +283,11 @@ boot_simulator "$SIMULATOR"
 # alone, and a runner that cannot start never stands in the way of the package tests' verdict.
 package_tests() {
     xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-        -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
+        DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
 }
 ui_tests() {
     xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-        -only-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
+        DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -only-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
 }
 test_tree() {
     xcrun xcresulttool get test-results tests --path "$1"

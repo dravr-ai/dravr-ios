@@ -131,6 +131,23 @@ run_bounded() {
     return "$status"
 }
 
+# free_loopback_port <first>: prints the first TCP port from <first> upward that nothing listens
+# on, and fails when none is free within a hundred. The UI tests' scripted server listens there:
+# simulators share the Mac's network, so two gates running at once must not share a port, and the
+# local Pierre server's 8081 is never one to take (AGENTS.md).
+free_loopback_port() {
+    local port="$1" last=$(($1 + 100))
+    while [ "$port" -lt "$last" ]; do
+        if [ "$port" -ne 8081 ] && ! lsof -nP -iTCP:"$port" -sTCP:LISTEN > /dev/null 2>&1; then
+            printf '%s\n' "$port"
+            return 0
+        fi
+        port=$((port + 1))
+    done
+    echo "ERROR: no free TCP port between $1 and $((last - 1))" >&2
+    return 1
+}
+
 # simulator_infrastructure_failure <tests json>: decides whether a failed `xcodebuild test` failed
 # only because a test runner never started, from the result bundle's test tree (the output of
 # `xcrun xcresulttool get test-results tests`). Prints the failure messages, one per line as

@@ -1,8 +1,9 @@
 # DravrPlan
 
 The plan domain of the Dravr companion app: the athlete's two plan reads, their models, the days
-they describe and the observable `PlanStore` the screens render from. It depends on `DravrAPI`
-(requests, the session) and `DravrFoundation` (logging), and has no UI. Plan logic is the
+they describe, the words the Today surfaces show, and the observable `PlanStore` the screens render
+from. It depends on `DravrAPI` (requests, the session), `DravrFoundation` (logging) and
+`DravrStrings` (the catalogue's words), and has no UI. Plan logic is the
 server's: the package decodes what the server sends and never re-derives it.
 
 | Area | Types |
@@ -12,8 +13,10 @@ server's: the package decodes what the server sends and never re-derives it.
 | The season | `PlanCard`, `GoalRace`, `PlanFlavour`, `PlanPhase`, `PlanWeek`, `PlanDate` |
 | A day of the plan | `PlanDay`, `PlanStep`, `PlanFueling`, `FuelingWithheld`, `DayEvidence`, `TemplateValues`, `DayEdit`, `SessionAddress` |
 | Open vocabularies | `PlanPhaseKind`, `RacePriority`, `EvidenceKind` and the other `RawRepresentable` structs: a value this build does not know keeps its spelling |
-| Dates | `CivilDate`, `CalendarSpan`, `PlanClock` (boundary), `SystemPlanClock` (live) |
+| Dates | `CivilDate`, `CalendarSpan`, `PlanClock` (boundary), `SystemPlanClock` (live), `PlanFormat` (a civil date, a span, a length and a distance in the reader's locale, a date always worded in UTC) |
 | What a day holds | `CalendarDay`, `PlanDayLookup`, `PlanSnapshot` |
+| Day and week | `DayPlan` (no plan, uncovered, rest or sessions), `WeekPlan` (no plan, silent or covered), `SessionBlock` and `SessionStructure` (a session's steps as single steps and sets, and its planned length) |
+| Words | `PlanWords`: the strip's line, a session's line and facts, a step's figure, a recorded workout's line and start time, the notes of a day and a week, resolved in the reader's locale |
 | State | `PlanStore` (`@Observable`, `@MainActor`), `PlanLoadState` |
 
 ## Wiring it in the app
@@ -24,8 +27,9 @@ let store = PlanStore(reader: plans)
 ```
 
 The view that shows the plan holds the store in `@State`, calls `load()` from `.task` and
-`refresh()` from `.refreshable`, and calls `refresh()` again when the day changes and when the
-scene becomes active (`PlanStore`'s documentation has the snippet). A `refresh()` made while a read
+`refresh()` from `.refreshable`, and hands `follow(_:on:)` the notifications after which a held
+today can be stale (the day turning, the app returning to the foreground), from another `.task`;
+the store reads again after each (`PlanStore`'s documentation has the snippet). A `refresh()` made while a read
 is under way waits for that read. `reset()` on sign-out forgets the plan.
 
 ## Whose today
@@ -33,6 +37,10 @@ is under way waits for that read. `reset()` on sign-out forgets the plan.
 The athlete's day is the server's: it computes `today` from the zone stored on the account. The
 device's day only chooses the first week the store asks for; when the answer's `today` falls in
 another week, the store reads that week instead.
+
+The answer carries no zone, so the client cannot read the plan again at the athlete's own midnight
+or show a workout's start time in the account's zone (carnet#1891): the app follows the device's
+midnight and zone until the calendar answer names the account's.
 
 ## Test bodies
 

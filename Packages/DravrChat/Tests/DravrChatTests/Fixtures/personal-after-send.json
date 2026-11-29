@@ -1,0 +1,16 @@
+{
+  "conversation": {
+    "id": "7e612e4e-43c7-4798-b1cd-dabd7b90e42d",
+    "title": "Ultra-Trail Agent",
+    "model": "claude-sonnet-5",
+    "agent_id": "a0149a39-aaf0-4059-a14d-326f7e26b346",
+    "group_id": null,
+    "total_tokens": 93,
+    "created_at": "2026-11-28T09:53:42.373498+00:00",
+    "updated_at": "2026-11-28T09:55:32.976845+00:00",
+    "personal": true,
+    "subject_user_id": null,
+    "subject_group_id": null,
+    "subject_display_name": null
+  }
+}

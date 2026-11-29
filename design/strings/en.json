@@ -319,6 +319,12 @@
       "todayDescription": "Your session today, from your plan."
     }
   },
+  "delegation": {
+    "coachConsentsHint": "These go further than sharing your training with {{coach}}, and only you turn them on or off.",
+    "coachConsentsTitle": "What your human coach can do",
+    "sensitiveT2Label": "Let {{coach}} read your health records (lab results, clinical records, blood glucose)",
+    "wellnessAppsLabel": "Let {{coach}} see your sleep, HRV, resting heart rate, weight, readiness and daily notes from your connected apps"
+  },
   "errors": {
     "dailyMessageLimitReached": "Daily message limit reached ({{current, number}}/{{limit, number}}). Resets tomorrow.",
     "dailyTokenLimitReached": "Daily token limit reached ({{current, number}}/{{limit, number}}). Resets tomorrow.",
@@ -341,6 +347,9 @@
     "sole": "Created using data provided by Garmin devices."
   },
   "home": {
+    "calendar": {
+      "notKept": "This day is older than your stored activities."
+    },
     "gettingStarted": {
       "rows": {
         "checkIn": {
@@ -355,16 +364,43 @@
     }
   },
   "humanCoach": {
+    "assistantOptIn": {
+      "label": "Let the AI tools {{coach}} connects to Dravr see you in the group overview"
+    },
     "coachCall": {
       "badge": "Coach's call"
+    },
+    "inviteJourney": {
+      "yourCoach": "{{name}} · your coach"
+    },
+    "missedSessionCheck": {
+      "label": "Tell {{coach}} when planned sessions are missed"
     },
     "privateLane": {
       "bubbleAria": "Only you and {{agent}} can see this message",
       "divider": "Only you and {{agent}} see what follows",
       "replyTag": "Only you"
     },
+    "readLog": {
+      "empty": "Your human coach has not read your data in the last {{months}} months.",
+      "formerCoach": "A former coach",
+      "hint": "Each time your human coach's agent reads your data, it is listed here for {{months}} months.",
+      "loadFailed": "Your coach's reads could not be loaded.",
+      "servedToAssistant": "Read by an AI tool your coach connects to Dravr. The company that runs it received this data.",
+      "supportRead": "Read by Dravr support while helping your coach.",
+      "title": "What your coach read",
+      "training": "training",
+      "wellness": "wellness"
+    },
+    "routineDetection": {
+      "label": "Tell {{coach}} when a break is unusual for you"
+    },
     "threadByline": "coach",
-    "threadHeader": "{{coach}}, coach · {{agent}}, agent"
+    "threadHeader": "{{coach}}, coach · {{agent}}, agent",
+    "whoSees": {
+      "notSharing": "{{coach}} doesn't see your training, your plan or your messages here while your sharing is off.",
+      "sharing": "{{coach}} sees your training, your plan and your messages here."
+    }
   },
   "notifPrefs": {
     "blurbAchievement": "Personal bests, streaks and milestones.",
@@ -410,6 +446,10 @@
         "transition": "Transition"
       }
     }
+  },
+  "profile": {
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Enter your display name"
   },
   "providers": {
     "aiConsent": {

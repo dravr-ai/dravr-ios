@@ -15,5 +15,11 @@ extension L10n.Routines.Settings {
         public static var morningBrief: LocalizedStringResource {
             L10n.text("routines.settings.about.morningBrief")
         }
+
+        /// The string the full catalogue key `key` under `routines.settings.about` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            ["routines.settings.about.morningBrief": Self.morningBrief][key]
+        }
     }
 }

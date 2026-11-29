@@ -52,6 +52,23 @@ struct LiveChatServiceTests {
         #expect(request.body.isEmpty)
     }
 
+    @Test(
+        "the personal thread is read with a GET, and an account with none reads as nil",
+        arguments: [(Fixture.personal, true), (.personalNone, false)])
+    func personal(fixture: Fixture, exists: Bool) async throws {
+        let answer = try StubResponse.json(200, fixture)
+        let server = try ChatServer { _ in answer }
+
+        let conversation = try await server.service.personalConversation()
+
+        #expect((conversation != nil) == exists)
+        #expect(conversation?.personal ?? !exists)
+        let request = try #require(server.requests.first)
+        #expect(request.method == "GET")
+        #expect(request.path == "/api/chat/personal")
+        #expect(request.query.isEmpty)
+    }
+
     @Test("the newest window is read bare; an older one names its cursor, its size and a peek")
     func messageWindows() async throws {
         let answer = try StubResponse.json(200, .coachRoomMessages)

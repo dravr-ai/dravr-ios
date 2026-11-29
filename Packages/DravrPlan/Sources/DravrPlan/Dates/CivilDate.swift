@@ -102,6 +102,12 @@ public struct CivilDate: Hashable, Sendable {
         Gregorian.dayNumber(year: year, month: month, day: day)
     }
 
+    /// The instant the day starts at in UTC. It is a carrier for formatting the date in UTC, never
+    /// a moment of the athlete's day, which starts in the zone stored on their account.
+    var utcMidnight: Date {
+        Date(timeIntervalSince1970: TimeInterval(dayNumber) * TimeInterval(Gregorian.secondsPerDay))
+    }
+
     /// 0 on a Monday through 6 on a Sunday.
     private var daysSinceMonday: Int {
         let shifted = (dayNumber + Gregorian.epochDaysSinceMonday) % Gregorian.daysPerWeek

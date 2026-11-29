@@ -8,9 +8,10 @@ public import DravrAPI
 
 /// Reads the athlete's plan from the server.
 ///
-/// DravrPlan is the plan domain layer. It depends on DravrAPI (requests, the session) and
-/// DravrFoundation (logging), and is used by the screens, the widgets and the watch app that
-/// show the plan. It holds models, the two reads and what is derived from them; it has no UI.
+/// DravrPlan is the plan domain layer. It depends on DravrAPI (requests, the session),
+/// DravrFoundation (logging) and DravrStrings (the catalogue's words), and is used by the screens,
+/// the widgets and the watch app that show the plan. It holds models, the two reads, what is
+/// derived from them and the words they are shown in; it has no UI.
 public protocol PlanReading: Sendable {
     /// Reads the athlete's active season and the weeks worth showing today.
     ///

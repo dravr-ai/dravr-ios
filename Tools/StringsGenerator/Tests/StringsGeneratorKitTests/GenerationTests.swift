@@ -100,6 +100,33 @@ struct GenerationTests {
         #expect(samples.contains("L10n.Companion.Thread.Composer.send,"))
     }
 
+    @Test("a namespace of plain strings with nothing below it can be read by a key the server sends")
+    func keyedLookup() throws {
+        let (_, files) = try generated()
+        let composer = try text(files, "Sources/DravrStrings/Generated/L10n+CompanionThreadComposer.swift")
+        #expect(composer.contains("public static func named(_ key: String) -> LocalizedStringResource? {"))
+        // A namespace of one string keeps its one-element literal on one line, as swift-format does.
+        #expect(composer.contains(#"["companion.thread.composer.send": Self.send][key]"#))
+        let common = try text(files, "Sources/DravrStrings/Generated/L10n+Common.swift")
+        #expect(common.contains(#"["common.cancel": Self.cancel][key]"#))
+        // A namespace with a string that takes arguments, or with a namespace below it, has none.
+        let rooms = try text(files, "Sources/DravrStrings/Generated/L10n+CompanionRooms.swift")
+        #expect(!rooms.contains("func named("))
+        let thread = try text(files, "Sources/DravrStrings/Generated/L10n+CompanionThread.swift")
+        #expect(!thread.contains("func named("))
+    }
+
+    @Test("a plain string named like the lookup is refused rather than shadowed")
+    func lookupCollision() {
+        let entries = Fixture.locales.map { locale in
+            LocaleCatalogue(
+                locale: locale, strings: ["companion.keyed.named": "Named", "companion.keyed.other": "Other"])
+        }
+        #expect(throws: GeneratorError.self) {
+            _ = try StringsGenerator.outputs(for: entries)
+        }
+    }
+
     @Test("every generated Swift file opens with the repository's header and stays under the line cap")
     func headersAndLength() throws {
         let (_, files) = try generated()

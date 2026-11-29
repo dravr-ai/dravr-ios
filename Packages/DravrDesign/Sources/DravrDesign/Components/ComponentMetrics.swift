@@ -31,6 +31,8 @@ enum ComponentMetrics {
     static let titleAvatar: CGFloat = 40
     /// The avatar of a row in the room list.
     static let rowAvatar: CGFloat = BorealTokens.Spacing.extraExtraLarge
+    /// The tile beside a row of a settings list (the canvas's data-source tile).
+    static let listAvatar: CGFloat = BorealTokens.Spacing.extraLarge
     /// The share of an avatar's side the Dravr mark takes inside it.
     static let markShare: CGFloat = 0.66
     /// The most of the thread's width the reader's own message takes (the canvas's max-width 84 %).
@@ -44,12 +46,22 @@ enum ComponentMetrics {
     static let roomRowHeight: CGFloat = 72
     /// The smallest side of an unread badge.
     static let badgeSide: CGFloat = 20
+    /// The side of a marker in the day's timeline (the canvas's 20 pt circle).
+    static let timelineMarker: CGFloat = 20
+    /// The stroke of the hollow ring that marks a timeline item still to come (the canvas's 2 pt border).
+    static let upcomingRing: CGFloat = 2
+    /// The width of the weekday-and-number stamp at the head of a week row.
+    static let dayStampWidth: CGFloat = 40
+    /// The smallest height of a row in the week.
+    static let weekRowHeight: CGFloat = 52
     /// The most lines a preview or the composer shows before it scrolls or truncates.
     static let composerLineLimit = 5
     /// The most lines the Today strip's overline takes at the accessibility text sizes.
     static let stripOverlineLineLimit = 1
     /// The most lines the Today strip's title takes at the accessibility text sizes.
     static let stripTitleLineLimit = 2
+    /// The most lines a room title's name and subtitle each take at the accessibility sizes.
+    static let titleLineLimitAccessible = 2
     /// The glyph that separates two short facts set on one line ("coach · 08:05").
     static let inlineSeparator = " · "
     /// The space between a message and the time set after it in the same bubble.

@@ -83,6 +83,12 @@ public protocol ChatService: Sendable {
     /// - Throws: ``APIError`` when the read fails.
     func conversations(limit: Int, offset: Int) async throws(APIError) -> ConversationList
 
+    /// The caller's personal thread: their one continuous conversation with their agent, which
+    /// home opens when they are in no room. `nil` when they have none yet; reading it forges
+    /// nothing. The server resolves it, adopting the caller's newest thread of their own the
+    /// first time, so every client names the same thread.
+    func personalConversation() async throws(APIError) -> Conversation?
+
     /// The caller's conversation in a group's room, opened now when they hold none. Refused
     /// with a 403 when the caller is neither a member nor the group's human coach.
     func roomConversation(groupID: String) async throws(APIError) -> Conversation

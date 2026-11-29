@@ -54,6 +54,8 @@ public final class ThreadStore {
     public private(set) var feedback: [MessageFeedback] = []
     /// Whether older rows of the caller's own conversation remain to be read.
     public private(set) var hasEarlier = false
+    /// Whether the earlier rows are being read; a second ask is ignored until they land.
+    public private(set) var isLoadingEarlier = false
     /// The reply being written on a stream open here; `nil` when no turn runs here.
     public internal(set) var reply: StreamingReply?
     /// Since when the server has been writing a reply that does not stream here, such as after
@@ -77,13 +79,12 @@ public final class ThreadStore {
 
     let service: any ChatService
     private let policy: LiveUpdatePolicy
-    private let now: () -> Date
+    let now: () -> Date
     var own: [ChatMessage] = []
     var room: [TranscriptEntry] = []
     var turn: PendingTurn?
     var awaitingReply: AwaitingReply?
     private var isForeground = true
-    private var isLoadingEarlier = false
     /// Bumped by every send, so a read that was in flight when a message was sent is discarded
     /// instead of landing after the message's row and wiping it.
     var readGeneration = 0
@@ -247,7 +248,7 @@ public final class ThreadStore {
 extension ThreadStore {
     /// The id prefix of the row shown while its message is being sent. The server never issues
     /// an id with it, so such a row is never named to the read marker.
-    static let pendingRowIDPrefix = "pending-"
+    nonisolated static let pendingRowIDPrefix = "pending-"
 
     private var isFailedLoad: Bool {
         if case .failed = loadState {

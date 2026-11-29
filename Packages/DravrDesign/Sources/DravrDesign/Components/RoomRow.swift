@@ -77,7 +77,9 @@ public struct RoomRow: View {
                 }
             }
         }
-        .padding(.vertical, BorealTokens.Spacing.small)
+        // At the regular sizes the row is the canvas's fixed height and the list adds no inset; the
+        // stacked accessibility layout grows past it and keeps a margin between rows.
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? BorealTokens.Spacing.small : 0)
         .frame(minHeight: ComponentMetrics.roomRowHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -133,12 +135,18 @@ public struct RoomRow: View {
 
 /// A room's avatar, name and one line about it, for the title of its thread.
 ///
-/// It draws no glass of its own: placed in a toolbar's principal item, the system bar gives it its glass.
+/// It sits in the bar as the canvas's header capsule: the avatar, then the name over one line, on
+/// the system's glass. A principal toolbar item gets no glass from the bar itself, so the title
+/// asks for it with `glassEffect`, which falls back by itself under Reduce Transparency and
+/// Increase Contrast. The capsule takes the width the bar leaves it, as the canvas's flexible
+/// header does, before either line truncates; a long press shows both lines whole in the large
+/// content viewer at the accessibility sizes.
 ///
 /// ```swift
 /// .toolbar { ToolbarItem(placement: .principal) { RoomTitle(name: room.title, subtitle: members, avatar: .mark) } }
 /// ```
 public struct RoomTitle: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let name: String
     private let subtitle: String?
     private let avatar: BorealAvatar.Content
@@ -169,10 +177,29 @@ public struct RoomTitle: View {
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
                 }
             }
-            .lineLimit(1)
+            .lineLimit(Self.lineLimit(at: dynamicTypeSize))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, BorealTokens.Spacing.xsPlus)
+        .padding(.trailing, BorealTokens.Spacing.mdMinus)
+        .padding(.vertical, BorealTokens.Spacing.xsPlus)
+        .glassEffect(.regular, in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityShowsLargeContentViewer {
+            Text(verbatim: Self.largeContentLabel(name: name, subtitle: subtitle))
+        }
+    }
+
+    /// What the large content viewer shows: the name, then the line about the room.
+    static func largeContentLabel(name: String, subtitle: String?) -> String {
+        StyledLine.spoken([name, subtitle])
+    }
+
+    /// One line each for the name and the subtitle, two at the accessibility sizes, where one
+    /// line of a room's name holds only a few characters.
+    static func lineLimit(at size: DynamicTypeSize) -> Int {
+        size.isAccessibilitySize ? ComponentMetrics.titleLineLimitAccessible : 1
     }
 }
 

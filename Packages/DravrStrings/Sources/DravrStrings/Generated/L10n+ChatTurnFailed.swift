@@ -29,5 +29,15 @@ extension L10n.Chat.Turn {
         public static var unavailable: LocalizedStringResource {
             L10n.text("chat.turn.failed.unavailable")
         }
+
+        /// The string the full catalogue key `key` under `chat.turn.failed` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "chat.turn.failed.offline": Self.offline,
+                "chat.turn.failed.timeout": Self.timeout,
+                "chat.turn.failed.unavailable": Self.unavailable,
+            ][key]
+        }
     }
 }

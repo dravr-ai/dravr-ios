@@ -57,3 +57,11 @@ public struct ThreadRow: Equatable, Identifiable, Sendable {
         message.id
     }
 }
+
+extension ThreadRow {
+    /// Whether this is the row shown for the reader's message before the server stored it: the
+    /// message is being sent, or its turn failed before the server held it.
+    public var isLocal: Bool {
+        id.hasPrefix(ThreadStore.pendingRowIDPrefix)
+    }
+}

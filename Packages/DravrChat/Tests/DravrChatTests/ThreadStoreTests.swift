@@ -92,7 +92,9 @@ struct ThreadStoreTests {
         let pending = try #require(store.rows.first)
         #expect(store.rows.count == 1)
         #expect(pending.id.hasPrefix(ThreadStore.pendingRowIDPrefix))
+        #expect(pending.isLocal)
         #expect(pending.message.content == "How was my last run? One sentence.")
+        #expect(store.reply?.hasStarted == false)
 
         for event in events.prefix(5) {
             feed.yield(event)
@@ -101,17 +103,91 @@ struct ThreadStoreTests {
         #expect(store.reply?.progress.map(\.id) == ["prompt_assembly", "dispatch"])
         #expect(store.reply?.progress.map(\.status) == ["finished", "finished"])
         #expect(store.reply?.text.isEmpty == true)
+        #expect(store.reply?.hasStarted == true)
 
         feed.yield(events[5])
         await sending.value
 
         #expect(store.reply == nil)
         #expect(store.failedTurn == nil)
+        #expect(store.rows.allSatisfy { !$0.isLocal })
         #expect(
             store.rows.map(\.id) == ["e8da63d0-f797-4b5e-99c4-7f54bac3ddfd", "85ef69e3-db41-424b-8fd0-10db3aa87e85"])
         #expect(store.replyBlocks["85ef69e3-db41-424b-8fd0-10db3aa87e85"]?.count == 1)
         #expect(
             harness.service.calls.last == .send(OutgoingMessage(content: "How was my last run? One sentence.")))
+    }
+
+    @Test("a reply has not started before any frame, and has once the server reports a stage, before any word")
+    func startedOnStage() async throws {
+        let harness = StoreHarness(page: try emptyPage())
+        let store = harness.store
+        await store.load()
+        let feed = harness.service.nextTurn()
+        let sending = await harness.beginSending("How was my last run? One sentence.")
+        #expect(store.reply?.hasStarted == false)
+
+        let stage = try #require(try await capturedEvents(.sendStream).first)
+        guard case .progress = stage else {
+            Issue.record("the capture does not open on a progress frame")
+            return
+        }
+        feed.yield(stage)
+        await settle { store.reply?.progress.isEmpty == false }
+        #expect(store.reply?.text.isEmpty == true)
+        #expect(store.reply?.blocks.isEmpty == true)
+        #expect(store.reply?.hasStarted == true)
+
+        feed.finish()
+        await sending.value
+    }
+
+    @Test("earlier rows are read once at a time, go before the rows held, and say whether more remain")
+    func earlierRows() async throws {
+        let rows = try Fixture.messagesAfterSend.decode(MessagePage.self).messages
+        try #require(rows.count >= 2)
+        let harness = StoreHarness(
+            page: MessagePage(messages: Array(rows.dropFirst()), feedback: [], hasMore: true, awaitingReply: nil))
+        let store = harness.store
+        await store.load()
+        #expect(store.hasEarlier)
+        #expect(!store.isLoadingEarlier)
+
+        harness.service.queue(
+            .success(MessagePage(messages: Array(rows.prefix(1)), feedback: [], hasMore: false, awaitingReply: nil)))
+        let opener = harness.service.holdNextRead()
+        let loading = Task { await store.loadEarlier() }
+        await settle { store.isLoadingEarlier }
+        #expect(store.isLoadingEarlier)
+        await store.loadEarlier()
+        opener.finish()
+        await loading.value
+
+        #expect(!store.isLoadingEarlier)
+        #expect(!store.hasEarlier)
+        #expect(store.rows.first?.id == rows.first?.id)
+        let oldest = try #require(rows.dropFirst().first)
+        #expect(harness.service.calls.filter { $0 == .messages(window: MessageWindow(before: oldest.id)) }.count == 1)
+    }
+
+    @Test("once a streamed reply lands, marking the thread read names the reply, never the pending row")
+    func markReadAfterTurn() async throws {
+        let harness = StoreHarness(page: try emptyPage())
+        let store = harness.store
+        await store.load()
+        let feed = harness.service.nextTurn()
+        let sending = await harness.beginSending("How was my last run? One sentence.")
+
+        await store.markRead()
+        #expect(!harness.service.calls.contains { if case .markRead = $0 { true } else { false } })
+
+        for event in try await capturedEvents(.sendStream) {
+            feed.yield(event)
+        }
+        await sending.value
+        await store.markRead()
+
+        #expect(harness.service.calls.last == .markRead(upTo: "85ef69e3-db41-424b-8fd0-10db3aa87e85"))
     }
 
     @Test("streamed text appends, and a retraction empties the bubble before the reply")

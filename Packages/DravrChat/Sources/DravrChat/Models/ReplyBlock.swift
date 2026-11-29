@@ -58,6 +58,20 @@ public struct QuotaWarning: Decodable, Equatable, Sendable {
     /// When the counter resets.
     public let resetsAt: Date
 
+    /// The `level` of a cap whose burst allowance is in use.
+    private static let burstLevel = "burst"
+    private static let wholePercent = 100
+
+    /// Whether the burst allowance is in use, rather than the cap only being close.
+    public var isBurst: Bool {
+        level == Self.burstLevel
+    }
+
+    /// The share of the cap used, in whole percent; a cap of zero counts as used up.
+    public var percentUsed: Int {
+        limit > 0 ? current * Self.wholePercent / limit : Self.wholePercent
+    }
+
     private enum CodingKeys: String, CodingKey {
         case level
         case current

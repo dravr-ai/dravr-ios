@@ -37,14 +37,32 @@ struct ComponentSpeechTests {
         let member = MessageBubble.spokenLabel(
             text: "Me!", sender: .other(name: "Sam", initials: "S"), time: nil, footnote: "  ")
         #expect(member == "Sam, Me!")
+        let unnamed = MessageBubble.spokenLabel(
+            text: "Me!", sender: .other(name: nil, role: "coach", initials: ""), time: nil, footnote: nil)
+        #expect(unnamed == "coach, Me!")
     }
 
     @Test("the name line over a bubble is the name, then the role after a separator")
-    func nameLine() {
-        let line = MessageBubble.nameLine(name: "Marc", role: "coach")
+    func nameLine() throws {
+        let line = try #require(MessageBubble.nameLine(name: "Marc", role: "coach"))
         #expect(String(line.characters) == "Marc" + ComponentMetrics.inlineSeparator + "coach")
-        #expect(String(MessageBubble.nameLine(name: "Sam", role: nil).characters) == "Sam")
-        #expect(String(MessageBubble.nameLine(name: "Sam", role: "").characters) == "Sam")
+        #expect(MessageBubble.nameLine(name: "Sam", role: nil).map { String($0.characters) } == "Sam")
+        #expect(MessageBubble.nameLine(name: "Sam", role: "").map { String($0.characters) } == "Sam")
+    }
+
+    @Test("a room title's large content view shows its name and its line, whole")
+    func roomTitleLargeContent() {
+        #expect(
+            RoomTitle.largeContentLabel(name: "TrainingPeaks Squad", subtitle: "Alice Johnson, coach · Dravr, agent")
+                == "TrainingPeaks Squad, Alice Johnson, coach · Dravr, agent")
+        #expect(RoomTitle.largeContentLabel(name: "Club du samedi", subtitle: nil) == "Club du samedi")
+    }
+
+    @Test("an unnamed speaker gets the role alone, with no separator, or no name line at all")
+    func unnamedNameLine() {
+        #expect(MessageBubble.nameLine(name: nil, role: "coach").map { String($0.characters) } == "coach")
+        #expect(MessageBubble.nameLine(name: "", role: nil) == nil)
+        #expect(MessageBubble.nameLine(name: nil, role: "") == nil)
     }
 
     @Test("a streaming agent turn tells VoiceOver that more is coming; a whole one does not")

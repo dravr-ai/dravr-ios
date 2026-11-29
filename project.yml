@@ -86,11 +86,16 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     dependencies:
-      # A target links a package only once its code calls it. DravrAPI, DravrStrings, DravrChat and
-      # DravrPlan are built and tested by the scheme below, and join a target in the change that
-      # first calls them.
+      # A target links a package only once its code calls it: the session and sign-in (DravrAPI),
+      # the copy (DravrStrings), the standing gate (DravrAccount), home and the thread (DravrChat)
+      # and the plan behind the Today strip and sheet (DravrPlan).
       - package: DravrFoundation
       - package: DravrDesign
+      - package: DravrAPI
+      - package: DravrStrings
+      - package: DravrAccount
+      - package: DravrChat
+      - package: DravrPlan
       - target: DravrWidgets
       - target: DravrNotificationService
       - target: DravrNotificationContent
@@ -163,9 +168,14 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+        excludes:
+          - Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.uitests
+        # Carries the server address the app under test was built with, so the scripted server
+        # the end-to-end tests run listens where the app will call (UITests/ScriptedServer.swift).
+        INFOPLIST_FILE: UITests/Info.plist
         TEST_TARGET_NAME: Dravr
         # XCTestCase is nonisolated; each UI test method opts into the main actor itself.
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated

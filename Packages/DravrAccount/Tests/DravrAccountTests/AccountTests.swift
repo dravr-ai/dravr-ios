@@ -101,10 +101,11 @@ struct AccountTests {
         #expect(harness.server.routes == ["POST \(Self.deletionRoute)"])
     }
 
-    @Test("the captured preview names the confirmation, the providers and the blocker")
+    @Test("the captured preview names the confirmation, the providers by their cards, and the blocker")
     func deletionPreview() async throws {
         let harness = try AccountHarness(routes: [
-            "GET \(Self.deletionRoute)": try .capture(200, .accountDeletionPreview)
+            "GET \(Self.deletionRoute)": try .capture(200, .accountDeletionPreview),
+            "GET /api/providers": try .capture(200, .providers),
         ])
         let model = AccountDeletionModel(session: harness.session)
         await model.load()
@@ -112,7 +113,20 @@ struct AccountTests {
         #expect(preview.email == "alice@acme.com")
         #expect(preview.requiresPassword)
         #expect(preview.providers == ["strava", "trainingpeaks"])
+        #expect(model.providerNames == ["Strava", "TrainingPeaks"])
         #expect(preview.blockers == [DeletionBlocker(kind: "coaches_coaching_group", detail: "TrainingPeaks Squad")])
+    }
+
+    @Test("a provider key with no card keeps the server's spelling, and unread cards name nothing")
+    func deletionProviderWithoutCard() async throws {
+        let harness = try AccountHarness(routes: [
+            "GET \(Self.deletionRoute)": try .capture(200, .accountDeletionPreview),
+            "GET /api/providers": .status(500),
+        ])
+        let model = AccountDeletionModel(session: harness.session)
+        await model.load()
+        #expect(model.cards.error != nil)
+        #expect(model.providerNames == ["strava", "trainingpeaks"])
     }
 
     @Test("the captured onboarding status decodes its steps")

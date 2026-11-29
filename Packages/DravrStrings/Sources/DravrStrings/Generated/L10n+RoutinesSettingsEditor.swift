@@ -15,5 +15,11 @@ extension L10n.Routines.Settings {
         public static var hourLabel: LocalizedStringResource {
             L10n.text("routines.settings.editor.hourLabel")
         }
+
+        /// The string the full catalogue key `key` under `routines.settings.editor` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            ["routines.settings.editor.hourLabel": Self.hourLabel][key]
+        }
     }
 }

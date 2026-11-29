@@ -155,5 +155,33 @@ extension L10n.Companion.Plan {
         public static var vo2maxShort: LocalizedStringResource {
             L10n.text("companion.plan.purpose.vo2max_short")
         }
+
+        /// The string the full catalogue key `key` under `companion.plan.purpose` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "companion.plan.purpose.anaerobic_capacity": Self.anaerobicCapacity,
+                "companion.plan.purpose.brick": Self.brick,
+                "companion.plan.purpose.downhill": Self.downhill,
+                "companion.plan.purpose.endurance": Self.endurance,
+                "companion.plan.purpose.endurance_long": Self.enduranceLong,
+                "companion.plan.purpose.mobility": Self.mobility,
+                "companion.plan.purpose.neuromuscular": Self.neuromuscular,
+                "companion.plan.purpose.plyometric": Self.plyometric,
+                "companion.plan.purpose.race_prep": Self.racePrep,
+                "companion.plan.purpose.race_specific": Self.raceSpecific,
+                "companion.plan.purpose.recovery": Self.recovery,
+                "companion.plan.purpose.sprint": Self.sprint,
+                "companion.plan.purpose.strength_aa": Self.strengthAa,
+                "companion.plan.purpose.strength_maint": Self.strengthMaint,
+                "companion.plan.purpose.strength_max": Self.strengthMax,
+                "companion.plan.purpose.sweet_spot": Self.sweetSpot,
+                "companion.plan.purpose.tempo": Self.tempo,
+                "companion.plan.purpose.threshold": Self.threshold,
+                "companion.plan.purpose.uphill": Self.uphill,
+                "companion.plan.purpose.vo2max_long": Self.vo2maxLong,
+                "companion.plan.purpose.vo2max_short": Self.vo2maxShort,
+            ][key]
+        }
     }
 }

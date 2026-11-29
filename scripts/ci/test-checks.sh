@@ -273,6 +273,32 @@ expect_simulator none "simulator: a listing with no runtime is refused" '{"devic
 expect_simulator none "simulator: an empty listing is refused" ""
 expect_simulator none "simulator: output that is not JSON is refused" "xcrun: error: unable to find utility"
 
+# The UI tests' port: a port something listens on is passed over, and 8081 is never chosen.
+CASES=$((CASES + 1))
+held=$(free_loopback_port 47000)
+python3 -c "import socket, time; s = socket.socket(); s.bind(('127.0.0.1', $held)); s.listen(); time.sleep(30)" &
+holder=$!
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    lsof -nP -iTCP:"$held" -sTCP:LISTEN > /dev/null 2>&1 && break
+    sleep 0.2
+done
+chosen=$(free_loopback_port "$held")
+kill "$holder" 2> /dev/null || true
+wait "$holder" 2> /dev/null || true
+if [ -n "$chosen" ] && [ "$chosen" -gt "$held" ]; then
+    echo "ok   port: a port with a listener is passed over ($held held, $chosen chosen)"
+else
+    echo "FAIL port: a port with a listener is passed over ($held held, '$chosen' chosen)"
+    FAILURES=$((FAILURES + 1))
+fi
+CASES=$((CASES + 1))
+if [ "$(free_loopback_port 8081)" != 8081 ]; then
+    echo "ok   port: the local Pierre server's 8081 is never chosen"
+else
+    echo "FAIL port: the local Pierre server's 8081 was chosen"
+    FAILURES=$((FAILURES + 1))
+fi
+
 # The tier 8 retry: its decision and its orchestration, with stand-ins for xcodebuild and simctl.
 # shellcheck source=scripts/ci/test-simulator-retry.sh
 . "$SCRIPT_DIR/test-simulator-retry.sh"

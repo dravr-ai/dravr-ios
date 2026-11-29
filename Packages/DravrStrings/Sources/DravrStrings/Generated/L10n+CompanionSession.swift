@@ -106,5 +106,26 @@ extension L10n.Companion {
         public static var storageUnavailable: LocalizedStringResource {
             L10n.text("companion.session.storageUnavailable")
         }
+
+        /// The string the full catalogue key `key` under `companion.session` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "companion.session.continueWithEmail": Self.continueWithEmail,
+                "companion.session.deviceNotVerified": Self.deviceNotVerified,
+                "companion.session.expiredAction": Self.expiredAction,
+                "companion.session.offlineBanner": Self.offlineBanner,
+                "companion.session.pendingBody": Self.pendingBody,
+                "companion.session.pendingCheckAgain": Self.pendingCheckAgain,
+                "companion.session.signIn": Self.signIn,
+                "companion.session.signInCancelled": Self.signInCancelled,
+                "companion.session.signInFailed": Self.signInFailed,
+                "companion.session.signOutConfirm": Self.signOutConfirm,
+                "companion.session.signedOutTitle": Self.signedOutTitle,
+                "companion.session.signingIn": Self.signingIn,
+                "companion.session.stillPending": Self.stillPending,
+                "companion.session.storageUnavailable": Self.storageUnavailable,
+            ][key]
+        }
     }
 }

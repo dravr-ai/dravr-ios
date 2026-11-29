@@ -66,5 +66,20 @@ extension L10n.Providers {
         public static var transferLabel: LocalizedStringResource {
             L10n.text("providers.garminConsent.transferLabel")
         }
+
+        /// The string the full catalogue key `key` under `providers.garminConsent` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "providers.garminConsent.continue": Self.`continue`,
+                "providers.garminConsent.aiHint": Self.aiHint,
+                "providers.garminConsent.aiLabel": Self.aiLabel,
+                "providers.garminConsent.intro": Self.intro,
+                "providers.garminConsent.privacyLink": Self.privacyLink,
+                "providers.garminConsent.title": Self.title,
+                "providers.garminConsent.transferHint": Self.transferHint,
+                "providers.garminConsent.transferLabel": Self.transferLabel,
+            ][key]
+        }
     }
 }

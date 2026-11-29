@@ -10,16 +10,26 @@ import SwiftUI
 
 @main
 struct DravrApp: App {
-    private let launchState = AppLaunch.resolve(from: Bundle.main)
+    private let launchState: LaunchState
+    /// The wiring over the configured server; `nil` when the build is misconfigured.
+    private let model: AppModel?
 
-    /// Registers the bundled faces for this process, before the first view draws.
+    /// Registers the bundled faces for this process, before the first view draws, and wires the
+    /// session when the build's configuration is usable.
     init() {
         BorealFonts.registerAtLaunch(reportingTo: Log.logger(.design))
+        let launchState = AppLaunch.resolve(from: Bundle.main)
+        self.launchState = launchState
+        if case .ready(let configuration) = launchState {
+            model = AppModel.live(configuration: configuration, bundle: Bundle.main)
+        } else {
+            model = nil
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(launchState: launchState)
+            RootView(launchState: launchState, model: model)
                 // The accent of every system control is the generated primary token.
                 .tint(BorealTokens.Colors.primary)
         }

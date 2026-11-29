@@ -15,5 +15,11 @@ extension L10n.Plan.Card {
         public static var sheetTitle: LocalizedStringResource {
             L10n.text("plan.card.evidence.sheetTitle")
         }
+
+        /// The string the full catalogue key `key` under `plan.card.evidence` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            ["plan.card.evidence.sheetTitle": Self.sheetTitle][key]
+        }
     }
 }

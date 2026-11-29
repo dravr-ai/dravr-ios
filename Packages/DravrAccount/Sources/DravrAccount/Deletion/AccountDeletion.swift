@@ -25,7 +25,8 @@ public struct AccountDeletionPreview: Decodable, Equatable, Sendable {
     /// Whether the delete asks for the account's password. `false` for an account that signs in
     /// only through Google or Apple.
     public let requiresPassword: Bool
-    /// The providers the delete disconnects, by the name the person knows them by.
+    /// The providers the delete disconnects, by their user-facing keys (`strava`, `garmin`,
+    /// `whoop`, …), which are not the card keys; ``providerNames(cards:)`` names them.
     public let providers: [String]
     /// What refuses the delete now; empty when the account can be deleted.
     public let blockers: [DeletionBlocker]
@@ -35,6 +36,18 @@ public struct AccountDeletionPreview: Decodable, Equatable, Sendable {
         case requiresPassword = "requires_password"
         case providers
         case blockers
+    }
+}
+
+extension AccountDeletionPreview {
+    /// The providers the delete disconnects, each by the name on its card ("Strava" for
+    /// `strava`, whose card is `sciotte`). A key no card matches keeps the server's spelling,
+    /// because a provider the delete disconnects must never drop out of the warning.
+    public func providerNames(cards: [ProviderCard]) -> [String] {
+        providers.map { key in
+            let cardKey = AccountSignInTarget(rawValue: key)?.cardKey ?? key
+            return cards.first { $0.provider == cardKey }?.displayName ?? key
+        }
     }
 }
 

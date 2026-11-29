@@ -1,0 +1,152 @@
+// ABOUTME: The scrolling transcript of a thread: earlier pages on demand, days, entries, the reply being written, a failure.
+// ABOUTME: Follows new content while the reader is at the bottom and holds still while they read back.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import DravrChat
+import DravrDesign
+import DravrStrings
+import SwiftUI
+
+/// The transcript of one thread.
+///
+/// The screen owns where the transcript is scrolled and whether the reader is at its end, so the
+/// way down to the latest messages can sit in the dock instead of over the text being read.
+struct ThreadTranscript: View {
+    let store: ThreadStore
+    let agentName: String
+    /// The room's human coach, once its group is read, whose lines carry that role.
+    let humanCoachID: String?
+    @Binding var position: ScrollPosition
+    @Binding var isAtBottom: Bool
+    let postback: (_ value: String, _ label: String) -> Void
+
+    @Environment(\.calendar) private var calendar
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How close to the end the reader counts as at the bottom: a line's worth of slack, so a
+    /// hairline of scroll does not stop the transcript following new content.
+    nonisolated private static let bottomSlack: CGFloat = BorealTokens.Spacing.extraExtraLarge
+
+    var body: some View {
+        ScrollView {
+            // Not lazy: a lazy stack estimates the height of rows it has not drawn, and the
+            // bottom anchor then lands past the end while a reply grows. A thread holds one
+            // window of rows at a time, plus the earlier pages the reader asked for.
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.mdMinus) {
+                if store.hasEarlier {
+                    earlier
+                }
+                ForEach(
+                    ThreadTimeline.items(
+                        for: store.rows, calendar: calendar, now: .now, humanCoachID: humanCoachID)
+                ) { item in
+                    line(item)
+                }
+                if store.reply != nil || store.awaitingSince != nil {
+                    PendingReplyView(
+                        reply: store.reply, awaitingSince: store.awaitingSince, agentName: agentName,
+                        postback: postback)
+                }
+                if let failed = store.failedTurn {
+                    failure(failed)
+                }
+                if let notice = store.notice.flatMap(ThreadWording.notice) {
+                    SystemNote(lines: [String(localized: notice)], symbol: "gauge.with.dots.needle.67percent")
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.horizontal, BorealTokens.Spacing.medium)
+            .padding(.vertical, BorealTokens.Spacing.small)
+        }
+        .scrollPosition($position)
+        // The thread opens on its newest rows. Afterwards the end is held only while the reader
+        // is there: a growing reply, a new row or the keyboard keep the end in view, and a reader
+        // who scrolled back keeps the line they are reading where it is.
+        .defaultScrollAnchor(.bottom, for: .initialOffset)
+        .defaultScrollAnchor(isAtBottom ? .bottom : nil, for: .sizeChanges)
+        .scrollDismissesKeyboard(.interactively)
+        .onScrollGeometryChange(for: Bool.self, of: Self.isAtEnd) { _, atBottom in
+            isAtBottom = atBottom
+        }
+        .onChange(of: sentCount) { previous, current in
+            // The reader's own message always brings the end into view, wherever they were.
+            guard current > previous else {
+                return
+            }
+            if reduceMotion {
+                position.scrollTo(edge: .bottom)
+            } else {
+                withAnimation { position.scrollTo(edge: .bottom) }
+            }
+        }
+    }
+
+    /// Whether the end of the content is in view. The visible rect runs under the dock and the
+    /// keyboard, which the bottom inset measures: the end counts as seen only above them, so a
+    /// short thread read from its top with the keyboard up is not taken for one read to the end.
+    nonisolated private static func isAtEnd(_ geometry: ScrollGeometry) -> Bool {
+        geometry.visibleRect.maxY - geometry.contentInsets.bottom >= geometry.contentSize.height - bottomSlack
+    }
+
+    /// The reader's messages on screen, which grows when they send one.
+    private var sentCount: Int {
+        store.rows.count(where: \.isLocal)
+    }
+
+    @ViewBuilder private func line(_ item: ThreadItem) -> some View {
+        switch item {
+        case .day(let day, _):
+            DayPill(ThreadWording.day(day))
+        case .divider(_, let date):
+            TopicRule(date.formatted(date: .abbreviated, time: .shortened))
+        case .entry(let entry):
+            ThreadEntryView(
+                entry: entry, agentName: agentName,
+                cards: ReplyLayout.cards(for: entry.row.message, streamed: store.replyBlocks[entry.id]),
+                ownState: ownState(of: entry), postback: postback)
+        }
+    }
+
+    /// The reader's message whose turn is on its way or failed carries that under its bubble.
+    private func ownState(of entry: ThreadEntry) -> OwnMessageState? {
+        if let failed = store.failedTurn, failed.question.id == entry.id {
+            return OwnMessageState(
+                footnote: String(localized: ThreadWording.failure(TurnFailureWording(failed.reason))), isPending: true)
+        }
+        let isSending = entry.row.isLocal && store.reply?.hasStarted == false
+        return isSending
+            ? OwnMessageState(footnote: String(localized: L10n.Companion.Thread.sending), isPending: false) : nil
+    }
+
+    /// Why a turn failed and, when sending again may work, the way to do it. A failure whose
+    /// message is drawn says why under its bubble; this line then only offers the retry.
+    @ViewBuilder private func failure(_ failed: FailedTurn) -> some View {
+        let isOnBubble = store.rows.contains { $0.id == failed.question.id }
+        if !isOnBubble || failed.isRetryable {
+            HStack(spacing: BorealTokens.Spacing.small) {
+                if !isOnBubble {
+                    StatusLine(
+                        String(localized: ThreadWording.failure(TurnFailureWording(failed.reason))), tone: .error)
+                }
+                if failed.isRetryable {
+                    Button(String(localized: L10n.Common.retry)) {
+                        Task { await store.retry() }
+                    }
+                    .buttonStyle(BorealPillButtonStyle(.tonal))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private var earlier: some View {
+        Button(String(localized: L10n.Companion.Thread.loadEarlier)) {
+            Task { await store.loadEarlier() }
+        }
+        .buttonStyle(BorealPillButtonStyle(.neutral))
+        .environment(\.isEnabled, !store.isLoadingEarlier)
+        .frame(maxWidth: .infinity)
+    }
+}

@@ -22,5 +22,14 @@ extension L10n {
         public static var sole: LocalizedStringResource {
             L10n.text("garminAttribution.sole")
         }
+
+        /// The string the full catalogue key `key` under `garminAttribution` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "garminAttribution.part": Self.part,
+                "garminAttribution.sole": Self.sole,
+            ][key]
+        }
     }
 }

@@ -1,0 +1,52 @@
+{
+  "conversations": [
+    {
+      "id": "40cb5428-1e49-4a1c-b8f8-8c5958f4a51b",
+      "title": "Tri — longue distance",
+      "model": "gemini-2.5-flash",
+      "message_count": 0,
+      "total_tokens": 0,
+      "agent_id": null,
+      "agent_handle": null,
+      "agent_title": null,
+      "group_id": "b4b0d3a0-5b2e-5dcc-a4d6-f30b137c5e89",
+      "group_name": "Tri — longue distance",
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": false,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:57:43.924793+00:00",
+      "updated_at": "2026-11-28T09:57:43.924793+00:00"
+    },
+    {
+      "id": "e9a9701c-8479-4b28-ba1c-c319e996214f",
+      "title": "Ultra-Trail Agent",
+      "model": "gemini-2.5-flash",
+      "message_count": 4,
+      "total_tokens": 14,
+      "agent_id": "a0149a39-aaf0-4059-a14d-326f7e26b346",
+      "agent_handle": "ultra-trail-agent",
+      "agent_title": "Ultra-Trail Agent",
+      "group_id": null,
+      "group_name": null,
+      "channel_type": "web",
+      "archived_at": null,
+      "personal": true,
+      "subject_user_id": null,
+      "subject_group_id": null,
+      "subject_display_name": null,
+      "last_message": {
+        "preview": "Available commands: Account - /deleteaccount email — Permanently delete your account and all its data - /language fr|en|",
+        "role": "assistant",
+        "created_at": "2026-11-28T09:55:54.417597+00:00"
+      },
+      "unread_count": 0,
+      "created_at": "2026-11-28T09:55:51.712207+00:00",
+      "updated_at": "2026-11-28T09:55:54.417597+00:00"
+    }
+  ],
+  "total": 2
+}

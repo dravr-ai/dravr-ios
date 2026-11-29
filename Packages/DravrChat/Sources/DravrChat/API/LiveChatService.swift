@@ -10,6 +10,7 @@ import Foundation
 /// The paths and query names of the chat routes.
 enum ChatRoute {
     static let conversations = "/api/chat/conversations"
+    static let personal = "/api/chat/personal"
 
     static func messages(_ conversationID: String) -> String {
         "\(conversations)/\(conversationID)/messages"
@@ -49,6 +50,11 @@ private struct MarkRead: Encodable {
     }
 }
 
+/// The answer of `GET /api/chat/personal`: the thread, or `null` when the caller has none.
+private struct PersonalAnswer: Decodable {
+    let conversation: Conversation?
+}
+
 /// The answer of `POST /api/chat/conversations/{id}/stop`.
 private struct StopAnswer: Decodable {
     let stopped: Bool
@@ -70,6 +76,11 @@ public struct LiveChatService: ChatService {
         ]
         return try await session.send(APIRequest(.get, ChatRoute.conversations, query: query))
             .decode(ConversationList.self)
+    }
+
+    /// The caller's personal thread, or `nil` when they have none yet.
+    public func personalConversation() async throws(APIError) -> Conversation? {
+        try await session.send(APIRequest(.get, ChatRoute.personal)).decode(PersonalAnswer.self).conversation
     }
 
     /// The caller's conversation in a group's room.

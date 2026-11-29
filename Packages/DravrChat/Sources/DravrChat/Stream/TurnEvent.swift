@@ -47,6 +47,9 @@ public struct TurnProgress: Decodable, Equatable, Identifiable, Sendable {
     public let title: String
     /// The latest state, in the producer's own vocabulary.
     public let status: String
+    /// What a tool call does for the athlete, as the catalogue key the server chose for it
+    /// (`chat.turn.step.*`). Absent on a stage, and on a frame from a server that names none.
+    public let step: String?
 }
 
 /// Why a turn that began did not finish: the payload of a `failed` frame.

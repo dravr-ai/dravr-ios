@@ -1,0 +1,68 @@
+// ABOUTME: Shows the screen the session's state opens: the wordmark, sign-in, the waiting or suspended screen, or the shell.
+// ABOUTME: Restores the session at launch and checks it again whenever the app returns to the foreground.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import AuthenticationServices
+import DravrAPI
+import DravrAccount
+import DravrDesign
+import SwiftUI
+
+/// The session's screens. `AccountGate` picks one from the state alone, so a session that ends
+/// deep in a feature (a refused refresh, a suspension) lands here on the right screen.
+struct SessionRootView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+
+    var body: some View {
+        screen
+            .task { await app.session.run() }
+            .onChange(of: scenePhase) { _, phase in
+                // The launch's own restore runs from the task above; a return to the foreground
+                // reads the session again, which also brings back a Keychain the launch could
+                // not read before the device's first unlock.
+                guard phase == .active else {
+                    return
+                }
+                Task { await app.session.refresh() }
+            }
+    }
+
+    @ViewBuilder private var screen: some View {
+        switch AccountGate(app.session.state) {
+        case .restoring:
+            WordmarkView()
+        case .signIn(let reason):
+            SignInView(
+                reason: reason,
+                failure: app.session.signInError.map(SignInFailure.init),
+                isSigningIn: app.session.isSigningIn
+            ) {
+                Task {
+                    await app.session.signIn(presenting: SystemWebAuthentication(webAuthenticationSession))
+                }
+            }
+        case .pending:
+            PendingScreen(check: app.makeStandingCheck()) {
+                Task { await app.session.signOut() }
+            }
+        case .suspended(let user):
+            SuspendedView(isSignedIn: user != nil) {
+                Task {
+                    if user == nil {
+                        await app.session.signIn(presenting: SystemWebAuthentication(webAuthenticationSession))
+                    } else {
+                        await app.session.signOut()
+                    }
+                }
+            }
+        case .active(let user):
+            // A new identity is a new shell: the stores of the account that left go with it.
+            SignedInShell(app: app, user: user)
+                .id(user.userID)
+        }
+    }
+}

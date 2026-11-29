@@ -15,5 +15,11 @@ extension L10n {
         public static var logoutSuccess: LocalizedStringResource {
             L10n.text("auth.logoutSuccess")
         }
+
+        /// The string the full catalogue key `key` under `auth` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            ["auth.logoutSuccess": Self.logoutSuccess][key]
+        }
     }
 }

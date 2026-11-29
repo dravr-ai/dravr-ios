@@ -32,5 +32,15 @@ extension L10n.Providers {
         public static var title: LocalizedStringResource {
             L10n.text("providers.corosNotice.title")
         }
+
+        /// The string the full catalogue key `key` under `providers.corosNotice` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "providers.corosNotice.body": Self.body,
+                "providers.corosNotice.consent": Self.consent,
+                "providers.corosNotice.title": Self.title,
+            ][key]
+        }
     }
 }

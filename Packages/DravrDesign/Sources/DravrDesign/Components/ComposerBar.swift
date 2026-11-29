@@ -26,6 +26,7 @@ public struct ComposerBar: View {
     private let prompt: String
     private let fieldLabel: String
     private let primary: Primary
+    private let focus: FocusState<Bool>.Binding?
 
     /// Creates a composer.
     ///
@@ -33,11 +34,17 @@ public struct ComposerBar: View {
     ///   - text: The draft.
     ///   - prompt: The placeholder, which also says who will read the message.
     ///   - fieldLabel: What VoiceOver calls the field.
+    ///   - focus: Whether the field has the keyboard, for a screen that lays out differently
+    ///     while the person writes; `nil` when nothing depends on it.
     ///   - primary: The round button: send, or stop while a reply streams.
-    public init(text: Binding<String>, prompt: String, fieldLabel: String, primary: Primary) {
+    public init(
+        text: Binding<String>, prompt: String, fieldLabel: String, focus: FocusState<Bool>.Binding? = nil,
+        primary: Primary
+    ) {
         _text = text
         self.prompt = prompt
         self.fieldLabel = fieldLabel
+        self.focus = focus
         self.primary = primary
     }
 
@@ -61,7 +68,15 @@ public struct ComposerBar: View {
         }
     }
 
-    private var field: some View {
+    @ViewBuilder private var field: some View {
+        if let focus {
+            textField.focused(focus)
+        } else {
+            textField
+        }
+    }
+
+    private var textField: some View {
         TextField(
             text: $text,
             prompt: Text(verbatim: prompt).foregroundStyle(BorealTokens.Colors.outline),
@@ -70,6 +85,9 @@ public struct ComposerBar: View {
             Text(verbatim: fieldLabel)
         }
         .lineLimit(1...ComponentMetrics.composerLineLimit)
+        // A vertical field is a text view, which does not take its label view as its name: the
+        // name is set here, or VoiceOver reads only the placeholder.
+        .accessibilityLabel(Text(verbatim: fieldLabel))
         .borealText(.callout)
         .foregroundStyle(BorealTokens.Colors.onSurface)
         .padding(.vertical, BorealTokens.Spacing.smPlus)

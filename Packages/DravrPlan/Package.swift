@@ -1,6 +1,6 @@
 // swift-tools-version: 6.4
 // ABOUTME: Manifest of DravrPlan, the plan domain: the training plan and calendar reads and their derivations.
-// ABOUTME: Depends on DravrAPI (requests, session) and DravrFoundation (logging); holds no UI.
+// ABOUTME: Depends on DravrAPI (requests, session), DravrFoundation (logging) and DravrStrings (words); holds no UI.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -25,6 +25,7 @@ let package = Package(
     dependencies: [
         .package(path: "../DravrFoundation"),
         .package(path: "../DravrAPI"),
+        .package(path: "../DravrStrings"),
     ],
     targets: [
         .target(
@@ -32,6 +33,7 @@ let package = Package(
             dependencies: [
                 .product(name: "DravrFoundation", package: "DravrFoundation"),
                 .product(name: "DravrAPI", package: "DravrAPI"),
+                .product(name: "DravrStrings", package: "DravrStrings"),
             ],
             swiftSettings: strictSettings
         ),

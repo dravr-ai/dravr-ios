@@ -32,6 +32,7 @@ public struct AgentMessage<Attachment: View>: View {
     private let role: String
     private let time: String?
     private let phase: Phase
+    private let showsByline: Bool
     private let attachment: Attachment
 
     /// Creates an agent turn.
@@ -42,16 +43,19 @@ public struct AgentMessage<Attachment: View>: View {
     ///   - role: The agent's role label, set after the name.
     ///   - time: The time of day, already formatted.
     ///   - phase: Whether the reply is still streaming.
+    ///   - showsByline: Whether the byline is drawn. A turn that continues a run of the agent's
+    ///     leaves it out and keeps the indent; VoiceOver still hears who speaks.
     ///   - attachment: What hangs under the text: a card, a progress line, buttons.
     public init(
         _ text: AttributedString, name: String, role: String, time: String? = nil, phase: Phase = .complete,
-        @ViewBuilder attachment: () -> Attachment
+        showsByline: Bool = true, @ViewBuilder attachment: () -> Attachment
     ) {
         self.text = text
         self.name = name
         self.role = role
         self.time = time
         self.phase = phase
+        self.showsByline = showsByline
         self.attachment = attachment()
     }
 
@@ -59,7 +63,9 @@ public struct AgentMessage<Attachment: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-                byline
+                if showsByline {
+                    byline
+                }
                 prose
             }
             .accessibilityElement(children: .ignore)
@@ -136,9 +142,10 @@ public struct AgentMessage<Attachment: View>: View {
 extension AgentMessage where Attachment == EmptyView {
     /// Creates an agent turn with nothing attached.
     public init(
-        _ text: AttributedString, name: String, role: String, time: String? = nil, phase: Phase = .complete
+        _ text: AttributedString, name: String, role: String, time: String? = nil, phase: Phase = .complete,
+        showsByline: Bool = true
     ) {
-        self.init(text, name: name, role: role, time: time, phase: phase) { EmptyView() }
+        self.init(text, name: name, role: role, time: time, phase: phase, showsByline: showsByline) { EmptyView() }
     }
 }
 

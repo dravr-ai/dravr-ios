@@ -22,5 +22,14 @@ extension L10n.Companion {
         public static var todayDescription: LocalizedStringResource {
             L10n.text("companion.widget.todayDescription")
         }
+
+        /// The string the full catalogue key `key` under `companion.widget` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "companion.widget.signedOut": Self.signedOut,
+                "companion.widget.todayDescription": Self.todayDescription,
+            ][key]
+        }
     }
 }

@@ -1,4 +1,4 @@
-// ABOUTME: Root of the app's view hierarchy: the wordmark when the build is usable, an explanation when it is not.
+// ABOUTME: Root of the app's view hierarchy: the session's screens when the build is usable, an explanation when it is not.
 // ABOUTME: Composes small views and holds no logic beyond choosing between them.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -9,12 +9,14 @@ import SwiftUI
 
 struct RootView: View {
     let launchState: LaunchState
+    /// The wiring over the configured server; `nil` only for a misconfigured build.
+    let model: AppModel?
 
     var body: some View {
-        switch launchState {
-        case .ready:
-            WordmarkView()
-        case .misconfigured:
+        if case .ready = launchState, let model {
+            SessionRootView()
+                .environment(model)
+        } else {
             MisconfiguredView()
         }
     }
@@ -31,12 +33,8 @@ struct MisconfiguredView: View {
     }
 }
 
-#Preview("Root, as this build is configured") {
-    RootView(launchState: AppLaunch.resolve(from: Bundle.main))
-}
-
 #Preview("Root, misconfigured") {
-    RootView(launchState: .misconfigured(.missingValue(.environment)))
+    RootView(launchState: .misconfigured(.missingValue(.environment)), model: nil)
 }
 
 #Preview("Misconfigured") {

@@ -4,10 +4,22 @@ The native Swift companion app for [Dravr](https://app.dravr.ai): an iOS app wit
 extension, a notification service extension, a notification content extension and a watchOS app.
 It is a fresh code track; nothing is ported from the React Native app.
 
-This repository currently holds the scaffold and the first three layers: every target builds, the
-app launches to the Dravr wordmark drawn with the design tokens, the network layer and the strings
-are packages the gate builds and tests, and the gate and CI are in place. Screens are built on top of it, one
-local Swift package per layer.
+This repository holds the scaffold, the layers under the screens and the app's spine: every target
+builds; the app restores the session, signs in on the server's hosted page, shows the waiting and
+suspended screens of an account that may not use the product yet, and opens the signed-in shell.
+The shell follows the design's thread-first rule: a person in one thread lands in it, a person in
+several lands on the list of threads; profile and settings open from the avatar, Today from the
+strip above the composer and the plan button. The gate and CI are in place. Screens are built on top
+of it, one local Swift package per layer.
+
+## The app's spine
+
+| Piece | Where | What it does |
+|---|---|---|
+| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `ThreadStore`, `StandingCheckModel`). Views read it from the environment |
+| Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting or suspended screen, or the shell. Restores at launch, checks again when the app returns to the foreground |
+| Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore` and `PlanStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings and Today as sheets |
+| Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayStripButton` and `TodaySheet`, `SettingsScreen` |
 
 ## Requirements
 
@@ -41,7 +53,7 @@ after pulling a change to `project.yml`, or after adding or removing a file outs
 | `NotificationService/` | Notification service extension (`ai.dravr.app.notification-service`) |
 | `NotificationContent/` | Notification content extension (`ai.dravr.app.notification-content`) |
 | `Watch/` | watchOS app `DravrWatch` (`ai.dravr.app.watch`) |
-| `UITests/` | End-to-end UI tests: the built app on a simulator |
+| `UITests/` | End-to-end UI tests: the built app on a simulator, signed in against a server the tests script (`ScriptedServer`) |
 | `Packages/` | The layers, one local Swift package each (table below) |
 | `Tools/` | The two generators, host-only Swift packages that no target links (see "Generators") |
 | `design/tokens/`, `design/strings/` | What the generators read: vendored, pinned by a lockfile, never edited by hand |
@@ -55,12 +67,12 @@ package per layer.
 | Package | What it holds | Depends on | Linked by |
 |---|---|---|---|
 | `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
-| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store, the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | no target until a screen signs in; the gate builds and tests it |
+| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store, the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold), driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
-| `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors | nothing | no target until one reads an `L10n` accessor; the gate builds and tests it |
-| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, account deletion | `DravrAPI` | no target until a screen reads it; the gate builds and tests it |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, the live-update policy and the observable `ThreadStore` | `DravrAPI` | no target until a screen opens a thread; the gate builds and tests it |
-| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation` | no target until a screen shows the plan; the gate builds and tests it |
+| `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, the live-update policy, the observable `ThreadStore`, and home: which threads a person has and whether the shell opens on one or on the list (`HomeStore`, `HomeLayout`) | `DravrAPI` | the app |
+| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces show (`PlanWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
 that embeds it, so each bundle that draws a bundled face (the app, the widget, the watch app)
@@ -96,6 +108,10 @@ app's Info.plist and validated at launch by `DravrFoundation.AppConfiguration`.
 |---|---|---|---|
 | `DRAVR_ENVIRONMENT` | `DravrEnvironment` | `local` | `deployed` |
 | `DRAVR_API_BASE_URL` | `DravrAPIBaseURL` | `http://127.0.0.1:8081` | `https://app.dravr.ai` |
+
+The UI test bundle's own Info.plist (`UITests/Info.plist`) carries `DravrAPIBaseURL` from the same
+setting, so its scripted server listens where the app under test calls (see "UI tests and the
+scripted server"). The scripted server refuses port 8081, the local Pierre server's.
 
 - `local` is a Pierre server on your machine (port 8081). Clear-text HTTP is accepted only for a
   loopback host (`127.0.0.1`, `localhost`, `::1`) in this environment.
@@ -164,6 +180,35 @@ xcodebuild build -project Dravr.xcodeproj -scheme DravrWatch -sdk watchsimulator
     -derivedDataPath .derived/xcode CODE_SIGNING_ALLOWED=NO
 ```
 
+### UI tests and the scripted server
+
+The end-to-end tests sign in for real: the app opens the hosted sign-in page, and a scripted server
+that the UI test runner itself runs on loopback (`UITests/ScriptedServer.swift`) answers it with the
+redirect to the app's callback, then serves the signed-in routes in the shapes of the captured
+server bodies. CI runs no Dravr server, and a local Pierre answers turns only through a paid LLM
+tier. Two routers script it:
+
+- `UITests/ScriptedPierre.swift`, for `ThreadUITests`: home, the thread and its turns, with the
+  stream held or failed where the test says. The tests drive send, "Sending…", Stop, the streamed
+  reply, a failed turn and Retry, reading back with the way down in the dock, and the keyboard.
+- `UITests/ScriptedAccount.swift`, for `TodayUITests`: one athlete's empty home and plan week. The
+  tests read the Today strip, open the sheet, flick it, and switch to the week, with a plan and
+  without one.
+
+The server must not take 8081, the local Pierre server's port, so the app under the UI tests is
+built against another loopback port. The gate picks a free one from its process id
+(`free_loopback_port` in `scripts/ci/lib.sh`) and passes it to both test runs as
+`DRAVR_API_BASE_URL` (`SCRIPTED_SERVER_URL` in `scripts/ci/pre-push-validate.sh`). To run them
+yourself, do the same:
+
+```bash
+xcodebuild test -project Dravr.xcodeproj -scheme Dravr -destination 'platform=iOS Simulator,name=<iPhone>' \
+    -derivedDataPath .derived/xcode CODE_SIGNING_ALLOWED=NO -only-testing:DravrUITests \
+    DRAVR_API_BASE_URL=http://127.0.0.1:24117
+```
+
+Each thread test signs out at its end, so the launch test still finds no session.
+
 ### The gate
 
 ```bash
@@ -182,7 +227,7 @@ One script, run locally before a push and by CI on every push:
 | 5 | Generators: `swift test` for every package under `Tools/`, with a test count above zero, then `check-generated-tokens.sh` and `check-generated-strings.sh`: the committed tokens and strings are byte for byte what a fresh run writes |
 | 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite, its chat turn test included, is compiled and not run |
 | 7 | Simulator builds of all five targets (Debug), the app in Release, the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
-| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime: the UI launch test and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) and the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
+| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the thread, and Today, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) and the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
 
 The gate never sets `DRAVR_LIVE_BASE_URL` for a test run, so it runs no test against a server. Run
 it with the variable unset: with it set, tier 6 runs the live suite as well and fails without a
@@ -254,9 +299,22 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
   Connect key (carnet#1647), so there is no archive, signing or upload lane.
 - **An app icon.** No icon artwork is in the repository, so the targets build without one. The App
   Store requires it.
-- **Product features.** The sign-in screens, the thread, check-ins, plans, push registration,
-  widgets with server data and the watch experience are built by later work against the server.
-  `DravrAPI` holds the session and the hosted sign-in, and no screen calls them yet.
+- **Most product features.** The screens past the shell's entry views (the thread's cards and
+  header sheet, the list's search, the settings rows), check-ins, push registration, widgets with
+  server data and the watch experience are built by later work against the server.
+- **Parts of the Today sheet the server gives no data for.** A time of day for a planned session
+  (the timeline lists it with an empty time column), the coach's note and the "ask for a change"
+  link under a session, and the session's structure chart: the canvas draws each step's height by
+  its intensity, and a step carries only a zone label, never a number to scale a bar by, so
+  drawing heights would be the app inventing training science. The steps are listed as rows instead.
+- **Today at the athlete's own midnight** (carnet#1891). The calendar answer carries no account
+  time zone, so the plan is read again at the device's midnight and on a return to the foreground,
+  and a workout's start time is shown in the device's zone. A phone in another zone than the account
+  keeps yesterday's plan until one of those happens.
+- **A session that survives a relaunch in an unsigned simulator build.** An unsigned app has no
+  entitlements, so every Keychain call answers `-34018` (`errSecMissingEntitlement`): the session
+  reports `storageUnavailable` at launch and a sign-in lasts until the app quits. Signed builds
+  read and write the Keychain.
 - **A proof of the Keychain on iOS.** `KeychainStore` is tested on the Mac's keychain only; its
   protection class and its behaviour inside the app are unproven until a test hosted by the app
   exists (see `Packages/DravrAPI/README.md`, "What is proven, and what is not yet").
@@ -276,16 +334,21 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`.
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
 | `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
 | `BLOCKED: no iPhone simulator can run the tests` | The lines above it list the runtimes and devices `xcrun simctl list -j` reported. Install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
+| A thread UI test fails with `The app under test talks to 127.0.0.1:8081` | The UI tests were built without `DRAVR_API_BASE_URL` on a test port. Pass one, as under "UI tests and the scripted server" |
+| A thread UI test fails with `notListening(… Address already in use)` | Something else holds the UI tests' port for the whole start timeout. Pick another port; the gate picks a free one itself |
+| `BLOCKED: no free loopback port for the UI tests` | Every port in the hundred the gate tried has a listener. `lsof -nP -iTCP -sTCP:LISTEN` names them |
 | `BLOCKED: boot-simulator failed` | `xcrun simctl bootstatus` could not boot the chosen simulator. Its log, `.derived/logs/boot-simulator.log`, names the reason; `xcrun simctl shutdown all`, then run the gate again |
 | `FAIL generated tokens: …` | `Packages/DravrDesign`'s catalog or `BorealTokens.swift` is not what the generator writes from `design/tokens`, or the lockfile does not match the vendored file. Never edit either side by hand: regenerate, or re-pin (see "Generators"). `scripts/ci/check-generated-tokens.sh --self-test` shows every defect the check catches |
 | `Generated strings: …` | The same for `Packages/DravrStrings` and `design/strings`. `the generator failed` with a digest in the log means a vendored locale was edited after it was pinned: vendor again from the catalogue |
 | `… is not in Dravr.app/…, so that bundle draws without it` | The app, the widget or the watch app lost its `DravrDesign` dependency in `project.yml` |
 | The wordmark or a number is drawn in a system face | `BorealFonts.registerAtLaunch(reportingTo:)` was not called in that process, or a face was refused: look in Console under subsystem `ai.dravr.app`, category `design` |
+| A simulator build opens on "Your sign-in couldn't be read on this iPhone" and forgets the session on every relaunch | The build is unsigned, so the Keychain answers `-34018` (`errSecMissingEntitlement`; Console, subsystem `ai.dravr.app`, category `session`). Sign-in still works for the life of the process |
+| A UI test fails with `the scripted server could not listen` | Something else took the scripted server's port between the gate's pick and the test, often a second gate on the same Mac. The gate prints the port (`UI tests' scripted server:`); `lsof -nP -iTCP:<port> -sTCP:LISTEN` names the holder. With `the local Pierre server's port` instead, the UI tests were run without `DRAVR_API_BASE_URL`: pass it as the gate does |
 | Sign-in fails with `issuer mismatch` | The server's issuer is not the base URL the app was built with. A local server started without `BASE_URL` answers `http://localhost:8081` while a Debug build expects `http://127.0.0.1:8081`: set `BASE_URL=http://127.0.0.1:8081` on the server |
 | A `.build` or `.swiftpm` directory appears inside a package under `Packages/` or `Tools/` | A `swift` command was run without `--scratch-path`. Both are git-ignored; delete them and pass `--scratch-path .derived/spm/<Name>` |
 | The gate rejects the Swift version | Select Xcode 27.2: `sudo xcode-select -s /Applications/Xcode.app` |
 | The disk fills up | Delete `.derived/`; everything in it is rebuilt |
-| `!!!!!!!! a test runner failed to start before any test case ran (…)` | A test runner never started, so no test case of its bundle ran. The decision is read from the result bundle's test tree (`xcrun xcresulttool get test-results tests`), not from a message: such a runner leaves one synthetic test case, `DravrUITests-Runner (<pid>) encountered an error` under `System Failures`, with no identifier URL and no duration, while every test case that ran carries both (`simulator_infrastructure_failure` in `scripts/ci/lib.sh`). The messages are printed as the evidence. Seen on the hosted `xcode-27` runner, always for the UI test runner and always with every package test passed: `The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification)` (runs 46150728291 attempt 1, 46150756317 attempt 1, 46155104790 attempt 1, 46157686046), `The test runner crashed while preparing to run tests: DravrUITests-Runner at -[XCTWaiter(StallHandling) handleStalledWait:]` (46150728291 attempt 2, 46155104790 attempt 2), `Test crashed with signal term before establishing connection.` (46116438873, 46122262969, and 46150504976 with `DTServiceHub - Error resuming pid … Failed to send signal 19` in the log) and `Test crashed with signal term while preparing to run tests.` (46152897910). In three of those runs CoreSimulator's host process `SimLaunchHost.arm64` crashed (`EXC_BAD_ACCESS`, `SIGBUS`, `KERN_MEMORY_ERROR` in dyld's `Reaper::finalizeDeadImages`) and the simulator shut down mid-run (46116438873 attempt 1, 46122262969 attempt 1, 46152897910 attempt 2; the `.ips` reports are in each result bundle's `simctl_diagnostics/DiagnosticReports`). A settled boot does not prevent any of them. The run that failed is retried once after a simulator restart; its first attempt is kept as `.derived/logs/test-<packages\|ui>-attempt-1.log` and `.derived/test-<packages\|ui>-attempt-1.xcresult`, the `SimLaunchHost*.ips` reports written since the gate started (`~/Library/Logs/DiagnosticReports`) are named in the `!!!!!!!!` line and copied to `.derived/logs/test-<packages\|ui>-attempt-1-crash-reports/`, and CI uploads all of them. A failure after a test case started is never retried, whatever its message: an app launch via Xcode that stalls inside `testLaunchShowsWordmarkNotMisconfiguration()` (`Timed out while launching application via Xcode`, runs 46119943569 and 46150756317 attempt 2) blocks. So does any other failure, or a second one |
+| `!!!!!!!! a test runner failed to start before any test case ran (…)` | A test runner never started, so no test case of its bundle ran. The decision is read from the result bundle's test tree (`xcrun xcresulttool get test-results tests`), not from a message: such a runner leaves one synthetic test case, `DravrUITests-Runner (<pid>) encountered an error` under `System Failures`, with no identifier URL and no duration, while every test case that ran carries both (`simulator_infrastructure_failure` in `scripts/ci/lib.sh`). The messages are printed as the evidence. Seen on the hosted `xcode-27` runner, always for the UI test runner and always with every package test passed: `The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification)` (runs 46150728291 attempt 1, 46150756317 attempt 1, 46155104790 attempt 1, 46157686046), `The test runner crashed while preparing to run tests: DravrUITests-Runner at -[XCTWaiter(StallHandling) handleStalledWait:]` (46150728291 attempt 2, 46155104790 attempt 2), `Test crashed with signal term before establishing connection.` (46116438873, 46122262969, and 46150504976 with `DTServiceHub - Error resuming pid … Failed to send signal 19` in the log) and `Test crashed with signal term while preparing to run tests.` (46152897910). In three of those runs CoreSimulator's host process `SimLaunchHost.arm64` crashed (`EXC_BAD_ACCESS`, `SIGBUS`, `KERN_MEMORY_ERROR` in dyld's `Reaper::finalizeDeadImages`) and the simulator shut down mid-run (46116438873 attempt 1, 46122262969 attempt 1, 46152897910 attempt 2; the `.ips` reports are in each result bundle's `simctl_diagnostics/DiagnosticReports`). A settled boot does not prevent any of them. The run that failed is retried once after a simulator restart; its first attempt is kept as `.derived/logs/test-<packages\|ui>-attempt-1.log` and `.derived/test-<packages\|ui>-attempt-1.xcresult`, the `SimLaunchHost*.ips` reports written since the gate started (`~/Library/Logs/DiagnosticReports`) are named in the `!!!!!!!!` line and copied to `.derived/logs/test-<packages\|ui>-attempt-1-crash-reports/`, and CI uploads all of them. A failure after a test case started is never retried, whatever its message: an app launch via Xcode that stalls inside `testLaunchShowsWordmarkNotMisconfiguration()` (the launch test of that time) (`Timed out while launching application via Xcode`, runs 46119943569 and 46150756317 attempt 2) blocks. So does any other failure, or a second one |
 | `BLOCKED: the simulator … did not finish booting` | `xcrun simctl bootstatus` did not report a finished boot within 600 s. `.derived/logs/simulator-boot.log` has its output. Locally, quit Simulator.app and run `xcrun simctl shutdown all` |
 
 ## License

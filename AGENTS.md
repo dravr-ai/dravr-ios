@@ -208,7 +208,7 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
 ```
 project.yml              XcodeGen specification (source of truth for targets and settings)
 Config/                  Debug.xcconfig (local server), Release.xcconfig (deployed), Base.xcconfig
-App/                     iOS app target: @main, launch wiring, root view, Info.plist, entitlements
+App/                     iOS app target: @main, AppModel wiring, session root, shell, screen entry views
 Widgets/                 widget extension
 NotificationService/     notification service extension
 NotificationContent/     notification content extension
@@ -220,8 +220,8 @@ Packages/
   DravrDesign/           generated Boreal tokens, bundled fonts, type rules (no dependency)
   DravrStrings/          generated String Catalog and L10n accessors (no dependency)
   DravrAccount/          profile, data sources, coach relationship, settings, standing, deletion (on DravrAPI)
-  DravrChat/             thread models, chat routes, turn events, room thread, ThreadStore (on DravrAPI)
-  DravrPlan/             the athlete's plan and calendar reads, PlanStore (on DravrAPI, DravrFoundation)
+  DravrChat/             thread models, chat routes, turn events, room thread, ThreadStore, HomeStore (on DravrAPI)
+  DravrPlan/             the athlete's plan and calendar reads, their words, PlanStore (on DravrAPI, DravrFoundation, DravrStrings)
 Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked
 design/                  tokens/ and strings/: vendored generator inputs, each pinned by a lockfile
 scripts/ci/              the gate and its checks

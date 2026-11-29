@@ -319,6 +319,12 @@
       "todayDescription": "O teu treino de hoje, do teu plano."
     }
   },
+  "delegation": {
+    "coachConsentsHint": "Estas opções vão além de partilhar o teu treino com {{coach}}, e só tu as ativas ou desativas.",
+    "coachConsentsTitle": "O que o teu treinador humano pode fazer",
+    "sensitiveT2Label": "Deixar {{coach}} ler seus registros de saúde (resultados de laboratório, prontuários clínicos, glicemia)",
+    "wellnessAppsLabel": "Deixar {{coach}} ver o teu sono, VFC, frequência cardíaca em repouso, peso, prontidão e notas diárias das tuas aplicações ligadas"
+  },
   "errors": {
     "dailyMessageLimitReached": "Limite diário de mensagens atingido ({{current, number}}/{{limit, number}}). Reinicia amanhã.",
     "dailyTokenLimitReached": "Limite diário de tokens atingido ({{current, number}}/{{limit, number}}). Reinicia amanhã.",
@@ -341,6 +347,9 @@
     "sole": "Criado com dados fornecidos por dispositivos Garmin."
   },
   "home": {
+    "calendar": {
+      "notKept": "Este dia é anterior às suas atividades guardadas."
+    },
     "gettingStarted": {
       "rows": {
         "checkIn": {
@@ -355,16 +364,43 @@
     }
   },
   "humanCoach": {
+    "assistantOptIn": {
+      "label": "Permitir que as ferramentas de IA que {{coach}} liga ao Dravr te vejam na visão geral do grupo"
+    },
     "coachCall": {
       "badge": "Escolha do treinador"
+    },
+    "inviteJourney": {
+      "yourCoach": "{{name}} · seu coach"
+    },
+    "missedSessionCheck": {
+      "label": "Avisar {{coach}} quando sessões planeadas não forem feitas"
     },
     "privateLane": {
       "bubbleAria": "Esta mensagem só é visível para ti e para {{agent}}",
       "divider": "O que se segue só é visível para ti e para {{agent}}",
       "replyTag": "Só tu"
     },
+    "readLog": {
+      "empty": "O teu treinador humano não consultou os teus dados nos últimos {{months}} meses.",
+      "formerCoach": "Um antigo treinador",
+      "hint": "Sempre que o agente do teu treinador humano consulta os teus dados, fica registado aqui durante {{months}} meses.",
+      "loadFailed": "Não foi possível carregar as consultas do teu treinador.",
+      "servedToAssistant": "Lido por uma ferramenta de IA que o teu treinador liga ao Dravr. A empresa que a opera recebeu estes dados.",
+      "supportRead": "Lido pelo suporte do Dravr enquanto ajudava o teu treinador.",
+      "title": "O que o teu treinador consultou",
+      "training": "treino",
+      "wellness": "bem-estar"
+    },
+    "routineDetection": {
+      "label": "Avisar {{coach}} quando uma pausa for invulgar para ti"
+    },
     "threadByline": "treinador",
-    "threadHeader": "{{coach}}, treinador · {{agent}}, agente"
+    "threadHeader": "{{coach}}, treinador · {{agent}}, agente",
+    "whoSees": {
+      "notSharing": "{{coach}} não vê aqui o teu treino, o teu plano nem as tuas mensagens enquanto não partilhares.",
+      "sharing": "{{coach}} vê aqui o teu treino, o teu plano e as tuas mensagens."
+    }
   },
   "notifPrefs": {
     "blurbAchievement": "Recordes pessoais, sequências e marcos.",
@@ -410,6 +446,10 @@
         "transition": "Transição"
       }
     }
+  },
+  "profile": {
+    "displayName": "Nome a mostrar",
+    "displayNamePlaceholder": "Escreve o teu nome a mostrar"
   },
   "providers": {
     "aiConsent": {

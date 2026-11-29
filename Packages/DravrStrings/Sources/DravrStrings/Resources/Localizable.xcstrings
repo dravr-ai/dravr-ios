@@ -9649,6 +9649,150 @@
         }
       }
     },
+    "delegation.coachConsentsHint": {
+      "comment": "Generated from the catalogue key delegation.coachConsentsHint; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Optionen gehen über das Teilen deines Trainings mit %1$@ hinaus, und nur du schaltest sie ein oder aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These go further than sharing your training with %1$@, and only you turn them on or off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas opciones van más allá de compartir tu entrenamiento con %1$@, y solo tú las activas o desactivas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces options vont plus loin que le partage de ton entraînement avec %1$@, et toi seul les actives ou les désactives."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas opções vão além de partilhar o teu treino com %1$@, e só tu as ativas ou desativas."
+          }
+        }
+      }
+    },
+    "delegation.coachConsentsTitle": {
+      "comment": "Generated from the catalogue key delegation.coachConsentsTitle; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was dein menschlicher Coach tun darf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What your human coach can do"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que tu coach humano puede hacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que ton coach humain peut faire"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que o teu treinador humano pode fazer"
+          }
+        }
+      }
+    },
+    "delegation.sensitiveT2Label": {
+      "comment": "Generated from the catalogue key delegation.sensitiveT2Label; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deine Gesundheitsakten lesen lassen (Laborwerte, klinische Unterlagen, Blutzucker)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let %1$@ read your health records (lab results, clinical records, blood glucose)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar que %1$@ lea tus registros de salud (resultados de laboratorio, historias clínicas, glucosa)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser %1$@ lire tes dossiers de santé (résultats de laboratoire, dossiers cliniques, glycémie)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar %1$@ ler seus registros de saúde (resultados de laboratório, prontuários clínicos, glicemia)"
+          }
+        }
+      }
+    },
+    "delegation.wellnessAppsLabel": {
+      "comment": "Generated from the catalogue key delegation.wellnessAppsLabel; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deinen Schlaf, deine HRV, deinen Ruhepuls, dein Gewicht, deine Tagesform und deine Tagesnotizen aus deinen verbundenen Apps sehen lassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let %1$@ see your sleep, HRV, resting heart rate, weight, readiness and daily notes from your connected apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar que %1$@ vea tu sueño, VFC, frecuencia cardiaca en reposo, peso, estado de forma y notas diarias de tus apps conectadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser %1$@ voir ton sommeil, ta VFC, ta fréquence cardiaque au repos, ton poids, ta forme du jour et tes notes quotidiennes depuis tes applications connectées"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar %1$@ ver o teu sono, VFC, frequência cardíaca em repouso, peso, prontidão e notas diárias das tuas aplicações ligadas"
+          }
+        }
+      }
+    },
     "errors.dailyMessageLimitReached": {
       "comment": "Generated from the catalogue key errors.dailyMessageLimitReached; edit it in dravr-contremaitre. %1$lld is current. %2$lld is limit.",
       "extractionState": "manual",
@@ -10261,6 +10405,42 @@
         }
       }
     },
+    "home.calendar.notKept": {
+      "comment": "Generated from the catalogue key home.calendar.notKept; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Tag liegt vor deinen gespeicherten Aktivitäten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This day is older than your stored activities."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este día es anterior a tus actividades guardadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jour est plus ancien que tes activités conservées."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dia é anterior às suas atividades guardadas."
+          }
+        }
+      }
+    },
     "home.gettingStarted.rows.checkIn.hintDaily": {
       "comment": "Generated from the catalogue key home.gettingStarted.rows.checkIn.hintDaily; edit it in dravr-contremaitre. %1$@ is time.",
       "extractionState": "manual",
@@ -10405,6 +10585,42 @@
         }
       }
     },
+    "humanCoach.assistantOptIn.label": {
+      "comment": "Generated from the catalogue key humanCoach.assistantOptIn.label; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den KI-Tools, die %1$@ mit Dravr verbindet, erlauben, dich in der Gruppenübersicht zu sehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let the AI tools %1$@ connects to Dravr see you in the group overview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir que las herramientas de IA que %1$@ conecta a Dravr te vean en el resumen del grupo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permettre aux outils d’IA que %1$@ connecte à Dravr de te voir dans l’aperçu du groupe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir que as ferramentas de IA que %1$@ liga ao Dravr te vejam na visão geral do grupo"
+          }
+        }
+      }
+    },
     "humanCoach.coachCall.badge": {
       "comment": "Generated from the catalogue key humanCoach.coachCall.badge; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -10437,6 +10653,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolha do treinador"
+          }
+        }
+      }
+    },
+    "humanCoach.inviteJourney.yourCoach": {
+      "comment": "Generated from the catalogue key humanCoach.inviteJourney.yourCoach; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · dein Coach"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · your coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · tu coach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · ton coach"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · seu coach"
+          }
+        }
+      }
+    },
+    "humanCoach.missedSessionCheck.label": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionCheck.label; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ benachrichtigen, wenn geplante Einheiten verpasst werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell %1$@ when planned sessions are missed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar a %1$@ cuando no se realicen sesiones planificadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévenir %1$@ quand des séances planifiées sont manquées"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar %1$@ quando sessões planeadas não forem feitas"
           }
         }
       }
@@ -10549,6 +10837,366 @@
         }
       }
     },
+    "humanCoach.readLog.empty": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.empty; edit it in dravr-contremaitre. %1$@ is months.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein menschlicher Coach hat in den letzten %1$@ Monaten keine deiner Daten eingesehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your human coach has not read your data in the last %1$@ months."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu entrenador humano no ha consultado tus datos en los últimos %1$@ meses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach humain n'a consulté aucune de tes données ces %1$@ derniers mois."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu treinador humano não consultou os teus dados nos últimos %1$@ meses."
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.formerCoach": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.formerCoach; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein früherer Coach"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A former coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un antiguo entrenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ancien coach"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um antigo treinador"
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.hint": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.hint; edit it in dravr-contremaitre. %1$@ is months.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Mal, wenn der Agent deines menschlichen Coaches deine Daten liest, wird es hier %1$@ Monate lang aufgelistet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each time your human coach's agent reads your data, it is listed here for %1$@ months."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada vez que el agente de tu entrenador humano consulta tus datos, aparece aquí durante %1$@ meses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque fois que l'agent de ton coach humain consulte tes données, c'est noté ici pendant %1$@ mois."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre que o agente do teu treinador humano consulta os teus dados, fica registado aqui durante %1$@ meses."
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.loadFailed": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.loadFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zugriffe deines Coaches konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach's reads could not be loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las consultas de tu entrenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les consultations de ton coach."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar as consultas do teu treinador."
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.servedToAssistant": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.servedToAssistant; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen von einem KI-Tool, das dein Coach mit Dravr verbindet. Das Unternehmen, das es betreibt, hat diese Daten erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read by an AI tool your coach connects to Dravr. The company that runs it received this data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leído por una herramienta de IA que tu entrenador conecta a Dravr. La empresa que la opera recibió estos datos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lu par un outil d’IA que ton coach connecte à Dravr. L’entreprise qui l’exploite a reçu ces données."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lido por uma ferramenta de IA que o teu treinador liga ao Dravr. A empresa que a opera recebeu estes dados."
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.supportRead": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.supportRead; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen vom Dravr-Support, während er deinem Coach half."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read by Dravr support while helping your coach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leído por el soporte de Dravr mientras ayudaba a tu entrenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lu par le soutien Dravr pendant qu’il aidait ton coach."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lido pelo suporte do Dravr enquanto ajudava o teu treinador."
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.title": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.title; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was dein Coach eingesehen hat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What your coach read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que tu entrenador ha consultado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que ton coach a consulté"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que o teu treinador consultou"
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.training": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.training; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "training"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "entrenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "entraînement"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "treino"
+          }
+        }
+      }
+    },
+    "humanCoach.readLog.wellness": {
+      "comment": "Generated from the catalogue key humanCoach.readLog.wellness; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohlbefinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wellness"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bienestar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bien-être"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bem-estar"
+          }
+        }
+      }
+    },
+    "humanCoach.routineDetection.label": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetection.label; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ benachrichtigen, wenn eine Pause für dich ungewöhnlich ist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell %1$@ when a break is unusual for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar a %1$@ cuando una pausa sea inusual para ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévenir %1$@ quand une pause sort de tes habitudes"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar %1$@ quando uma pausa for invulgar para ti"
+          }
+        }
+      }
+    },
     "humanCoach.threadByline": {
       "comment": "Generated from the catalogue key humanCoach.threadByline; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -10617,6 +11265,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, treinador · %2$@, agente"
+          }
+        }
+      }
+    },
+    "humanCoach.whoSees.notSharing": {
+      "comment": "Generated from the catalogue key humanCoach.whoSees.notSharing; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sieht hier weder dein Training noch deinen Plan noch deine Nachrichten, solange du nicht teilst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ doesn't see your training, your plan or your messages here while your sharing is off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no ve tu entrenamiento, tu plan ni tus mensajes aquí mientras no compartas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ne voit ni ton entraînement, ni ton plan, ni tes messages ici tant que ton partage est désactivé."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não vê aqui o teu treino, o teu plano nem as tuas mensagens enquanto não partilhares."
+          }
+        }
+      }
+    },
+    "humanCoach.whoSees.sharing": {
+      "comment": "Generated from the catalogue key humanCoach.whoSees.sharing; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sieht hier dein Training, deinen Plan und deine Nachrichten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sees your training, your plan and your messages here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ve tu entrenamiento, tu plan y tus mensajes aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ voit ton entraînement, ton plan et tes messages ici."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vê aqui o teu treino, o teu plano e as tuas mensagens."
           }
         }
       }
@@ -11877,6 +12597,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transição"
+          }
+        }
+      }
+    },
+    "profile.displayName": {
+      "comment": "Generated from the catalogue key profile.displayName; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigename"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre visible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom affiché"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome a mostrar"
+          }
+        }
+      }
+    },
+    "profile.displayNamePlaceholder": {
+      "comment": "Generated from the catalogue key profile.displayNamePlaceholder; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib deinen Anzeigenamen ein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your display name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe tu nombre visible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisis ton nom affiché"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreve o teu nome a mostrar"
           }
         }
       }

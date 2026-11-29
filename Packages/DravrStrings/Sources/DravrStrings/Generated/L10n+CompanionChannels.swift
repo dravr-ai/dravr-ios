@@ -57,5 +57,19 @@ extension L10n.Companion {
         public static var whatsapp: LocalizedStringResource {
             L10n.text("companion.channels.whatsapp")
         }
+
+        /// The string the full catalogue key `key` under `companion.channels` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "companion.channels.discord": Self.discord,
+                "companion.channels.imessage": Self.imessage,
+                "companion.channels.messenger": Self.messenger,
+                "companion.channels.slack": Self.slack,
+                "companion.channels.sms": Self.sms,
+                "companion.channels.telegram": Self.telegram,
+                "companion.channels.whatsapp": Self.whatsapp,
+            ][key]
+        }
     }
 }

@@ -12,6 +12,7 @@ public import SwiftUI
 /// BorealAvatar(.initials("M"))                               // a person, beside a bubble
 /// BorealAvatar(.mark)                                        // the agent
 /// BorealAvatar(.symbol("person.2"), shape: .roundedSquare, size: .row)   // a group room, in the list
+/// BorealAvatar(.initials("G"), shape: .roundedSquare, size: .list)       // a data source, in settings
 /// ```
 public struct BorealAvatar: View {
     /// What the avatar shows.
@@ -40,20 +41,30 @@ public struct BorealAvatar: View {
         case title
         /// In a row of the room list.
         case row
+        /// Beside a row of a settings list: a data source, a person in a group.
+        case list
 
         var side: CGFloat {
             switch self {
             case .thread: ComponentMetrics.threadAvatar
             case .title: ComponentMetrics.titleAvatar
             case .row: ComponentMetrics.rowAvatar
+            case .list: ComponentMetrics.listAvatar
             }
         }
 
         var textStyle: BorealTextStyle {
             switch self {
             case .thread: .caption
+            case .list: .footnote
             case .title, .row: .subheadline
             }
+        }
+
+        /// The corner of the rounded square: the canvas's source tile keeps a tighter corner than
+        /// a room's square, in step with its smaller side.
+        var squareRadius: CGFloat {
+            self == .list ? BorealTokens.Radius.large : BorealTokens.Radius.extraLarge
         }
     }
 
@@ -118,7 +129,7 @@ public struct BorealAvatar: View {
         switch shape {
         case .circle: AnyShape(Circle())
         case .roundedSquare:
-            AnyShape(RoundedRectangle(cornerRadius: BorealTokens.Radius.extraLarge, style: .continuous))
+            AnyShape(RoundedRectangle(cornerRadius: size.squareRadius, style: .continuous))
         }
     }
 }

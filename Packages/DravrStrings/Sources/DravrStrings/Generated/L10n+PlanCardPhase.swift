@@ -71,5 +71,21 @@ extension L10n.Plan.Card {
         public static var transition: LocalizedStringResource {
             L10n.text("plan.card.phase.transition")
         }
+
+        /// The string the full catalogue key `key` under `plan.card.phase` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "plan.card.phase.base": Self.base,
+                "plan.card.phase.build": Self.build,
+                "plan.card.phase.peak": Self.peak,
+                "plan.card.phase.prep": Self.prep,
+                "plan.card.phase.race": Self.race,
+                "plan.card.phase.recovery": Self.recovery,
+                "plan.card.phase.specialty": Self.specialty,
+                "plan.card.phase.taper": Self.taper,
+                "plan.card.phase.transition": Self.transition,
+            ][key]
+        }
     }
 }

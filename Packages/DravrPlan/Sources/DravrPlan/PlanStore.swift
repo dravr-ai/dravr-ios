@@ -6,6 +6,7 @@
 
 public import DravrAPI
 import DravrFoundation
+public import Foundation
 import OSLog
 public import Observation
 
@@ -42,20 +43,12 @@ public enum PlanLoadState: Equatable, Sendable {
 /// says the refresh failed, instead of emptying the screen.
 ///
 /// The store reads only when asked, so a snapshot's today stays the day it was read on. The view
-/// that shows it calls ``refresh()`` when the day turns and when the app comes back to the
-/// foreground, which is when a held today can have gone stale:
+/// that shows it hands ``follow(_:on:)`` the notifications after which a held today can have gone
+/// stale (the day turning, the app coming back to the foreground), and the store reads again
+/// after each:
 ///
 /// ```swift
-/// .task {
-///     for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
-///         await plan.refresh()
-///     }
-/// }
-/// .onChange(of: scenePhase) { _, phase in
-///     if phase == .active {
-///         Task { await plan.refresh() }
-///     }
-/// }
+/// .task { await plan.follow([.NSCalendarDayChanged, UIApplication.willEnterForegroundNotification]) }
 /// ```
 @MainActor
 @Observable
@@ -102,6 +95,28 @@ public final class PlanStore {
     public func refresh() async {
         let read = inFlight ?? startRead()
         await read.value
+    }
+
+    /// Reads the plan again after each notification named in `triggers`, until the calling task is
+    /// cancelled. Call it from a view's `.task`, which cancels it with the view.
+    ///
+    /// The names are the caller's, because which system events can leave a held today stale is
+    /// the platform's to say: the store only promises a read after each, and the reads after a
+    /// burst of them join one another as ``refresh()`` calls do.
+    ///
+    /// - Parameters:
+    ///   - triggers: the notifications after which to read again.
+    ///   - center: where they are posted; the default centre in the app.
+    public func follow(_ triggers: [Notification.Name], on center: NotificationCenter = .default) async {
+        await withDiscardingTaskGroup { group in
+            for name in triggers {
+                group.addTask {
+                    for await _ in center.notifications(named: name) {
+                        await self.refresh()
+                    }
+                }
+            }
+        }
     }
 
     /// Forgets the plan. Call it when the person signs out, so the next account never sees it.

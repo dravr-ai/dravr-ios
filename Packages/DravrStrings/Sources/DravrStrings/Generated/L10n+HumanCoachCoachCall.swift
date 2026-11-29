@@ -15,5 +15,11 @@ extension L10n.HumanCoach {
         public static var badge: LocalizedStringResource {
             L10n.text("humanCoach.coachCall.badge")
         }
+
+        /// The string the full catalogue key `key` under `humanCoach.coachCall` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            ["humanCoach.coachCall.badge": Self.badge][key]
+        }
     }
 }

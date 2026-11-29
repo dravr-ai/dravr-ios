@@ -319,6 +319,12 @@
       "todayDescription": "Deine Einheit heute, aus deinem Plan."
     }
   },
+  "delegation": {
+    "coachConsentsHint": "Diese Optionen gehen über das Teilen deines Trainings mit {{coach}} hinaus, und nur du schaltest sie ein oder aus.",
+    "coachConsentsTitle": "Was dein menschlicher Coach tun darf",
+    "sensitiveT2Label": "{{coach}} deine Gesundheitsakten lesen lassen (Laborwerte, klinische Unterlagen, Blutzucker)",
+    "wellnessAppsLabel": "{{coach}} deinen Schlaf, deine HRV, deinen Ruhepuls, dein Gewicht, deine Tagesform und deine Tagesnotizen aus deinen verbundenen Apps sehen lassen"
+  },
   "errors": {
     "dailyMessageLimitReached": "Tageslimit für Nachrichten erreicht ({{current, number}}/{{limit, number}}). Zurücksetzung morgen.",
     "dailyTokenLimitReached": "Tageslimit für Token erreicht ({{current, number}}/{{limit, number}}). Zurücksetzung morgen.",
@@ -341,6 +347,9 @@
     "sole": "Mit Daten von Garmin-Geräten erstellt."
   },
   "home": {
+    "calendar": {
+      "notKept": "Dieser Tag liegt vor deinen gespeicherten Aktivitäten."
+    },
     "gettingStarted": {
       "rows": {
         "checkIn": {
@@ -355,16 +364,43 @@
     }
   },
   "humanCoach": {
+    "assistantOptIn": {
+      "label": "Den KI-Tools, die {{coach}} mit Dravr verbindet, erlauben, dich in der Gruppenübersicht zu sehen"
+    },
     "coachCall": {
       "badge": "Entscheidung des Coachs"
+    },
+    "inviteJourney": {
+      "yourCoach": "{{name}} · dein Coach"
+    },
+    "missedSessionCheck": {
+      "label": "{{coach}} benachrichtigen, wenn geplante Einheiten verpasst werden"
     },
     "privateLane": {
       "bubbleAria": "Diese Nachricht ist nur für dich und {{agent}} sichtbar",
       "divider": "Was folgt, ist nur für dich und {{agent}} sichtbar",
       "replyTag": "Nur du"
     },
+    "readLog": {
+      "empty": "Dein menschlicher Coach hat in den letzten {{months}} Monaten keine deiner Daten eingesehen.",
+      "formerCoach": "Ein früherer Coach",
+      "hint": "Jedes Mal, wenn der Agent deines menschlichen Coaches deine Daten liest, wird es hier {{months}} Monate lang aufgelistet.",
+      "loadFailed": "Die Zugriffe deines Coaches konnten nicht geladen werden.",
+      "servedToAssistant": "Gelesen von einem KI-Tool, das dein Coach mit Dravr verbindet. Das Unternehmen, das es betreibt, hat diese Daten erhalten.",
+      "supportRead": "Gelesen vom Dravr-Support, während er deinem Coach half.",
+      "title": "Was dein Coach eingesehen hat",
+      "training": "Training",
+      "wellness": "Wohlbefinden"
+    },
+    "routineDetection": {
+      "label": "{{coach}} benachrichtigen, wenn eine Pause für dich ungewöhnlich ist"
+    },
     "threadByline": "Coach",
-    "threadHeader": "{{coach}}, Coach · {{agent}}, Agent"
+    "threadHeader": "{{coach}}, Coach · {{agent}}, Agent",
+    "whoSees": {
+      "notSharing": "{{coach}} sieht hier weder dein Training noch deinen Plan noch deine Nachrichten, solange du nicht teilst.",
+      "sharing": "{{coach}} sieht hier dein Training, deinen Plan und deine Nachrichten."
+    }
   },
   "notifPrefs": {
     "blurbAchievement": "Persönliche Bestleistungen, Serien und Meilensteine.",
@@ -410,6 +446,10 @@
         "transition": "Übergang"
       }
     }
+  },
+  "profile": {
+    "displayName": "Anzeigename",
+    "displayNamePlaceholder": "Gib deinen Anzeigenamen ein"
   },
   "providers": {
     "aiConsent": {

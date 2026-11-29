@@ -32,6 +32,42 @@ public struct DayPill: View {
     }
 }
 
+/// The rule that opens a new topic of the thread, with when it opened.
+///
+/// ```swift
+/// TopicRule(openedLabel)
+/// ```
+public struct TopicRule: View {
+    private let text: String
+
+    /// Creates a topic rule showing `text`, the moment already worded for the reader.
+    public init(_ text: String) {
+        self.text = text
+    }
+
+    /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    public var body: some View {
+        HStack(spacing: BorealTokens.Spacing.small) {
+            line
+            Text(verbatim: text)
+                .borealText(.caption)
+                .foregroundStyle(BorealTokens.Colors.outline)
+                .layoutPriority(1)
+            line
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: text))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var line: some View {
+        Rectangle()
+            .fill(BorealTokens.Colors.ghostBorder)
+            .frame(height: ComponentMetrics.hairline)
+            .frame(maxWidth: .infinity)
+    }
+}
+
 /// One step of a turn in progress: a stage the agent is in or a tool it is reading from.
 ///
 /// The server names the step; the view only says whether it is still running, ended, or failed.

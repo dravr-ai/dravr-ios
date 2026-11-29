@@ -15,8 +15,10 @@
             [
                 ("avatars", AnyView(avatars)), ("bubbles", AnyView(bubbles)), ("agentTurns", AnyView(agentTurns)),
                 ("notes", AnyView(notes)), ("cards", AnyView(cards)), ("buttons", AnyView(buttons)),
-                ("composers", AnyView(composers)), ("strips", AnyView(strips)), ("rooms", AnyView(rooms)),
+                ("composers", AnyView(composers)), ("strips", AnyView(strips)), ("planDay", AnyView(planDay)),
+                ("rooms", AnyView(rooms)),
                 ("loading", AnyView(loading)), ("empty", AnyView(empty)), ("failure", AnyView(failure)),
+                ("replyCards", AnyView(replyCards)),
             ]
         }
 
@@ -156,6 +158,34 @@
             }
         }
 
+        static var planDay: some View {
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
+                VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
+                    TimelineRow(activityLine, time: "07:12", accessibilityLabel: "Done: \(activityLine)")
+                    TimelineRow(
+                        "Threshold · 3 × 8 min", time: nil, state: .upcoming,
+                        accessibilityLabel: "Coming up: Threshold · 3 × 8 min")
+                }
+                SessionSection(title: "Threshold · 3 × 8 min", detail: "57 min · Z4") {
+                    MetricRow("Warm-up", value: "15 min · Z2")
+                    MetricRow(
+                        "3 × Interval", value: "8 min · Threshold", detail: "Recovery · 4 min · Z1", isEmphasised: true)
+                    MetricRow("Cool-down", value: "10 min · Z1")
+                }
+                VStack(spacing: 0) {
+                    WeekDayRow(
+                        weekday: "Fri", day: "27", spokenDate: "Friday, November 27",
+                        lines: [.init("Nothing planned", isMuted: true)], details: [activityLine], status: "done")
+                    WeekDayRow(
+                        weekday: "Sat", day: "28", spokenDate: "Saturday, November 28", todayLabel: "Today",
+                        lines: [.init(title: "Long run", suffix: "1h 30m")])
+                    WeekDayRow(
+                        weekday: "Sun", day: "29", spokenDate: "Sunday, November 29",
+                        lines: [.init("Rest", isMuted: true)])
+                }
+            }
+        }
+
         static var rooms: some View {
             VStack(spacing: BorealTokens.Spacing.small) {
                 RoomTitle(
@@ -165,6 +195,30 @@
                 RoomRow(name: agentName, avatar: .mark, preview: roomPreview, time: "09:55")
                 RoomRow(name: groupName, avatar: .initials("RG"), shape: .roundedSquare, time: "09:57")
                 RoomRow(name: "Adam Thibault", avatar: .initials("AT"), time: "09:57")
+            }
+        }
+
+        // A status command's controls and a reconnect prompt, from captures of the send route.
+        static let choicesTitle = "Your profile"
+        static let reconnectText =
+            "Your Whoop connection expired. Authorize it again so your recovery data keeps syncing."
+
+        static var replyCards: some View {
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.mdMinus) {
+                ReplyChoices(
+                    title: choicesTitle,
+                    choices: [
+                        .init(id: 0, label: "Tell me more about me", opensLink: false) {},
+                        .init(id: 1, label: "Help", opensLink: false) {},
+                        .init(id: 2, label: "Open on the web", opensLink: true) {},
+                    ])
+                ReconnectCard(reconnectText, actionLabel: "Authorize Whoop to keep syncing") {}
+                ClaimChips([
+                    .init(claim: "21.91 km on Wednesday", status: "unsupported", isContradicted: false),
+                    .init(claim: "VO2max 72", status: "contradicted", isContradicted: true),
+                ])
+                PreformattedCard(activityLine)
+                TopicRule("Today")
             }
         }
 

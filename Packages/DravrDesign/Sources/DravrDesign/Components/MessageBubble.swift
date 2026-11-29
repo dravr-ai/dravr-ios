@@ -18,7 +18,8 @@ public struct MessageBubble: View {
         /// The reader. `spokenName` is what VoiceOver says before the text, since nothing on screen names them.
         case own(spokenName: String? = nil)
         /// Someone else in the room: the name over the bubble, an optional role after it, and the avatar's initials.
-        case other(name: String, role: String? = nil, initials: String)
+        /// A `nil` name draws no name (the role alone, when there is one), and empty initials draw a person symbol.
+        case other(name: String?, role: String? = nil, initials: String)
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -29,6 +30,7 @@ public struct MessageBubble: View {
     private let footnote: String?
     private let isEmphasised: Bool
     private let isPending: Bool
+    private let showsSender: Bool
 
     /// Creates a bubble.
     ///
@@ -36,12 +38,15 @@ public struct MessageBubble: View {
     ///   - text: The message, as the server stored it.
     ///   - sender: Who wrote it.
     ///   - time: The time of day, already formatted; it is set after the text in the 11 pt bubble time.
-    ///   - footnote: A line under the reader's own bubble: where the message came from, or why it has not left.
+    ///   - footnote: A line under the bubble: where the message came from, why it has not left, or
+    ///     what a correction is about.
     ///   - isEmphasised: Sets the text semibold, for an answer chosen from a fixed list.
     ///   - isPending: Draws the dashed outline of a message that has not reached the server.
+    ///   - showsSender: Whether someone else's name and avatar are drawn. A message that continues
+    ///     their run leaves both out and keeps the avatar's indent; VoiceOver still hears the name.
     public init(
         _ text: String, sender: Sender, time: String? = nil, footnote: String? = nil, isEmphasised: Bool = false,
-        isPending: Bool = false
+        isPending: Bool = false, showsSender: Bool = true
     ) {
         self.text = text
         self.sender = sender
@@ -49,6 +54,7 @@ public struct MessageBubble: View {
         self.footnote = footnote
         self.isEmphasised = isEmphasised
         self.isPending = isPending
+        self.showsSender = showsSender
     }
 
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
@@ -77,12 +83,16 @@ public struct MessageBubble: View {
                 HStack(alignment: .bottom, spacing: BorealTokens.Spacing.small) {
                     // At the accessibility sizes the name line alone says who speaks, and the width goes to the text.
                     if !isAccessibilitySize {
-                        BorealAvatar(.initials(initials))
+                        BorealAvatar(initials.isEmpty ? .symbol(Self.unnamedSymbol) : .initials(initials))
+                            .opacity(showsSender ? 1 : 0)
                     }
                     VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-                        Text(Self.nameLine(name: name, role: role))
-                            .padding(.leading, BorealTokens.Spacing.extraSmall)
+                        if showsSender, let line = Self.nameLine(name: name, role: role) {
+                            Text(line)
+                                .padding(.leading, BorealTokens.Spacing.extraSmall)
+                        }
                         bubble
+                        footnoteLine
                     }
                 }
             }
@@ -178,19 +188,24 @@ public struct MessageBubble: View {
             bottomTrailingRadius: isOwn ? tail : round, topTrailingRadius: round, style: .continuous)
     }
 
-    /// The line over someone else's bubble: the name, then the role in a lighter ink.
-    static func nameLine(name: String, role: String?) -> AttributedString {
-        var parts = [
-            StyledLine.Part(
-                name, color: BorealTokens.Colors.onSurfaceVariant, style: .caption, weight: BorealTokens.Weight.semibold
-            )
-        ]
-        if let role, !role.isEmpty {
+    /// The avatar of someone the room does not name.
+    static let unnamedSymbol = "person.fill"
+
+    /// The line over someone else's bubble: the name, then the role in a lighter ink. `nil` when
+    /// there is neither, so no empty line is drawn.
+    static func nameLine(name: String?, role: String?) -> AttributedString? {
+        var parts: [StyledLine.Part] = []
+        if let name, !name.isEmpty {
             parts.append(
                 StyledLine.Part(
-                    ComponentMetrics.inlineSeparator + role, color: BorealTokens.Colors.outline, style: .caption))
+                    name, color: BorealTokens.Colors.onSurfaceVariant, style: .caption,
+                    weight: BorealTokens.Weight.semibold))
         }
-        return StyledLine.make(parts)
+        if let role, !role.isEmpty {
+            let separator = parts.isEmpty ? "" : ComponentMetrics.inlineSeparator
+            parts.append(StyledLine.Part(separator + role, color: BorealTokens.Colors.outline, style: .caption))
+        }
+        return parts.isEmpty ? nil : StyledLine.make(parts)
     }
 
     /// What VoiceOver reads: who, in what role, the words, when, and the line under the bubble.

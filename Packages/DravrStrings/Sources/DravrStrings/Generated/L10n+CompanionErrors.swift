@@ -22,5 +22,14 @@ extension L10n.Companion {
         public static var rateLimited: LocalizedStringResource {
             L10n.text("companion.errors.rateLimited")
         }
+
+        /// The string the full catalogue key `key` under `companion.errors` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "companion.errors.notInApp": Self.notInApp,
+                "companion.errors.rateLimited": Self.rateLimited,
+            ][key]
+        }
     }
 }

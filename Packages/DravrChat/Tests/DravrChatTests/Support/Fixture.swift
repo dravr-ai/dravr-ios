@@ -14,6 +14,15 @@ enum Fixture: String {
     case roomsList = "rooms-list.json"
     /// `GET /api/chat/conversations` as a coach: a room, a subject thread and the personal thread.
     case coachRoomsList = "coach.rooms-list-after.json"
+    /// `GET /api/chat/conversations` as a coached athlete: their room and their personal thread.
+    case athleteRoomsList = "athlete.rooms-list-after.json"
+    /// `GET /api/chat/conversations` after a first chat forged the personal thread: that thread,
+    /// then the one room.
+    case roomsListAfterSend = "rooms-list-after-send.json"
+    /// `GET /api/chat/personal` for an account with no personal thread.
+    case personalNone = "personal.json"
+    /// `GET /api/chat/personal` once the account has one.
+    case personal = "personal-after-send.json"
     /// `GET /api/chat/conversations/{id}`.
     case conversation = "conversation.json"
     /// `POST /api/chat/groups/{id}/room` answered 200: the row the caller already held.

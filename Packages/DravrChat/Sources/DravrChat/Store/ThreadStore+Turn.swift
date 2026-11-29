@@ -14,7 +14,7 @@ extension ThreadStore {
         rotatedToConversationID = nil
         notice = nil
         turn = pending
-        reply = StreamingReply()
+        reply = StreamingReply(startedAt: now())
         compose()
 
         let events: TurnEventStream

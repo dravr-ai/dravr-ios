@@ -25,6 +25,8 @@ final class ScriptedChatService: ChatService, Sendable {
         case send(OutgoingMessage)
         case stop
         case markRead(upTo: String?)
+        case conversations(limit: Int)
+        case personal
     }
 
     private struct State {
@@ -33,6 +35,8 @@ final class ScriptedChatService: ChatService, Sendable {
         var transcript: RoomTranscript?
         var sends: [Result<TurnEventStream, APIError>] = []
         var heldRead: AsyncStream<Void>?
+        var lists: [Result<ConversationList, APIError>] = []
+        var personal: Result<Conversation?, APIError> = .success(nil)
         var calls: [Call] = []
     }
 
@@ -80,13 +84,40 @@ final class ScriptedChatService: ChatService, Sendable {
         return continuation
     }
 
+    /// The answers of the next reads of the conversation list, in order; once they run out, the
+    /// list reads as the one-room capture.
+    func queueLists(_ answers: Result<ConversationList, APIError>...) {
+        state.withLock { $0.lists.append(contentsOf: answers) }
+    }
+
+    /// What every read of the personal thread answers; the capture of an account with none until
+    /// a test says otherwise.
+    func answerPersonal(_ answer: Result<Conversation?, APIError>) {
+        state.withLock { $0.personal = answer }
+    }
+
     /// Makes the next send refused before its turn begins.
     func refuseNextTurn(_ error: APIError) {
         state.withLock { $0.sends.append(.failure(error)) }
     }
 
     func conversations(limit: Int, offset: Int) async throws(APIError) -> ConversationList {
-        try Self.capture(.roomsList, as: ConversationList.self)
+        let queued: Result<ConversationList, APIError>? = state.withLock { state in
+            state.calls.append(.conversations(limit: limit))
+            return state.lists.isEmpty ? nil : state.lists.removeFirst()
+        }
+        if let queued {
+            return try queued.get()
+        }
+        return try Self.capture(.roomsList, as: ConversationList.self)
+    }
+
+    func personalConversation() async throws(APIError) -> Conversation? {
+        let answer = state.withLock { state in
+            state.calls.append(.personal)
+            return state.personal
+        }
+        return try answer.get()
     }
 
     func roomConversation(groupID: String) async throws(APIError) -> Conversation {

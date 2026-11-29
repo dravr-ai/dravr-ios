@@ -22,5 +22,14 @@ extension L10n {
         public static var legalDocuments: LocalizedStringResource {
             L10n.text("about.legalDocuments")
         }
+
+        /// The string the full catalogue key `key` under `about` names, or `nil` for a key
+        /// this build does not carry: for a key the server sends.
+        public static func named(_ key: String) -> LocalizedStringResource? {
+            [
+                "about.helpCenter": Self.helpCenter,
+                "about.legalDocuments": Self.legalDocuments,
+            ][key]
+        }
     }
 }
