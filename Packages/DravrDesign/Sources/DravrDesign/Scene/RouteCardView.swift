@@ -99,30 +99,21 @@
     }
 
     /// The static map with the track over it, or the words that stand in while it loads or if it fails.
+    ///
+    /// A map that failed asks again by itself (``RouteMapLoader``): when the device's network comes
+    /// back, which the card follows only while it has no map, and when the app returns to the
+    /// foreground.
     struct RouteMapPicture: View {
-        /// What the picture shows.
-        private enum Phase {
-            case loading
-            case ready(RouteSnapshot)
-            case failed
-        }
-
-        /// What a request is made for; a change of any asks again.
-        private struct Request: Equatable {
-            let width: Int
-            let height: Int
-            let scale: CGFloat
-            let isDark: Bool
-        }
-
         /// The picture's width over its height.
         static let aspect: CGFloat = 4 / 3
 
         @Environment(\.routeSnapshotter) private var snapshotter
+        @Environment(\.networkPathWatcher) private var pathWatcher
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
+        @Environment(\.scenePhase) private var scenePhase
         @State private var size = CGSize.zero
-        @State private var phase = Phase.loading
+        @State private var loader = RouteMapLoader()
         let route: RouteScene
         let words: RouteCardWords
 
@@ -142,11 +133,17 @@
                     .accessibilityHidden(true)
             }
             .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-            .task(id: request) { await load() }
+            .task(id: request) { await loader.load(request, of: route, from: snapshotter) }
+            .task(id: loader.isReady) {
+                if !loader.isReady {
+                    await loader.followNetwork(pathWatcher.statuses())
+                }
+            }
+            .onChange(of: scenePhase) { old, new in loader.sceneChanged(from: old, to: new) }
         }
 
         @ViewBuilder private var content: some View {
-            switch phase {
+            switch loader.phase {
             case .loading:
                 Text(verbatim: words.loading)
                     .borealText(.caption)
@@ -156,6 +153,7 @@
                 Image(uiImage: snapshot.image)
                     .resizable()
                     .scaledToFill()
+                    .accessibilityHidden(true)
                 RouteTrackCanvas(route: route, track: snapshot.track, pictureSize: snapshot.image.size)
             case .failed:
                 Text(verbatim: words.failed)
@@ -166,28 +164,10 @@
             }
         }
 
-        private var request: Request {
-            Request(
+        private var request: RouteMapRequest {
+            RouteMapRequest(
                 width: Int(size.width.rounded()), height: Int(size.height.rounded()), scale: displayScale,
-                isDark: colorScheme == .dark)
-        }
-
-        /// Asks for the basemap at the picture's size; a picture already shown stays until the new one lands.
-        private func load() async {
-            let wanted = request
-            guard wanted.width > 0, wanted.height > 0 else {
-                return
-            }
-            do {
-                let snapshot = try await snapshotter.snapshot(
-                    of: route, size: CGSize(width: wanted.width, height: wanted.height), scale: wanted.scale,
-                    isDark: wanted.isDark)
-                phase = .ready(snapshot)
-            } catch {
-                if error != .cancelled {
-                    phase = .failed
-                }
-            }
+                isDark: colorScheme == .dark, attempt: loader.attempt)
         }
     }
 

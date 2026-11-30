@@ -170,8 +170,9 @@ final class ThreadUITests: XCTestCase {
             sheet.waitForNonExistence(timeout: Self.stepTimeout), "The evidence sheet stayed after its confirm button.")
     }
 
-    /// A reply with a route draws a map card that says what it shows and who draws it, and a tap
-    /// on the map opens it full screen with a way back.
+    /// A reply with a route draws a map card that says what it shows and who draws it, keeps both
+    /// through a return to the foreground (where a failed map asks again), and a tap on the map
+    /// opens it full screen with a way back.
     @MainActor
     func testReplyDrawsItsRouteAndOpensItFullScreen() throws {
         let url = try XCTUnwrap(
@@ -195,6 +196,21 @@ final class ThreadUITests: XCTestCase {
             app.element(containing: "Apple Maps draws this map and receives the area shown").exists,
             "The card does not say who draws the map and what they receive.")
         XCTAssertTrue(map.isHittable, "The map is not a control on the screen.")
+
+        // A return to the foreground is when a card whose map failed asks Apple Maps again; the
+        // card, its attribution line and its tap must come through it whatever the map did.
+        XCUIDevice.shared.press(.home)
+        let left = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "state != %d", XCUIApplication.State.runningForeground.rawValue),
+            object: app)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [left], timeout: Self.stepTimeout), .completed, "The app did not leave the foreground.")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: Self.stepTimeout), "The app did not come back.")
+        XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The route left the screen after the return.")
+        XCTAssertTrue(
+            app.element(containing: "Apple Maps draws this map and receives the area shown").exists,
+            "The card lost who draws the map after the return to the foreground.")
         map.tap()
         let screen = app.navigationBars["Tour du Mont-Royal"]
         XCTAssertTrue(screen.waitForExistence(timeout: Self.stepTimeout), "The map did not open full screen.")

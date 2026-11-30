@@ -152,7 +152,10 @@ timestamps, …) or collecting another data type updates it in the same change; 
 
 A reply's route is drawn on Apple Maps (MapKit): a static `MKMapSnapshotter` picture in the thread
 and an interactive `Map` when the person taps it. Apple receives the area shown, and the card says
-so in the catalogue's words (`companion.thread.route.privacy`). The app asks for no location
+so in the catalogue's words (`companion.thread.route.privacy`) on every card, whether the map
+loaded or not. A map that could not load asks Apple Maps again by itself, with no tap: when the
+device's network path comes back online (`NWPathMonitor`, followed only while a card has no map)
+and when the app returns to the foreground (`RouteMapLoader`). The app asks for no location
 permission and shows no position of the device: the track comes from the server, and no
 `NSLocationWhenInUseUsageDescription` is declared.
 
