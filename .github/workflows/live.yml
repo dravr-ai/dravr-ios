@@ -1,21 +1,27 @@
-# ABOUTME: The live suite in CI: the app against a real seeded Pierre built from dravr-platform, on demand.
-# ABOUTME: Runs scripts/e2e/live.sh with no model chain, so no LLM key is needed; the turn tests stay a local run.
+# ABOUTME: The live suite in CI: the app against a real seeded Pierre built from dravr-platform, nightly and on demand.
+# ABOUTME: Runs scripts/e2e/live.sh --model, the turns on the platform's copilot_sdk tier; nothing is uploaded unaudited.
 #
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
 
 name: Live
 
-# On demand only: the run needs DRAVR_PRIVATE_DEPS_TOKEN, which this repository does not hold yet, and a
-# schedule without it fails on main every night. A nightly cron ("23 7 * * *", off the hour) joins
-# this list in the change that adds the secret.
+# This repository is public and the run holds two secrets, so it has no pull_request or push
+# trigger: a fork's pull request never runs it and never sees them. Nightly at 07:23 UTC (02:23 in
+# Montreal), off the hour.
 on:
+  schedule:
+    - cron: "23 7 * * *"
   workflow_dispatch:
     inputs:
       platform_ref:
         description: "The dravr-platform branch, tag or commit to run against"
         required: false
         default: main
+      copilot_model:
+        description: "The copilot_sdk model the turns run on; empty runs the one below, dev's"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -27,29 +33,22 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-  # The platform's git dependencies include private dravr-* crates; this token reads them. It is
-  # the one secret the live run needs, and the run stops on its first step without it.
-  DRAVR_PRIVATE_DEPS_TOKEN: ${{ secrets.DRAVR_PRIVATE_DEPS_TOKEN }}
+  # The copilot_sdk model of dev's chain, which live.sh would otherwise read from a platform
+  # developer's .envrc: the clone this run makes has none.
+  LIVE_DEFAULT_COPILOT_MODEL: claude-sonnet-5.5
 
 jobs:
   live:
-    name: Live suite (real Pierre, no model)
+    name: Live suite (real Pierre, copilot_sdk model)
     runs-on: xcode-27
     # A cold platform build, its seeding, the app's build and the suite; the build cache below
     # brings later runs down to the suite's own time.
     timeout-minutes: 150
     steps:
-      - name: Require the private dependencies token
-        run: |
-          set -euo pipefail
-          if [ -z "$DRAVR_PRIVATE_DEPS_TOKEN" ]; then
-            echo "::error::DRAVR_PRIVATE_DEPS_TOKEN is not set for dravr-ios: the platform build reads private dravr-* crates (README, \"The live suite\")."
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Require Xcode 27.2
         run: |
@@ -61,11 +60,14 @@ jobs:
             *) echo "::error::Xcode 27.2 is required, found '$version' at $DEVELOPER_DIR"; exit 1 ;;
           esac
 
-      - name: Install XcodeGen, ripgrep and bun
-        run: brew install xcodegen ripgrep oven-sh/bun/bun
+      # npm installs the Copilot CLI the platform pins (live.sh, copilot_runtime); zstd lets the
+      # token check read an xcresult bundle's compressed data.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Reach the private dependencies
-        run: git config --global url."https://x-access-token:${DRAVR_PRIVATE_DEPS_TOKEN}@github.com/".insteadOf "https://github.com/"
+      - name: Install XcodeGen, ripgrep, bun and zstd
+        run: brew install xcodegen ripgrep oven-sh/bun/bun zstd
 
       - name: Resolve the platform commit
         id: platform
@@ -80,7 +82,7 @@ jobs:
           echo "rev=$rev" >> "$GITHUB_OUTPUT"
 
       - name: Restore the platform build
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
@@ -89,18 +91,71 @@ jobs:
           key: live-cargo-${{ steps.platform.outputs.rev }}
           restore-keys: live-cargo-
 
-      - name: Run the live suite
+      # The secrets reach this step alone. It also audits what the steps after it publish, since the
+      # audit needs the secrets' values to look for: the logs and result bundles before the upload,
+      # the build cache before it is saved. A finding withholds both, and fails the run.
+      - name: Run the live suite (model turns on copilot_sdk)
+        id: live
         env:
           DRAVR_PLATFORM_REPO: ${{ github.workspace }}/.derived/live/platform-repo
           LIVE_PLATFORM_REF: ${{ steps.platform.outputs.rev }}
+          LIVE_COPILOT_MODEL: ${{ inputs.copilot_model }}
+          # The platform's git dependencies include private dravr-* crates; this token reads them.
+          DRAVR_PRIVATE_DEPS_TOKEN: ${{ secrets.DRAVR_PRIVATE_DEPS_TOKEN }}
+          # dev's copilot_sdk token, copied from Secret Manager (README, "The live suite").
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          missing=0
+          for name in DRAVR_PRIVATE_DEPS_TOKEN COPILOT_GITHUB_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::the repository secret $name is not set: the live run cannot start without it (README, \"The live suite\", CI)."
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          export LIVE_COPILOT_MODEL="${LIVE_COPILOT_MODEL:-$LIVE_DEFAULT_COPILOT_MODEL}"
+          # live.sh falls back to these when COPILOT_GITHUB_TOKEN is empty; it is not, and they
+          # must never stand in for it.
+          unset GH_TOKEN GITHUB_TOKEN
+
+          rewrite="url.https://x-access-token:${DRAVR_PRIVATE_DEPS_TOKEN}@github.com/.insteadOf"
+          git config --global "$rewrite" "https://github.com/"
+          trap 'git config --global --unset-all "$rewrite" || true' EXIT
+
+          status=0
           [ -d "$DRAVR_PLATFORM_REPO/.git" ] ||
             git clone --quiet --filter=blob:none https://github.com/dravr-ai/dravr-platform.git "$DRAVR_PLATFORM_REPO"
-          scripts/e2e/live.sh
+          scripts/e2e/live.sh --model || status=$?
+          git config --global --unset-all "$rewrite" || true
+
+          echo "Auditing what this public run would publish"
+          shopt -s nullglob
+          bundles=(.derived/live/*.xcresult)
+          if scripts/ci/check-no-tokens.sh .derived/live/logs "${bundles[@]}"; then
+            echo "artifacts=clean" >> "$GITHUB_OUTPUT"
+          else
+            status=1
+          fi
+          if scripts/ci/check-no-tokens.sh --values-only ~/.cargo/registry ~/.cargo/git .derived/live/cargo-target; then
+            echo "cache=clean" >> "$GITHUB_OUTPUT"
+          else
+            status=1
+          fi
+          exit "$status"
+
+      - name: Save the platform build
+        if: always() && steps.live.outputs.cache == 'clean'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .derived/live/cargo-target
+          key: live-cargo-${{ steps.platform.outputs.rev }}
 
       - name: Upload logs and test results
-        if: always()
+        if: always() && steps.live.outputs.artifacts == 'clean'
         uses: actions/upload-artifact@v4
         with:
           name: live-logs
@@ -108,3 +163,5 @@ jobs:
             .derived/live/logs
             .derived/live/*.xcresult
           if-no-files-found: ignore
+          # .derived is a dot directory, which upload-artifact leaves out unless told otherwise.
+          include-hidden-files: true

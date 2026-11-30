@@ -387,12 +387,49 @@ shape, whose string `error` key the app decodes as an OAuth refusal, which offer
 `ThreadUITests.testSendStreamsAReplyAndAFailedTurnRetries` failed; it now answers the API's error
 envelope, which `testARefusedTurnKeepsTheAPIErrorEnvelope` holds to the server's.
 
-**CI.** `.github/workflows/live.yml` runs `live.sh` on demand (`platform_ref`) against
-dravr-platform on the `xcode-27` runner, with no model chain. The platform's git dependencies include
-private dravr-* crates, so the run needs `DRAVR_PRIVATE_DEPS_TOKEN` and stops on its first step
-without it. The repository does not hold that secret yet, so the workflow has no schedule: a nightly
-run would fail on main every night. The change that adds the secret adds the nightly cron. The turn
-tests that need a model are a local `--model` run.
+**CI.** `.github/workflows/live.yml` runs `live.sh --model` every night at 07:23 UTC (02:23 in
+Montreal) and on demand (`platform_ref`, and `copilot_model` to try another model), against
+dravr-platform on the `xcode-27` runner, with the turns on `copilot_sdk`. It installs Node, and
+`live.sh` installs the Copilot CLI the platform pins under `.derived/live/copilot`, the way a
+local run does; the model is dev's `copilot_sdk` model, `LIVE_DEFAULT_COPILOT_MODEL` in the
+workflow, since the clone the run makes has no `.envrc` to read it from. It needs two repository
+secrets, and its run step stops with an error naming the one that is missing:
+
+| Secret | What it is |
+|---|---|
+| `DRAVR_PRIVATE_DEPS_TOKEN` | Reads the private dravr-* crates among the platform's git dependencies: the token the platform's own CI uses (dravr-platform `.envrc`, `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| `COPILOT_GITHUB_TOKEN` | The token dev's `copilot_sdk` tier runs on, copied from dev's Secret Manager entry `dravr-mcp-server-copilot-github-token` |
+
+Both were set with the value piped straight from its source into `gh secret set`, never printed:
+
+```bash
+printf '%s' "$GITHUB_PERSONAL_ACCESS_TOKEN" | gh secret set DRAVR_PRIVATE_DEPS_TOKEN -R dravr-ai/dravr-ios
+gcloud secrets versions access latest --secret=dravr-mcp-server-copilot-github-token --project=dravr-dev |
+    gh secret set COPILOT_GITHUB_TOKEN -R dravr-ai/dravr-ios
+```
+
+**The Copilot token is a copy, so it must follow the token's rotation.** When the dev token is
+rotated in Secret Manager, run the second command again, or the nightly run fails at its first
+turn while dev itself is healthy. dravr-platform's `Monitor: Copilot Account Probe`
+(`.github/workflows/copilot-health-probe.yml`) checks the Secret Manager token every morning and
+opens an issue when it is revoked, expired or out of quota: that issue is the signal to rotate,
+and to recopy here. A nightly run that fails on its turns with dev healthy is the sign of a copy
+left behind.
+
+This repository is public, so the workflow is built so nothing of the secrets can leave it:
+
+- Its only triggers are `schedule` and `workflow_dispatch`: no pull request runs it, so a fork's
+  pull request never sees the secrets.
+- The secrets are in the run step's environment alone, never the job's, and the private
+  dependencies' URL rewrite is removed from the git configuration when the step ends.
+- Before anything is published, the same step runs `scripts/ci/check-no-tokens.sh` over the logs
+  (`.derived/live/logs`, the platform's server logs among them) and the result bundles, the
+  bundles' zstd data decompressed, for a GitHub token's shape (`gho_`, `ghp_`, `ghs_`, `ghu_`,
+  `ghr_`, `github_pat_`) and for either secret's value; and over the build cache for the values.
+  A finding fails the run, and the upload and the cache save, each gated on its own audit, are
+  skipped. The worktree's `.envrc`, the one file that holds the Copilot token, is never uploaded:
+  `live.sh down` removes the worktree before the audit, and only the logs and bundles are paths
+  of the upload. `scripts/ci/test-checks.sh` plants each kind of leak and proves the check fails.
 
 `live.sh` reads, and nothing else of the caller's environment:
 
@@ -426,7 +463,7 @@ mismatch: server=4, supported=3–3`, which a self-updated CLI 1.0.116 answers),
 fail. It signs in with a token, never a stored login: embacle starts it in a home of its own, and
 the platform's boot refuses a `copilot_sdk` head without `COPILOT_GITHUB_TOKEN`. The `gh` CLI's
 sign-in (`gh auth token`, a `gho_` token) is the default. Each turn spends Copilot
-premium requests on that account. CI holds no Copilot token, so `live.yml` stays a no-model run.
+premium requests on that account; the nightly CI run spends them on dev's account (see "CI" above).
 
 ### Parity with the React Native app
 
@@ -572,7 +609,8 @@ Commit `design/strings` and `Packages/DravrStrings` together. To ship one more k
 
 `.github/workflows/ci.yml` runs the same script on GitHub's `xcode-27` macOS runner with Xcode 27.2
 selected explicitly, on pushes to `main`, `feature/**` and `claude/**`. `.github/workflows/live.yml`
-runs the live suite against dravr-platform on demand (see "The live suite").
+runs the live suite with a model against dravr-platform nightly and on demand (see "The live
+suite").
 
 ## What is not here
 

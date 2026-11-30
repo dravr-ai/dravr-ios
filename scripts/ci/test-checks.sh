@@ -44,13 +44,13 @@ expect() {
     fi
 }
 
-# expect_output <pass|fail> <text the output must hold> <description> <script> <argument>
+# expect_output <pass|fail> <text the output must hold> <description> <script> <argument>...
 # For a check with several ways to fail: the verdict alone does not say it failed for the reason
 # the case planted.
 expect_output() {
-    local want="$1" text="$2" description="$3" script="$4" argument="$5" got=pass
+    local want="$1" text="$2" description="$3" script="$4" got=pass
     CASES=$((CASES + 1))
-    bash "$SCRIPT_DIR/$script" "$argument" > "$WORK/out.txt" 2>&1 || got=fail
+    bash "$SCRIPT_DIR/$script" "${@:5}" > "$WORK/out.txt" 2>&1 || got=fail
     if [ "$got" = "$want" ] && grep -qF -- "$text" "$WORK/out.txt"; then
         echo "ok   $description"
     else
@@ -337,6 +337,38 @@ expect_output fail "the generator failed" "strings: a vendored locale edited aft
 root=$(strings_copy no-design)
 rm -r "${root:?}/design/strings"
 expect_output fail "does not exist" "strings: a missing design directory fails" check-generated-strings.sh "$root"
+
+# The token check the live workflow runs before an upload from this public repository: each kind
+# of leak must fail it, in a plain log and in a zstd stream the way an xcresult bundle stores one.
+# The fixtures are built at run time, so no token-shaped string sits in the repository.
+leaks="$WORK/leaks"
+mkdir -p "$leaks"
+fake_token() {
+    printf '%s_%s' "$1" "$(printf 'A%.0s' $(seq 1 "$2"))"
+}
+export CHECK_TOKEN_VARS=FAKE_LIVE_SECRET FAKE_LIVE_SECRET=planted-secret-value-1234
+echo "live: stack stopped and worktree removed" > "$leaks/clean.log"
+expect_output pass "no token in 1 file(s)" "secrets: a log with no token passes" check-no-tokens.sh "$leaks"
+for kind in gho:36 ghp:36 ghs:36 github_pat:82; do
+    fake_token "${kind%%:*}" "${kind#*:}" > "$leaks/leak.log"
+    expect_output fail "holds a GitHub token" "secrets: a ${kind%%:*} token in a log fails" check-no-tokens.sh "$leaks"
+done
+echo "export COPILOT_GITHUB_TOKEN=$FAKE_LIVE_SECRET" > "$leaks/leak.log"
+expect_output fail "holds the value of a secret variable" "secrets: a secret's value in a log fails" \
+    check-no-tokens.sh "$leaks"
+rm "$leaks/leak.log"
+fake_token gho 36 | zstd -q > "$leaks/data.0"
+expect_output fail "holds a GitHub token (decompressed)" "secrets: a token in a zstd stream fails" \
+    check-no-tokens.sh "$leaks"
+rm "$leaks/data.0"
+expect_output pass "no secret value in 1 path(s)" "secrets: --values-only passes a tree with no secret value" \
+    check-no-tokens.sh --values-only "$leaks"
+mkdir -p "$leaks/cache/git/db"
+echo "url = https://x-access-token:$FAKE_LIVE_SECRET@github.com/" > "$leaks/cache/git/db/config"
+expect_output fail "holds the value of a secret variable" "secrets: --values-only finds a secret's value in a cache" \
+    check-no-tokens.sh --values-only "$leaks"
+expect_output fail "no path to check" "secrets: no path at all is an error" check-no-tokens.sh
+unset CHECK_TOKEN_VARS FAKE_LIVE_SECRET
 
 if [ "$CASES" -eq 0 ]; then
     echo "ERROR: the self-test ran no case"

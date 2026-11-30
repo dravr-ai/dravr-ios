@@ -92,9 +92,7 @@ extension XCUIApplication {
     /// Types `email` and `password` into the hosted page and submits it with the form's button.
     @MainActor
     func submitSignIn(email: String, password: String) {
-        let emailField = textFields["Email"]
-        replaceText(of: emailField, with: email)
-        XCTAssertEqual(emailField.value as? String, email, "The email field does not hold what was typed.")
+        replaceText(of: textFields["Email"], with: email)
         replaceText(of: secureTextFields["Password"], with: password)
         putKeyboardAway()
         let submit = buttons["Sign in"].firstMatch
@@ -102,20 +100,44 @@ extension XCUIApplication {
         submit.tap()
     }
 
+    /// Types `text` into `field` in place of whatever it holds, then reads the field back. On the
+    /// hosted runner the page has dropped keys typed into it (an email typed whole arrived as
+    /// "planathlete@p.dev"), so a field that does not hold what was typed is cleared and typed
+    /// again, `typingAttempts` times at most; a field still wrong after that fails the test. A
+    /// password field never reads back what it holds, so it is typed once and not checked.
     @MainActor
     private func replaceText(of field: XCUIElement, with text: String) {
         XCTAssertTrue(field.waitForExistence(timeout: LiveTiming.step), "The hosted page has no \(field) to type into.")
-        // The keyboard of the field before covers the one below it: put it away, so the tap lands
-        // on the field and not on a key.
-        putKeyboardAway()
-        // A tap at the trailing edge puts the caret after whatever the page prefilled.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-        // Keys typed before the keyboard is up are lost.
-        XCTAssertTrue(
-            keyboards.firstMatch.waitForExistence(timeout: LiveTiming.step), "No keyboard came up for \(field).")
         let erase = String(repeating: XCUIKeyboardKey.delete.rawValue, count: Self.eraseCount)
-        typeText(erase + text)
+        for _ in 1...Self.typingAttempts {
+            // The keyboard of the field before covers the one below it: put it away, so the tap
+            // lands on the field and not on a key.
+            putKeyboardAway()
+            // A tap at the trailing edge puts the caret after whatever the page prefilled.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+            // Keys typed before the keyboard is up are lost.
+            XCTAssertTrue(
+                keyboards.firstMatch.waitForExistence(timeout: LiveTiming.step), "No keyboard came up for \(field).")
+            typeText(erase)
+            typeText(text)
+            if Self.holds(field, text) {
+                return
+            }
+        }
+        XCTFail(
+            "\(field) does not hold what was typed after \(Self.typingAttempts) attempts; it holds \(field.value ?? "nothing")."
+        )
     }
+
+    /// Whether `field` reads back as `text`; a password field, which never reads back what it
+    /// holds, always does.
+    @MainActor
+    private static func holds(_ field: XCUIElement, _ text: String) -> Bool {
+        field.elementType == .secureTextField || field.value as? String == text
+    }
+
+    /// How many times a field is cleared and typed into before a value it does not hold fails.
+    private static let typingAttempts = 3
 
     /// Puts the keyboard away with the form's Done, when both are up.
     @MainActor
