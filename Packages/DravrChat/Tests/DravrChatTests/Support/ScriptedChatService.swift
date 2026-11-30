@@ -43,6 +43,7 @@ final class ScriptedChatService: ChatService, Sendable {
         var heldRead: AsyncStream<Void>?
         var lists: [Result<ConversationList, APIError>] = []
         var heldList: AsyncStream<Void>?
+        var heldMark: AsyncStream<Void>?
         var personal: Result<Conversation?, APIError> = .success(nil)
         var openedTopic: Result<Conversation, APIError>?
         var calls: [Call] = []
@@ -90,6 +91,14 @@ final class ScriptedChatService: ChatService, Sendable {
     func holdNextList() -> AsyncStream<Void>.Continuation {
         let (gate, opener) = AsyncStream<Void>.makeStream()
         state.withLock { $0.heldList = gate }
+        return opener
+    }
+
+    /// Makes the next mark of the read marker wait, once it is recorded in ``calls``, until the
+    /// returned gate is finished, so a test can cancel the task that asked while it is in flight.
+    func holdNextMark() -> AsyncStream<Void>.Continuation {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        state.withLock { $0.heldMark = gate }
         return opener
     }
 
@@ -227,6 +236,17 @@ final class ScriptedChatService: ChatService, Sendable {
     }
 
     func markRead(conversationID: String, upTo messageID: String?) async throws(APIError) {
-        state.withLock { $0.calls.append(.markRead(upTo: messageID)) }
+        let held = state.withLock { state in
+            state.calls.append(.markRead(upTo: messageID))
+            defer { state.heldMark = nil }
+            return state.heldMark
+        }
+        if let held {
+            for await _ in held {}
+            // URL loading cancels the request of a task cancelled while it waited on the server.
+            if Task.isCancelled {
+                throw .transport(.cancelled)
+            }
+        }
     }
 }

@@ -204,7 +204,8 @@ tier. Two routers script it:
 - `UITests/ScriptedPierre.swift`, for `ThreadUITests`: home, the thread and its turns, with the
   stream held or failed where the test says. The tests drive send, "Sending…", Stop, the streamed
   reply, a turn the server refused before it began and Retry, a turn no model answered (the reply
-  the server files for it, and no Retry), reading back with the way down in the dock, the keyboard, and a
+  the server files for it, and no Retry, and with a slow read-marker answer, no offline bar),
+  reading back with the way down in the dock, the keyboard, and a
   history row's chart, table and plan card (the captured `scene-blocks.message.json` of
   `DravrChat`'s fixtures, served as it is) with the evidence sheet behind a chip, and a history row's
   route (`photograveur.route-loop.json`), whose map opens full screen and closes again.
@@ -633,6 +634,7 @@ runs the live suite against dravr-platform on demand (see "The live suite").
 | `live: BLOCKED: the platform's setup script failed` | The tail of `.derived/live/logs/setup.log` names the step. A build that cannot fetch `dravr-*` git dependencies lacks access to the private ones: CI needs `DRAVR_PRIVATE_DEPS_TOKEN`, a Mac needs a GitHub login that reads them |
 | `live: BLOCKED: every port of 8091-8099 is taken` | Other stacks hold them; `lsof -nP -iTCP:8091-8099 -sTCP:LISTEN` names them. `LIVE_PORT` picks a free one |
 | `WireContractTests` fails with `the server sends a key the script omits` | The server's body changed, or the script was never complete: add the key to `UITests/ScriptedPierre.swift` or `UITests/ScriptedAccount.swift` with a value of the server's kind, and rerun the scripted UI tests |
+| A thread reads "You're offline" while the server is up | A request the app cancelled itself was reported as a failed read. The thread's read-marker mark runs in a view task keyed on the newest row, and a read that lands newer rows cancels it; URL loading then throws `URLError.cancelled`. `ThreadStore`, like `HomeStore` and `PlanStore`, now drops a `.transport(.cancelled)` instead of showing it. `ThreadUITests.testAReadMarkOvertakenByTheTurnsRowsLeavesNoOfflineBar` holds the mark on the scripted server (`markLatency`) so the cancellation happens every run; it was seen once on the hosted runner (CI run 46329100609) |
 | `BLOCKED: the simulator … did not finish booting` | `xcrun simctl bootstatus` did not report a finished boot within 600 s. `.derived/logs/simulator-boot.log` has its output. Locally, quit Simulator.app and run `xcrun simctl shutdown all` |
 
 ## License

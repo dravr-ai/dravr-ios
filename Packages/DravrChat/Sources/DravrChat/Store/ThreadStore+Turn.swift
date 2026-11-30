@@ -119,7 +119,7 @@ extension ThreadStore {
                 try await readRoom()
                 compose()
             } catch {
-                refreshError = error
+                noteRefreshFailure(error)
             }
         }
     }

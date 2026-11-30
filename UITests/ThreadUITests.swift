@@ -227,9 +227,11 @@ final class ThreadUITests: XCTestCase {
     }
 
     /// Starts the scripted server on the port the app was built against.
-    private func serve(rows: [ScriptedPierre.Row], turns: [TurnScript]) throws -> ScriptedPierre {
+    private func serve(
+        rows: [ScriptedPierre.Row], turns: [TurnScript], markLatency: Duration = .zero
+    ) throws -> ScriptedPierre {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
-        let pierre = ScriptedPierre(rows: rows, turns: turns, issuer: address.baseURL)
+        let pierre = ScriptedPierre(rows: rows, turns: turns, issuer: address.baseURL, markLatency: markLatency)
         server = try ScriptedServer.start(port: address.port, timeout: Self.stepTimeout, router: pierre.answer)
         return pierre
     }
@@ -323,6 +325,29 @@ final class ThreadUITests: XCTestCase {
             app.element(containing: "Dravr is temporarily unavailable").exists,
             "The turn still reads as failed although the server answered it.")
     }
+
+    /// CI run 46329100609 read "You're offline" over this thread while the scripted server was up:
+    /// the read that follows the failed turn lands the server's rows over the pending one, and the
+    /// mark of the read marker still in flight for the row before them is cancelled with its view
+    /// task. A slow mark makes that order certain; a cancelled request is no failed read.
+    @MainActor
+    func testAReadMarkOvertakenByTheTurnsRowsLeavesNoOfflineBar() throws {
+        let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable], markLatency: .seconds(3))
+        let app = launchIntoThread()
+        defer { signOut(app) }
+
+        send("How was my week?", in: app)
+        XCTAssertTrue(
+            app.element(containing: "I can't answer right now").waitForExistence(timeout: Self.stepTimeout),
+            "The reply the server filed for the failed turn is not in the thread.")
+        XCTAssertFalse(
+            app.element(containing: "You're offline").waitForExistence(timeout: Self.markSettleTimeout),
+            "A read-marker mark the app cancelled reads as being offline.")
+        XCTAssertGreaterThanOrEqual(reads(pierre), 2, "The thread was not marked read again once the turn landed.")
+    }
+
+    /// Longer than a slow mark takes, so a mark cancelled or answered meanwhile has said its last.
+    private static let markSettleTimeout: TimeInterval = 6
 
     /// Drags the transcript down from its upper half, above where the keyboard sits, until its
     /// first rows are on screen.

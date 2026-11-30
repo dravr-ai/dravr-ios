@@ -100,12 +100,16 @@ final class ScriptedPierre: Sendable {
 
     private let state: Mutex<State>
     private let issuer: String
+    private let markLatency: Duration
 
     /// Creates the thread with its stored `rows`, oldest first, and the scripts of the turns
     /// that will be sent to it, in order. `issuer` is the base URL the app was built against.
-    init(rows: [Row], turns: [TurnScript], issuer: String) {
+    /// `markLatency` is how long the server takes to answer a mark of the read marker: a loaded
+    /// machine answers it after the read that follows a turn, as the hosted runner once did.
+    init(rows: [Row], turns: [TurnScript], issuer: String, markLatency: Duration = .zero) {
         state = Mutex(State(rows: rows, turns: turns))
         self.issuer = issuer
+        self.markLatency = markLatency
     }
 
     /// `pairs` questions and their one-line answers, oldest first, a minute apart and ending an
@@ -132,6 +136,10 @@ final class ScriptedPierre: Sendable {
     /// Today strip. Anything else is not scripted and answers 404.
     @Sendable func answer(_ request: ServedRequest) async -> ServedResponse {
         state.withLock { $0.requests.append("\(request.method) \(request.path)") }
+        if request.method == "POST", request.path.hasSuffix("/read"), markLatency > .zero {
+            // The app may cancel the mark meanwhile; the answer then goes to a closed connection.
+            try? await Task.sleep(for: markLatency)
+        }
         return session(request) ?? thread(request) ?? plan(request)
             ?? json(["error": "not scripted", "code": "ResourceNotFound"], status: 404)
     }

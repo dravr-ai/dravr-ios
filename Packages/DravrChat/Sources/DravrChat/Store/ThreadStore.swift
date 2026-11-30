@@ -149,7 +149,7 @@ public final class ThreadStore {
             try await readRoom()
             refreshError = nil
         } catch {
-            refreshError = error
+            noteRefreshFailure(error)
         }
         compose()
     }
@@ -238,8 +238,20 @@ public final class ThreadStore {
         do {
             try await service.markRead(conversationID: conversationID, upTo: newest.id)
         } catch {
-            refreshError = error
+            // The view cancels a mark whose row a newer one replaced, as when a read lands the
+            // turn's own rows over the pending one: that is not a failed read.
+            noteRefreshFailure(error)
         }
+    }
+
+    /// Records why a read after the first one failed, unless URL loading only cancelled it: the
+    /// task that asked was cancelled, the server was never heard from, and the thread on screen
+    /// is no less current for it, so the person is not told the device is offline.
+    func noteRefreshFailure(_ error: APIError) {
+        guard error != .transport(.cancelled) else {
+            return
+        }
+        refreshError = error
     }
 }
 
@@ -280,9 +292,11 @@ extension ThreadStore {
                 return
             }
             if loadState == .loading {
-                loadState = .failed(error)
+                // A first read cancelled before the server answered failed nothing: the next
+                // load reads again.
+                loadState = error == .transport(.cancelled) ? .idle : .failed(error)
             } else {
-                refreshError = error
+                noteRefreshFailure(error)
             }
         }
         compose()
