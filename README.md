@@ -273,7 +273,7 @@ real seeded Pierre built from dravr-platform. The gate compiles it (tier 7) and 
 ```bash
 scripts/e2e/live.sh               # up, test, down: down runs on every exit, failure included
 scripts/e2e/live.sh up            # only the stack, for iterating; `test` and `down` follow it
-PIERRE_LLM_CHAIN='claude_code=sonnet,gemini=gemini-3-flash-preview' GEMINI_API_KEY=… scripts/e2e/live.sh   # with a model
+scripts/e2e/live.sh --model       # with a model: Copilot through embacle, the tier dev runs
 ```
 
 What it does, in order:
@@ -288,11 +288,13 @@ What it does, in order:
    developer's own `.envrc` is read, and the platform's scripts run with a cleared environment
    (`stack_env`: the tool paths and nothing else), so a shell with that file loaded hands the stack
    none of it: its messaging tokens would start a second bot against the real channels. With
-   `PIERRE_LLM_CHAIN` set, it and the credential variables its providers read
-   (`chain_credential_vars` in the script: `GEMINI_API_KEY` for `gemini`, `ANTHROPIC_API_KEY` for
-   `anthropic`, …) are copied from the caller's environment, and no other: an `ANTHROPIC_API_KEY`
-   in the shell would otherwise replace the `claude_code` tier's own login with that key. Unset, the chain is `local=no-model-answers` on a loopback port nothing
-   listens on: every turn fails at once, the same way on every machine.
+   `--model`, the chain is `copilot_sdk=<model>`, the platform's own Copilot tier through embacle,
+   with the settings dev runs it with (see "A model run" below). With `PIERRE_LLM_CHAIN` set, it
+   and the credential variables its providers read (`chain_credential_vars` in the script) are
+   copied from the caller's environment, and no other: a key in the shell the chain does not name
+   could otherwise change how a tier signs in. With neither, the chain is
+   `local=no-model-answers` on a loopback port nothing listens on: every turn fails at once, the
+   same way on every machine.
 3. Runs the platform's own `bin/setup-db-with-seeds-and-oauth-and-start-servers.sh` with
    `HTTP_PORT` on the first free port of 8091-8099 (`LIVE_PORT` picks one; 8081 never) and
    `PIERRE_AGENTS_DIR` on the agents of the dravr-contremaitre revision the platform pins, which
@@ -386,7 +388,7 @@ dravr-platform on the `xcode-27` runner, with no model chain. The platform's git
 private dravr-* crates, so the run needs `DRAVR_PRIVATE_DEPS_TOKEN` and stops on its first step
 without it. The repository does not hold that secret yet, so the workflow has no schedule: a nightly
 run would fail on main every night. The change that adds the secret adds the nightly cron. The turn
-tests that need a model are a local run.
+tests that need a model are a local `--model` run.
 
 `live.sh` reads, and nothing else of the caller's environment:
 
@@ -395,20 +397,32 @@ tests that need a model are a local run.
 | `LIVE_PLATFORM_REF` | The dravr-platform commit or ref to run; default `origin/main` |
 | `DRAVR_PLATFORM_REPO` | A dravr-platform clone to add the worktree to; default `../dravr-platform`, else a clone of the public repository under `.derived/live/platform-repo` |
 | `LIVE_PORT` | The stack's port, one of 8091-8099; default the first free one |
-| `PIERRE_LLM_CHAIN` | Set: the stack runs this chain and the turn tests run (one model call per turn). Unset: no model answers and the failed-turn tests run |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `COHERE_API_KEY`, `OPENAI_API_KEY`, `OPENAI_API_BASE_URL`, `OPENAI_API_MODEL`, `CLAUDE_CODE_OAUTH_TOKEN`, `COPILOT_GITHUB_TOKEN`, `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL`, `LOCAL_LLM_API_KEY` | Each copied to the stack only when a provider of `PIERRE_LLM_CHAIN` reads it |
+| `PIERRE_LLM_CHAIN` | Set: the stack runs this chain and the turn tests run (one model call per turn), with or without `--model`. Unset: `--model` runs `copilot_sdk=<LIVE_COPILOT_MODEL>`; without it no model answers and the failed-turn tests run |
+| `LIVE_COPILOT_MODEL` | The Copilot model of `--model`; default the `copilot_sdk` entry of `PIERRE_LLM_CHAIN` in the platform clone's `.envrc`, the model dev runs. Only that line of that file is read, never sourced |
+| `COPILOT_RUNTIME_PATH` | The `copilot-runtime` a `copilot_sdk` tier spawns; default the Copilot CLI the platform's server image pins (`COPILOT_CLI_VERSION` in its `docker/images/server/Dockerfile`), installed with `npm` under `.derived/live/copilot/<version>` and kept for the next run |
+| `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` | The token a `copilot_sdk` tier signs in with, the first one set; with none, `gh auth token`. Handed to the stack as `COPILOT_GITHUB_TOKEN` |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `COHERE_API_KEY`, `OPENAI_API_KEY`, `OPENAI_API_BASE_URL`, `OPENAI_API_MODEL`, `CLAUDE_CODE_OAUTH_TOKEN`, `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL`, `LOCAL_LLM_API_KEY` | Each copied to the stack only when a provider of `PIERRE_LLM_CHAIN` reads it |
 | `DRAVR_LIVE_ATHLETE_EMAIL`, `DRAVR_LIVE_COACHED_EMAIL`, `DRAVR_LIVE_ROOMS_EMAIL`, `DRAVR_LIVE_NOTICE_EMAIL` and their `_PASSWORD` | An account in place of a role's seeded one |
 | `LIVE_SIMULATOR` | The simulator to run on, by UDID; default one made for the run (the gate's device type and runtime) and deleted after it |
 
 The test runner reads what `live.sh` hands it as `TEST_RUNNER_` variables: the accounts above, and
 `DRAVR_LIVE_MODEL` (`yes` or `no`), which says which turn tests the run holds.
 
-A model run needs a model that answers: a chain head on a spent quota fails every turn, and the
-turn tests with it, and the contract with them (a turn that fails streams a `failed` frame the
-scripted reply never sends). On 2026-11-29 Gemini's free tier was rate-limited within a run, and
-the team's Anthropic key and Claude Code's own `ANTHROPIC_API_KEY` sign-in were past their spend
-limit; `PIERRE_LLM_CHAIN='claude_code=sonnet,gemini=gemini-3-flash-preview'`, the `claude` CLI signed in
-on the Mac, ran the suite 19 of 19.
+**A model run** (`--model`) runs the turns on the platform's own Copilot tier, `copilot_sdk`
+through embacle: the Rust Copilot runtime the platform spawns over stdio, the tier dev's chain
+runs behind its head and the one a platform developer's `.envrc` leads with. The stack gets dev's
+`copilot_sdk` block value for value (`infra/environments/dev/main.tf` in dravr-platform, and its
+live incident eval lane): `COPILOT_SDK_MCP_TOOL_CALLING=true`, so tools reach the model over the
+registered MCP server; `COPILOT_SDK_PERMISSION_POLICY=deny_all`, so the runtime's own shell and
+file tools stay off; `COPILOT_SDK_MAX_HISTORY_TURNS=41`, `EMBACLE_SDK_PROMPT_TIMEOUT_SECS=300` and
+`EMBACLE_SDK_SESSION_TIMEOUT_SECS=60`. The runtime is the Copilot CLI the platform's server image
+pins, installed the way that image installs it, not the Mac's own `copilot`: the locked
+`github-copilot-sdk` crate refuses a runtime of another protocol at the handshake (`version
+mismatch: server=4, supported=3–3`, which a self-updated CLI 1.0.116 answers), and the turns then
+fail. It signs in with a token, never a stored login: embacle starts it in a home of its own, and
+the platform's boot refuses a `copilot_sdk` head without `COPILOT_GITHUB_TOKEN`. The `gh` CLI's
+sign-in (`gh auth token`, a `gho_` token) is the default. Each turn spends Copilot
+premium requests on that account. CI holds no Copilot token, so `live.yml` stays a no-model run.
 
 ### Parity with the React Native app
 

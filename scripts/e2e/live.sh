@@ -9,6 +9,8 @@
 #   scripts/e2e/live.sh up      a platform worktree at LIVE_PLATFORM_REF, built, seeded and serving
 #   scripts/e2e/live.sh test    the live suite against the stack `up` left running
 #   scripts/e2e/live.sh down    stops that stack and removes its worktree
+#   --model, before or after `run` or `up`: the stack runs dev's coaching tier, Copilot through
+#   embacle (copilot_sdk), so a model answers and the turn tests run. Without it, no model answers.
 #
 # What it reads (README, "The live suite"):
 #   LIVE_PLATFORM_REF       the platform commit or ref to run (default origin/main)
@@ -16,9 +18,16 @@
 #                           else a clone of the public repository made under .derived/live)
 #   LIVE_PORT               the stack's port, 8091-8099 (default the first free one; never 8081)
 #   PIERRE_LLM_CHAIN        the model chain. Set: the turn tests run, and the credential variables
-#                           its providers read (chain_credential_vars) are handed to the stack. Unset: the stack's
+#                           its providers read (chain_credential_vars) are handed to the stack. Unset
+#                           with --model: copilot_sdk=<LIVE_COPILOT_MODEL>. Unset without it: the stack's
 #                           chain is a local endpoint that refuses every connection, so no model
 #                           answers and the failed-turn tests run instead
+#   LIVE_COPILOT_MODEL      the copilot_sdk model of --model (default the copilot_sdk entry of
+#                           PIERRE_LLM_CHAIN in the platform clone's .envrc, the model dev runs)
+#   COPILOT_RUNTIME_PATH    the copilot-runtime a copilot_sdk tier spawns (default the Copilot CLI
+#                           the platform's server image pins, installed under .derived/live/copilot)
+#   COPILOT_GITHUB_TOKEN    the token a copilot_sdk tier signs in with (default GH_TOKEN, GITHUB_TOKEN,
+#                           then `gh auth token`; the runtime keeps no stored login of its own)
 #   DRAVR_LIVE_<ROLE>_EMAIL / _PASSWORD
 #                           an account per role (ATHLETE, COACHED, ROOMS, NOTICE); by default the
 #                           platform's own seed constants, read from the worktree at run time
@@ -51,6 +60,15 @@ HEALTH_SECONDS=120
 # The model the stack's chain names when no model answers: a name, never reached.
 UNANSWERED_MODEL=no-model-answers
 SIMULATOR_BOOT_SECONDS=600
+# Dev's copilot_sdk block, value for value (dravr-platform infra/environments/dev/main.tf, and the
+# live incident eval lane): tools reach the model over the registered MCP server, every other
+# permission request of the runtime is denied, a 41-turn history, and the SDK's turn and handshake
+# bounds.
+# Set by stack_up when the chain has a copilot_sdk tier.
+COPILOT_TOKEN=
+COPILOT_RUNTIME=
+COPILOT_SDK_SETTINGS=(COPILOT_SDK_MCP_TOOL_CALLING=true COPILOT_SDK_PERMISSION_POLICY=deny_all
+    COPILOT_SDK_MAX_HISTORY_TURNS=41 EMBACLE_SDK_PROMPT_TIMEOUT_SECS=300 EMBACLE_SDK_SESSION_TIMEOUT_SECS=60)
 # The suite's classes: the contract first, so a drifted shape is named before any screen fails.
 CONTRACT_TESTS=DravrLiveTests/WireContractTests
 SESSION_TESTS=(DravrLiveTests/LiveSignInTests DravrLiveTests/LiveAthleteTests DravrLiveTests/LiveCoachedAthleteTests
@@ -131,17 +149,24 @@ agents_dir() {
     printf '%s\n' "$dir/prompts/agents"
 }
 
+# The providers of the chain `$1`, one per line, lower-cased, a `#n` second entry folded into its
+# provider. Names follow the platform's `LlmProviderType::parse`.
+chain_providers() {
+    local entry
+    local IFS=,
+    for entry in $1; do
+        printf '%s\n' "${entry%%=*}" | sed 's/#.*//' | tr '[:upper:]' '[:lower:]' | tr -d ' '
+    done
+}
+
 # The credential variables the providers of the chain `$1` read, one per line: nothing else of the
 # caller's environment reaches the stack, so a developer's messaging tokens never start a second
 # bot against the real channels, and a key the chain does not name never changes how a tier signs
 # in (an ANTHROPIC_API_KEY in the shell takes over the claude_code tier's own login). A CLI tier
-# not listed signs in with its own stored login and needs none. Names follow the platform's
-# `LlmProviderType::parse`; `#n` marks a second entry of the same provider.
+# not listed signs in with its own stored login and needs none.
 chain_credential_vars() {
-    local entry provider
-    local IFS=,
-    for entry in $1; do
-        provider=$(printf '%s' "${entry%%=*}" | sed 's/#.*//' | tr '[:upper:]' '[:lower:]' | tr -d ' ')
+    local provider
+    chain_providers "$1" | while read -r provider; do
         case "$provider" in
             gemini | google) echo GEMINI_API_KEY ;;
             groq) echo GROQ_API_KEY ;;
@@ -156,10 +181,77 @@ chain_credential_vars() {
     done | sort -u
 }
 
+# Whether the chain `$1` has a copilot_sdk tier.
+chain_has_copilot_sdk() {
+    chain_providers "$1" | grep -qx -e copilot_sdk -e copilot-sdk
+}
+
+# The model --model runs: LIVE_COPILOT_MODEL, else the copilot_sdk entry of the chain in the
+# platform clone's .envrc, the one a platform developer runs locally and dev runs behind its head.
+# Only that line is read, never sourced, and only its model leaves it.
+copilot_model() {
+    local envrc chain entry
+    if [ -n "${LIVE_COPILOT_MODEL:-}" ]; then
+        printf '%s\n' "$LIVE_COPILOT_MODEL"
+        return
+    fi
+    envrc="$(platform_repo)/.envrc"
+    [ -f "$envrc" ] || die "--model needs LIVE_COPILOT_MODEL: there is no $envrc to read dev's Copilot model from."
+    chain=$(sed -n "s/^[[:space:]]*export[[:space:]]*PIERRE_LLM_CHAIN=[\"']\{0,1\}\([^\"' ]*\).*/\1/p" "$envrc" | tail -n 1)
+    entry=$(printf '%s\n' "$chain" | tr ',' '\n' | sed -n 's/^copilot[_-]sdk=//p' | head -n 1)
+    [ -n "$entry" ] || die "--model needs LIVE_COPILOT_MODEL: PIERRE_LLM_CHAIN in $envrc has no copilot_sdk=<model> entry."
+    printf '%s\n' "$entry"
+}
+
+# The copilot-runtime a copilot_sdk tier spawns: COPILOT_RUNTIME_PATH, else the Copilot CLI the
+# platform at `$2` (in the clone `$1`) pins for its server image (COPILOT_CLI_VERSION of
+# docker/images/server/Dockerfile), installed and extracted under .derived/live/copilot the way that
+# image and the live incident eval lane do. The pin, not the Mac's own `copilot`: the locked
+# github-copilot-sdk crate refuses a runtime of another protocol at the handshake ("version
+# mismatch: server=4, supported=3–3"), and a CLI that updates itself moves past it.
+copilot_runtime() {
+    local repo="$1" rev="$2" version platform dir runtime
+    if [ -n "${COPILOT_RUNTIME_PATH:-}" ]; then
+        runtime="$COPILOT_RUNTIME_PATH"
+    else
+        version=$(git -C "$repo" show "$rev:docker/images/server/Dockerfile" |
+            sed -n 's/^ARG COPILOT_CLI_VERSION=\([0-9][0-9.]*\)$/\1/p' | head -n 1)
+        [ -n "$version" ] || die "the platform at $rev pins no COPILOT_CLI_VERSION: set COPILOT_RUNTIME_PATH."
+        platform="$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/^x86_64$/x64/;s/^aarch64$/arm64/')"
+        dir="$LIVE/copilot/$version"
+        runtime="$dir/pkg-cache/pkg/$platform/$version/prebuilds/$platform/copilot-runtime"
+        if [ ! -f "$dir/pkg-cache/pkg/$platform/$version/.extraction-complete" ]; then
+            command -v npm > /dev/null 2>&1 || die "installing the pinned Copilot CLI $version needs npm."
+            say "installing the platform's pinned Copilot CLI $version (log: $LOGS/copilot-install.log)" >&2
+            rm -rf "$dir"
+            {
+                npm install -g --prefix "$dir/prefix" "@github/copilot-$platform@$version" &&
+                    COPILOT_PKG_CACHE_HOME="$dir/pkg-cache" COPILOT_AUTO_UPDATE=false \
+                        "$dir/prefix/bin/copilot-$platform" --version
+            } > "$LOGS/copilot-install.log" 2>&1 ||
+                die "could not install the Copilot CLI $version. Log: $LOGS/copilot-install.log"
+        fi
+    fi
+    [ -x "$runtime" ] && [ -f "$(dirname "$runtime")/runtime.node" ] ||
+        die "no copilot-runtime with its runtime.node at $runtime."
+    printf '%s\n' "$runtime"
+}
+
+# The token a copilot_sdk tier signs in with, in the runtime's own order, then the gh CLI's sign-in
+# (a gho_ token, which the platform's .envrc.example names as working). The runtime runs in a home
+# of its own with no stored login, and the platform's boot refuses a copilot_sdk head without one.
+copilot_token() {
+    local token="${COPILOT_GITHUB_TOKEN:-${GH_TOKEN:-${GITHUB_TOKEN:-}}}"
+    [ -n "$token" ] || token=$(gh auth token 2> /dev/null) || true
+    [ -n "$token" ] || die "a copilot_sdk tier needs COPILOT_GITHUB_TOKEN, or the gh CLI signed in (gh auth login)."
+    printf '%s\n' "$token"
+}
+
 # The worktree's .envrc: the platform's committed example, then this run's port, a fresh master
-# key, the model chain and the credentials it needs. Nothing else of any developer's .envrc.
+# key, the model chain and the credentials and settings it needs. Nothing else of any developer's
+# .envrc.
 write_envrc() {
-    local port="$1" envrc="$WORKTREE/.envrc" name
+    local port="$1" envrc="$WORKTREE/.envrc" name setting
     cp "$WORKTREE/.envrc.example" "$envrc"
     {
         echo ""
@@ -172,8 +264,15 @@ write_envrc() {
         if [ -n "${PIERRE_LLM_CHAIN:-}" ]; then
             printf 'export PIERRE_LLM_CHAIN=%q\n' "$PIERRE_LLM_CHAIN"
             for name in $(chain_credential_vars "$PIERRE_LLM_CHAIN"); do
-                [ -z "${!name:-}" ] || printf 'export %s=%q\n' "$name" "${!name}"
+                [ "$name" = COPILOT_GITHUB_TOKEN ] || [ -z "${!name:-}" ] || printf 'export %s=%q\n' "$name" "${!name}"
             done
+            if [ -n "$COPILOT_RUNTIME" ]; then
+                printf 'export COPILOT_GITHUB_TOKEN=%q\n' "$COPILOT_TOKEN"
+                printf 'export COPILOT_RUNTIME_PATH=%q\n' "$COPILOT_RUNTIME"
+                for setting in "${COPILOT_SDK_SETTINGS[@]}"; do
+                    echo "export $setting"
+                done
+            fi
         else
             # A local endpoint on a port nothing listens on: every turn fails at once, the same
             # way on every machine, and no request leaves the Mac.
@@ -206,6 +305,12 @@ stack_up() {
     git -C "$repo" fetch --quiet origin
     rev=$(git -C "$repo" rev-parse --verify "$ref^{commit}") || die "$ref is not a commit of $repo."
     port=$(pick_port)
+    # A copilot_sdk tier's runtime and token, found before anything is built.
+    if [ -n "${PIERRE_LLM_CHAIN:-}" ] && chain_has_copilot_sdk "$PIERRE_LLM_CHAIN"; then
+        COPILOT_TOKEN=$(copilot_token)
+        COPILOT_RUNTIME=$(copilot_runtime "$repo" "$rev")
+        say "chain $PIERRE_LLM_CHAIN, copilot-runtime $COPILOT_RUNTIME"
+    fi
     say "platform $rev ($ref) from $repo, port $port"
     [ ! -e "$WORKTREE" ] || git -C "$repo" worktree remove --force "$WORKTREE" 2> /dev/null || rm -rf "$WORKTREE"
     git -C "$repo" worktree prune
@@ -375,7 +480,27 @@ stack_test() {
     [ "$status" -eq 0 ] || die "the live suite failed. Logs: $LOGS"
 }
 
-case "${1:-run}" in
+# --model may stand before or after the command; one command at most.
+COMMAND=
+for arg in "$@"; do
+    case "$arg" in
+        --model) MODEL_RUN=yes ;;
+        -*) die "unknown option '$arg': --model is the only one." ;;
+        *)
+            [ -z "$COMMAND" ] || die "one command at most: run, up, test or down."
+            COMMAND="$arg"
+            ;;
+    esac
+done
+if [ "${MODEL_RUN:-}" = yes ]; then
+    case "${COMMAND:-run}" in
+        run | up) ;;
+        *) die "--model goes with run or up: the stack's chain is set when it comes up." ;;
+    esac
+    [ -n "${PIERRE_LLM_CHAIN:-}" ] || PIERRE_LLM_CHAIN="copilot_sdk=$(copilot_model)"
+fi
+
+case "${COMMAND:-run}" in
     up) stack_up ;;
     test)
         trap delete_own_simulator EXIT
@@ -388,5 +513,5 @@ case "${1:-run}" in
         stack_up
         stack_test
         ;;
-    *) die "unknown command '$1': run, up, test or down." ;;
+    *) die "unknown command '$COMMAND': run, up, test or down." ;;
 esac
