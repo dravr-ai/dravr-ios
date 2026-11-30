@@ -13,8 +13,6 @@ final class ThreadUITests: XCTestCase {
     private static let stepTimeout: TimeInterval = 20
     /// Screens scrolled at most to reach a card.
     private static let scrollAttempts = 8
-    /// Pins the interface language so the assertions below match the English catalog values.
-    private static let englishLaunchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 
     private var server: ScriptedServer?
 
@@ -25,8 +23,8 @@ final class ThreadUITests: XCTestCase {
     }
 
     /// A message shows "Sending…" and the stop control until the server answers, the reply then
-    /// streams in, and the read marker moves only once it has landed. A turn no model answered
-    /// offers Retry, and the retry lands its reply.
+    /// streams in, and the read marker moves only once it has landed. A turn the server refused
+    /// before it began offers Retry, and the retry lands its reply.
     @MainActor
     func testSendStreamsAReplyAndAFailedTurnRetries() throws {
         let hold = Gate()
@@ -35,7 +33,7 @@ final class ThreadUITests: XCTestCase {
         let pierre = try serve(
             rows: ScriptedPierre.history(pairs: 2),
             turns: [
-                .reply(first, hold: hold, slices: 6, pace: .milliseconds(150)), .unavailable,
+                .reply(first, hold: hold, slices: 6, pace: .milliseconds(150)), .refused,
                 .reply(retried, hold: nil, slices: 3, pace: .milliseconds(100)),
             ])
         let app = launchIntoThread()
@@ -44,7 +42,7 @@ final class ThreadUITests: XCTestCase {
         let readsBefore = waitForReads(pierre, atLeast: 1)
         send("How was my week?", in: app)
         XCTAssertTrue(
-            element(app, containing: "Sending…").waitForExistence(timeout: Self.stepTimeout),
+            app.element(containing: "Sending…").waitForExistence(timeout: Self.stepTimeout),
             "The message carries no 'Sending…' footnote while the server has not answered.")
         let stop = app.buttons["Stop this reply"]
         XCTAssertTrue(stop.waitForExistence(timeout: Self.stepTimeout), "The send button did not become Stop.")
@@ -52,23 +50,24 @@ final class ThreadUITests: XCTestCase {
 
         hold.open()
         XCTAssertTrue(
-            element(app, containing: first).waitForExistence(timeout: Self.stepTimeout), "The reply never arrived.")
-        XCTAssertTrue(waitForAbsence(stop), "Stop stayed after the reply ended.")
-        XCTAssertFalse(element(app, containing: "Sending…").exists, "'Sending…' stayed after the reply arrived.")
+            app.element(containing: first).waitForExistence(timeout: Self.stepTimeout), "The reply never arrived.")
+        XCTAssertTrue(stop.waitForNonExistence(timeout: Self.stepTimeout), "Stop stayed after the reply ended.")
+        XCTAssertFalse(app.element(containing: "Sending…").exists, "'Sending…' stayed after the reply arrived.")
         XCTAssertTrue(app.buttons["Send"].exists, "The composer did not offer Send again.")
         XCTAssertGreaterThan(waitForReads(pierre, atLeast: readsBefore + 1), readsBefore)
 
         send("And next week?", in: app)
         let retry = app.buttons["Retry"]
-        XCTAssertTrue(retry.waitForExistence(timeout: Self.stepTimeout), "A turn no model answered offers no Retry.")
+        XCTAssertTrue(retry.waitForExistence(timeout: Self.stepTimeout), "A refused turn offers no Retry.")
         XCTAssertTrue(
-            element(app, containing: "Dravr is temporarily unavailable").exists,
+            app.element(containing: "Dravr is temporarily unavailable").exists,
             "The failed message does not say why it failed.")
         retry.tap()
         XCTAssertTrue(
-            element(app, containing: retried).waitForExistence(timeout: Self.stepTimeout),
+            app.element(containing: retried).waitForExistence(timeout: Self.stepTimeout),
             "The retried turn's reply never arrived.")
-        XCTAssertTrue(waitForAbsence(retry), "Retry stayed after the retried turn landed.")
+        XCTAssertTrue(
+            retry.waitForNonExistence(timeout: Self.stepTimeout), "Retry stayed after the retried turn landed.")
     }
 
     /// Scrolled back, the reader is offered the way down in the dock, and a reply streaming
@@ -91,18 +90,21 @@ final class ThreadUITests: XCTestCase {
 
         scrollBack(app)
         XCTAssertTrue(latest.waitForExistence(timeout: Self.stepTimeout), "Reading back offers no way down.")
-        let anchor = element(app, containing: "Answer 2.")
+        let anchor = app.element(containing: "Answer 2.")
         XCTAssertTrue(anchor.isHittable, "The row read back is not on screen.")
         let before = anchor.frame.minY
 
         hold.open()
-        XCTAssertTrue(waitForAbsence(app.buttons["Stop this reply"]), "The reply never finished.")
+        XCTAssertTrue(
+            app.buttons["Stop this reply"].waitForNonExistence(timeout: Self.stepTimeout), "The reply never finished.")
         XCTAssertEqual(anchor.frame.minY, before, accuracy: 1, "The streaming reply moved the line being read.")
         XCTAssertTrue(latest.exists, "The way down went away while the reader was still reading back.")
 
         latest.tap()
-        XCTAssertTrue(waitForAbsence(latest), "The way down stayed after it brought the end into view.")
-        XCTAssertTrue(element(app, containing: reply).isHittable, "The way down did not bring the reply into view.")
+        XCTAssertTrue(
+            latest.waitForNonExistence(timeout: Self.stepTimeout),
+            "The way down stayed after it brought the end into view.")
+        XCTAssertTrue(app.element(containing: reply).isHittable, "The way down did not bring the reply into view.")
     }
 
     /// With the keyboard up, a thread of about two screens read from its top is not taken for one
@@ -124,7 +126,9 @@ final class ThreadUITests: XCTestCase {
             latest.waitForExistence(timeout: Self.stepTimeout),
             "Read from its top with the keyboard up, the thread offers no way down.")
         latest.tap()
-        XCTAssertTrue(waitForAbsence(latest), "The way down stayed after it brought the end into view.")
+        XCTAssertTrue(
+            latest.waitForNonExistence(timeout: Self.stepTimeout),
+            "The way down stayed after it brought the end into view.")
     }
 
     /// A reply read from history draws what its row stores: the chart and the table as one element
@@ -146,23 +150,24 @@ final class ThreadUITests: XCTestCase {
 
         let chart = app.descendants(matching: .any)["Chart: Charge sur six semaines"]
         XCTAssertTrue(chart.waitForExistence(timeout: Self.stepTimeout), "The reply's chart is not on the screen.")
-        XCTAssertFalse(element(app, containing: "⟦viz").exists, "A chart marker reached the reader as text.")
-        let row = element(app, containing: "Séance Sortie longue, Distance 24.5")
+        XCTAssertFalse(app.element(containing: "⟦viz").exists, "A chart marker reached the reader as text.")
+        let row = app.element(containing: "Séance Sortie longue, Distance 24.5")
         XCTAssertTrue(row.exists, "The reply's table row is not one element that reads its cells with their headers.")
 
         let evidence = app.buttons["Transposed from another sport"]
         scrollTo(evidence, in: app)
         XCTAssertTrue(
-            element(app, containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
+            app.element(containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
         XCTAssertTrue(evidence.isHittable, "The session's evidence chip is not a button on the screen.")
         evidence.tap()
         let sheet = app.navigationBars["The evidence behind this session"]
         XCTAssertTrue(sheet.waitForExistence(timeout: Self.stepTimeout), "The evidence chip did not open the sheet.")
         XCTAssertTrue(
-            element(app, containing: "reaches this one through the transposition rules").exists,
+            app.element(containing: "reaches this one through the transposition rules").exists,
             "The sheet does not say why the chip cites no study.")
         sheet.buttons.firstMatch.tap()
-        XCTAssertTrue(waitForAbsence(sheet), "The evidence sheet stayed after its confirm button.")
+        XCTAssertTrue(
+            sheet.waitForNonExistence(timeout: Self.stepTimeout), "The evidence sheet stayed after its confirm button.")
     }
 
     /// A reply with a route draws a map card that says what it shows and who draws it, and a tap
@@ -184,17 +189,18 @@ final class ThreadUITests: XCTestCase {
         let app = launchIntoThread()
         defer { signOut(app) }
 
-        let map = element(app, containing: "Map of the recorded route: Tour du Mont-Royal")
+        let map = app.element(containing: "Map of the recorded route: Tour du Mont-Royal")
         XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The reply's route is not on the screen.")
         XCTAssertTrue(
-            element(app, containing: "Apple Maps draws this map and receives the area shown").exists,
+            app.element(containing: "Apple Maps draws this map and receives the area shown").exists,
             "The card does not say who draws the map and what they receive.")
         XCTAssertTrue(map.isHittable, "The map is not a control on the screen.")
         map.tap()
         let screen = app.navigationBars["Tour du Mont-Royal"]
         XCTAssertTrue(screen.waitForExistence(timeout: Self.stepTimeout), "The map did not open full screen.")
         screen.buttons.firstMatch.tap()
-        XCTAssertTrue(waitForAbsence(screen), "The full-screen map stayed after its close button.")
+        XCTAssertTrue(
+            screen.waitForNonExistence(timeout: Self.stepTimeout), "The full-screen map stayed after its close button.")
     }
 
     // MARK: - Driving the app
@@ -232,7 +238,7 @@ final class ThreadUITests: XCTestCase {
     @MainActor
     private func launchIntoThread() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += Self.englishLaunchArguments
+        app.launchArguments += XCUIApplication.englishLaunchArguments
         app.launch()
         let field = composer(app)
         let signIn = app.buttons["Sign in"]
@@ -267,23 +273,55 @@ final class ThreadUITests: XCTestCase {
         app.buttons["Send"].tap()
     }
 
-    /// A turn that moves the person to another thread (`/reset`) is followed: the shell opens
-    /// the new thread in place of the one the turn ran in.
+    /// A turn that moves the person to another thread (`/group create`, which files the new
+    /// group's chat beside the thread) is followed: the shell opens the new thread in place of the
+    /// one the turn ran in.
     @MainActor
     func testATurnThatRotatesOpensTheNewThread() throws {
         let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.rotate])
         let app = launchIntoThread()
         defer { signOut(app) }
 
-        send("/reset", in: app)
+        send("/group create Fresh start", in: app)
         XCTAssertTrue(
-            element(app, containing: ScriptedPierre.rotatedTitle).waitForExistence(timeout: Self.stepTimeout),
+            app.element(containing: ScriptedPierre.rotatedTitle).waitForExistence(timeout: Self.stepTimeout),
             "The shell stayed on the thread the turn left; it shows: \(app.debugDescription)")
         XCTAssertTrue(
-            waitForAbsence(element(app, containing: "Question 0")), "The old thread's rows are still on screen.")
+            app.element(containing: "Question 0").waitForNonExistence(timeout: Self.stepTimeout),
+            "The old thread's rows are still on screen.")
         XCTAssertTrue(
             pierre.requests.contains("GET /api/chat/conversations/\(ScriptedPierre.rotatedConversationID)/messages"),
             "The new thread was never read.")
+    }
+
+    /// A turn no model answered ends on the server's `failed` frame, and the server files the
+    /// question with its own apology as the reply: the thread shows that reply under the question,
+    /// keeps the question once, and offers no Retry for a question the server already holds.
+    @MainActor
+    func testATurnNoModelAnsweredShowsTheServersReplyAndNoRetry() throws {
+        _ = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable])
+        let app = launchIntoThread()
+        defer { signOut(app) }
+
+        send("How was my week?", in: app)
+        XCTAssertTrue(
+            app.element(containing: "I can't answer right now").waitForExistence(timeout: Self.stepTimeout),
+            "The reply the server filed for the failed turn is not in the thread.")
+        XCTAssertEqual(
+            app.descendants(matching: .any).matching(
+                NSPredicate(format: "label BEGINSWITH %@", "You, How was my week?")
+            )
+            .count, 1, "The question is not in the thread exactly once.")
+        // The turn's own Retry is drawn in the transcript; a refresh bar's, over it, answers a read.
+        let transcript = app.scrollViews.containing(
+            NSPredicate(format: "label BEGINSWITH %@", "You, How was my week?")
+        ).firstMatch
+        XCTAssertTrue(transcript.exists, "The thread's transcript is not on screen.")
+        XCTAssertFalse(
+            transcript.buttons["Retry"].exists, "A question the server holds is offered for a second send.")
+        XCTAssertFalse(
+            app.element(containing: "Dravr is temporarily unavailable").exists,
+            "The turn still reads as failed although the server answered it.")
     }
 
     /// Drags the transcript down from its upper half, above where the keyboard sits, until its
@@ -291,7 +329,7 @@ final class ThreadUITests: XCTestCase {
     @MainActor
     private func scrollBack(_ app: XCUIApplication) {
         let transcript = transcriptView(app)
-        let top = element(app, containing: "Question 0")
+        let top = app.element(containing: "Question 0")
         for _ in 0..<8 where !(top.exists && top.isHittable) {
             let start = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
             let end = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
@@ -317,16 +355,6 @@ final class ThreadUITests: XCTestCase {
 
     // MARK: - Reading the screen and the server
 
-    @MainActor
-    private func element(_ app: XCUIApplication, containing text: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-    }
-
-    @MainActor
-    private func waitForAbsence(_ element: XCUIElement) -> Bool {
-        element.waitForNonExistence(timeout: Self.stepTimeout)
-    }
-
     private func reads(_ pierre: ScriptedPierre) -> Int {
         let path = "POST /api/chat/conversations/\(ScriptedPierre.conversationID)/read"
         return pierre.requests.count(where: { $0 == path })
@@ -334,10 +362,9 @@ final class ThreadUITests: XCTestCase {
 
     /// Waits until the read marker has been posted `count` times, and returns how many times it was.
     private func waitForReads(_ pierre: ScriptedPierre, atLeast count: Int) -> Int {
-        let deadline = Date.now.addingTimeInterval(Self.stepTimeout)
-        while Date.now < deadline, reads(pierre) < count {
-            RunLoop.current.run(until: .now.addingTimeInterval(0.2))
-        }
+        let reached = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in self.reads(pierre) >= count }, object: nil)
+        _ = XCTWaiter.wait(for: [reached], timeout: Self.stepTimeout)
         return reads(pierre)
     }
 }

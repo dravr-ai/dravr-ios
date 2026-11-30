@@ -12,12 +12,20 @@ enum TurnScript: Sendable {
     /// Waits on `hold` before any frame, reports a stage, streams `reply` in `slices` pieces
     /// `pace` apart, then ends on `done` with the reply stored.
     case reply(String, hold: Gate?, slices: Int, pace: Duration)
-    /// Ends on a `failed` frame the server answers when no model is reachable; nothing is stored,
-    /// so the question can be sent again.
+    /// Ends on the `failed` frame the server streams when no model is reachable. The server keeps
+    /// the question and files its own apology as the reply (`finish_reason` `interrupted`), as the
+    /// live suite saw it do (LiveTests/LiveTurnTests.swift), so the app reads the turn as answered.
     case unavailable
-    /// Ends on `done` moving the person to a new personal thread (`/reset`), which home lists from
-    /// then on in place of the old one; the turn's rows are filed in the new thread.
+    /// Refused before the turn began: a 503 in the API's error envelope, with nothing stored, so
+    /// the question can be sent again.
+    case refused
+    /// Ends on `done` moving the person to another thread (`/group create`, which files the new
+    /// group's chat beside the thread), which home lists from then on in place of the old one.
     case rotate
+    /// A command that opens a new topic in the personal thread (`/reset` there): the server writes
+    /// a divider, the command's answer and the agent's welcome, and the person stays on the thread,
+    /// as the live suite saw it do (LiveTests/WireContractTests.swift).
+    case topic
 }
 
 /// A personal thread on a scripted server.
@@ -38,6 +46,17 @@ final class ScriptedPierre: Sendable {
     private static let stage = #"{"kind":"stage","id":"prompt_assembly","title":"prompt_assembly","status":"started"}"#
     private static let unavailableFrame =
         #"{"error":"The resource is temporarily unavailable","status":503,"code":"ResourceUnavailable"}"#
+    /// The body of a 503 refused before a turn began: the API's error envelope (`ErrorResponse` of
+    /// the platform's `pierre-core`), never the `failed` frame's, whose string `error` key reads as
+    /// an OAuth refusal, which no retry answers.
+    static let refusal =
+        #"{"code":"ResourceUnavailable","message":"The resource is temporarily unavailable","#
+        + #""request_id":"scripted-request","timestamp":"2026-11-29T08:00:00Z"}"#
+    /// The reply the server files for a turn no model answered.
+    static let apology =
+        "I can't answer right now: the service I rely on to reply is briefly unavailable, and the team has been "
+        + "notified. Your question is saved. Try again in a few minutes."
+    private static let serviceUnavailable = 503
     /// Seconds between two rows of the scripted history.
     private static let rowSpacing: TimeInterval = 60
 
@@ -49,11 +68,24 @@ final class ScriptedPierre: Sendable {
         let createdAt: Date
         /// The row's `scene_blocks`: a JSON array of charts, tables and a plan, as text.
         var sceneBlocks: String?
+        /// Why the reply ended; `stop` for an assistant row when `nil`.
+        var finishReason: String?
+        /// The labels of the buttons a welcome row offers.
+        var actionLabels: [String] = []
+        /// The channel of the turn that wrote the row; `nil` for a row no turn wrote (a welcome, a
+        /// divider, the server's reply to a failed turn), which the server sends without one.
+        var channelType: String? = "mobile"
+        /// Whether the model turn that wrote the row called a tool that writes; `nil` for a row no
+        /// model turn wrote, which the server sends without it.
+        var turnAttemptedWrite: Bool?
 
-        fileprivate var json: [String: Any?] {
+        var json: [String: Any?] {
             [
-                "id": id, "role": role, "content": content, "token_count": nil, "channel_type": "mobile",
+                "id": id, "role": role, "content": content, "token_count": nil, "channel_type": channelType,
                 "scene_blocks": sceneBlocks, "created_at": ScriptedPierre.timestamp(createdAt),
+                "finish_reason": finishReason ?? (role == "assistant" ? "stop" : nil),
+                "actions": actionLabels.isEmpty ? nil : ScriptedPierre.actions(actionLabels),
+                "turn_attempted_write": turnAttemptedWrite,
             ]
         }
     }
@@ -86,7 +118,7 @@ final class ScriptedPierre: Sendable {
                 Row(id: "history-q\(index)", role: "user", content: "Question \(index)", createdAt: asked),
                 Row(
                     id: "history-a\(index)", role: "assistant", content: "Answer \(index).",
-                    createdAt: asked.addingTimeInterval(rowSpacing)),
+                    createdAt: asked.addingTimeInterval(rowSpacing), turnAttemptedWrite: false),
             ]
         }
     }
@@ -108,8 +140,9 @@ final class ScriptedPierre: Sendable {
         switch (request.method, request.path) {
         case ("GET", "/oauth2/authorize"): authorize(request)
         case ("POST", "/oauth/token"): json(Self.tokens)
-        case ("GET", "/api/auth/session"): json(["user": Self.user, "access_token": Self.accessToken])
-        case ("POST", "/api/auth/logout"): .noContent
+        case ("GET", "/api/auth/session"):
+            json(["user": Self.user, "access_token": Self.accessToken, "csrf_token": Self.csrfToken])
+        case ("POST", "/api/auth/logout"): json(["message": "Logged out successfully"])
         default: nil
         }
     }
@@ -117,12 +150,16 @@ final class ScriptedPierre: Sendable {
     private func thread(_ request: ServedRequest) -> ServedResponse? {
         let conversation = "/api/chat/conversations/\(Self.conversationID)"
         let rotated = "/api/chat/conversations/\(Self.rotatedConversationID)"
-        let current = state.withLock { $0.rotated } ? Self.rotatedConversation : Self.conversation
+        let isRotated = state.withLock { $0.rotated }
+        let current = isRotated ? Self.rotatedConversation : Self.conversation
         switch (request.method, request.path) {
         case ("GET", "/api/chat/conversations"):
-            return json(["conversations": [current], "total": 1])
+            var row = current
+            // The rotated thread is empty: it has no last message to preview.
+            row["last_message"] = isRotated ? nil : state.withLock { $0.rows.last }.map(Self.lastMessage)
+            return json(["conversations": [row], "total": 1])
         case ("GET", "/api/chat/personal"):
-            return json(["conversation": current])
+            return json(["conversation": Self.personal(current)])
         case ("GET", rotated + "/messages"):
             return json(["messages": [Any?](), "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
         case ("POST", rotated + "/read"):
@@ -182,12 +219,25 @@ final class ScriptedPierre: Sendable {
         }
         switch next.script {
         case .unavailable:
+            let now = Date.now
+            let asked = Row(id: "turn-q\(next.serial)", role: "user", content: question, createdAt: now)
+            let apology = Row(
+                id: "turn-a\(next.serial)", role: "assistant", content: Self.apology, createdAt: now,
+                finishReason: "interrupted", channelType: nil)
+            state.withLock { $0.rows += [asked, apology] }
             return .eventStream([.frame(event: "failed", data: Self.unavailableFrame)])
+        case .refused:
+            return .json(Self.serviceUnavailable, Data(Self.refusal.utf8))
         case .rotate:
-            var envelope = store(question: question, reply: "New thread.", serial: next.serial)
+            var envelope = store(question: question, reply: "New thread.", serial: next.serial, command: true)
             state.withLock { $0.rotated = true }
             envelope["rotated_to_conversation_id"] = Self.rotatedConversationID
-            return .eventStream([.frame(event: "done", data: Self.encode(envelope))])
+            return .eventStream([
+                .frame(event: "block", data: Self.encode(Self.prose("New thread."))),
+                .frame(event: "done", data: Self.encode(envelope)),
+            ])
+        case .topic:
+            return openTopic(question: question, serial: next.serial)
         case .reply(let reply, let hold, let slices, let pace):
             var steps: [StreamStep] = hold.map { [.gate($0)] } ?? []
             steps.append(.frame(event: "progress", data: Self.stage))
@@ -195,107 +245,58 @@ final class ScriptedPierre: Sendable {
                 steps.append(.pause(pace))
                 steps.append(.frame(event: "delta", data: Self.encode(["delta": slice])))
             }
+            // The finished reply's blocks, then the envelope, as the server streams a model turn.
+            steps.append(.frame(event: "block", data: Self.encode(Self.prose(reply))))
             steps.append(
                 .frame(event: "done", data: Self.encode(store(question: question, reply: reply, serial: next.serial))))
             return .eventStream(steps)
         }
     }
 
-    /// Stores the turn's question and reply and returns its `done` envelope.
-    private func store(question: String, reply: String, serial: Int) -> [String: Any?] {
+    /// Stores the turn's question and reply and returns its `done` envelope. A command's rows end
+    /// on `command`, a model's reply on `stop`.
+    private func store(question: String, reply: String, serial: Int, command: Bool = false) -> [String: Any?] {
         let now = Date.now
-        let asked = Row(id: "turn-q\(serial)", role: "user", content: question, createdAt: now)
-        let answered = Row(id: "turn-a\(serial)", role: "assistant", content: reply, createdAt: now)
+        let finish = command ? Self.commandFinish : nil
+        let asked = Row(id: "turn-q\(serial)", role: "user", content: question, createdAt: now, finishReason: finish)
+        let answered = Row(
+            id: "turn-a\(serial)", role: "assistant", content: reply, createdAt: now, finishReason: finish,
+            turnAttemptedWrite: command ? nil : false)
         state.withLock { $0.rows += [asked, answered] }
         return [
             "turn_id": "turn-\(serial)", "user_message": asked.json,
             "assistant": [
-                "message": answered.json, "blocks": [["type": "prose", "text": reply]], "finish_reason": "STOP",
+                "message": answered.json, "blocks": [Self.prose(reply)], "finish_reason": finish ?? "STOP",
             ] as [String: Any?],
             "conversation_updated_at": Self.timestamp(now),
             "telemetry": [
                 "model": "scripted", "provider_name": "scripted", "tool_calls_count": 0, "tools_called": [Any?](),
-                "execution_time_ms": 1,
+                "tool_steps": [Any?](), "execution_time_ms": 1,
             ] as [String: Any?],
         ]
     }
 
+    /// `/reset` in the personal thread: the divider, the command's rows and the welcome, in that
+    /// order, and the stream that tells the app where the topic starts.
+    private func openTopic(question: String, serial: Int) -> ServedResponse {
+        let divider = Row(
+            id: "topic-\(serial)", role: "system", content: "", createdAt: .now, finishReason: "divider",
+            channelType: nil)
+        state.withLock { $0.rows.append(divider) }
+        var envelope = store(question: question, reply: Self.topicAnswer, serial: serial, command: true)
+        let welcome = Row(
+            id: "welcome-\(serial)", role: "assistant", content: Self.welcome, createdAt: .now,
+            finishReason: "agent_welcome", actionLabels: Self.welcomeQuestions, channelType: nil)
+        state.withLock { $0.rows.append(welcome) }
+        envelope["opened_topic_divider_id"] = divider.id
+        envelope["welcome_message"] = welcome.json
+        return .eventStream([
+            .frame(event: "block", data: Self.encode(Self.prose(Self.topicAnswer))),
+            .frame(event: "done", data: Self.encode(envelope)),
+        ])
+    }
+
     private func json(_ object: [String: Any?], status: Int = 200) -> ServedResponse {
         .json(status, Data(Self.encode(object).utf8))
-    }
-}
-
-// MARK: - Wire bodies
-
-extension ScriptedPierre {
-    fileprivate static let accessToken = "ui-test-access"
-
-    fileprivate static var user: [String: Any?] {
-        [
-            "id": "c0a80000-0000-4000-8000-0000000000a1", "user_id": "c0a80000-0000-4000-8000-0000000000a1",
-            "email": "athlete@example.invalid", "display_name": "Test Athlete", "is_admin": false, "role": "user",
-            "user_status": "active", "tenant_id": "c0a80000-0000-4000-8000-0000000000e1", "email_verified": true,
-            "activation": "active", "created_at": "2026-11-01T08:00:00Z", "locale": "en",
-            "coaching_persona": "casual", "manages_roster": false, "analytics_consent": false,
-            "analytics_consent_answered": true,
-        ]
-    }
-
-    fileprivate static var tokens: [String: Any?] {
-        [
-            "access_token": accessToken, "token_type": "Bearer", "expires_in": 3_600,
-            "refresh_token": "ui-test-refresh", "scope": "offline_access", "user": user,
-        ]
-    }
-
-    fileprivate static var conversation: [String: Any?] {
-        [
-            "id": conversationID, "title": agentName, "model": "scripted", "message_count": 0, "total_tokens": 0,
-            "agent_id": "c0a80000-0000-4000-8000-0000000000b1", "agent_handle": nil, "agent_title": agentName,
-            "group_id": nil, "group_name": nil, "channel_type": "mobile", "archived_at": nil, "personal": true,
-            "subject_user_id": nil, "subject_group_id": nil, "subject_display_name": nil, "unread_count": 0,
-            "created_at": "2026-11-01T08:00:00Z", "updated_at": timestamp(.now),
-        ]
-    }
-
-    /// The thread a rotating turn moves the person to: personal, empty, newer than the first.
-    fileprivate static var rotatedConversation: [String: Any?] {
-        var row = conversation
-        row["id"] = rotatedConversationID
-        row["title"] = rotatedTitle
-        return row
-    }
-
-    /// `text` cut into `count` pieces of about equal length; the pieces join back into `text`.
-    fileprivate static func slices(of text: String, count: Int) -> [String] {
-        let characters = Array(text)
-        let size = max(1, (characters.count + count - 1) / max(count, 1))
-        return stride(from: 0, to: characters.count, by: size).map {
-            String(characters[$0..<min($0 + size, characters.count)])
-        }
-    }
-
-    fileprivate static func timestamp(_ date: Date) -> String {
-        date.formatted(.iso8601)
-    }
-
-    fileprivate static func civil(_ date: Date) -> String {
-        date.formatted(.iso8601.year().month().day())
-    }
-
-    /// A JSON document of `object`, with `nil` written as `null`. Every value the script writes is
-    /// a string, a number, a Boolean, `nil` or a collection of them, which always serialises.
-    fileprivate static func encode(_ object: [String: Any?]) -> String {
-        let data = (try? JSONSerialization.data(withJSONObject: nulled(object), options: [.sortedKeys])) ?? Data()
-        return String(data: data, encoding: .utf8) ?? ""
-    }
-
-    private static func nulled(_ value: Any?) -> Any {
-        switch value {
-        case nil: NSNull()
-        case let object as [String: Any?]: object.mapValues(nulled)
-        case let array as [Any?]: array.map(nulled)
-        case let some?: some
-        }
     }
 }

@@ -14,7 +14,8 @@
 #   5  generators: swift test for every package under Tools/, then the committed design tokens and
 #      strings compared with what the generators write
 #   6  swift test on the host for every package under Packages/; the live-server suite is compiled
-#   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed
+#   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed;
+#      the live suite compiled, never run
 #   8  simulator tests of the Dravr scheme on a simulator booted and settled first: the package test
 #      bundles on iOS, then the UI tests in their own run; each run is retried once, and only when a
 #      test runner failed to start before any test case of its bundle ran. The test build talks to
@@ -50,6 +51,7 @@ PROJECT=Dravr.xcodeproj
 APP_SCHEME=Dravr
 IOS_SCHEMES=(Dravr DravrWidgets DravrNotificationService DravrNotificationContent)
 WATCH_SCHEME=DravrWatch
+LIVE_SCHEME=DravrLive
 MIN_SWIFT_MAJOR=6
 MIN_SWIFT_MINOR=4
 # How much of a failed tool's log is replayed. The full log stays in .derived/logs/.
@@ -239,6 +241,11 @@ echo "$WATCH_SCHEME: Debug build OK (watchOS Simulator)"
 run_logged "build-$APP_SCHEME-release" xcb build -scheme "$APP_SCHEME" -configuration Release \
     -destination 'generic/platform=iOS Simulator'
 echo "$APP_SCHEME: Release build OK (iOS Simulator)"
+# The live suite runs only against a real stack (scripts/e2e/live.sh, never this gate). It is built
+# here, and nothing in it runs, so it cannot stop compiling unseen.
+run_logged "build-$LIVE_SCHEME" xcb build-for-testing -scheme "$LIVE_SCHEME" -configuration Debug \
+    -destination 'generic/platform=iOS Simulator'
+echo "$LIVE_SCHEME: the live suite compiles (run it with scripts/e2e/live.sh, see README)"
 
 # Every embedded product must be inside the app that was just built.
 APP="$DERIVED/xcode/Build/Products/Debug-iphonesimulator/Dravr.app"
@@ -263,8 +270,17 @@ echo "Dravr.app carries its privacy manifest; every bundle that draws the wordma
 tier "Tier 8: simulator tests"
 # An installed iPhone simulator on the newest iOS runtime. Nothing is created or downloaded.
 SIMCTL_LIST=$(xcrun simctl list -j) || fail "xcrun simctl could not list the simulators."
-PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
-    fail "no iPhone simulator can run the tests. Install an iOS simulator runtime in Xcode."
+# DRAVR_GATE_SIMULATOR names the simulator to run on instead (its UDID): several gates on one Mac
+# otherwise all pick the same device, and one run's app install and sign-in sheets land in another's.
+if [ -n "${DRAVR_GATE_SIMULATOR:-}" ]; then
+    PICKED=$(printf '%s' "$SIMCTL_LIST" | jq -r --arg udid "$DRAVR_GATE_SIMULATOR" '
+        .devices | to_entries[] | .key as $runtime | .value[]
+        | select(.udid == $udid and .isAvailable == true) | [.udid, .name, $runtime] | @tsv') || PICKED=""
+    [ -n "$PICKED" ] || fail "DRAVR_GATE_SIMULATOR=$DRAVR_GATE_SIMULATOR is not an available simulator."
+else
+    PICKED=$(printf '%s' "$SIMCTL_LIST" | iphone_simulator) ||
+        fail "no iPhone simulator can run the tests. Install an iOS simulator runtime in Xcode."
+fi
 IFS=$'\t' read -r SIMULATOR SIMULATOR_NAME SIMULATOR_RUNTIME <<< "$PICKED"
 echo "Simulator: $SIMULATOR_NAME on $SIMULATOR_RUNTIME ($SIMULATOR)"
 UI_TEST_TARGET=DravrUITests
@@ -285,9 +301,24 @@ package_tests() {
     xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
         DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
 }
+# The appearance suite runs on its own with the simulator set to dark: XCUIDevice.appearance leaves
+# the iOS 27 runtime's appearance as it is, and simctl sets it for the whole device. Every other UI
+# test runs in light. The run sets dark before each attempt (a retry reboots the simulator) and
+# sets light again after it.
+DARK_UI_TESTS=AppearanceUITests
 ui_tests() {
     xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-        DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -only-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
+        DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -only-testing:"$UI_TEST_TARGET" \
+        -skip-testing:"$UI_TEST_TARGET/$DARK_UI_TESTS" -resultBundlePath "$1"
+}
+dark_ui_tests() {
+    local status=0
+    xcrun simctl ui "$SIMULATOR" appearance dark || return 1
+    xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
+        DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -only-testing:"$UI_TEST_TARGET/$DARK_UI_TESTS" \
+        -resultBundlePath "$1" || status=$?
+    xcrun simctl ui "$SIMULATOR" appearance light || status=1
+    return "$status"
 }
 test_tree() {
     xcrun xcresulttool get test-results tests --path "$1"
@@ -327,6 +358,7 @@ simulator_run() {
 }
 simulator_run packages package_tests
 simulator_run ui ui_tests
+simulator_run ui-dark dark_ui_tests
 SIM_RETRIED=""
 if [ "$SIM_RETRIES" -gt 0 ]; then
     SIM_RETRIED=" after $SIM_RETRIES retried run(s) for a test runner that failed to start"

@@ -5,6 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 import DravrPlan
+import DravrStrings
 import Foundation
 import Testing
 
@@ -122,6 +123,15 @@ struct PlanWordsTests {
         #expect(two.title == "2 sessions")
         #expect(two.suffix == nil)
         #expect(PlanWords.stripLine(.rest, locale: french).title == "Repos")
+    }
+
+    @Test("a status line keeps its sentence on screen and is spoken without its closing stop")
+    func statusLine() {
+        let failed = PlanWords.stripLine(status: L10n.Companion.Today.loadFailed, locale: english)
+        #expect(failed.title == "Your plan couldn't be loaded.")
+        #expect(failed.suffix == nil)
+        #expect(failed.spoken == "Your plan couldn't be loaded")
+        #expect(PlanWords.stripLine(status: L10n.Common.loading, locale: english).spoken == "Loading")
     }
 
     @Test("a day before the server's workout history says so; a day inside it says nothing")

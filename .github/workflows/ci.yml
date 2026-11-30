@@ -64,3 +64,5 @@ jobs:
             .derived/logs
             .derived/test-*.xcresult
           if-no-files-found: ignore
+          # .derived is a dot directory, which upload-artifact leaves out unless told otherwise.
+          include-hidden-files: true

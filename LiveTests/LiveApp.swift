@@ -1,0 +1,190 @@
+// ABOUTME: Drives the app and the hosted sign-in page against the live stack: launch signed out, sign in, find what is drawn.
+// ABOUTME: The page is the server's own HTML in the system's authentication browser, typed into as a person would.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import XCTest
+
+/// How long the live suite waits, and on what.
+enum LiveTiming {
+    /// A cold launch, or a sign-in against a debug server on a loaded Mac.
+    static let launch: TimeInterval = 90
+    /// One screen settling after a tap: a sheet, a pushed screen, a list read from the server.
+    static let step: TimeInterval = 30
+    /// A system prompt that may or may not be shown (the authentication browser's consent, the
+    /// keychain's offer to save a password): looked for this long, never required.
+    static let optionalPrompt: TimeInterval = 4
+    /// A turn a model answers: a debug server, tool calls and the model's own latency.
+    static let turn: TimeInterval = 240
+}
+
+extension XCUIApplication {
+    /// The app under test in English, as the assertions read the English catalog values.
+    @MainActor
+    static func live() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        return app
+    }
+
+    /// Launches the app and returns once it offers to sign in. A session a failed earlier test
+    /// left in the Keychain is ended first, so every test starts from the same screen.
+    @MainActor
+    func launchSignedOut() {
+        launch()
+        let signIn = buttons["Sign in"]
+        let profile = buttons["Profile and settings"]
+        let deadline = Date.now.addingTimeInterval(LiveTiming.launch)
+        while Date.now < deadline, !signIn.exists, !profile.exists {
+            _ = signIn.waitForExistence(timeout: 1)
+        }
+        if profile.exists {
+            signOut(timeout: LiveTiming.step)
+        }
+        XCTAssertTrue(signIn.waitForExistence(timeout: LiveTiming.launch), "The app never offered to sign in.")
+    }
+
+    /// Taps Sign in and returns the authentication browser once the server's page shows its
+    /// email field.
+    @MainActor
+    func openHostedPage() -> XCUIApplication {
+        buttons["Sign in"].tap()
+        // The system asks once whether the app may use the server to sign in, when it asks at all.
+        let consent = Self.springboard.buttons["Continue"]
+        if consent.waitForExistence(timeout: LiveTiming.optionalPrompt) {
+            consent.tap()
+        }
+        let browser = Self.authenticationBrowser
+        XCTAssertTrue(
+            browser.textFields["Email"].waitForExistence(timeout: LiveTiming.launch),
+            "The hosted sign-in page never showed its email field.")
+        return browser
+    }
+
+    /// Signs `account` in through the hosted page and waits until the signed-in shell is up.
+    @MainActor
+    func signIn(as account: LiveAccount) {
+        let browser = openHostedPage()
+        browser.submitSignIn(email: account.email, password: account.password)
+        // The keychain's offer to save the password, when it is made, comes from the browser, which
+        // closes with it, or from the system over the app, where it stays until answered. Only the
+        // second is answered, by where it is drawn: it slides away by itself as often as not, and
+        // an element tapped after it went fails the test.
+        let profile = buttons["Profile and settings"]
+        let savePassword = Self.springboard.buttons["Not Now"]
+        let deadline = Date.now.addingTimeInterval(LiveTiming.launch)
+        var settled = Date.distantFuture
+        while Date.now < min(deadline, settled) {
+            if savePassword.exists, savePassword.isHittable {
+                savePassword.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            if profile.exists, settled == .distantFuture {
+                settled = Date.now.addingTimeInterval(LiveTiming.optionalPrompt)
+            }
+            _ = savePassword.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(
+            profile.exists,
+            "Signing in as \(account.email) never reached the signed-in shell; the app shows: \(debugDescription)")
+    }
+
+    /// Types `email` and `password` into the hosted page and submits it with the form's button.
+    @MainActor
+    func submitSignIn(email: String, password: String) {
+        let emailField = textFields["Email"]
+        replaceText(of: emailField, with: email)
+        XCTAssertEqual(emailField.value as? String, email, "The email field does not hold what was typed.")
+        replaceText(of: secureTextFields["Password"], with: password)
+        putKeyboardAway()
+        let submit = buttons["Sign in"].firstMatch
+        XCTAssertTrue(submit.waitForExistence(timeout: LiveTiming.step), "The hosted page has no Sign in button.")
+        submit.tap()
+    }
+
+    @MainActor
+    private func replaceText(of field: XCUIElement, with text: String) {
+        XCTAssertTrue(field.waitForExistence(timeout: LiveTiming.step), "The hosted page has no \(field) to type into.")
+        // The keyboard of the field before covers the one below it: put it away, so the tap lands
+        // on the field and not on a key.
+        putKeyboardAway()
+        // A tap at the trailing edge puts the caret after whatever the page prefilled.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        // Keys typed before the keyboard is up are lost.
+        XCTAssertTrue(
+            keyboards.firstMatch.waitForExistence(timeout: LiveTiming.step), "No keyboard came up for \(field).")
+        let erase = String(repeating: XCUIKeyboardKey.delete.rawValue, count: Self.eraseCount)
+        typeText(erase + text)
+    }
+
+    /// Puts the keyboard away with the form's Done, when both are up.
+    @MainActor
+    private func putKeyboardAway() {
+        let done = buttons["Done"].firstMatch
+        if keyboards.firstMatch.exists, done.exists {
+            done.tap()
+            _ = keyboards.firstMatch.waitForNonExistence(timeout: LiveTiming.step)
+        }
+    }
+
+    /// More deletions than any prefilled value the page carries.
+    private static let eraseCount = 64
+
+    /// The home screen.
+    @MainActor
+    static var springboard: XCUIApplication {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    }
+
+    /// The system process the authentication session draws the hosted page in.
+    @MainActor
+    static var authenticationBrowser: XCUIApplication {
+        XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+    }
+
+    /// The element VoiceOver reads as `label`, whatever kind of element draws it.
+    @MainActor
+    func element(labelled label: String) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// The first element whose label contains `text`.
+    @MainActor
+    func element(containing text: String) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// The agent's rows of the thread whose line, after the agent's name and role, matches `line`
+    /// (a regular expression): "Ultra-Trail Agent, agent, 08:04, Hi!" for a reply,
+    /// "Ultra-Trail Agent, agent, Thinking" for one still running.
+    @MainActor
+    func agentRows(matching line: String) -> XCUIElementQuery {
+        descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "^[^,]+, agent, " + line))
+    }
+
+    /// The thread's composer, whichever agent it addresses.
+    @MainActor
+    var composer: XCUIElement {
+        descendants(matching: .any)
+            .matching(
+                NSPredicate(
+                    format: "(elementType == %d OR elementType == %d) AND label BEGINSWITH %@",
+                    XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue,
+                    "Message to ")
+            )
+            .firstMatch
+    }
+
+    /// Closes the sheet on top with its system close or done button, then ends the session, so
+    /// the next test starts signed out.
+    @MainActor
+    func endLiveTest() {
+        if keyboards.firstMatch.exists {
+            swipeDown()
+        }
+        for name in ["Done", "Close"] where buttons[name].firstMatch.exists {
+            buttons[name].firstMatch.tap()
+        }
+        signOut(timeout: LiveTiming.step)
+    }
+}

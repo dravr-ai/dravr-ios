@@ -1,0 +1,163 @@
+// ABOUTME: End-to-end tests of the session: hosted sign-in to home and sign-out, and a hosted page closed unused.
+// ABOUTME: Also a session the server ended ("Sign in again"), a pending account checked again, and a suspended one.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import XCTest
+
+final class SessionUITests: XCTestCase {
+    /// Signing in through the hosted page redeems one code and lands on home; signing out says
+    /// so and asks the server to revoke the session's refresh token.
+    @MainActor
+    func testSignInReachesHomeAndSignsOut() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(
+            app.composer.waitForExistence(timeout: UITestTimeout.launch),
+            "Signing in never reached home: \(app.debugDescription)")
+        XCTAssertEqual(codeCount(athlete), 1, "The code was not redeemed exactly once.")
+        XCTAssertFalse(app.buttons["Sign in"].exists, "Home still offers to sign in.")
+
+        app.signOut(timeout: UITestTimeout.step)
+        XCTAssertTrue(app.element("You are signed out of Dravr.").exists, "Signing out does not say it happened.")
+        let logout = athlete.bodies(of: "POST", "/api/auth/logout")
+        XCTAssertEqual(logout.count, 1, "The server was not asked to end the session.")
+        XCTAssertTrue(
+            logout.first.map { $0.contains(ScriptedAthlete.refreshToken) } ?? false,
+            "The logout did not name the refresh token to revoke.")
+    }
+
+    /// Closing the hosted page is not a failure: the app is back on sign-in, says nothing went
+    /// wrong, and redeems no code.
+    @MainActor
+    func testClosingTheHostedPageLeavesSignInWithoutAnError() throws {
+        let athlete = try serveAthlete()
+        athlete.showHostedPage(true)
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(
+            cancel.waitForExistence(timeout: UITestTimeout.launch),
+            "The hosted page never opened: \(app.debugDescription)")
+        cancel.tap()
+        let signIn = app.buttons["Sign in"]
+        XCTAssertTrue(
+            signIn.waitForExistence(timeout: UITestTimeout.step), "Closing the page did not return to sign-in.")
+        XCTAssertTrue(signIn.waitUntilHittable(), "Sign-in stayed covered after the page closed.")
+        XCTAssertTrue(signIn.isEnabled, "Sign-in stayed busy after the page closed.")
+        XCTAssertFalse(
+            app.element("Sign-in didn't go through. Try again.").exists,
+            "A closed page is reported as a failed sign-in.")
+        XCTAssertTrue(
+            app.element("Sign in to pick up your thread and your plan.").exists, "The sign-in sentence is missing.")
+        XCTAssertEqual(athlete.count("POST /oauth/token"), 0, "A code was redeemed although the page was closed.")
+    }
+
+    /// A session the server no longer honours ends on the next check: the app asks to sign in
+    /// again and says why, and signing in again opens home.
+    @MainActor
+    func testAnEndedSessionAsksToSignInAgain() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+
+        athlete.endSession()
+        app.leaveAndReturn()
+        let again = app.buttons["Sign in again"]
+        XCTAssertTrue(
+            again.waitForExistence(timeout: UITestTimeout.step),
+            "An ended session did not ask to sign in again: \(app.debugDescription)")
+        XCTAssertTrue(app.element("Your session expired. Sign in again.").exists, "The expiry is not explained.")
+        XCTAssertTrue(
+            athlete.bodies(of: "POST", "/oauth/token").contains {
+                $0.contains("grant_type=refresh_token")
+            }, "The app gave up without trying its refresh token.")
+
+        let redeemed = codeCount(athlete)
+        app.signInThroughHostedPage(button: "Sign in again")
+        XCTAssertTrue(
+            app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in again never reached home.")
+        XCTAssertEqual(codeCount(athlete), redeemed + 1, "Signing in again redeemed no new code.")
+        app.signOut(timeout: UITestTimeout.step)
+    }
+
+    /// A pending account waits on its own screen; "Check again" asks the server, which still
+    /// says pending, and once the account is approved the same button opens home.
+    @MainActor
+    func testPendingAccountChecksAgainAndOpensOnceActive() throws {
+        let athlete = try serveAthlete(standing: .pending)
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+
+        XCTAssertTrue(
+            app.element("Account Pending Approval").waitForExistence(timeout: UITestTimeout.launch),
+            "A pending account did not land on the waiting screen: \(app.debugDescription)")
+        XCTAssertTrue(app.element(containing: "Your account isn't active yet.").exists, "The waiting screen says why.")
+        XCTAssertFalse(app.composer.exists, "A pending account reached the thread.")
+
+        // On the hosted runner a tap sent as soon as the waiting screen existed, just after the
+        // hosted page closed, never reached the button: wait until it can be tapped.
+        let checkAgain = app.buttons["Check again"]
+        XCTAssertTrue(checkAgain.waitUntilHittable(), "Check again stayed covered after the hosted page closed.")
+        let refreshes = refreshCount(athlete)
+        checkAgain.tap()
+        XCTAssertTrue(
+            app.element(containing: "Still waiting.").waitForExistence(timeout: UITestTimeout.step),
+            "A check that found the account still pending does not say so.")
+        XCTAssertGreaterThan(refreshCount(athlete), refreshes, "Check again never asked the server.")
+
+        athlete.setStanding(.active)
+        XCTAssertTrue(checkAgain.waitUntilHittable(), "Check again stayed covered after the first check.")
+        checkAgain.tap()
+        XCTAssertTrue(
+            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            "An approved account did not open home: \(app.debugDescription)")
+        app.signOut(timeout: UITestTimeout.step)
+    }
+
+    /// An account suspended mid-session is shown the suspended screen on the next check, and
+    /// its one action signs out.
+    @MainActor
+    func testSuspendedAccountShowsTheSuspendedScreenAndSignsOut() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+
+        athlete.setStanding(.suspended)
+        app.leaveAndReturn()
+        XCTAssertTrue(
+            app.element("Account suspended").waitForExistence(timeout: UITestTimeout.step),
+            "A suspended account kept its home: \(app.debugDescription)")
+        XCTAssertTrue(app.element(containing: "Contact an administrator").exists, "The suspension is not explained.")
+        XCTAssertFalse(app.composer.exists, "The thread stayed reachable behind the suspension.")
+
+        app.buttons["Sign Out"].tap()
+        XCTAssertTrue(
+            app.buttons["Sign in"].waitForExistence(timeout: UITestTimeout.step), "Signing out did not reach sign-in.")
+        XCTAssertEqual(athlete.count("POST /api/auth/logout"), 1, "The server was not asked to end the session.")
+    }
+
+    /// The token requests that refreshed the session, by their grant.
+    private func refreshCount(_ athlete: ScriptedAthlete) -> Int {
+        athlete.bodies(of: "POST", "/oauth/token").filter {
+            $0.contains("grant_type=refresh_token")
+        }.count
+    }
+
+    /// The token requests that redeemed a sign-in code.
+    private func codeCount(_ athlete: ScriptedAthlete) -> Int {
+        athlete.bodies(of: "POST", "/oauth/token").filter {
+            $0.contains("grant_type=authorization_code")
+        }.count
+    }
+}

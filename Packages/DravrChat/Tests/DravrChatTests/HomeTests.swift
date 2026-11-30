@@ -235,6 +235,29 @@ struct HomeStoreTests {
         #expect(home.state == .loaded(.threads(threads.conversations)))
     }
 
+    @Test("a refresh its caller gave up on still lands its answer, is no failure, and is not doubled")
+    func cancelledCaller() async throws {
+        let service = try service()
+        let home = HomeStore(service: service)
+        await home.load()
+
+        let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
+        service.queueLists(.success(threads))
+        let opener = service.holdNextList()
+        let refreshing = Task { await home.refresh() }
+        #expect(await settle { service.calls.count == 2 })
+        // The list's task is cancelled as it comes back on screen, and the new one asks again.
+        refreshing.cancel()
+        let again = Task { await home.refresh() }
+        opener.finish()
+        await refreshing.value
+        await again.value
+
+        #expect(service.calls.count == 2)
+        #expect(home.state == .loaded(.threads(threads.conversations)))
+        #expect(home.refreshError == nil)
+    }
+
     @Test("a failed first read is shown, and loading again recovers")
     func failedFirstRead() async throws {
         let service = try service()

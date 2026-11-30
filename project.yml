@@ -189,12 +189,89 @@ targets:
       # test serves.
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/photograveur.route-loop.json
         buildPhase: resources
+      # The bodies the account, rooms and settings tests serve (UITests/ScriptedAthlete.swift), each
+      # captured from a live server for its package's tests. Resources are flat in the bundle, so
+      # every name here is unique across the packages.
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/session-active.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/session-pending-403.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/rooms-list-pending-401.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/token-response-pending.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/onboarding-status.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/check-in.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/groups-mine.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/group.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/coach-sharing.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/coach-consents.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/coach-reads.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/providers-athlete.json
+        buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/account-deletion-result.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.rooms-list-after.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/coach.rooms-list-after.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/conversation-messages-after-send.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/conversation-messages.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/coach.group-messages-after-send.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/coach.group-transcript-after-send.json
+        buildPhase: resources
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/training-plan.json
+        buildPhase: resources
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/calendar.json
+        buildPhase: resources
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.training-plan.json
+        buildPhase: resources
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.calendar-this-week.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.uitests
         # Carries the server address the app under test was built with, so the scripted server
         # the end-to-end tests run listens where the app will call (UITests/ScriptedServer.swift).
         INFOPLIST_FILE: UITests/Info.plist
+        TEST_TARGET_NAME: Dravr
+        # XCTestCase is nonisolated; each UI test method opts into the main actor itself.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: Dravr
+
+  # The live suite (scripts/e2e/live.sh): the app against a real seeded Pierre, and the wire
+  # contract that holds the scripted servers' bodies to the server's. Its own target, so the gate's
+  # UI tier never runs it; it shares the scripted routers, whose bodies it compares, and the
+  # sign-out every test ends with.
+  DravrLiveTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LiveTests
+        excludes:
+          - Info.plist
+      - path: UITests/ScriptedServer.swift
+      - path: UITests/ScriptedPierre.swift
+      - path: UITests/ScriptedPierreBodies.swift
+      - path: UITests/ScriptedAccount.swift
+      - path: UITests/SignOut.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.livetests
+        # Carries the server address the app under test was built with: the live stack's.
+        INFOPLIST_FILE: LiveTests/Info.plist
         TEST_TARGET_NAME: Dravr
         # XCTestCase is nonisolated; each UI test method opts into the main actor itself.
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
@@ -221,6 +298,15 @@ schemes:
         - package: DravrAccount/DravrAccountTests
         - package: DravrChat/DravrChatTests
         - package: DravrPlan/DravrPlanTests
+  DravrLive:
+    build:
+      targets:
+        Dravr: all
+        DravrLiveTests: [test]
+    test:
+      config: Debug
+      targets:
+        - DravrLiveTests
   DravrWidgets:
     build:
       targets:

@@ -46,7 +46,14 @@ public final class HomeStore {
     public private(set) var refreshError: APIError?
 
     private let service: any ChatService
-    private var isReading = false
+    /// The read under way, which every ``load()`` and ``refresh()`` made meanwhile waits on.
+    ///
+    /// It is an unstructured task the store owns rather than the first caller's own work, so the
+    /// caller going away (the list's `.task` cancelled as the list comes back on screen) does not
+    /// cancel the read the other callers wait on, nor turn it into a failure.
+    private var inFlight: Task<Void, Never>?
+    /// The ticket of ``inFlight``.
+    private var inFlightTicket = 0
     /// Counts the reads started. Only the newest read's answer is applied: a refresh that started
     /// before a turn moved the person to another thread answers a list without that thread, and
     /// must not replace the home that ``follow(rotationTo:)`` read after it.
@@ -81,29 +88,54 @@ public final class HomeStore {
     }
 
     private func read() async {
-        guard !isReading else {
-            return
-        }
-        isReading = true
-        defer { isReading = false }
+        let read = inFlight ?? startRead()
+        await read.value
+    }
+
+    private func startRead() -> Task<Void, Never> {
         generation += 1
         let ticket = generation
+        let read = Task { await self.complete(ticket: ticket) }
+        inFlight = read
+        inFlightTicket = ticket
+        return read
+    }
+
+    private func complete(ticket: Int) async {
+        let outcome: Result<HomeLayout, APIError>
         do {
-            let layout = try await resolve()
-            guard ticket == generation else {
-                return
-            }
+            outcome = .success(try await resolve())
+        } catch {
+            outcome = .failure(error)
+        }
+        if inFlightTicket == ticket {
+            inFlight = nil
+        }
+        guard ticket == generation else {
+            return
+        }
+        switch outcome {
+        case .success(let layout):
             state = .loaded(layout)
             refreshError = nil
-        } catch {
-            guard ticket == generation else {
-                return
+        case .failure(let error):
+            settle(after: error)
+        }
+    }
+
+    private func settle(after error: APIError) {
+        if case .transport(.cancelled) = error {
+            // URL loading cancelled the request without the server answering: nothing failed. A
+            // first read that never answered is not one either, so the next load reads again.
+            if state == .loading {
+                state = .idle
             }
-            if case .loaded = state {
-                refreshError = error
-            } else {
-                state = .failed(error)
-            }
+            return
+        }
+        if case .loaded = state {
+            refreshError = error
+        } else {
+            state = .failed(error)
         }
     }
 

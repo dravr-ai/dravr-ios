@@ -11,7 +11,7 @@ extensions = "swift"
 # The register's scope, declared once: the gate script and CI call the gate with no
 # directories, so both read this line. A new top-level source directory is added here, and the
 # gate script fails while a directory holding a Swift file is missing from it.
-scan_dirs = "App,Widgets,NotificationService,NotificationContent,Watch,UITests,Packages,Tools"
+scan_dirs = "App,Widgets,NotificationService,NotificationContent,Watch,UITests,LiveTests,Packages,Tools"
 
 # Every dark-launched feature must be ledgered, so an unarmed phase always
 # carries a review date.

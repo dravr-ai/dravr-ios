@@ -13,6 +13,19 @@ public struct TrainingPlanResponse: Decodable, Equatable, Sendable {
     public let plan: PlanCard?
     /// The athlete's civil day the plan is projected on.
     public let today: CivilDate
+
+    private enum CodingKeys: String, CodingKey {
+        case plan
+        case today
+    }
+
+    /// Decodes the answer. The server writes `"plan": null` for an athlete with no season, so a
+    /// body without the key is broken and throws, rather than reading as no plan.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        plan = try container.decode(PlanCard?.self, forKey: .plan)
+        today = try container.decode(CivilDate.self, forKey: .today)
+    }
 }
 
 /// The body of `GET /api/me/calendar`: the athlete's days between two dates.

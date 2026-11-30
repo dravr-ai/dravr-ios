@@ -9,15 +9,13 @@ import XCTest
 final class LaunchUITests: XCTestCase {
     /// Seconds allowed for a cold launch on a loaded CI simulator.
     private static let launchTimeout: TimeInterval = 60
-    /// Pins the interface language so the assertions below match the English catalog values.
-    private static let englishLaunchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 
     /// A simulator that never signed in holds no session, so the session root lands on sign-in:
     /// the wordmark, the sentence under it and the one button that opens the hosted page.
     @MainActor
     func testLaunchWithoutSessionShowsSignIn() {
         let app = XCUIApplication()
-        app.launchArguments += Self.englishLaunchArguments
+        app.launchArguments += XCUIApplication.englishLaunchArguments
         app.launch()
 
         let signIn = app.buttons["Sign in"]

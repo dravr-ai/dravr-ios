@@ -48,6 +48,15 @@ struct TrainingPlanDecodingTests {
         #expect(response.today.description == "2026-11-28")
     }
 
+    @Test("a body without its plan key does not decode: it is broken, not an athlete with no plan")
+    func missingPlanKey() throws {
+        let body = try Fixture.capture("training-plan").replacing(#/"plan": null,/#, with: "")
+        #expect(!body.contains("\"plan\""))
+        #expect(throws: DecodingError.self) {
+            try Fixture.decode(TrainingPlanResponse.self, from: body)
+        }
+    }
+
     @Test("decodes the captured season with a week and no phase list")
     func seasonWithWeek() throws {
         let response = try Fixture.decode(

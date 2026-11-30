@@ -15,6 +15,11 @@ struct ServedRequest: Sendable {
     let query: [String: String]
     let body: Data
 
+    /// The body as UTF-8 text, or empty when it is not.
+    var text: String {
+        String(bytes: body, encoding: .utf8) ?? ""
+    }
+
     /// The body as a JSON object, or empty when it is not one: a route reading a field it does
     /// not find answers as if the field were absent, which the test then reports.
     var json: [String: Any] {
@@ -42,6 +47,11 @@ enum ServedResponse: Sendable {
     case noContent
     /// An event stream, written step by step and closed after its last step.
     case eventStream([StreamStep])
+    /// An HTML page with a status: the hosted sign-in page as the server serves it.
+    case html(Int, Data)
+    /// No answer at all: the connection is closed as a network that drops it would, which the
+    /// app reads as being offline.
+    case drop
 }
 
 /// A one-shot latch the test opens to let a scripted stream go on.
@@ -242,6 +252,14 @@ final class ScriptedServer: Sendable {
             try await connection.send(head(status: 302, headers: ["Location": location, "Content-Length": "0"]))
         case .noContent:
             try await connection.send(head(status: 204, headers: [:]))
+        case .html(let status, let body):
+            try await connection.send(
+                head(
+                    status: status,
+                    headers: ["Content-Type": "text/html; charset=utf-8", "Content-Length": "\(body.count)"])
+                    + body)
+        case .drop:
+            break
         case .eventStream(let steps):
             try await connection.send(
                 head(status: 200, headers: ["Content-Type": "text/event-stream", "Cache-Control": "no-cache"]))

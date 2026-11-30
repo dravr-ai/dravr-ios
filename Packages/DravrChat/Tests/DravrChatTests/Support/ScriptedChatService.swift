@@ -131,6 +131,10 @@ final class ScriptedChatService: ChatService, Sendable {
         }
         if let held {
             for await _ in held {}
+            // URL loading cancels the request of a task cancelled while it waited on the server.
+            if Task.isCancelled {
+                throw .transport(.cancelled)
+            }
         }
         let queued: Result<ConversationList, APIError>? = state.withLock { state in
             state.lists.isEmpty ? nil : state.lists.removeFirst()

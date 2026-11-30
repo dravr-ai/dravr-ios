@@ -54,6 +54,18 @@ public enum PlanWords {
             spoken: sessionLine(session, locale: locale))
     }
 
+    /// The strip's line while there is no answer to read a day from: `status` is the sentence
+    /// (loading, or the read failed). The spoken line drops the sentence's closing stop, since
+    /// VoiceOver reads it inside the strip's own sentence, which ends on its own.
+    public static func stripLine(status: LocalizedStringResource, locale: Locale) -> StripLine {
+        let text = resolve(status, locale: locale)
+        var spoken = Substring(text)
+        while let last = spoken.last, last == "." || last == "…" {
+            spoken = spoken.dropLast()
+        }
+        return StripLine(title: text, suffix: nil, spoken: String(spoken))
+    }
+
     /// A session's planned length, when the day gives one.
     public static func length(_ day: PlanDay, locale: Locale) -> String? {
         day.plannedSeconds.map { PlanFormat.duration(seconds: $0, locale: locale) }

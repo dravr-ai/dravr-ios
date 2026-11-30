@@ -213,7 +213,8 @@ Widgets/                 widget extension
 NotificationService/     notification service extension
 NotificationContent/     notification content extension
 Watch/                   watchOS app
-UITests/                 end-to-end UI tests (XCTest)
+UITests/                 end-to-end UI tests (XCTest) against the scripted servers
+LiveTests/               the live suite and the wire contract, against a real Pierre (scripts/e2e/live.sh)
 Packages/
   DravrFoundation/       build configuration resolution, logging entry points
   DravrAPI/              HTTP transport, hosted sign-in, session, SSE (on DravrFoundation)
@@ -225,6 +226,7 @@ Packages/
 Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked
 design/                  tokens/ and strings/: vendored generator inputs, each pinned by a lockfile
 scripts/ci/              the gate and its checks
+scripts/e2e/             live.sh: a seeded platform stack in a worktree, and the live suite against it
 .build/                  submodule: shared hooks and the limitation register gates
 ```
 

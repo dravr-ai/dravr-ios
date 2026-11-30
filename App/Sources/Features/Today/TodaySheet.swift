@@ -32,9 +32,8 @@ struct TodayStripButton: View {
         if let snapshot = store.snapshot {
             return PlanWords.stripLine(DayPlan(snapshot.todayDay), locale: locale)
         }
-        let note = PlanWords.resolve(
-            store.state.isFailure ? L10n.Companion.Today.loadFailed : L10n.Common.loading, locale: locale)
-        return PlanWords.StripLine(title: note, suffix: nil, spoken: note)
+        return PlanWords.stripLine(
+            status: store.state.isFailure ? L10n.Companion.Today.loadFailed : L10n.Common.loading, locale: locale)
     }
 }
 

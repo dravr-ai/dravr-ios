@@ -49,11 +49,13 @@ final class ScriptedAccount: Sendable {
         case ("POST", "/oauth/token"):
             return Self.json(
                 #"{"access_token": "scripted-access", "token_type": "Bearer", "expires_in": 3600, "#
-                    + #""refresh_token": "scripted-refresh", "scope": "read write", "user": \#(Self.user)}"#)
+                    + #""refresh_token": "scripted-refresh", "scope": "read write", "user": \#(Self.user), "#
+                    + #""csrf_token": "scripted-csrf"}"#)
         case ("GET", "/api/auth/session"):
-            return Self.json(#"{"user": \#(Self.user), "access_token": "scripted-access"}"#)
+            return Self.json(
+                #"{"user": \#(Self.user), "access_token": "scripted-access", "csrf_token": "scripted-csrf"}"#)
         case ("POST", "/api/auth/logout"):
-            return .noContent
+            return Self.json(#"{"message": "Logged out successfully"}"#)
         case ("GET", "/api/me/training-plan"):
             return Self.json(plan == .week ? Self.trainingPlanWithWeek : Self.trainingPlanWithout)
         case ("GET", "/api/me/calendar"):

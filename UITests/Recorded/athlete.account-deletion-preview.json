@@ -1,0 +1,8 @@
+{
+  "email": "athlete@example.invalid",
+  "requires_password": true,
+  "providers": [
+    "strava"
+  ],
+  "blockers": []
+}
