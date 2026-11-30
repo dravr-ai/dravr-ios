@@ -45,8 +45,10 @@ extension XCUIApplication {
         XCTAssertTrue(signIn.waitForExistence(timeout: LiveTiming.launch), "The app never offered to sign in.")
     }
 
-    /// Taps Sign in and returns the authentication browser once the server's page shows its
-    /// email field.
+    /// Taps Sign in and returns once the server's page shows its email field. What it returns is
+    /// the app itself: the system's authentication browser draws the page in a view of the app's
+    /// own window, and the app's tree carries it (`webViews`), so the page is driven through the
+    /// app and never through the browser's process (`awaitReachable` says why).
     @MainActor
     func openHostedPage() -> XCUIApplication {
         buttons["Sign in"].tap()
@@ -55,18 +57,17 @@ extension XCUIApplication {
         if consent.waitForExistence(timeout: LiveTiming.optionalPrompt) {
             consent.tap()
         }
-        let browser = Self.authenticationBrowser
         XCTAssertTrue(
-            browser.textFields["Email"].waitForExistence(timeout: LiveTiming.launch),
+            webViews.textFields["Email"].waitForExistence(timeout: LiveTiming.launch),
             "The hosted sign-in page never showed its email field.")
-        return browser
+        return self
     }
 
     /// Signs `account` in through the hosted page and waits until the signed-in shell is up.
     @MainActor
     func signIn(as account: LiveAccount) {
-        let browser = openHostedPage()
-        browser.submitSignIn(email: account.email, password: account.password)
+        let page = openHostedPage()
+        page.submitSignIn(email: account.email, password: account.password)
         // The keychain's offer to save the password, when it is made, comes from the browser, which
         // closes with it, or from the system over the app, where it stays until answered. Only the
         // second is answered, by where it is drawn: it slides away by itself as often as not, and
@@ -92,13 +93,66 @@ extension XCUIApplication {
     /// Types `email` and `password` into the hosted page and submits it with the form's button.
     @MainActor
     func submitSignIn(email: String, password: String) {
-        replaceText(of: textFields["Email"], with: email)
-        replaceText(of: secureTextFields["Password"], with: password)
+        replaceText(of: webViews.textFields["Email"], with: email)
+        replaceText(of: webViews.secureTextFields["Password"], with: password)
         putKeyboardAway()
-        let submit = buttons["Sign in"].firstMatch
+        // The page's button, not the app's own Sign in under the sheet.
+        let submit = webViews.buttons["Sign in"].firstMatch
         XCTAssertTrue(submit.waitForExistence(timeout: LiveTiming.step), "The hosted page has no Sign in button.")
+        XCTAssertTrue(
+            awaitReachable(submit, timeout: LiveTiming.step),
+            "The hosted page's Sign in button never answered accessibility; the app shows: \(debugDescription)")
         submit.tap()
     }
+
+    /// Whether `element` of the hosted page can take a tap, waited for up to `timeout`: a fresh
+    /// query resolves it twice in a row. When it does not resolve, the app is activated once, which
+    /// is what brings the page's accessibility back, and the queries go on until `timeout`.
+    ///
+    /// Live run 46428225085 failed inside a tap on the page's email field, made through the
+    /// authentication browser's process (`com.apple.SafariViewService`): XCTest activated that
+    /// process before the tap ("Open com.apple.SafariViewService"), and the page's web content
+    /// process stopped answering ("Ignoring failure to get hierarchy for remote element in process
+    /// 57879 (Error getting main window kAXErrorServerNotFound)", three times), so the tap ended
+    /// the test with "No matches found for Descendants matching type TextField" and nothing to
+    /// retry. On a simulator, activating that process before a tap reproduces it every time and
+    /// for good: the page answered nothing for the next 30 s, three runs of three. Activating the
+    /// app afterwards brings it back: the field resolves, takes the tap and the typing, with no
+    /// `kAXErrorServerNotFound` at all. So the page is driven through the app, which XCTest
+    /// activates, if ever, instead of the browser, and this wait activates the app when the page
+    /// stops answering. The answer is false when the element never resolves, and the caller fails
+    /// on it: an element the page does not have is never waited into a pass.
+    @MainActor
+    func awaitReachable(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        var answered = 0
+        var activated = false
+        while Date.now < deadline {
+            if element.exists {
+                answered += 1
+                if answered == Self.answersBeforeTap {
+                    return true
+                }
+                // A pause before the next query, cut short when the element goes.
+                _ = element.waitForNonExistence(timeout: Self.reachablePoll)
+            } else {
+                answered = 0
+                if !activated {
+                    activated = true
+                    activate()
+                }
+                _ = element.waitForExistence(timeout: Self.reachablePoll)
+            }
+        }
+        return false
+    }
+
+    /// How many fresh queries in a row must resolve an element of the page before it is tapped:
+    /// one could be the last answer of a web process about to stop answering.
+    private static let answersBeforeTap = 2
+
+    /// The pause between two of those queries.
+    private static let reachablePoll: TimeInterval = 0.5
 
     /// Types `text` into `field` in place of whatever it holds, then reads the field back. On the
     /// hosted runner the page has dropped keys typed into it (an email typed whole arrived as
@@ -107,17 +161,23 @@ extension XCUIApplication {
     /// password field never reads back what it holds, so it is typed once and not checked.
     @MainActor
     private func replaceText(of field: XCUIElement, with text: String) {
-        XCTAssertTrue(field.waitForExistence(timeout: LiveTiming.step), "The hosted page has no \(field) to type into.")
+        XCTAssertTrue(
+            awaitReachable(field, timeout: LiveTiming.step),
+            "The hosted page has no \(field) to type into; the app shows: \(debugDescription)")
         let erase = String(repeating: XCUIKeyboardKey.delete.rawValue, count: Self.eraseCount)
         for _ in 1...Self.typingAttempts {
             // The keyboard of the field before covers the one below it: put it away, so the tap
             // lands on the field and not on a key.
             putKeyboardAway()
+            XCTAssertTrue(
+                awaitReachable(field, timeout: LiveTiming.step),
+                "The hosted page's \(field) never answered accessibility; the app shows: \(debugDescription)")
             // A tap at the trailing edge puts the caret after whatever the page prefilled.
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
             // Keys typed before the keyboard is up are lost.
             XCTAssertTrue(
-                keyboards.firstMatch.waitForExistence(timeout: LiveTiming.step), "No keyboard came up for \(field).")
+                Self.authenticationBrowser.keyboards.firstMatch.waitForExistence(timeout: LiveTiming.step),
+                "No keyboard came up for \(field).")
             typeText(erase)
             typeText(text)
             if Self.holds(field, text) {
@@ -139,13 +199,19 @@ extension XCUIApplication {
     /// How many times a field is cleared and typed into before a value it does not hold fails.
     private static let typingAttempts = 3
 
-    /// Puts the keyboard away with the form's Done, when both are up.
+    /// Puts the keyboard away with the form's Done, when both are up. Both are drawn by the
+    /// authentication browser and only its tree has them, so they are read there, and Done is
+    /// tapped through the app at the point the browser reports: a tap made through the browser is
+    /// what can make XCTest activate it (`awaitReachable`).
     @MainActor
     private func putKeyboardAway() {
-        let done = buttons["Done"].firstMatch
-        if keyboards.firstMatch.exists, done.exists {
-            done.tap()
-            _ = keyboards.firstMatch.waitForNonExistence(timeout: LiveTiming.step)
+        let browser = Self.authenticationBrowser
+        let keyboard = browser.keyboards.firstMatch
+        let done = browser.buttons["Done"].firstMatch
+        if keyboard.exists, done.exists {
+            let frame = done.frame
+            coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+            _ = keyboard.waitForNonExistence(timeout: LiveTiming.step)
         }
     }
 
@@ -158,7 +224,9 @@ extension XCUIApplication {
         XCUIApplication(bundleIdentifier: "com.apple.springboard")
     }
 
-    /// The system process the authentication session draws the hosted page in.
+    /// The system process the authentication session draws its own chrome and the keyboard in.
+    /// Only read, never tapped or typed into: an interaction made through it can make XCTest
+    /// activate it, after which the page stops answering (`awaitReachable`).
     @MainActor
     static var authenticationBrowser: XCUIApplication {
         XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")

@@ -1,5 +1,5 @@
-// ABOUTME: The hosted sign-in page of a real server: a wrong password is refused on the page, and closing it is no error.
-// ABOUTME: The live halves of the React Native app's login/02 and login/07 Maestro flows, on the native app.
+// ABOUTME: The hosted page of a real server: a wrong password is refused, closing it is no error, an activated browser
+// ABOUTME: breaks nothing, and the wait before a page tap passes no missing field. Live halves of RN login/02 and /07.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -26,17 +26,16 @@ final class LiveSignInTests: XCTestCase {
         let app = XCUIApplication.live()
         app.launchSignedOut()
 
-        let browser = app.openHostedPage()
-        browser.submitSignIn(email: account.email, password: account.password + "-wrong")
+        let page = app.openHostedPage()
+        page.submitSignIn(email: account.email, password: account.password + "-wrong")
+        assertRefused()
         XCTAssertTrue(
-            browser.staticTexts["Sign-in failed"].waitForExistence(timeout: LiveTiming.step),
-            "The page did not say the sign-in failed; it shows: \(browser.debugDescription)")
-        XCTAssertTrue(
-            browser.element(labelled: "Back to sign in").exists, "The refusal offers no way back to the form.")
+            XCUIApplication.authenticationBrowser.element(labelled: "Back to sign in").exists,
+            "The refusal offers no way back to the form.")
         XCTAssertFalse(
             app.buttons["Profile and settings"].exists, "A refused password let the athlete through.")
 
-        closePage(browser)
+        closePage(page)
         assertSignedOutWithNothingOver(app)
     }
 
@@ -47,15 +46,75 @@ final class LiveSignInTests: XCTestCase {
         let app = XCUIApplication.live()
         app.launchSignedOut()
 
-        let browser = app.openHostedPage()
-        closePage(browser)
+        let page = app.openHostedPage()
+        closePage(page)
         assertSignedOutWithNothingOver(app)
+    }
+
+    /// The failure of Live run 46428225085, forced: the authentication browser's process is
+    /// activated over the page, as XCTest did inside a tap there, after which the page answered
+    /// accessibility no more ("kAXErrorServerNotFound"). Driven as before, through that process, the
+    /// email field could not be typed into (three simulator runs of three). Driven through the
+    /// app, the sign-in still goes through to the server's refusal of a wrong password.
+    @MainActor
+    func testTheSignInGoesThroughAfterTheBrowserIsActivatedOverThePage() throws {
+        let account = try LiveAccount.of(.athlete)
+        let app = XCUIApplication.live()
+        app.launchSignedOut()
+
+        let page = app.openHostedPage()
+        XCUIApplication.authenticationBrowser.activate()
+        page.submitSignIn(email: account.email, password: account.password + "-wrong")
+        assertRefused()
+
+        closePage(page)
+        assertSignedOutWithNothingOver(app)
+    }
+
+    /// The wait that comes before every tap on the page never waits a missing element into a
+    /// pass: a field the server's page does not have is reported unreachable once its time is up,
+    /// and the page's own email field, asked the same way, is reachable. Without the first half,
+    /// a sign-in that failed for real could be hidden behind the hardening against a browser whose
+    /// accessibility stopped answering (`awaitReachable`).
+    @MainActor
+    func testTheWaitBeforeATapOnThePageNeverPassesAMissingField() {
+        let app = XCUIApplication.live()
+        app.launchSignedOut()
+
+        let page = app.openHostedPage()
+        let started = Date.now
+        XCTAssertFalse(
+            page.awaitReachable(page.webViews.textFields["Not on the page"], timeout: Self.missingFieldWait),
+            "A field the page does not have was reported reachable.")
+        XCTAssertGreaterThanOrEqual(
+            Date.now.timeIntervalSince(started), Self.missingFieldWait,
+            "The wait gave up on the missing field before its time was up.")
+        XCTAssertTrue(
+            page.awaitReachable(page.webViews.textFields["Email"], timeout: LiveTiming.step),
+            "The page's own email field was reported unreachable.")
+
+        closePage(page)
+        assertSignedOutWithNothingOver(app)
+    }
+
+    /// How long the self-check waits for the field the page does not have.
+    private static let missingFieldWait: TimeInterval = 5
+
+    /// The page says the sign-in failed. Read in the authentication browser's tree, which is only
+    /// read: the keychain's offer to save the password can come up over the page, and in the
+    /// app's tree that alert hides the page's text, while the browser's tree still carries it.
+    @MainActor
+    private func assertRefused() {
+        let browser = XCUIApplication.authenticationBrowser
+        XCTAssertTrue(
+            browser.staticTexts["Sign-in failed"].waitForExistence(timeout: LiveTiming.step),
+            "The page did not say the sign-in failed; it shows: \(browser.debugDescription)")
     }
 
     /// The authentication browser's own close button, which VoiceOver reads as Cancel.
     @MainActor
-    private func closePage(_ browser: XCUIApplication) {
-        let close = browser.buttons["Cancel"].firstMatch
+    private func closePage(_ page: XCUIApplication) {
+        let close = page.buttons["Cancel"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: LiveTiming.step), "The page offers no way to close it.")
         close.tap()
     }
