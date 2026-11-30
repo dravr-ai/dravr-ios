@@ -461,14 +461,18 @@ stack_test() {
         all_total=$((all_total + ${total:-0}))
     done
     # DravrAPI's own live suite, on the Mac: sign-in, restore, refresh and logout through the
-    # package's live transport, and with a model one streamed chat turn.
+    # package's live transport, and with a model one streamed chat turn. Its suites run one after
+    # the other (--no-parallel): they sign the same account in and out, and two first sign-ins at
+    # once on the hosted runner crashed the test process inside DeviceCheck
+    # (DCAppAttestService.isSupported: "-[DCDeviceMetadataDaemonConnection appAttestType]:
+    # unrecognized selector") while the same run's other tests passed.
     local api_log="$LOGS/test-api.log" api_passed api_total
     say "running api (DravrAPI's live suite on the Mac)"
     env DRAVR_LIVE_BASE_URL="$url" DRAVR_LIVE_EMAIL="$TEST_RUNNER_DRAVR_LIVE_COACHED_EMAIL" \
         DRAVR_LIVE_PASSWORD="$TEST_RUNNER_DRAVR_LIVE_COACHED_PASSWORD" \
         DRAVR_LIVE_STREAM="$([ "$model" = yes ] && echo 1 || echo 0)" \
         swift test --package-path "$ROOT/Packages/DravrAPI" --scratch-path "$ROOT/.derived/spm/DravrAPI-live" \
-        --disable-xctest --filter DravrAPILiveTests > "$api_log" 2>&1 || status=1
+        --disable-xctest --no-parallel --filter DravrAPILiveTests > "$api_log" 2>&1 || status=1
     # swift test's summary: "Test run with N tests in M suites passed" or "… failed …".
     api_total=$(sed -n 's/.*Test run with \([0-9][0-9]*\) tests\{0,1\} in .*/\1/p' "$api_log" | tail -n 1)
     api_passed=$(grep -c '^✔ Test "' "$api_log" || true)
