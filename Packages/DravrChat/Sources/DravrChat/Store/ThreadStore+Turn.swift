@@ -89,7 +89,8 @@ extension ThreadStore {
         if let question {
             landed.append(question)
         }
-        if !answer.id.isEmpty, !answer.content.isEmpty {
+        // A reply may be all cards: a reconnect offer whose prose the server left empty.
+        if !answer.id.isEmpty, !answer.content.isEmpty || blocks.contains(where: ReplyLayout.isCard) {
             landed.append(answer)
             if !blocks.isEmpty {
                 replyBlocks[answer.id] = blocks

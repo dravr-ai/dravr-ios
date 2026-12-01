@@ -29,15 +29,16 @@ public struct PlanSubject: Decodable, Equatable, Sendable {
     }
 }
 
-/// A provider connection that must be authorized again.
+/// A provider connection that must be made again: a sign-in, or an authorization where the provider has only that.
 public struct ReconnectPrompt: Decodable, Equatable, Sendable {
     /// The provider's slug, such as `whoop`.
     public let provider: String
     /// The provider's brand name.
     public let displayName: String
-    /// The one-time authorization URL.
+    /// The one-time link that starts it.
     public let url: String
-    /// The platform's sentence saying why.
+    /// The platform's sentence saying why, with or without the link written into it. Empty when the
+    /// reply's prose says it.
     public let text: String
 
     private enum CodingKeys: String, CodingKey {
@@ -124,7 +125,7 @@ public enum ReplyBlock: Decodable, Equatable, Sendable {
     case verdicts(chips: [VerdictChip])
     /// Controls the person can press.
     case actions(MessageActions)
-    /// A provider connection that must be authorized again.
+    /// A provider connection that must be made again.
     case reconnect(ReconnectPrompt)
     /// What the envelope check found on the turn's sessions.
     case envelopeNotice(EnvelopeNotice)

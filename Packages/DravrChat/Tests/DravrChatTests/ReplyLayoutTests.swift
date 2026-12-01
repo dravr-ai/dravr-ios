@@ -15,7 +15,8 @@ import Testing
 struct ReplyLayoutTests {
     @Test("chart markers leave the prose: the scenes they point at hang under it as cards")
     func stripsChartMarkers() {
-        #expect(ReplyLayout.prose("Your week ⟦viz:0⟧ looks steady.\n⟦viz:12⟧") == "Your week  looks steady.")
+        #expect(
+            ReplyLayout.prose("Your week ⟦viz:0⟧ looks steady.\n⟦viz:12⟧", beside: []) == "Your week  looks steady.")
     }
 
     @Test("a streaming reply shows its streamed text, else the prose blocks of a provider that streams none")

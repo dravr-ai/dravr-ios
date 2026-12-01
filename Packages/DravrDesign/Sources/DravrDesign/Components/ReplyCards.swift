@@ -1,4 +1,4 @@
-// ABOUTME: The cards that hang under an agent's reply: choices to tap, a connection to authorize, flagged claims,
+// ABOUTME: The cards that hang under an agent's reply: choices to tap, a connection to make again, flagged claims,
 // ABOUTME: a pre-formatted list and a chart image. Content, so flat Boreal surfaces; each is one VoiceOver unit or a control.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -84,37 +84,46 @@ public struct ReplyChoices: View {
     }
 }
 
-/// A provider connection the reply asks the person to authorize again: the platform's sentence,
-/// then the one call to action.
+/// A provider connection the reply asks the person to make again: why, in the platform's words,
+/// the one call to action, then what to do after it.
 ///
 /// ```swift
-/// ReconnectCard(prompt.text, actionLabel: authorizeLabel) { openURL(url) }
+/// ReconnectCard(before: words.before, actionLabel: reconnectLabel, after: words.after) { openURL(url) }
 /// ```
 public struct ReconnectCard: View {
-    private let text: String
+    private let before: String
     private let actionLabel: String
+    private let after: String
     private let action: () -> Void
 
     /// Creates the card.
     ///
     /// - Parameters:
-    ///   - text: Why the connection must be authorized, as the platform wrote it.
+    ///   - before: Why the connection must be made again, as the platform wrote it; empty when the
+    ///     reply's prose says it.
     ///   - actionLabel: The button's text.
-    ///   - action: What a tap does: opens the provider's authorization page.
-    public init(_ text: String, actionLabel: String, action: @escaping () -> Void) {
-        self.text = text
+    ///   - after: What the platform says about once it is made; may be empty.
+    ///   - action: What a tap does: opens the sign-in page.
+    public init(before: String, actionLabel: String, after: String, action: @escaping () -> Void) {
+        self.before = before
         self.actionLabel = actionLabel
+        self.after = after
         self.action = action
     }
 
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
     public var body: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.xsPlus) {
+            if !before.isEmpty {
+                Text(verbatim: before)
+                    .borealText(.callout)
+                    .foregroundStyle(BorealTokens.Colors.onSurface)
+            }
             Button(actionLabel, action: action)
                 .buttonStyle(BorealPillButtonStyle(.filled))
                 .accessibilityAddTraits(.isLink)
-            if !text.isEmpty {
-                Text(verbatim: text)
+            if !after.isEmpty {
+                Text(verbatim: after)
                     .borealText(.caption)
                     .foregroundStyle(BorealTokens.Colors.outline)
             }

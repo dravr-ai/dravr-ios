@@ -85,7 +85,8 @@ struct ThreadComponentTests {
 
     @Test("the reconnect card's button is at least one touch target high")
     func reconnectTarget() throws {
-        let size = try measure(ReconnectCard("", actionLabel: "Authorize") {}, width: Self.phoneWidth)
+        let size = try measure(
+            ReconnectCard(before: "", actionLabel: "Reconnect", after: "") {}, width: Self.phoneWidth)
         #expect(size.height >= Self.target)
     }
 

@@ -54,9 +54,9 @@ struct ThreadEntryView: View {
         }
     }
 
-    /// The agent's words, Markdown read as the reply's prose with its cards' lines left out.
+    /// The agent's words, Markdown read as the reply's prose with what its cards draw left out.
     private var prose: AttributedString {
-        ReplyProse.attributed(ReplyLayout.prose(entry.row.message.content))
+        ReplyProse.attributed(ReplyLayout.prose(entry.row.message.content, beside: cards))
     }
 
     private var time: String {

@@ -32,7 +32,8 @@ struct PendingReplyView: View {
                     TurnStatusView(status: status, startedAt: reply?.startedAt ?? awaitingSince)
                 }
                 if let reply {
-                    ReplyCardsView(cards: reply.blocks.filter(ReplyLayout.isCard), postback: postback)
+                    ReplyCardsView(
+                        cards: ReplyLayout.streamingCards(text: reply.text, blocks: reply.blocks), postback: postback)
                 }
             }
         }

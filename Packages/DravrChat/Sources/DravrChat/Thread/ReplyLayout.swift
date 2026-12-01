@@ -18,30 +18,66 @@ public enum ReplyLayout {
     /// not `Sendable`, so each use builds its own.
     private static var vizMarker: Regex<Substring> { /⟦viz:\d+⟧/ }
 
-    /// The text a reply writes on the page: `content` without its chart markers. The scenes they
+    /// The text a reply writes on the page: `content` without its chart markers, and without what
+    /// its `cards` (as ``cards(for:streamed:)`` gives them) draw themselves. The scenes the markers
     /// point at hang under the prose as cards (``isCard(_:)``), in the array's order, which is the
-    /// order the markers number them in.
-    public static func prose(_ content: String) -> String {
-        content.replacing(vizMarker, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+    /// order the markers number them in. A reconnect card that says its sentence takes it out of
+    /// the prose, and its button stands for the link.
+    public static func prose(_ content: String, beside cards: [ReplyBlock]) -> String {
+        var prose = content.replacing(vizMarker, with: "")
+        for case .reconnect(let prompt) in cards {
+            if !prompt.sentence.isEmpty {
+                prose = prose.replacing(prompt.sentence, with: "")
+            }
+            prose = ReconnectWords.removing(prompt.url, from: prose)
+        }
+        return prose.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// The prose of a reply still streaming: the text streamed so far, else, for a provider that
     /// streams no text, the prose blocks that carry the reply whole.
     public static func streamingProse(text: String, blocks: [ReplyBlock]) -> String {
+        prose(streamedContent(text: text, blocks: blocks), beside: streamingCards(text: text, blocks: blocks))
+    }
+
+    /// The cards of a reply still streaming, as ``cards(for:streamed:)`` gives them once it lands.
+    public static func streamingCards(text: String, blocks: [ReplyBlock]) -> [ReplyBlock] {
+        placed(blocks, beside: streamedContent(text: text, blocks: blocks))
+    }
+
+    private static func streamedContent(text: String, blocks: [ReplyBlock]) -> String {
         guard text.isEmpty else {
-            return prose(text)
+            return text
         }
         let whole = blocks.compactMap { block -> String? in
             if case .prose(let text) = block { text } else { nil }
         }
-        return prose(whole.joined(separator: "\n\n"))
+        return whole.joined(separator: "\n\n")
+    }
+
+    /// The blocks of `blocks` drawn as cards beside `content`. A reconnect card keeps its sentence
+    /// when the prose holds nothing else or repeats it word for word, and when the sentence has no
+    /// link in it: the server sends that one only where the prose does not say it. Prose beside a
+    /// linked sentence is that sentence in another form, so the card is then its button.
+    private static func placed(_ blocks: [ReplyBlock], beside content: String) -> [ReplyBlock] {
+        let cards = blocks.filter(isCard)
+        return cards.map { block in
+            guard case .reconnect(let prompt) = block else {
+                return block
+            }
+            let saysItself =
+                !prompt.text.contains(prompt.url) || content.contains(prompt.sentence)
+                || prose(content, beside: cards).isEmpty
+            return saysItself ? block : .reconnect(prompt.withoutText)
+        }
     }
 
     /// The cards under a reply: its streamed blocks when it streamed here, else what the row
-    /// carries. Only the cards this thread draws are kept, in the server's order.
+    /// carries. Only the cards this thread draws are kept, in the server's order, and a reconnect
+    /// card has a text only where the reply's prose does not say it.
     public static func cards(for message: ChatMessage, streamed: [ReplyBlock]?) -> [ReplyBlock] {
         if let streamed {
-            return streamed.filter(isCard)
+            return placed(streamed, beside: message.content)
         }
         var cards: [ReplyBlock] = []
         let visuals = RenderBlock.blocks(in: message.sceneBlocks)

@@ -49,6 +49,17 @@ extension ScriptedPierre {
         ["type": "prose", "text": text]
     }
 
+    /// The link a scripted reconnect block carries, on a host that resolves nowhere.
+    static let reconnectLink = "https://app.example.invalid/r/scripted"
+
+    /// A reconnect block for Garmin, as a reply's `blocks` and a `block` frame carry it.
+    static func reconnect(text: String) -> [String: Any?] {
+        [
+            "type": "reconnect", "provider": "sciotte_garmin", "display_name": "Garmin", "url": reconnectLink,
+            "text": text,
+        ]
+    }
+
     /// A welcome's `actions`: its title and one postback button per label.
     static func actions(_ labels: [String]) -> [String: Any?] {
         [

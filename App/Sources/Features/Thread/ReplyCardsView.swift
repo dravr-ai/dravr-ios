@@ -32,9 +32,11 @@ struct ReplyCardsView: View {
         case .actions(let actions):
             ReplyChoices(title: actions.title, choices: choices(actions))
         case .reconnect(let prompt):
+            let words = ReconnectWords(prompt)
             ReconnectCard(
-                prompt.text,
-                actionLabel: String(localized: L10n.Providers.authorizeToKeepSyncing(provider: prompt.displayName))
+                before: words.before,
+                actionLabel: String(localized: L10n.Companion.Sources.reconnect(provider: prompt.displayName)),
+                after: words.after
             ) {
                 open(prompt.url)
             }

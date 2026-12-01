@@ -223,8 +223,8 @@
 
         // A status command's controls and a reconnect prompt, from captures of the send route.
         static let choicesTitle = "Your profile"
-        static let reconnectText =
-            "Your Whoop connection expired. Authorize it again so your recovery data keeps syncing."
+        static let reconnectBefore = "Your Whoop connection has expired. Reconnect here:"
+        static let reconnectAfter = "Once reconnected, ask me again."
 
         static var replyCards: some View {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.mdMinus) {
@@ -235,7 +235,7 @@
                         .init(id: 1, label: "Help", opensLink: false) {},
                         .init(id: 2, label: "Open on the web", opensLink: true) {},
                     ])
-                ReconnectCard(reconnectText, actionLabel: "Authorize Whoop to keep syncing") {}
+                ReconnectCard(before: reconnectBefore, actionLabel: "Reconnect Whoop", after: reconnectAfter) {}
                 ClaimChips([
                     .init(claim: "21.91 km on Wednesday", status: "unsupported", isContradicted: false),
                     .init(claim: "VO2max 72", status: "contradicted", isContradicted: true),

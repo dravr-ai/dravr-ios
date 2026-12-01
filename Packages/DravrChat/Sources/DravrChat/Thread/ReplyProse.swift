@@ -17,7 +17,7 @@ public import Foundation
 /// its depth.
 ///
 /// ```swift
-/// Text(ReplyProse.attributed(ReplyLayout.prose(message.content)))
+/// Text(ReplyProse.attributed(ReplyLayout.prose(message.content, beside: cards)))
 /// ```
 public enum ReplyProse {
     /// The marker written before an item of an unordered list.

@@ -26,6 +26,9 @@ enum TurnScript: Sendable {
     /// a divider, the command's answer and the agent's welcome, and the person stays on the thread,
     /// as the live suite saw it do (LiveTests/WireContractTests.swift).
     case topic
+    /// Ends on a reply whose stored content is `content`, with the `reconnect` block the server
+    /// sends for a dropped Garmin connection: its link and its sentence `text`.
+    case reconnect(content: String, text: String)
 }
 
 /// A personal thread on a scripted server.
@@ -246,6 +249,8 @@ final class ScriptedPierre: Sendable {
             ])
         case .topic:
             return openTopic(question: question, serial: next.serial)
+        case .reconnect(let content, let text):
+            return offerReconnect(question: question, content: content, text: text, serial: next.serial)
         case .reply(let reply, let hold, let slices, let pace):
             var steps: [StreamStep] = hold.map { [.gate($0)] } ?? []
             steps.append(.frame(event: "progress", data: Self.stage))
@@ -259,6 +264,18 @@ final class ScriptedPierre: Sendable {
                 .frame(event: "done", data: Self.encode(store(question: question, reply: reply, serial: next.serial))))
             return .eventStream(steps)
         }
+    }
+
+    /// A reply of `content` with a reconnect block, as the server streams and then repeats it.
+    private func offerReconnect(question: String, content: String, text: String, serial: Int) -> ServedResponse {
+        var envelope = store(question: question, reply: content, serial: serial)
+        var assistant = envelope["assistant"] as? [String: Any?] ?? [:]
+        let blocks = [Self.prose(content), Self.reconnect(text: text)]
+        assistant["blocks"] = blocks
+        envelope["assistant"] = assistant
+        return .eventStream(
+            blocks.map { .frame(event: "block", data: Self.encode($0)) }
+                + [.frame(event: "done", data: Self.encode(envelope))])
     }
 
     /// Stores the turn's question and reply and returns its `done` envelope. A command's rows end
