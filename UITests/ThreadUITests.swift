@@ -159,6 +159,9 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
         XCTAssertTrue(evidence.isHittable, "The session's evidence chip is not a button on the screen.")
+        XCTAssertGreaterThanOrEqual(
+            evidence.frame.minY, app.navigationBars.firstMatch.frame.maxY,
+            "The evidence chip is still under the top bar, where a tap lands on the bar.")
         evidence.tap()
         let sheet = app.navigationBars["The evidence behind this session"]
         XCTAssertTrue(sheet.waitForExistence(timeout: Self.stepTimeout), "The evidence chip did not open the sheet.")
@@ -232,12 +235,21 @@ final class ThreadUITests: XCTestCase {
         )
     }
 
-    /// Scrolls the transcript back until `target` is on the screen, or gives up after a few screens.
+    /// Scrolls the transcript back until `target` sits wholly below the top bar, or gives up after
+    /// a few drags. `isHittable` alone is not enough: the transcript scrolls under the bar, and an
+    /// element there counts as hittable while a tap at its centre lands on the bar (on an iPhone
+    /// Air the thread opened with the evidence chip at y 46–90, under a bar ending at 122). Each
+    /// drag is held before it lifts, so the transcript moves by the drag alone and never flings the
+    /// target past the clear area.
     @MainActor
     private func scrollTo(_ target: XCUIElement, in app: XCUIApplication) {
+        let transcript = app.scrollViews.firstMatch
+        let bar = app.navigationBars.firstMatch
         var attempts = 0
-        while !target.isHittable, attempts < Self.scrollAttempts {
-            app.scrollViews.firstMatch.swipeDown()
+        while !(target.isHittable && target.frame.minY >= bar.frame.maxY), attempts < Self.scrollAttempts {
+            let start = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            let end = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
             attempts += 1
         }
     }
