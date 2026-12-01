@@ -642,8 +642,6 @@ suite").
 - **Signing and TestFlight.** No certificate, provisioning profile or App Store Connect API key
   exists on developer machines or in CI. Distribution is blocked on the Apple team's App Store
   Connect key (carnet#1647), so there is no archive, signing or upload lane.
-- **An app icon.** No icon artwork is in the repository, so the targets build without one. The App
-  Store requires it.
 - **Most product features.** The screens past the shell's entry views (the thread's header sheet), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
 - **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
