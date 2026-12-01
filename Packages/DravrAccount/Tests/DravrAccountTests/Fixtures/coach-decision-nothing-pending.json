@@ -1,0 +1,7 @@
+{
+  "code": "ResourceNotFound",
+  "message": "A proposal waiting on you for this athlete not found",
+  "details": { "reason": "nothing_pending" },
+  "request_id": "req-nothing-pending",
+  "timestamp": "2026-11-26T14:02:00Z"
+}

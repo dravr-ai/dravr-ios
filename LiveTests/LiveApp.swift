@@ -252,6 +252,14 @@ extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "^[^,]+, agent, " + line))
     }
 
+    /// The Today strip: the server shows today, and tomorrow from the evening on the athlete's
+    /// clock (`shows: tomorrow`), so a run late in the athlete's day meets the second label.
+    @MainActor
+    var todayStrip: XCUIElementQuery {
+        buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Today: ", "Tomorrow, "))
+    }
+
     /// The thread's composer, whichever agent it addresses.
     @MainActor
     var composer: XCUIElement {

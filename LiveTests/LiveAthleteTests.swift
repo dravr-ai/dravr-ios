@@ -79,7 +79,7 @@ final class LiveAthleteTests: XCTestCase {
             app.launchEnvironment["TZ"] = zone.identifier
             app.launchSignedOut()
             app.signIn(as: account)
-            let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Today: ")).firstMatch
+            let strip = app.todayStrip.firstMatch
             XCTAssertTrue(strip.waitForExistence(timeout: LiveTiming.launch), "The Today strip is missing.")
             strip.tap()
             let week = app.buttons["Week"].firstMatch

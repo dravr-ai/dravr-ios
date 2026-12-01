@@ -1,0 +1,6 @@
+{
+  "error_code": "plan_publish_conflict",
+  "message": "The athlete's plan changed under this draft; open their workspace to publish over their changes",
+  "details": { "reason": "plan_publish_conflict" },
+  "has_conflicts": true
+}

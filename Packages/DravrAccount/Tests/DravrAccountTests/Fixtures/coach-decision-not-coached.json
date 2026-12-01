@@ -1,0 +1,7 @@
+{
+  "code": "PermissionDenied",
+  "message": "You do not coach this athlete, or they do not share their training with you",
+  "details": { "reason": "not_coached" },
+  "request_id": "req-not-coached",
+  "timestamp": "2026-11-26T14:02:00Z"
+}

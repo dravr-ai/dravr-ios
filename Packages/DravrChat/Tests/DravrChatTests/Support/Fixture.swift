@@ -26,6 +26,8 @@ enum Fixture: String {
     /// `POST /api/chat/personal/topics` for an account with no thread: the thread forged for the
     /// topic, and no divider, since a fresh thread already starts clean.
     case personalTopicOpened = "personal-topic-opened.json"
+    /// `POST /api/chat/athletes/{id}/thread`: the coach's own thread about one athlete.
+    case coachAthleteThread = "coach.athlete-thread.json"
     /// `GET /api/chat/conversations/{id}`.
     case conversation = "conversation.json"
     /// `POST /api/chat/groups/{id}/room` answered 200: the row the caller already held.

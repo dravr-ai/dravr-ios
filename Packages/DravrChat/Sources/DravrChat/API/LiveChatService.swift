@@ -29,6 +29,10 @@ enum ChatRoute {
         "/api/chat/groups/\(groupID)/room"
     }
 
+    static func athleteThread(_ athleteUserID: String) -> String {
+        "/api/chat/athletes/\(athleteUserID)/thread"
+    }
+
     static func transcript(_ groupID: String) -> String {
         "/api/chat/groups/\(groupID)/transcript"
     }
@@ -64,6 +68,15 @@ private struct OpenTopic: Encodable {}
 /// Its divider row, when there is one, is read back with the thread's messages.
 private struct OpenTopicAnswer: Decodable {
     let conversation: Conversation
+}
+
+/// The body of `POST /api/chat/athletes/{id}/thread`: the group the coach acts under.
+private struct OpenAthleteThread: Encodable {
+    let groupID: String
+
+    private enum CodingKeys: String, CodingKey {
+        case groupID = "group_id"
+    }
 }
 
 /// The answer of `POST /api/chat/conversations/{id}/stop`.
@@ -103,6 +116,13 @@ public struct LiveChatService: ChatService {
     /// The caller's conversation in a group's room.
     public func roomConversation(groupID: String) async throws(APIError) -> Conversation {
         try await session.send(APIRequest(.post, ChatRoute.room(groupID))).decode(Conversation.self)
+    }
+
+    /// The coach's own thread about one athlete of a group they coach.
+    public func athleteThread(athleteUserID: String, groupID: String) async throws(APIError) -> Conversation {
+        let body = try RequestBody.json(encoding: OpenAthleteThread(groupID: groupID))
+        return try await session.send(APIRequest(.post, ChatRoute.athleteThread(athleteUserID), body: body))
+            .decode(Conversation.self)
     }
 
     /// One window of a conversation's messages.

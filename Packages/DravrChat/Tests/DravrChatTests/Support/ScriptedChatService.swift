@@ -33,6 +33,7 @@ final class ScriptedChatService: ChatService, Sendable {
         case conversations(limit: Int)
         case personal
         case openPersonalTopic
+        case athleteThread(athleteUserID: String, groupID: String)
     }
 
     private struct State {
@@ -46,6 +47,11 @@ final class ScriptedChatService: ChatService, Sendable {
         var heldMark: AsyncStream<Void>?
         var personal: Result<Conversation?, APIError> = .success(nil)
         var openedTopic: Result<Conversation, APIError>?
+        var athleteThread: Result<Conversation, APIError>?
+        var pagesByConversation: [String: [Result<MessagePage, APIError>]] = [:]
+        var sendTargets: [String] = []
+        var readTargets: [String] = []
+        var stopTargets: [String] = []
         var calls: [Call] = []
     }
 
@@ -66,6 +72,39 @@ final class ScriptedChatService: ChatService, Sendable {
     /// Every call so far, in order.
     var calls: [Call] {
         state.withLock { $0.calls }
+    }
+
+    /// The conversation each send went to, in order.
+    var sendTargets: [String] {
+        state.withLock { $0.sendTargets }
+    }
+
+    /// The conversation each read of the messages asked for, in order.
+    var readTargets: [String] {
+        state.withLock { $0.readTargets }
+    }
+
+    /// The conversation each stop went to, in order.
+    var stopTargets: [String] {
+        state.withLock { $0.stopTargets }
+    }
+
+    /// What every read of `conversationID`'s messages answers, ahead of the queue the other
+    /// conversations read: a coach's work thread beside their room.
+    func answerMessages(of conversationID: String, with page: MessagePage) {
+        answerMessages(of: conversationID, with: .success(page))
+    }
+
+    /// The answers of the next reads of `conversationID`'s messages, in order; the last one keeps
+    /// answering.
+    func answerMessages(of conversationID: String, with answers: Result<MessagePage, APIError>...) {
+        state.withLock { $0.pagesByConversation[conversationID] = answers }
+    }
+
+    /// What opening the coach's thread about an athlete answers; until a test says, the subject
+    /// thread of the `coach.rooms-list-after` capture.
+    func answerAthleteThread(_ answer: Result<Conversation, APIError>) {
+        state.withLock { $0.athleteThread = answer }
     }
 
     /// How many reads of the messages were made.
@@ -177,6 +216,17 @@ final class ScriptedChatService: ChatService, Sendable {
         try Self.capture(.groupRoomHeld, as: Conversation.self)
     }
 
+    func athleteThread(athleteUserID: String, groupID: String) async throws(APIError) -> Conversation {
+        let answer = state.withLock { state in
+            state.calls.append(.athleteThread(athleteUserID: athleteUserID, groupID: groupID))
+            return state.athleteThread
+        }
+        if let answer {
+            return try answer.get()
+        }
+        return try Self.capture(.coachAthleteThread, as: Conversation.self)
+    }
+
     /// A capture, decoded as the live service decodes a body.
     private static func capture<Value: Decodable>(_ fixture: Fixture, as type: Value.Type) throws(APIError) -> Value {
         do {
@@ -196,6 +246,14 @@ final class ScriptedChatService: ChatService, Sendable {
         }
         let answer: Result<MessagePage, APIError> = state.withLock { state in
             state.calls.append(.messages(window: window))
+            state.readTargets.append(conversationID)
+            if var answers = state.pagesByConversation[conversationID], let next = answers.first {
+                if answers.count > 1 {
+                    answers.removeFirst()
+                    state.pagesByConversation[conversationID] = answers
+                }
+                return next
+            }
             if !state.pages.isEmpty {
                 let next = state.pages.removeFirst()
                 if case .success(let page) = next {
@@ -225,13 +283,17 @@ final class ScriptedChatService: ChatService, Sendable {
     func send(_ message: OutgoingMessage, to conversationID: String) async throws(APIError) -> TurnEventStream {
         let answer: Result<TurnEventStream, APIError> = state.withLock { state in
             state.calls.append(.send(message))
+            state.sendTargets.append(conversationID)
             return state.sends.isEmpty ? .failure(.transport(.offline)) : state.sends.removeFirst()
         }
         return try answer.get()
     }
 
     func stop(conversationID: String) async throws(APIError) -> Bool {
-        state.withLock { $0.calls.append(.stop) }
+        state.withLock {
+            $0.calls.append(.stop)
+            $0.stopTargets.append(conversationID)
+        }
         return true
     }
 

@@ -29,7 +29,7 @@
 #   COPILOT_GITHUB_TOKEN    the token a copilot_sdk tier signs in with (default GH_TOKEN, GITHUB_TOKEN,
 #                           then `gh auth token`; the runtime keeps no stored login of its own)
 #   DRAVR_LIVE_<ROLE>_EMAIL / _PASSWORD
-#                           an account per role (ATHLETE, COACHED, ROOMS, NOTICE); by default the
+#                           an account per role (ATHLETE, COACHED, MEMBER, ROOMS, NOTICE); by default the
 #                           platform's own seed constants, read from the worktree at run time
 #   LIVE_SIMULATOR          a simulator UDID (default one made for the run from the gate's choice, and
 #                           deleted after it, so another checkout's tests never share it)
@@ -405,6 +405,7 @@ stack_test() {
     wait_healthy "$port"
     account ATHLETE planathlete@pierre.dev
     account COACHED coach-home-00@pierre.dev
+    account MEMBER coach-home-01@pierre.dev
     account ROOMS plancoach@pierre.dev
     account NOTICE mobiletest@pierre.dev
     export TEST_RUNNER_DRAVR_LIVE_MODEL="$model"

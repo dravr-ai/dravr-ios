@@ -70,8 +70,8 @@ package per layer.
 | `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
-| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
@@ -227,6 +227,13 @@ tier. Two routers script it:
 - `UITests/ScriptedAccount.swift`, for `TodayUITests`: one athlete's empty home and plan week. The
   tests read the Today strip, open the sheet, flick it, and switch to the week, with a plan and
   without one.
+- `UITests/ScriptedCoach.swift` (with `ScriptedCoachBodies` and `ScriptedCoachRoster`), for
+  `CoachUITests`: a coach with Léa's room of one athlete and a marathon group. Aujourd'hui lists Inès
+  in pain, Léa's and Tom's proposals and who has not answered; Valider sends the call and the row gives
+  way to its confirmation; a digest that cannot be read offers Retry; Léa's room draws the agent's
+  private note in the lane and sends « Dravr only » to the coach's own thread, never to the room; Tom,
+  with no room, opens the coach's own thread; an account with coach access and no group, and an
+  athlete, get no coach UI. The roster rows copy every field of a live roster row.
 - `UITests/ScriptedAthlete.swift` (with `+Settings` and `+Plan`), for the athlete flows: one athlete
   a test steers while the app runs. It answers with bodies recorded from a live server
   (`UITests/Recorded.swift` reads them): package fixtures the UI test bundle carries as resources
@@ -336,7 +343,8 @@ script's `user create` lines, `MOBILE_TEST_PASSWORD` and `DEMO_USER_PASSWORD`), 
 |---|---|---|
 | `ATHLETE` | `planathlete@pierre.dev` | no thread until the app opens one, a live season, a group coach |
 | `COACHED` | `coach-home-00@pierre.dev` | a member of a group a human coach runs, with a Strava source |
-| `ROOMS` | `plancoach@pierre.dev` | a group room, a thread about an athlete, no plan |
+| `MEMBER` | `coach-home-01@pierre.dev` | another member of a coached group: the list test opens its room and a personal thread, which would take `COACHED` off the one thread its turns land on |
+| `ROOMS` | `plancoach@pierre.dev` | a coach of one squad whose athlete shares with no source connected (`no_source`), a thread about her, no plan of their own |
 | `NOTICE` | `mobiletest@pierre.dev` | TrainingPeaks and COROS armed to ask for their exposure notice |
 
 The tests, by class:
@@ -346,6 +354,8 @@ The tests, by class:
 | `WireContractTests.testSignInAnswersKeepTheirShape` | The token answer, the session read and the authorization callback of a real sign-in have the shapes `ScriptedPierre` and `ScriptedAccount` serve |
 | `WireContractTests.testPlanReadsKeepTheirShape` | `GET /api/me/training-plan` and `GET /api/me/calendar` of an athlete with a season, and the plan of one with none, have the scripted shapes |
 | `WireContractTests.testThreadRoutesKeepTheirShape` | Opening a topic, the list, the personal thread, its messages, the read marker, Stop, a turn's event stream frame by frame, the rows the turn left, `/reset`'s stream and rows, and logout have the scripted shapes and statuses |
+| `WireContractTests.testCoachDeskKeepsItsShape` | With a session laid on the coach's draft, the digest listing that proposal, Garder's answer, a second Garder refused with nothing waiting, the roster and an athlete opened have the shapes `ScriptedCoach` serves. An athlete shares unless the roster says `no_coach_consent`, as the app reads it |
+| `WireContractTests.testCoachRoomRoutesKeepTheirShape` | The coach's conversation list, their own thread about an athlete, the group and its transcript have the scripted shapes |
 | `WireContractTests.testARefusedTurnKeepsTheAPIErrorEnvelope` | The scripted 503 a turn is refused with has the body of the server's refusals (`code`, `message`, `request_id`, `timestamp`), the envelope the app reads a retry from |
 | `LiveSignInTests.testAWrongPasswordIsRefusedOnThePageAndClosingItIsNoError` | The server's page refuses a wrong password itself; closed, the app is signed out on its sign-in screen with no alert and no failure notice |
 | `LiveSignInTests.testClosingThePageReturnsToSignInWithoutAnError` | A page closed before signing in is no error: the button is ready again |
@@ -354,7 +364,8 @@ The tests, by class:
 | `LiveCoachedAthleteTests.testSettingsNamesTheCoachTheServerHasAndOpensTheirScreen` | Settings names the coach `/api/groups/mine` names, and the row opens what that coach sees |
 | `LiveCoachedAthleteTests.testSettingsShowsOnlyWhatTheServerBacks` | Settings has its rows, and none the React Native app once drew with nothing behind them (health export, email updates, made-up totals) |
 | `LiveCoachedAthleteTests.testDataSourcesListEveryProviderTheServerOffers` | Data sources lists every card of `/api/providers` with its description, connected or not as the server says |
-| `LiveRoomsTests.testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt` | A room and a personal thread make the list, without the coach's thread about an athlete; a row opens its thread and back returns to the list |
+| `LiveRoomsTests.testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt` | An athlete's room and personal thread make the list, nothing else on it; a row opens its thread and back returns to the list |
+| `LiveRoomsTests.testACoachLandsOnTheirTabsAndARosterRowOpensTheAthletesRoom` | A coach lands on Today and Athletes, never the list; the roster's sharing athlete opens their room with a composer, and back returns to the tabs |
 | `LivePostbackTests.testAWelcomeButtonPostsItsValueAndTheCommandAnswers` | A welcome's "What can you see?" posts its value, not its label, as the next message; the server runs it as a command (`finish_reason` `command`) and the thread draws the reply with the command's own buttons. No model is involved, so it runs in every mode |
 | `LiveProviderNoticeTests.testConnectStatesTheNoticeAndHoldsContinueUntilItIsTicked` | Connecting TrainingPeaks or COROS states the notice first and holds Continue until it is ticked; closing it connects nothing |
 | `LiveFailedTurnTests.testATurnNoModelAnswersKeepsTheQuestionAndShowsTheServersReply` | No model: the question stays once, the reply the server files for the failed turn is shown, and no Retry offers to send a question the server holds (no-model runs only) |
@@ -457,7 +468,7 @@ This repository is public, so the workflow is built so nothing of the secrets ca
 | `COPILOT_RUNTIME_PATH` | The `copilot-runtime` a `copilot_sdk` tier spawns; default the Copilot CLI the platform's server image pins (`COPILOT_CLI_VERSION` in its `docker/images/server/Dockerfile`), installed with `npm` under `.derived/live/copilot/<version>` and kept for the next run |
 | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` | The token a `copilot_sdk` tier signs in with, the first one set; with none, `gh auth token`. Handed to the stack as `COPILOT_GITHUB_TOKEN` |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `COHERE_API_KEY`, `OPENAI_API_KEY`, `OPENAI_API_BASE_URL`, `OPENAI_API_MODEL`, `CLAUDE_CODE_OAUTH_TOKEN`, `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL`, `LOCAL_LLM_API_KEY` | Each copied to the stack only when a provider of `PIERRE_LLM_CHAIN` reads it |
-| `DRAVR_LIVE_ATHLETE_EMAIL`, `DRAVR_LIVE_COACHED_EMAIL`, `DRAVR_LIVE_ROOMS_EMAIL`, `DRAVR_LIVE_NOTICE_EMAIL` and their `_PASSWORD` | An account in place of a role's seeded one |
+| `DRAVR_LIVE_ATHLETE_EMAIL`, `DRAVR_LIVE_COACHED_EMAIL`, `DRAVR_LIVE_MEMBER_EMAIL`, `DRAVR_LIVE_ROOMS_EMAIL`, `DRAVR_LIVE_NOTICE_EMAIL` and their `_PASSWORD` | An account in place of a role's seeded one |
 | `LIVE_SIMULATOR` | The simulator to run on, by UDID; default one made for the run (the gate's device type and runtime) and deleted after it |
 
 The test runner reads what `live.sh` hands it as `TEST_RUNNER_` variables: the accounts above, and
@@ -535,11 +546,11 @@ app does not have, with the carnet issue that brings it when one exists.
 Native tests with no pitoune counterpart: scripted `SessionUITests.testAnEndedSessionAsksToSignInAgain`,
 `testPendingAccountChecksAgainAndOpensOnceActive`, `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut`,
 `RoomsUITests.testFailedReadsOfferRetryAndRecover`, `ThreadUITests.testReadingBackHoldsPositionAndOffersTheWayDown`,
-`testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the four contract tests of `WireContractTests`.
+`testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the six contract tests of `WireContractTests`.
 
 Left out: pitoune's fixtures as data. Their bodies are web shapes from before the TurnEnvelope work;
 the scripted athlete serves bodies recorded from a live server, and the wire contract holds
-`ScriptedPierre` and `ScriptedAccount` to the server's.
+`ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` to the server's.
 
 ### The gate
 
@@ -559,7 +570,7 @@ One script, run locally before a push and by CI on every push:
 | 5 | Generators: `swift test` for every package under `Tools/`, with a test count above zero, then `check-generated-tokens.sh` and `check-generated-strings.sh`: the committed tokens and strings are byte for byte what a fresh run writes |
 | 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite, its chat turn test included, is compiled and not run |
 | 7 | Simulator builds of all five targets (Debug), the app in Release, the live suite (`DravrLive`, built for testing and never run), the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
-| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the session and its standing, the rooms list, Settings, the thread, Today, and the appearance pass, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`), and `AppearanceUITests` last with the simulator set to dark (`.derived/test-ui-dark.xcresult`, set back to light after). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
+| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the session and its standing, the rooms list, Settings, the thread, Today, the coach shell, and the appearance pass, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`), and `AppearanceUITests` last with the simulator set to dark (`.derived/test-ui-dark.xcresult`, set back to light after). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
 
 The gate never sets `DRAVR_LIVE_BASE_URL` for a test run, so it runs no test against a server. Run
 it with the variable unset: with it set, tier 6 runs the live suite as well and fails without a
@@ -635,6 +646,12 @@ suite").
   Store requires it.
 - **Most product features.** The screens past the shell's entry views (the thread's header sheet), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
+- **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
+  notification with inline Valider / Garder (canvas D4): the digest push carries no actions and there
+  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app. What an
+  alerted athlete reported and when (« Douleur forte au genou · 07:52 »): the digest names them only, so
+  the row says pain, illness or a pause (carnet#1916). The private lane's draft card, « Proposer à Léa »
+  / « Plus tard » (carnet#1917). The Athlètes tab badge: no server count says what it would number.
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered
@@ -690,7 +707,7 @@ suite").
 | `live: BLOCKED: the platform's setup script failed` | The tail of `.derived/live/logs/setup.log` names the step. A build that cannot fetch `dravr-*` git dependencies lacks access to the private ones: CI needs `DRAVR_PRIVATE_DEPS_TOKEN`, a Mac needs a GitHub login that reads them |
 | `live: BLOCKED: every port of 8091-8099 is taken` | Other stacks hold them; `lsof -nP -iTCP:8091-8099 -sTCP:LISTEN` names them. `LIVE_PORT` picks a free one |
 | A live test fails on the hosted sign-in page with `kAXErrorServerNotFound`, then `No matches found for Descendants matching type TextField` or `No keyboard came up` | The system's authentication browser (`com.apple.SafariViewService`) was activated over the page, by XCTest inside a tap made through it (Live run 46428225085), and the page's web content then stopped answering accessibility for good. The live helpers (`LiveTests/LiveApp.swift`) drive the page through the app's own tree (`webViews`) and only read the browser's tree (its keyboard, the form's Done, the refusal): when the page stops answering, `awaitReachable` activates the app, which brings it back, and an element is tapped only once two fresh queries in a row find it. `never answered accessibility` or `has no … to type into` after that is a real failure: the browser's or the app's tree is printed. `LiveSignInTests` forces the activation and still signs in to the refusal, and proves a field the page does not have still fails |
-| `WireContractTests` fails with `the server sends a key the script omits` | The server's body changed, or the script was never complete: add the key to `UITests/ScriptedPierre.swift` or `UITests/ScriptedAccount.swift` with a value of the server's kind, and rerun the scripted UI tests |
+| `WireContractTests` fails with `the server sends a key the script omits` | The server's body changed, or the script was never complete: add the key to `UITests/ScriptedPierre.swift`, `UITests/ScriptedAccount.swift` or `UITests/ScriptedCoachBodies.swift` with a value of the server's kind, and rerun the scripted UI tests |
 | A thread reads "You're offline" while the server is up | A request the app cancelled itself was reported as a failed read. The thread's read-marker mark runs in a view task keyed on the newest row, and a read that lands newer rows cancels it; URL loading then throws `URLError.cancelled`. `ThreadStore`, like `HomeStore` and `PlanStore`, now drops a `.transport(.cancelled)` instead of showing it. `ThreadUITests.testAReadMarkOvertakenByTheTurnsRowsLeavesNoOfflineBar` holds the mark on the scripted server (`markLatency`) so the cancellation happens every run; it was seen once on the hosted runner (CI run 46329100609) |
 | `BLOCKED: the simulator … did not finish booting` | `xcrun simctl bootstatus` did not report a finished boot within 600 s. `.derived/logs/simulator-boot.log` has its output. Locally, quit Simulator.app and run `xcrun simctl shutdown all` |
 

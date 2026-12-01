@@ -21,6 +21,9 @@ struct ThreadScreen<Strip: View>: View {
     /// The room's group, for a thread that is a room; `nil` otherwise.
     let group: RoomGroupModel?
     let address: ThreadAddress
+    /// The athlete a coach's own thread is about, when the thread is that work thread: every line
+    /// of it is the coach's and the agent's alone.
+    var workThreadAthlete: String?
     @ViewBuilder let strip: Strip
     @State private var draft = ""
     @State private var position = ScrollPosition(edge: .bottom)
@@ -29,6 +32,7 @@ struct ThreadScreen<Strip: View>: View {
     @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         content
@@ -50,7 +54,10 @@ struct ThreadScreen<Strip: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    if address.isRoom {
+                    if let athlete = coachedAthlete {
+                        RoomTitle(
+                            name: athlete, subtitle: coachSubtitle(athlete), avatar: .initials(Initial.of(athlete)))
+                    } else if address.isRoom {
                         RoomHeader(
                             address: address, group: group?.group.value, agentName: agentName,
                             memberCount: store.members.count)
@@ -96,10 +103,19 @@ struct ThreadScreen<Strip: View>: View {
         case .loaded:
             if store.rows.isEmpty, store.reply == nil, store.awaitingSince == nil {
                 ContentState(.empty, symbol: "bubble.left", title: String(localized: L10n.Companion.Thread.empty))
+                    .safeAreaInset(edge: .top) {
+                        // A coach's own thread says who reads it before anything is written in it.
+                        if let workThreadAthlete {
+                            PrivateLaneNote(athleteName: workThreadAthlete)
+                                .padding(.horizontal, BorealTokens.Spacing.medium)
+                                .padding(.top, BorealTokens.Spacing.small)
+                        }
+                    }
             } else {
                 ThreadTranscript(
                     store: store, agentName: agentName, humanCoachID: group?.group.value?.coachUserID,
-                    position: $position, isAtBottom: $isAtBottom, postback: postback
+                    workThreadAthlete: workThreadAthlete, position: $position, isAtBottom: $isAtBottom,
+                    postback: postback
                 )
                 .safeAreaInset(edge: .top) {
                     if let error = store.refreshError {
@@ -134,22 +150,73 @@ struct ThreadScreen<Strip: View>: View {
         }
     }
 
-    private var composer: some View {
-        ComposerBar(
-            text: $draft,
-            prompt: String(
-                localized: address.isRoom
-                    ? L10n.Companion.Thread.Composer.placeholderGroup
-                    : L10n.Companion.Thread.Composer.placeholder(name: agentName)),
-            fieldLabel: String(
-                localized: address.isRoom
-                    ? L10n.Companion.Thread.Composer.labelGroup
-                    : L10n.Companion.Thread.Composer.label(name: agentName)),
-            focus: $isComposing,
-            primary: primary
-        )
-        // A send waits for the first read: the store refuses one made earlier.
-        .environment(\.isEnabled, store.loadState == .loaded)
+    @ViewBuilder private var composer: some View {
+        if let lane = store.privateLane {
+            // At the accessibility sizes the choice sits over the field, which keeps the width.
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: BorealTokens.Spacing.small))
+                : AnyLayout(HStackLayout(alignment: .bottom, spacing: BorealTokens.Spacing.small))
+            layout {
+                AudienceMenu(audience: audience, agentName: agentName)
+                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+                composerBar(prompt: lanePrompt(lane), fieldLabel: lanePrompt(lane))
+            }
+        } else {
+            composerBar(prompt: prompt, fieldLabel: fieldLabel)
+        }
+    }
+
+    private func composerBar(prompt: String, fieldLabel: String) -> some View {
+        ComposerBar(text: $draft, prompt: prompt, fieldLabel: fieldLabel, focus: $isComposing, primary: primary)
+            // A send waits for the first read: the store refuses one made earlier.
+            .environment(\.isEnabled, store.loadState == .loaded)
+    }
+
+    private var prompt: String {
+        if let workThreadAthlete {
+            return String(
+                localized: L10n.Companion.Coach.Room.placeholderPrivate(agent: agentName, name: workThreadAthlete))
+        }
+        return String(
+            localized: address.isRoom
+                ? L10n.Companion.Thread.Composer.placeholderGroup
+                : L10n.Companion.Thread.Composer.placeholder(name: agentName))
+    }
+
+    private var fieldLabel: String {
+        if workThreadAthlete != nil {
+            return prompt
+        }
+        return String(
+            localized: address.isRoom
+                ? L10n.Companion.Thread.Composer.labelGroup
+                : L10n.Companion.Thread.Composer.label(name: agentName))
+    }
+
+    /// The prompt of a room with a private lane, which says who reads the next message.
+    private func lanePrompt(_ lane: PrivateLane) -> String {
+        String(
+            localized: store.audience == .privateLane
+                ? L10n.Companion.Coach.Room.placeholderPrivate(agent: agentName, name: lane.athleteName)
+                : L10n.Companion.Coach.Room.placeholderRoom(name: lane.athleteName, agent: agentName))
+    }
+
+    /// The composer's audience, kept on the store so a send reads it.
+    private var audience: Binding<MessageAudience> {
+        Binding(get: { store.audience }, set: { store.audience = $0 })
+    }
+
+    /// The athlete a coach's thread is with: the room's one athlete, or the one a work thread is about.
+    private var coachedAthlete: String? {
+        store.privateLane?.athleteName ?? workThreadAthlete
+    }
+
+    private func coachSubtitle(_ athlete: String) -> String {
+        String(
+            localized: store.privateLane != nil
+                ? L10n.Companion.Coach.Room.subtitleRoom(name: athlete, agent: agentName)
+                : L10n.Companion.Coach.Room.subtitlePrivate(agent: agentName, name: athlete))
     }
 
     private var primary: ComposerBar.Primary {

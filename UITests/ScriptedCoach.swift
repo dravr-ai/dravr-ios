@@ -1,0 +1,245 @@
+// ABOUTME: A coach on the scripted server: the canvas's morning digest, a roster, Léa's room of one athlete and its private lane.
+// ABOUTME: Keeps what the app decided and sent, so a test reads the digest change and the lane fill, and logs every request.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+import Foundation
+import Synchronization
+
+/// A coach of two groups on the scripted server: Léa's room of one athlete, and a marathon group.
+///
+/// Its bodies keep the live server's shapes (``ScriptedCoachRoster``, `ScriptedCoachBodies`), which
+/// the wire contract holds to a real stack (`LiveTests/WireContractCoachTests.swift`). Léa and Tom
+/// wait on the coach's call; Inès reported pain; Jade, Noah and Sami have not answered.
+final class ScriptedCoach: Sendable {
+    /// How the roster answers the coach's first read.
+    enum Access: Sendable {
+        /// The roster answers: the account coaches.
+        case coach
+        /// 403: the account has coach access and no group to coach, so it is an athlete's.
+        case noGroup
+    }
+
+    /// How the digest answers.
+    enum DigestAnswer: Sendable {
+        /// The canvas's morning.
+        case morning
+        /// 503: the digest cannot be read.
+        case unavailable
+    }
+
+    struct State {
+        var access: Access
+        var digest: DigestAnswer
+        /// The calls made, by athlete id.
+        var decided: [String: String] = [:]
+        /// The rows of the coach's work threads and own room conversation, by conversation id.
+        var rows: [String: [ScriptedPierre.Row]]
+        var requests: [ServedRequest] = []
+        var serial = 0
+    }
+
+    let state: Mutex<State>
+    let issuer: String
+
+    /// Creates the coach; `issuer` is the base URL the app was built against.
+    init(access: Access = .coach, digest: DigestAnswer = .morning, issuer: String) {
+        state = Mutex(
+            State(
+                access: access, digest: digest,
+                rows: [Self.leaRoomID: [], Self.leaWorkThreadID: [Self.privateNote]]))
+        self.issuer = issuer
+    }
+
+    // MARK: - Reading the log
+
+    /// Every request so far, oldest first, as `METHOD /path`.
+    var requests: [String] {
+        state.withLock { $0.requests.map { "\($0.method) \($0.path)" } }
+    }
+
+    /// The bodies of the requests to `path` made with `method`, oldest first, as text.
+    func bodies(of method: String, _ path: String) -> [String] {
+        state.withLock { $0.requests.filter { $0.method == method && $0.path == path }.map(\.text) }
+    }
+
+    /// How many requests reached `METHOD /path`.
+    func count(_ request: String) -> Int {
+        requests.filter { $0 == request }.count
+    }
+
+    // MARK: - Routing
+
+    /// Answers one request: sign-in and the session, the coach's desk, then the chat routes.
+    @Sendable func answer(_ request: ServedRequest) async -> ServedResponse {
+        let current = state.withLock { state in
+            state.requests.append(request)
+            return state
+        }
+        return session(request) ?? desk(request, current) ?? chat(request)
+            ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
+    }
+
+    private func session(_ request: ServedRequest) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("GET", "/oauth2/authorize"):
+            var callback = URLComponents(string: "dravr://auth/callback")
+            callback?.queryItems = [
+                URLQueryItem(name: "code", value: "coach-code"),
+                URLQueryItem(name: "state", value: request.query["state"]),
+                URLQueryItem(name: "iss", value: issuer),
+            ]
+            return .redirect(callback?.string ?? "")
+        case ("POST", "/oauth/token"):
+            return json(Self.tokens)
+        case ("GET", "/api/auth/session"):
+            return json(["user": Self.user, "access_token": Self.accessToken, "csrf_token": Self.csrfToken])
+        case ("POST", "/api/auth/logout"):
+            return json(["message": "Logged out successfully"])
+        default:
+            return nil
+        }
+    }
+
+    private func desk(_ request: ServedRequest, _ current: State) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("GET", "/api/coach/roster"):
+            guard current.access == .coach else {
+                return json(Self.notACoach, status: Self.forbidden)
+            }
+            return json(Self.roster)
+        case ("GET", "/api/coach/brief/digest"):
+            guard current.digest == .morning else {
+                return json(["code": "ResourceUnavailable", "message": "unavailable"], status: Self.unavailable)
+            }
+            return json(Self.digest(decided: current.decided))
+        case ("POST", "/api/coach/brief/decisions"):
+            return decide(request)
+        case ("POST", "/api/coach/brief/opened"):
+            return .noContent
+        default:
+            return nil
+        }
+    }
+
+    /// Records the coach's call and answers with the digest after it.
+    private func decide(_ request: ServedRequest) -> ServedResponse {
+        let athlete = request.json["athlete_user_id"] as? String ?? ""
+        let call = request.json["decision"] as? String ?? ""
+        let decided: [String: String]? = state.withLock { state in
+            guard Self.proposals.contains(where: { $0.athlete == athlete }), state.decided[athlete] == nil else {
+                return nil
+            }
+            state.decided[athlete] = call
+            return state.decided
+        }
+        guard let decided else {
+            return json(Self.nothingPending, status: Self.notFound)
+        }
+        var body: [String: Any?] = [
+            "decision": call, "dates": [Self.today], "digest": Self.digest(decided: decided),
+        ]
+        if call == "validate" {
+            body["athlete_notified"] = true
+            body["posted_in_room"] = true
+        }
+        return json(body)
+    }
+
+    private func chat(_ request: ServedRequest) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("GET", "/api/chat/conversations"):
+            let rows = [Self.leaRoomRow, Self.leaWorkThreadRow]
+            return json(["conversations": rows, "total": rows.count])
+        case ("GET", "/api/groups/\(Self.leaGroupID)"):
+            return json(Self.leaGroup)
+        case ("GET", "/api/chat/groups/\(Self.leaGroupID)/transcript"):
+            return json(Self.leaTranscript)
+        case ("POST", let path) where path.hasPrefix(Self.athletesPath) && path.hasSuffix("/thread"):
+            let athlete = Self.conversation(in: path)
+            guard let thread = Self.workThread(of: athlete) else {
+                return json(["code": "ResourceNotFound", "message": "not a member"], status: Self.notFound)
+            }
+            state.withLock { state in
+                if state.rows[thread.id] == nil {
+                    state.rows[thread.id] = []
+                }
+            }
+            return json(thread.body)
+        default:
+            return conversation(request)
+        }
+    }
+
+    /// The routes of one of the coach's conversations: its read marker, its rows and its turns.
+    private func conversation(_ request: ServedRequest) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("POST", let path) where path.hasSuffix("/read"):
+            return .noContent
+        case ("GET", let path) where path.hasSuffix("/messages"):
+            let id = Self.conversation(in: path)
+            let rows = state.withLock { $0.rows[id] }
+            guard let rows else {
+                return nil
+            }
+            return json(["messages": rows.map(\.json), "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
+        case ("POST", let path) where path.hasSuffix("/messages"):
+            return turn(in: Self.conversation(in: path), question: request.json["content"] as? String ?? "")
+        default:
+            return nil
+        }
+    }
+
+    /// A turn in one of the coach's conversations: the question and the agent's one-line answer,
+    /// stored, then streamed as the server streams a model turn.
+    private func turn(in conversationID: String, question: String) -> ServedResponse? {
+        let now = Date.now
+        let stored: (ScriptedPierre.Row, ScriptedPierre.Row)? = state.withLock { state in
+            guard state.rows[conversationID] != nil else {
+                return nil
+            }
+            state.serial += 1
+            let asked = ScriptedPierre.Row(
+                id: "coach-q\(state.serial)", role: "user", content: question, createdAt: now)
+            let answered = ScriptedPierre.Row(
+                id: "coach-a\(state.serial)", role: "assistant", content: Self.answer, createdAt: now,
+                turnAttemptedWrite: false)
+            state.rows[conversationID, default: []] += [asked, answered]
+            return (asked, answered)
+        }
+        guard let (asked, answered) = stored else {
+            return nil
+        }
+        let envelope: [String: Any?] = [
+            "turn_id": "coach-turn-\(asked.id)", "user_message": asked.json,
+            "assistant": [
+                "message": answered.json, "blocks": [ScriptedPierre.prose(Self.answer)], "finish_reason": "STOP",
+            ] as [String: Any?],
+            "conversation_updated_at": ScriptedPierre.timestamp(now),
+            "telemetry": [
+                "model": "scripted", "provider_name": "scripted", "tool_calls_count": 0, "tools_called": [Any?](),
+                "tool_steps": [Any?](), "execution_time_ms": 1,
+            ] as [String: Any?],
+        ]
+        return .eventStream([
+            .frame(event: "delta", data: ScriptedPierre.encode(["delta": Self.answer])),
+            .frame(event: "block", data: ScriptedPierre.encode(ScriptedPierre.prose(Self.answer))),
+            .frame(event: "done", data: ScriptedPierre.encode(envelope)),
+        ])
+    }
+
+    /// The conversation id of a `/api/chat/conversations/{id}/…` path.
+    private static func conversation(in path: String) -> String {
+        path.split(separator: "/").dropLast().last.map(String.init) ?? ""
+    }
+
+    private func json(_ object: [String: Any?], status: Int = 200) -> ServedResponse {
+        .json(status, Data(ScriptedPierre.encode(object).utf8))
+    }
+
+    private static let athletesPath = "/api/chat/athletes/"
+    private static let notFound = 404
+    private static let forbidden = 403
+    private static let unavailable = 503
+}

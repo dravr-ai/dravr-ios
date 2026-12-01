@@ -62,7 +62,7 @@ struct SessionRootView: View {
             }
         case .active(let user):
             // A new identity is a new shell: the stores of the account that left go with it.
-            SignedInShell(app: app, user: user)
+            AccountShell(app: app, user: user)
                 .id(user.userID)
         }
     }

@@ -18,7 +18,10 @@ struct LiveAccount: Sendable {
         case athlete = "ATHLETE"
         /// `coach-home-00@pierre.dev`: a member of a group a human coach runs.
         case coached = "COACHED"
-        /// `plancoach@pierre.dev`: a coach with a group room, a thread about an athlete, and no plan.
+        /// `coach-home-01@pierre.dev`: another member of a coached group, whose room and personal
+        /// thread the list test opens, so COACHED keeps the one thread its turns land on.
+        case member = "MEMBER"
+        /// `plancoach@pierre.dev`: a coach of one squad, whose athlete shares with no source connected, and no plan.
         case rooms = "ROOMS"
         /// `mobiletest@pierre.dev`: TrainingPeaks and COROS armed to ask for their exposure notice.
         case notice = "NOTICE"

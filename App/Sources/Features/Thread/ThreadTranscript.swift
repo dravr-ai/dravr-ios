@@ -18,6 +18,9 @@ struct ThreadTranscript: View {
     let agentName: String
     /// The room's human coach, once its group is read, whose lines carry that role.
     let humanCoachID: String?
+    /// The athlete a coach's own thread is about, for a thread whose every line is private; `nil`
+    /// for any other thread.
+    let workThreadAthlete: String?
     @Binding var position: ScrollPosition
     @Binding var isAtBottom: Bool
     let postback: (_ value: String, _ label: String) -> Void
@@ -36,22 +39,40 @@ struct ThreadTranscript: View {
             // bottom anchor then lands past the end while a reply grows. A thread holds one
             // window of rows at a time, plus the earlier pages the reader asked for.
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.mdMinus) {
+                if let workThreadAthlete {
+                    PrivateLaneNote(athleteName: workThreadAthlete)
+                }
                 if store.hasEarlier {
                     earlier
                 }
-                ForEach(
-                    ThreadTimeline.items(
-                        for: store.rows, calendar: calendar, now: .now, humanCoachID: humanCoachID)
-                ) { item in
-                    line(item)
+                ForEach(segments) { segment in
+                    switch segment {
+                    case .shared(let items):
+                        ForEach(items) { item in
+                            line(item)
+                        }
+                    case .privateLane(let items):
+                        PrivateLaneBlock(athleteName: store.privateLane?.athleteName ?? "") {
+                            ForEach(items) { item in
+                                line(item)
+                            }
+                        }
+                    }
+                }
+                if let lane = store.privateLane, let error = store.laneError {
+                    PrivateLaneFailure(athleteName: lane.athleteName, error: error) {
+                        Task { await store.refresh() }
+                    }
                 }
                 if let pending = checkIn?.pending {
                     PendingCheckInBubble(pending: pending)
                 }
                 if store.reply != nil || store.awaitingSince != nil {
-                    PendingReplyView(
-                        reply: store.reply, awaitingSince: store.awaitingSince, agentName: agentName,
-                        postback: postback)
+                    if let lane = store.privateLane, store.turnAudience == .privateLane {
+                        PrivateLaneBlock(athleteName: lane.athleteName) { pendingReply }
+                    } else {
+                        pendingReply
+                    }
                 }
                 if let failed = store.failedTurn {
                     failure(failed)
@@ -92,6 +113,17 @@ struct ThreadTranscript: View {
     /// short thread read from its top with the keyboard up is not taken for one read to the end.
     nonisolated private static func isAtEnd(_ geometry: ScrollGeometry) -> Bool {
         geometry.visibleRect.maxY - geometry.contentInsets.bottom >= geometry.contentSize.height - bottomSlack
+    }
+
+    /// The thread's lines, cut into what the room reads and the runs of the coach's private lane.
+    private var segments: [ThreadSegment] {
+        ThreadTimeline.segments(
+            ThreadTimeline.items(for: store.rows, calendar: calendar, now: .now, humanCoachID: humanCoachID))
+    }
+
+    private var pendingReply: some View {
+        PendingReplyView(
+            reply: store.reply, awaitingSince: store.awaitingSince, agentName: agentName, postback: postback)
     }
 
     /// The reader's messages on screen, which grows when they send one.

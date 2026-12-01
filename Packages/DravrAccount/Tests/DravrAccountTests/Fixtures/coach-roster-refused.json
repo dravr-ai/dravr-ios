@@ -1,0 +1,6 @@
+{
+  "code": "PermissionDenied",
+  "message": "Only a coach attached to a group can read a roster",
+  "request_id": "req-not-a-coach",
+  "timestamp": "2026-11-26T14:02:00Z"
+}

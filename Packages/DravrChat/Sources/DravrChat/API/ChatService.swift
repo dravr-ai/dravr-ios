@@ -99,6 +99,14 @@ public protocol ChatService: Sendable {
     /// with a 403 when the caller is neither a member nor the group's human coach.
     func roomConversation(groupID: String) async throws(APIError) -> Conversation
 
+    /// The caller's own thread about one athlete of a group they coach, opened the first time
+    /// and the same thread every later time (`POST /api/chat/athletes/{id}/thread`). Only the
+    /// coach and the agent read it: it is never a room, and the athlete never sees it.
+    ///
+    /// - Throws: ``APIError``: 403 `not_group_coach` or `coach_sharing_revoked`, 404
+    ///   `not_a_member`, as the server's coaching gates refuse.
+    func athleteThread(athleteUserID: String, groupID: String) async throws(APIError) -> Conversation
+
     /// One window of a conversation's messages, oldest first. Reading the newest window without
     /// `peek` advances the caller's read marker.
     func messages(conversationID: String, window: MessageWindow) async throws(APIError) -> MessagePage

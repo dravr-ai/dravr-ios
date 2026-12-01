@@ -172,9 +172,25 @@ final class AppModel {
         TodayStore(reader: plans)
     }
 
-    /// A store of one thread.
-    func makeThreadStore(for address: ThreadAddress) -> ThreadStore {
-        ThreadStore(conversationID: address.conversationID, groupID: address.groupID, service: chat)
+    /// A store of one thread; `lane` is the coach's private lane in a room of one athlete.
+    func makeThreadStore(for address: ThreadAddress, lane: PrivateLane? = nil) -> ThreadStore {
+        ThreadStore(conversationID: address.conversationID, groupID: address.groupID, privateLane: lane, service: chat)
+    }
+
+    /// The coach's roster, which also says whether the account coaches at all.
+    func makeCoachRosterModel() -> CoachRosterModel {
+        CoachRosterModel(session: manager)
+    }
+
+    /// The coach's morning digest and its Valider / Garder.
+    func makeCoachTodayModel() -> CoachTodayModel {
+        CoachTodayModel(session: manager)
+    }
+
+    /// The opening of one athlete's room or of the coach's own thread about them.
+    func makeAthleteRoomModel(for athlete: CoachAthlete) -> AthleteRoomModel {
+        AthleteRoomModel(
+            athleteUserID: athlete.userID, athleteName: athlete.name, groupIDs: athlete.groupIDs, service: chat)
     }
 
     /// The group behind one room, which the room's header and rows name its coach and agent from.

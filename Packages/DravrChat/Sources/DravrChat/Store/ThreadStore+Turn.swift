@@ -19,7 +19,7 @@ extension ThreadStore {
 
         let events: TurnEventStream
         do {
-            events = try await service.send(pending.message, to: conversationID)
+            events = try await service.send(pending.message, to: try await destination(of: pending))
         } catch {
             await fail(.refused(error))
             return
@@ -100,9 +100,13 @@ extension ThreadStore {
             landed.append(welcome)
         }
         // The turn is answered: a read taken while it ran may have said it was awaited.
-        awaitingReply = nil
-        awaitingSince = nil
-        if let rotated = envelope.rotatedToConversationID, rotated != conversationID {
+        ownAwaitedSince = nil
+        laneAwaitedSince = nil
+        if pending?.audience == .privateLane {
+            // A private turn's rows are the work thread's: they join the lane, never the room.
+            let held = Set(lane.map(\.id))
+            lane += landed.filter { !held.contains($0.id) }
+        } else if let rotated = envelope.rotatedToConversationID, rotated != conversationID {
             // The server filed this turn's rows in the thread it rotated to; the next read of
             // this one says what it still holds.
             rotatedToConversationID = rotated

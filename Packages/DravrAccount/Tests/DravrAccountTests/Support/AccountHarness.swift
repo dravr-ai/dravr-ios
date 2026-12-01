@@ -38,6 +38,15 @@ import Synchronization
 /// local stack: `groups-mine` is `GET /api/groups/mine` for the Coach Home athlete
 /// `coach-home-01@pierre.dev`, a member of one coached group who never opened its room, and
 /// `groups-mine-empty` alice's, who is in no group.
+///
+/// `coach-roster` is `GET /api/coach/roster` for the seeded `coachhome@pierre.dev`, captured
+/// against dravr-platform main on 2026-11-28 (45 athletes, three of them no longer sharing, one
+/// with no source). The digest bodies (`coach-digest`, `coach-decision-*`, `coach-roster-refused`)
+/// are written in the shapes `DigestView`, `DecisionResponse`, `DecisionConflict` and the API
+/// error envelope serialize to in `crates/pierre-server/src/routes/coach_brief.rs` and
+/// `services/coach_digest.rs`, with the canvas's athletes: no seeded account has a proposal
+/// waiting on its coach. The live wire contract (`LiveTests/WireContractCoachTests.swift`) holds
+/// the scripted coach's digest, decision and roster bodies to the server's.
 enum Fixture: String {
     case providers
     case providersAthlete = "providers-athlete"
@@ -64,6 +73,13 @@ enum Fixture: String {
     case preferenceCoach = "preference-coach"
     case groupsMine = "groups-mine"
     case groupsMineEmpty = "groups-mine-empty"
+    case coachRoster = "coach-roster"
+    case coachRosterRefused = "coach-roster-refused"
+    case coachDigest = "coach-digest"
+    case coachDecisionValidated = "coach-decision-validated"
+    case coachDecisionNothingPending = "coach-decision-nothing-pending"
+    case coachDecisionNotCoached = "coach-decision-not-coached"
+    case coachDecisionConflict = "coach-decision-conflict"
 
     /// The captured body.
     func data() throws -> Data {

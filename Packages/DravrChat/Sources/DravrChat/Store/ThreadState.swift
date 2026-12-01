@@ -61,6 +61,9 @@ struct PendingTurn {
     /// The rows the conversation held when the message was sent, which tell this turn's rows
     /// from the ones that were already there.
     let heldIDs: Set<String>
+    /// Who the message reaches: the room, or the coach's private lane, whose work thread it is
+    /// sent to.
+    var audience: MessageAudience = .room
     /// Whether a read of the conversation has shown the server holds the question.
     var questionReceived = false
 }

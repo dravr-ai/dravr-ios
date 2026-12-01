@@ -43,6 +43,13 @@ public final class ThreadStore {
     public let conversationID: String
     /// The group whose room this thread is, or `nil` for a thread that is its conversation alone.
     public let groupID: String?
+    /// The coach's private lane, for a coach in a room of one athlete; `nil` for any other thread.
+    public let privateLane: PrivateLane?
+    /// Who the next send reaches. Only a thread with a ``privateLane`` honours ``MessageAudience/privateLane``;
+    /// every other thread sends to its room or its conversation.
+    public var audience = MessageAudience.room
+    /// The coach's work thread the private lane is read from and sent to; `nil` until it is known.
+    public internal(set) var laneConversationID: String?
 
     /// Where the first read stands.
     public private(set) var loadState = LoadState.idle
@@ -59,8 +66,11 @@ public final class ThreadStore {
     /// The reply being written on a stream open here; `nil` when no turn runs here.
     public internal(set) var reply: StreamingReply?
     /// Since when the server has been writing a reply that does not stream here, such as after
-    /// the app was reopened mid-turn. The thread is polled while this is set.
-    public internal(set) var awaitingSince: Date?
+    /// the app was reopened mid-turn. The thread is polled while this is set. A reply the coach's
+    /// private lane awaits counts too: a private turn whose stream dropped is answered there.
+    public var awaitingSince: Date? {
+        laneAwaitedSince ?? ownAwaitedSince
+    }
     /// The message that did not get its reply, until it is retried, superseded or a read of the
     /// thread holds its answer.
     public internal(set) var failedTurn: FailedTurn?
@@ -74,6 +84,9 @@ public final class ThreadStore {
     public internal(set) var rotatedToConversationID: String?
     /// Why the last read after the first one failed; the rows already shown stay.
     public internal(set) var refreshError: APIError?
+    /// Why the last read of the coach's private lane failed. The lane is secondary to the room:
+    /// the room loads and refreshes without it, and the lane keeps the rows it last read.
+    public internal(set) var laneError: APIError?
     /// Whether a stop has been asked of the turn running here.
     public internal(set) var isStopping = false
 
@@ -82,8 +95,13 @@ public final class ThreadStore {
     let now: () -> Date
     var own: [ChatMessage] = []
     var room: [TranscriptEntry] = []
+    /// The rows of the coach's work thread, drawn inline for a room with a private lane.
+    var lane: [ChatMessage] = []
     var turn: PendingTurn?
-    var awaitingReply: AwaitingReply?
+    /// Since when the server has been writing a reply in the caller's own conversation.
+    var ownAwaitedSince: Date?
+    /// Since when the server has been writing a reply in the coach's work thread.
+    var laneAwaitedSince: Date?
     private var isForeground = true
     /// Bumped by every send, so a read that was in flight when a message was sent is discarded
     /// instead of landing after the message's row and wiping it.
@@ -95,18 +113,22 @@ public final class ThreadStore {
     /// - Parameters:
     ///   - conversationID: the caller's conversation.
     ///   - groupID: the group whose room the conversation is in, if it is in one.
+    ///   - privateLane: the coach's private lane, for a coach in a room of one athlete.
     ///   - service: the chat routes; ``LiveChatService`` in the app.
     ///   - policy: when the thread reads the server again.
     ///   - now: the wall clock, for the row shown while a message is being sent.
     public init(
         conversationID: String,
         groupID: String?,
+        privateLane: PrivateLane? = nil,
         service: any ChatService,
         policy: LiveUpdatePolicy = LiveUpdatePolicy(clock: ContinuousClock()),
         now: @escaping () -> Date = Date.init
     ) {
         self.conversationID = conversationID
         self.groupID = groupID
+        self.privateLane = privateLane
+        self.laneConversationID = privateLane?.workConversationID
         self.service = service
         self.policy = policy
         self.now = now
@@ -191,11 +213,12 @@ public final class ThreadStore {
         let question = ChatMessage(
             id: Self.pendingRowIDPrefix + UUID().uuidString, role: .user, content: display ?? content,
             createdAt: now())
+        let reaches: MessageAudience = privateLane == nil ? .room : audience
         await run(
             PendingTurn(
                 question: question,
                 message: OutgoingMessage(content: content, origin: origin, quoteEntryID: quoteEntryID),
-                heldIDs: Set(own.map(\.id))))
+                heldIDs: Set(rows(reaching: reaches).map(\.id)), audience: reaches))
     }
 
     /// Sends the failed message again. Does nothing unless ``failedTurn`` offers a retry.
@@ -208,7 +231,7 @@ public final class ThreadStore {
                 question: ChatMessage(
                     id: turn.question.id, role: .user, content: turn.question.content, createdAt: now()),
                 message: turn.message,
-                heldIDs: Set(own.map(\.id))))
+                heldIDs: Set(rows(reaching: turn.audience).map(\.id)), audience: turn.audience))
     }
 
     /// Asks the server to stop the turn running here. The stream then ends on its own, carrying
@@ -218,8 +241,9 @@ public final class ThreadStore {
             return
         }
         isStopping = true
+        let running = turn?.audience == .privateLane ? laneConversationID ?? conversationID : conversationID
         do {
-            _ = try await service.stop(conversationID: conversationID)
+            _ = try await service.stop(conversationID: running)
         } catch {
             // The turn keeps running and its stream still ends it; only the request to stop
             // was lost, so the control is offered again.
@@ -282,6 +306,7 @@ extension ThreadStore {
             }
             apply(page)
             try await readRoom()
+            await readLane()
             guard generation == readGeneration else {
                 return
             }
@@ -326,14 +351,15 @@ extension ThreadStore {
             hasEarlier = page.hasMore
         }
         feedback = page.feedback
-        awaitingReply = page.awaitingReply
-        awaitingSince = TurnRecovery.awaitedSince(page.awaitingReply, in: page.messages)
-        settleFailedTurn(against: page.messages)
+        ownAwaitedSince = TurnRecovery.awaitedSince(page.awaitingReply, in: page.messages)
+        if turn?.audience != .privateLane {
+            settleFailedTurn(against: page.messages)
+        }
     }
 
     /// Reads the server's rows against the failed turn: a reply that landed after all takes the
     /// failure down, and a question the server holds is no longer offered for a second send.
-    private func settleFailedTurn(against serverRows: [ChatMessage]) {
+    func settleFailedTurn(against serverRows: [ChatMessage]) {
         guard let failed = failedTurn, var pending = turn else {
             return
         }
@@ -352,10 +378,15 @@ extension ThreadStore {
 
     func compose() {
         var shown = own.filter(\.role.isDisplayed)
+        var lanes = lane.filter(\.role.isDisplayed)
         if let turn, !turn.questionReceived {
-            shown.append(turn.question)
+            if turn.audience == .privateLane {
+                lanes.append(turn.question)
+            } else {
+                shown.append(turn.question)
+            }
         }
-        rows = RoomThread.compose(own: shown, room: room)
+        rows = RoomThread.compose(own: shown, room: room, privateLane: lanes)
     }
 
     private func pollIfNeeded() {

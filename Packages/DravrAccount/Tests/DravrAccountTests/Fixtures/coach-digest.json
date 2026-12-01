@@ -1,0 +1,41 @@
+{
+  "check_ins": {
+    "sharing": 12,
+    "answered": 9,
+    "plan_ok": 7,
+    "waiting": [
+      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a101", "name": "Jade" },
+      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a102", "name": "Noah" },
+      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a103", "name": "Sami" }
+    ],
+    "alerted": [
+      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104", "name": "Inès" }
+    ]
+  },
+  "decisions": [
+    {
+      "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a105",
+      "name": "Léa",
+      "dates": [
+        { "date": "2026-11-26", "today": true, "planned": "Threshold 4 × 8 min", "proposed": "Threshold 3 × 8 min" }
+      ],
+      "check_in": "fatigue",
+      "evidence": "Tired: ease off a little · night 5 h 40, Garmin Forerunner 965",
+      "validate_label": "Valider Threshold 3 × 8 min",
+      "keep_label": "Garder Threshold 4 × 8 min",
+      "decide_by": "2026-11-26T20:00:00Z"
+    },
+    {
+      "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a106",
+      "name": "Tom",
+      "dates": [
+        { "date": "2026-11-26", "today": true, "planned": "Easy run 1 h 15", "proposed": "Easy run 45 min" },
+        { "date": "2026-11-28", "today": false, "planned": "Long run 1 h 40", "proposed": "Long run 1 h 20" }
+      ],
+      "validate_label": "Valider Easy run 45 min",
+      "keep_label": "Garder Easy run 1 h 15",
+      "decide_by": "2026-11-26T20:00:00Z"
+    }
+  ],
+  "pending": 2
+}

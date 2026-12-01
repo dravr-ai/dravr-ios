@@ -5,7 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 /// Who reads a row of a coach's group room.
-public enum MessageAudience: Equatable, Sendable {
+public enum MessageAudience: Hashable, Sendable {
     /// Everyone in the room.
     case room
     /// The coach and the agent alone: a row of the coach's own thread about the room's one
