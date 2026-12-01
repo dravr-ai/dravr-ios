@@ -21,7 +21,11 @@ struct DravrApp: App {
         let launchState = AppLaunch.resolve(from: Bundle.main)
         self.launchState = launchState
         if case .ready(let configuration) = launchState {
-            model = AppModel.live(configuration: configuration, bundle: Bundle.main)
+            let model = AppModel.live(configuration: configuration, bundle: Bundle.main)
+            // Before the first scene: a tapped notification action is delivered as soon as the
+            // app is up, and the delegate must exist by then.
+            model.activateNotifications()
+            self.model = model
         } else {
             model = nil
         }

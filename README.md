@@ -16,9 +16,9 @@ of it, one local Swift package per layer.
 
 | Piece | Where | What it does |
 |---|---|---|
-| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `ThreadStore`, `StandingCheckModel`). Views read it from the environment |
+| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
 | Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting or suspended screen, or the shell. Restores at launch, checks again when the app returns to the foreground |
-| Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore` and `PlanStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings and Today as sheets |
+| Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore`, `TodayStore`, `PlanStore` and `CheckInStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings, Today and the check-in as sheets |
 | Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayStripButton` and `TodaySheet`, `SettingsScreen` |
 
 ## Requirements
@@ -71,8 +71,8 @@ package per layer.
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
 | `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
-| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
+| `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
 that embeds it, so each bundle that draws a bundled face (the app, the widget, the watch app)
@@ -87,6 +87,18 @@ Three strings are still authored by hand in the targets' own `Localizable.xcstri
 shared catalogue does not carry them: `brand.name` (app, widget, watch), `launch.misconfigured.title`
 and `launch.misconfigured.message` (app), and `widget.brand.description` (widget). Each moves to
 `DravrStrings` when the catalogue gains its key, and is deleted from the target in that change.
+
+### The check-in
+
+The check-in's notification carries the category `check_in` with four actions whose ids are the
+answer's wire spelling: `plan_ok`, `fatigue` (answered in the background, which the lock screen
+allows) and `pain_or_ill`, `detailed` (they open the app: the first sends its answer at once, then
+opens the sheet). The app registers the category at launch (`AppModel.activateNotifications`); a push
+names it in its `category`. `dravr://check-in` opens the sheet too. An answer is written to
+`Application Support/check-in-outbox.json` before it is sent and stays there until the server holds
+it; it goes again when the network returns, when the app comes back and at launch. Turning a check-in
+on in Settings asks the system for notification permission, and the hour it goes out from is chosen
+there (`PUT /api/me/check-in`). Delivery by APNs is carnet#1857.
 
 ### Identity
 
@@ -241,6 +253,7 @@ tier. Two routers script it:
 | | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the server's `password_incorrect` is said under the form; the deletion that goes through ends signed out with the server's receipt |
 | `TodayZoneUITests` | `testTodayFollowsTheAccountZoneAndTurnsWithItsDay` | With the device (`TZ=Pacific/Kiritimati`) a day ahead of the account (`Pacific/Honolulu`), the strip, the sheet and the week read the account's today; when the server's today turns, the return to the app reads the new day, the week holding it included |
 | | `testABrokenPlanBodyReadsAsAFailureNotAsNoPlan` | A training-plan body without its `plan` key reads as "couldn't be loaded", never "No plan yet", and the next good answer is read |
+| `TodayStatesUITests` | `testTheEveningShowsTomorrowAndTheMorningShowsTodayAgain`, `testAnUnchangedDayIsRevalidatedWithItsTag`, `testARestDayReadsAsRest`, `testAFailedSyncIsOnTheStripAndTheSheet` | The strip and the sheet read `GET /api/me/today`: the server picks the day, a `304` keeps the day held, a failed provider refresh puts a warning on the strip and the sheet |
 | `AppearanceUITests` | `testMainScreensHoldInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: sign-in, the threads list and strip, the failure bar, the Today sheet's switcher and Settings draw on a dark surface, with key labels inside the screen and drawn in full (Vision reads each label's last word in its own pixels), and key controls hittable and 44 pt tall |
 
 The gate runs on the first iPhone simulator of the newest runtime, which every gate on the Mac
@@ -621,11 +634,12 @@ suite").
   Store requires it.
 - **Most product features.** The screens past the shell's entry views (the thread's header sheet), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
-- **Parts of the Today sheet the server gives no data for.** A time of day for a planned session
-  (the timeline lists it with an empty time column), the coach's note and the "ask for a change"
-  link under a session, and the session's structure chart: the canvas draws each step's height by
-  its intensity, and a step carries only a zone label, never a number to scale a bar by, so
-  drawing heights would be the app inventing training science. The steps are listed as rows instead.
+- **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
+  planned session (the timeline lists it with an empty time column), the coach's signed note, the
+  pending proposal and "ask for a change" under a session, and whether the check-in was answered
+  (its row says only that it was asked). The structure chart draws each step's width from its
+  length and tells work from ease by the set's shape alone (a step carries a zone label, never a
+  number to scale a bar by), so it invents no training science.
   Neither the strip nor a week row marks a day "done": the server does not say which recorded
   workout answers which planned session, so a recorded workout is listed beside the plan instead.
 - **A proof of the Keychain on iOS.** `KeychainStore` is tested on the Mac's keychain only; its

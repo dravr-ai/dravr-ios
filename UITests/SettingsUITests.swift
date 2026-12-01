@@ -18,7 +18,7 @@ final class SettingsUITests: XCTestCase {
         let athlete = try serveAthlete()
         let app = openSettings(athlete)
         defer {
-            closeSheet(app)
+            app.closeSheet(timeout: UITestTimeout.step)
             app.signOut(timeout: UITestTimeout.step)
         }
 
@@ -155,13 +155,13 @@ final class SettingsUITests: XCTestCase {
         XCTAssertEqual(
             XCTWaiter.wait(for: [enabled], timeout: UITestTimeout.step), .completed,
             "Accepting the notice did not offer Continue.")
-        closeSheet(app)
+        app.closeSheet(timeout: UITestTimeout.step)
 
         openConnect("Intervals.icu", in: app)
         XCTAssertTrue(
             app.navigationBars["Connect Intervals.icu"].waitForExistence(timeout: UITestTimeout.step),
             "Intervals.icu did not open its sheet: \(app.debugDescription)")
-        closeSheet(app)
+        app.closeSheet(timeout: UITestTimeout.step)
         XCTAssertEqual(athlete.count("GET /api/providers") >= 1, true, "The sources were never read from the server.")
         app.navigationBars.buttons.element(boundBy: 0).tap()
     }
@@ -201,16 +201,6 @@ final class SettingsUITests: XCTestCase {
         let confirm = app.alerts.buttons["Delete my account"]
         XCTAssertTrue(confirm.waitForExistence(timeout: UITestTimeout.step), "Deletion was not confirmed first.")
         confirm.tap()
-    }
-
-    /// Closes the sheet on top with its close button.
-    @MainActor
-    private func closeSheet(_ app: XCUIApplication) {
-        for name in ["Close", "Done"] where app.buttons[name].firstMatch.exists {
-            app.buttons[name].firstMatch.tap()
-            _ = app.buttons[name].firstMatch.waitForNonExistence(timeout: UITestTimeout.step)
-            return
-        }
     }
 
     /// Scrolls the screen until `element` can be tapped, a screen at a time.

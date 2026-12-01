@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
-# ABOUTME: Shared helpers for the CI checks: the source files a check must cover, and the marker decision.
+# ABOUTME: Shared helpers for the CI checks and the live suite: the files a check covers, the marker, a chain's tiers.
 # ABOUTME: Sourced, never executed; every helper fails closed when it cannot answer.
 
 # Prints every Swift file of the repository at $1, tracked or not yet tracked, one per line.
@@ -145,6 +145,30 @@ free_loopback_port() {
         port=$((port + 1))
     done
     echo "ERROR: no free TCP port between $1 and $((last - 1))" >&2
+    return 1
+}
+
+# chain_providers <chain>: the providers of a PIERRE_LLM_CHAIN value, one per line, lower-cased, a
+# `#n` second entry folded into its provider. Names follow the platform's `LlmProviderType::parse`.
+chain_providers() {
+    local entry
+    local IFS=,
+    for entry in $1; do
+        printf '%s\n' "${entry%%=*}" | sed 's/#.*//' | tr '[:upper:]' '[:lower:]' | tr -d ' '
+    done
+}
+
+# chain_has_copilot_sdk <chain>: whether the chain has a copilot_sdk tier, wherever it stands. The
+# providers are read whole rather than piped into `grep -q`: grep stops at the first match, and
+# under `pipefail` the writer's SIGPIPE turned a chain with tiers after copilot_sdk into "none".
+chain_has_copilot_sdk() {
+    local provider providers
+    providers=$(chain_providers "$1")
+    while read -r provider; do
+        case "$provider" in
+            copilot_sdk | copilot-sdk) return 0 ;;
+        esac
+    done <<< "$providers"
     return 1
 }
 

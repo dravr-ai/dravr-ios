@@ -28,6 +28,18 @@ extension HomeLayout {
     }
 }
 
+extension HomeLayout {
+    /// The person's own thread, with the agent bound to it: `nil` when home lists none.
+    public var personalThread: ThreadAddress? {
+        switch self {
+        case .thread(let address):
+            address.isPersonal ? address : nil
+        case .threads(let summaries):
+            summaries.map(ThreadAddress.init).first(where: \.isPersonal)
+        }
+    }
+}
+
 /// The rule behind ``HomeLayout``.
 public enum ThreadHome {
     /// The rows of the list a person counts as their threads: the rooms they are in and their

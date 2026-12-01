@@ -138,6 +138,38 @@
     "verdictStatusContradicted": "contredite",
     "verdictStatusUnsupported": "non appuyée"
   },
+  "check_in": {
+    "answer": {
+      "detailed": "Je précise…",
+      "fatigue": "Fatigue : allège un peu",
+      "pain_or_ill": "Douleur ou malade",
+      "plan_ok": "Le plan me va"
+    },
+    "energy": {
+      "high": "haute",
+      "label": "Énergie : {0}",
+      "low": "basse",
+      "normal": "normale"
+    },
+    "legs": {
+      "fresh": "fraîches",
+      "heavy": "lourdes",
+      "label": "Jambes : {0}",
+      "normal": "normales"
+    },
+    "pain": {
+      "label": "Douleur : {0}",
+      "light": "légère",
+      "none": "aucune",
+      "strong": "forte"
+    },
+    "pause": {
+      "illness": "maladie",
+      "injury": "blessure",
+      "label": "Pause : {0}",
+      "travel": "voyage"
+    }
+  },
   "common": {
     "back": "Retour",
     "cancel": "Annuler",
@@ -157,6 +189,90 @@
       "sms": "SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
+    },
+    "checkIn": {
+      "alertHint": "Une douleur forte ou une pause prévient {{name}} tout de suite.",
+      "edit": "Modifier",
+      "editLabel": "Modifier ta réponse au check-in",
+      "energy": {
+        "high": "Haute",
+        "low": "Basse",
+        "normal": "Normale",
+        "title": "Énergie"
+      },
+      "legs": {
+        "fresh": "Fraîches",
+        "heavy": "Lourdes",
+        "normal": "Normales",
+        "title": "Jambes"
+      },
+      "names": "{{first}} et {{second}}",
+      "night": "Nuit",
+      "nightRead": "{{duration}} · déjà lu sur {{source}}",
+      "noteFor": "Un mot pour {{name}}",
+      "notePlaceholder": "Facultatif",
+      "pain": {
+        "light": "Légère",
+        "none": "Aucune",
+        "strong": "Forte",
+        "title": "Douleur"
+      },
+      "pause": {
+        "illness": "Maladie",
+        "injury": "Blessure",
+        "title": "Mettre le plan en pause",
+        "travel": "Voyage"
+      },
+      "rejected": "Ta réponse n'a pas pu être envoyée. Réessaie.",
+      "sendTo": "Envoyer à {{names}}",
+      "title": "Check-in"
+    },
+    "coach": {
+      "athletes": {
+        "empty": "Tu n'as pas encore d'athlète dans tes groupes.",
+        "loadFailed": "Tes athlètes n'ont pas pu être chargés.",
+        "loadMore": "Afficher plus",
+        "notSharing": "Ne partage pas avec toi"
+      },
+      "openProfile": "Profil et réglages",
+      "room": {
+        "audienceLabel": "Qui lit ton message",
+        "audiencePrivate": "{{agent}} seulement",
+        "audienceRoom": "Groupe",
+        "openFailed": "La salle de {{name}} n'a pas pu s'ouvrir.",
+        "placeholderPrivate": "Demande à {{agent}} · {{name}} ne le verra pas",
+        "placeholderRoom": "Écris à {{name}} · @{{agent}}",
+        "privateNote": "Visible par toi seulement · {{name}} ne le voit pas",
+        "subtitlePrivate": "toi et {{agent}} · à propos de {{name}}",
+        "subtitleRoom": "toi, {{name}} et {{agent}}"
+      },
+      "tabAthletes": "Athlètes",
+      "tabToday": "Aujourd'hui",
+      "today": {
+        "alerted": "Douleur, maladie ou pause · tu as été prévenu tout de suite",
+        "allAnswered": "Tout le monde a répondu.",
+        "answered": "{{answered}} sur {{sharing}} ont répondu",
+        "athletes_one": "{{count}} athlète",
+        "athletes_other": "{{count}} athlètes",
+        "checkIns": "Check-ins",
+        "conflict": "Le plan de {{name}} a changé depuis cette proposition : décide sur le web.",
+        "decisionFailed": "Ta réponse n'a pas pu être envoyée. Réessaie.",
+        "decisions": "Ton avis · {{count}}",
+        "decisionsBy": "Ton avis avant {{time}} · {{count}}",
+        "defaultNote": "Sans réponse de ta part à {{time}}, ton plan reste.",
+        "empty": "Personne ne partage encore son entraînement avec toi.",
+        "kept": "{{name}} : plan gardé",
+        "loadFailed": "Les check-ins du jour n'ont pas pu être chargés.",
+        "notCoached": "{{name}} ne partage plus son entraînement avec toi.",
+        "nothingWaits": "Rien n'attend ton avis.",
+        "now": "Maintenant",
+        "planOk_one": "{{count}} « Le plan me va »",
+        "planOk_other": "{{count}} « Le plan me va »",
+        "proposal": "Proposé : {{proposed}} au lieu de {{planned}}",
+        "proposalOn": "{{date}} : {{proposed}} au lieu de {{planned}}",
+        "validated": "{{name}} : validé",
+        "waiting": "Pas encore : {{names}}"
+      }
     },
     "deletion": {
       "blockerOther": "Autre chose dépend encore de ton compte : {{detail}}",
@@ -310,6 +426,10 @@
       "loadFailed": "Ton plan n'a pas pu être chargé.",
       "noPlan": "Pas encore de plan",
       "nothingPlanned": "Rien de prévu",
+      "placement": {
+        "none": "Pas encore dans un calendrier",
+        "onSince": "Sur {{provider}} depuis {{time}}"
+      },
       "rest": "Repos",
       "session": "Séance",
       "sessionLine": "{{title}} · {{duration}}",
@@ -320,12 +440,25 @@
       "strip": {
         "a11yToday": "Aujourd'hui : {{session}}. Ouvrir Aujourd'hui.",
         "a11yTomorrow": "Demain {{weekday}} : {{session}}. Ouvrir le plan.",
+        "placed": "{{when}} · sur {{places}}",
         "today": "Aujourd'hui",
         "tomorrow": "Demain · {{weekday}}"
       },
       "structure": "Structure",
+      "structureA11y": "Structure : {{steps}}",
+      "sync": {
+        "asOf": "Dernière synchro : {{when}}",
+        "failed": "{{provider}} n'a pas pu se rafraîchir. Dernière synchro {{when}}.",
+        "failedNever": "{{provider}} n'a pas pu se rafraîchir, et rien n'a encore été synchronisé.",
+        "failedShort": "{{provider}} ne s'est pas synchronisé"
+      },
       "tabToday": "Aujourd'hui",
       "tabWeek": "Semaine",
+      "timeline": {
+        "checkIn": "Check-in",
+        "planUpdated": "{{coach}} a mis ton plan à jour",
+        "planUpdatedUnnamed": "Ton coach humain a mis ton plan à jour"
+      },
       "viewPicker": "Vue",
       "week": {
         "empty": "Le plan ne dit rien pour ces jours.",

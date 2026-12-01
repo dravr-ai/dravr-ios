@@ -15,6 +15,14 @@ public struct APIResponse: Equatable, Sendable {
     public let data: Data
     /// The server's id for the request.
     public let requestID: String?
+    /// The answer's `ETag`, to send back as ``APIRequest/ifNoneMatch``; `nil` when the route sends none.
+    public let entityTag: String?
+
+    /// Whether the server said the answer the caller holds is still current: a `304` to a request
+    /// that sent ``APIRequest/ifNoneMatch``. The body is empty then.
+    public var isNotModified: Bool {
+        status == HTTPStatus.notModified
+    }
 
     /// Decodes the body as `type` with the wire's coding rules.
     ///
@@ -76,11 +84,13 @@ public struct APIClient: Sendable {
         let (data, response) = try await perform(urlRequest) { request throws(TransportError) in
             try await transport.data(for: request)
         }
-        guard HTTPStatus.success.contains(response.statusCode) else {
+        let isRevalidated = response.statusCode == HTTPStatus.notModified && request.ifNoneMatch != nil
+        guard HTTPStatus.success.contains(response.statusCode) || isRevalidated else {
             throw ResponseInterpreter.failure(response: response, body: data)
         }
         return APIResponse(
-            status: response.statusCode, data: data, requestID: ResponseInterpreter.requestID(of: response))
+            status: response.statusCode, data: data, requestID: ResponseInterpreter.requestID(of: response),
+            entityTag: response.value(forHTTPHeaderField: HTTPHeader.entityTag))
     }
 
     /// Sends `request` and hands back its body as a byte stream.

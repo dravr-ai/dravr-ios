@@ -1,5 +1,5 @@
 // ABOUTME: The signed-in app: home is the one thread, or the list of threads when there are several, Today one tap away.
-// ABOUTME: Holds the person's home and plan stores; settings open from the avatar, Today from the strip and the plan button.
+// ABOUTME: Holds home, Today, plan and check-in stores; settings open from the avatar, Today from the strip and plan button.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -18,6 +18,8 @@ enum ShellSheet: String, Identifiable {
     case settings
     /// Today and the week, behind the strip and the plan button.
     case today
+    /// The check-in, behind a notification action, a link or « Modifier » on its card.
+    case checkIn
 
     var id: String { rawValue }
 }
@@ -29,6 +31,10 @@ struct SignedInShell: View {
     let user: UserInfo
     @State private var home: HomeStore
     @State private var plan: PlanStore
+    @State private var today: TodayStore
+    @State private var checkIn: CheckInStore
+    @State private var groups: MemberGroupsModel
+    @State private var sources: DataSourcesModel
     @State private var sheet: ShellSheet?
     /// The threads pushed over home: one opened from the list, or the one a turn moved the person to.
     @State private var path: [ThreadAddress] = []
@@ -39,6 +45,10 @@ struct SignedInShell: View {
         self.user = user
         _home = State(initialValue: app.makeHomeStore())
         _plan = State(initialValue: app.makePlanStore())
+        _today = State(initialValue: app.makeTodayStore())
+        _checkIn = State(initialValue: app.makeCheckInStore(userID: user.id))
+        _groups = State(initialValue: app.makeMemberGroupsModel())
+        _sources = State(initialValue: app.makeDataSourcesModel())
     }
 
     var body: some View {
@@ -51,15 +61,41 @@ struct SignedInShell: View {
                         .id(address.id)
                 }
         }
+        .environment(checkIn)
+        .onAppear { app.showCheckIn(checkIn) }
+        .onDisappear { app.showCheckIn(nil) }
+        .environment(\.editCheckIn, EditCheckInAction { sheet = .checkIn })
         .task { await home.load() }
-        .task { await plan.load() }
-        .task(id: plan.timeZone) { await plan.followMidnight() }
-        .task { await plan.follow(Self.planTriggers) }
+        .task { await today.load() }
+        .task(id: today.timeZone) { await today.followDayChange() }
+        // A read that failed offline is not left until the next foreground.
+        .task {
+            await NetworkReturn.follow(app.networkPath.statuses()) {
+                Task { await today.refresh() }
+            }
+        }
+        .task { await checkIn.load() }
+        .task { await checkIn.follow(app.networkPath.statuses()) }
+        .task { await groups.load() }
+        .task { await sources.load() }
+        // From the first value too: a notification action that opened the app asked for the sheet
+        // before this shell existed.
+        .onChange(of: app.wantsCheckIn, initial: true) { _, wanted in
+            guard wanted else {
+                return
+            }
+            app.wantsCheckIn = false
+            if checkIn.canAnswer {
+                sheet = .checkIn
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
                 return
             }
             Task { await home.refresh() }
+            Task { await today.refresh() }
+            Task { await checkIn.load() }
         }
         .sheet(item: $sheet) { presented in
             switch presented {
@@ -69,7 +105,9 @@ struct SignedInShell: View {
                     Task { await app.session.signOut() }
                 }
             case .today:
-                TodaySheet(store: plan)
+                TodaySheet(today: today, plan: plan)
+            case .checkIn:
+                CheckInSheet(store: checkIn, recipients: recipients, cards: sources.cards.value ?? []) { sheet = nil }
             }
         }
     }
@@ -115,9 +153,23 @@ struct SignedInShell: View {
         }
     }
 
+    /// Who a check-in answer goes to: the coach of the first group that has one, and the agent
+    /// bound to the athlete's own thread, which the thread names the same way (the product's name
+    /// before home is read or when none is bound).
+    private var recipients: CheckInRecipients {
+        var bound: String?
+        if case .loaded(let layout) = home.state {
+            bound = ThreadAgent.title(
+                groupAgentTitle: nil, conversationAgentTitle: layout.personalThread?.agentTitle)
+        }
+        return CheckInRecipients(
+            coach: groups.groups.value?.coached(viewerID: user.userID).first?.coach,
+            agent: bound ?? String(localized: "brand.name"))
+    }
+
     /// The Today strip, which opens the Today sheet.
     private var strip: TodayStripButton {
-        TodayStripButton(store: plan) { sheet = .today }
+        TodayStripButton(store: today) { sheet = .today }
     }
 
     /// The strip on its own at the foot of a screen with no composer.
@@ -153,10 +205,6 @@ struct SignedInShell: View {
             .accessibilityLabel(Text(L10n.Companion.Thread.openPlan))
         }
     }
-
-    /// When a held today can have gone stale besides the athlete's midnight, which the store
-    /// waits for itself: the app coming back to the foreground after time spent suspended.
-    private static let planTriggers: [Notification.Name] = [UIApplication.willEnterForegroundNotification]
 
     /// The letter the avatar shows: the first of the person's name, else of their email.
     private static func initial(of user: UserInfo) -> String {

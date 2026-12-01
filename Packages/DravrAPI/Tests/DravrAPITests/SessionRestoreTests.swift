@@ -16,6 +16,20 @@ struct SessionRestoreTests {
         #expect(await harness.session.state == .restoring)
     }
 
+    @Test("reads the stored user before any restore, without calling the server")
+    func restoredUserBeforeRestore() async throws {
+        let harness = try SessionHarness()
+        #expect(await harness.session.state == .restoring)
+        #expect(await harness.session.restoredUser()?.email == "lea@example.com")
+        #expect(harness.server.requests.isEmpty)
+    }
+
+    @Test("has no restored user when nothing is stored")
+    func noRestoredUser() async throws {
+        let harness = try SessionHarness(signedIn: false)
+        #expect(await harness.session.restoredUser() == nil)
+    }
+
     @Test("with nothing stored, nobody is signed in and the server is not called")
     func nothingStored() async throws {
         let harness = try SessionHarness(signedIn: false)

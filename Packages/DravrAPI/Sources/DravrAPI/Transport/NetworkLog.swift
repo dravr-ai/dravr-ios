@@ -45,7 +45,7 @@ enum NetworkLog {
         let text = line(method: method, url: url, outcome: outcome, requestID: requestID)
         let logger = Log.logger(.network)
         switch outcome {
-        case .status(let status) where HTTPStatus.success.contains(status):
+        case .status(let status) where HTTPStatus.success.contains(status) || status == HTTPStatus.notModified:
             logger.debug("\(text, privacy: .public)")
         case .status, .transport:
             logger.error("\(text, privacy: .public)")

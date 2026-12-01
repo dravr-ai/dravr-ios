@@ -149,16 +149,6 @@ agents_dir() {
     printf '%s\n' "$dir/prompts/agents"
 }
 
-# The providers of the chain `$1`, one per line, lower-cased, a `#n` second entry folded into its
-# provider. Names follow the platform's `LlmProviderType::parse`.
-chain_providers() {
-    local entry
-    local IFS=,
-    for entry in $1; do
-        printf '%s\n' "${entry%%=*}" | sed 's/#.*//' | tr '[:upper:]' '[:lower:]' | tr -d ' '
-    done
-}
-
 # The credential variables the providers of the chain `$1` read, one per line: nothing else of the
 # caller's environment reaches the stack, so a developer's messaging tokens never start a second
 # bot against the real channels, and a key the chain does not name never changes how a tier signs
@@ -179,11 +169,6 @@ chain_credential_vars() {
             openai_api | openai-api | openai) printf '%s\n' OPENAI_API_KEY OPENAI_API_BASE_URL OPENAI_API_MODEL ;;
         esac
     done | sort -u
-}
-
-# Whether the chain `$1` has a copilot_sdk tier.
-chain_has_copilot_sdk() {
-    chain_providers "$1" | grep -qx -e copilot_sdk -e copilot-sdk
 }
 
 # The model --model runs: LIVE_COPILOT_MODEL, else the copilot_sdk entry of the chain in the

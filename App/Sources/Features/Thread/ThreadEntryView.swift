@@ -31,9 +31,13 @@ struct ThreadEntryView: View {
         let message = entry.row.message
         switch entry.speaker {
         case .own:
-            MessageBubble(
-                message.content, sender: .own(spokenName: you), time: time, footnote: ownState?.footnote ?? via,
-                delivery: ownState?.delivery ?? .sent)
+            if let card = message.checkIn {
+                CheckInCardView(message: message, card: card, name: you, time: time)
+            } else {
+                MessageBubble(
+                    message.content, sender: .own(spokenName: you), time: time, footnote: ownState?.footnote ?? via,
+                    delivery: ownState?.delivery ?? .sent)
+            }
         case .agent:
             AgentMessage(
                 prose, name: agentName, role: agentRole,

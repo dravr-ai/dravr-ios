@@ -97,6 +97,17 @@ public actor SessionManager {
         return stream
     }
 
+    /// The signed-in user, read from the stored session with no call to the server; `nil` when
+    /// nobody is signed in or the store cannot be read yet.
+    ///
+    /// A launch the system makes only to deliver a notification action starts no view, so nothing
+    /// has run ``restore()`` when the action arrives: this reads the store itself, as `restore()`
+    /// does first, and never waits on the network.
+    public func restoredUser() -> UserInfo? {
+        loadIfNeeded()
+        return session?.user
+    }
+
     /// Reads the stored session and checks it with the server (`GET /api/auth/session`).
     ///
     /// A stored session is published at once, so the app opens offline. The server's answer then

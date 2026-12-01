@@ -45,8 +45,7 @@ extension AccountDeletionPreview {
     /// because a provider the delete disconnects must never drop out of the warning.
     public func providerNames(cards: [ProviderCard]) -> [String] {
         providers.map { key in
-            let cardKey = AccountSignInTarget(rawValue: key)?.cardKey ?? key
-            return cards.first { $0.provider == cardKey }?.displayName ?? key
+            ProviderCard.displayName(forProviderKey: key, in: cards) ?? key
         }
     }
 }

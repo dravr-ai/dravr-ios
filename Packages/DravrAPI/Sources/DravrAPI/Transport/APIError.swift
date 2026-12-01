@@ -92,6 +92,7 @@ public enum APIError: Error, Equatable, Sendable {
 /// The statuses the client branches on.
 enum HTTPStatus {
     static let success = 200..<300
+    static let notModified = 304
     static let badRequest = 400
     static let unauthorized = 401
     static let forbidden = 403

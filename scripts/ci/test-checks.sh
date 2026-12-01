@@ -299,6 +299,29 @@ else
     FAILURES=$((FAILURES + 1))
 fi
 
+# A model chain's copilot_sdk tier is found wherever it stands, under this script's `pipefail`: the
+# dev chain has tiers after it, which once read as "no copilot_sdk tier" and left the token out.
+expect_chain() {
+    local want="$1" chain="$2" got=no
+    CASES=$((CASES + 1))
+    if chain_has_copilot_sdk "$chain"; then
+        got=yes
+    fi
+    if [ "$got" = "$want" ]; then
+        echo "ok   chain: copilot_sdk tier $want in '$chain'"
+    else
+        echo "FAIL chain: copilot_sdk tier wanted $want, got $got in '$chain'"
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+expect_chain yes "copilot_sdk=claude-sonnet-5.5"
+expect_chain yes "copilot_sdk=claude-sonnet-5.5,claude_code=sonnet,gemini=gemini-flash-lite-latest"
+expect_chain yes "anthropic=a,anthropic#2=b,anthropic#3=c,copilot_sdk=d,claude_code=e,gemini=f,groq=g,local=h"
+expect_chain yes "Copilot-SDK=x,gemini"
+expect_chain no "gemini=gemini-flash-lite-latest,claude_code=sonnet"
+expect_chain no "copilot=claude-opus-4.6"
+expect_chain no ""
+
 # The tier 8 retry: its decision and its orchestration, with stand-ins for xcodebuild and simctl.
 # shellcheck source=scripts/ci/test-simulator-retry.sh
 . "$SCRIPT_DIR/test-simulator-retry.sh"

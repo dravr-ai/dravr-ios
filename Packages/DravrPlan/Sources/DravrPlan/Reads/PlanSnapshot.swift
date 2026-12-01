@@ -34,11 +34,6 @@ public struct PlanSnapshot: Equatable, Sendable {
         calendar.timeZone
     }
 
-    /// Today: what the plan holds on it and what was recorded on it.
-    public var todayDay: CalendarDay {
-        calendar.day(on: today)
-    }
-
     /// The seven days, Monday to Sunday, of the week holding today.
     public var week: [CalendarDay] {
         CalendarSpan.week(containing: today).days.map { calendar.day(on: $0) }

@@ -81,21 +81,15 @@ struct PlanWordsTests {
         #expect(PlanWords.startTime(run, locale: english, timeZone: .gmt) == "1:05\u{202F}PM")
     }
 
-    @Test("a planned session in the timeline is spoken as coming up")
-    func upcoming() throws {
-        let day = try entry(#""duration_min": 61, "intensity": "Z4""#)
-        #expect(PlanWords.upcomingSentence(day, locale: english) == "Coming up: Threshold · 1h 1m")
-    }
-
     @Test("a day without a session has its note; a day with sessions has none")
     func dayNote() throws {
-        func resolved(_ plan: DayPlan) -> String? {
+        func resolved(_ plan: TodayPlan) -> String? {
             PlanWords.note(for: plan).map { PlanWords.resolve($0, locale: english) }
         }
         #expect(resolved(.noPlan) == "No plan yet")
-        #expect(resolved(.uncovered) == "Nothing planned")
+        #expect(resolved(.nothingPlanned) == "Nothing planned")
         #expect(resolved(.rest) == "Rest")
-        #expect(resolved(.sessions([try entry(#""intensity": "Z2""#)])) == nil)
+        #expect(resolved(try TodayFixture.response().plan) == nil)
     }
 
     @Test("a week row repeats no note the week already states")
@@ -110,28 +104,6 @@ struct PlanWordsTests {
         #expect(resolved(.sessions([try entry(#""intensity": "Z2""#)]), .covered) == nil)
         #expect(PlanWords.note(for: WeekPlan.noPlan).map { PlanWords.resolve($0, locale: english) } == "No plan yet")
         #expect(PlanWords.note(for: WeekPlan.covered) == nil)
-    }
-
-    @Test("the strip names one session with its length after it, counts several, and notes a day with none")
-    func strip() throws {
-        let threshold = try entry(#""duration_min": 61, "intensity": "Z4""#)
-        let one = PlanWords.stripLine(.sessions([threshold]), locale: english)
-        #expect(one.title == "Threshold")
-        #expect(one.suffix == "1h 1m")
-        #expect(one.spoken == "Threshold · 1h 1m")
-        let two = PlanWords.stripLine(.sessions([threshold, threshold]), locale: english)
-        #expect(two.title == "2 sessions")
-        #expect(two.suffix == nil)
-        #expect(PlanWords.stripLine(.rest, locale: french).title == "Repos")
-    }
-
-    @Test("a status line keeps its sentence on screen and is spoken without its closing stop")
-    func statusLine() {
-        let failed = PlanWords.stripLine(status: L10n.Companion.Today.loadFailed, locale: english)
-        #expect(failed.title == "Your plan couldn't be loaded.")
-        #expect(failed.suffix == nil)
-        #expect(failed.spoken == "Your plan couldn't be loaded")
-        #expect(PlanWords.stripLine(status: L10n.Common.loading, locale: english).spoken == "Loading")
     }
 
     @Test("a day before the server's workout history says so; a day inside it says nothing")

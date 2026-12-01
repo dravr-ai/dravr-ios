@@ -26,9 +26,7 @@ final class TodayUITests: XCTestCase {
         app.launch()
         addTeardownBlock { @MainActor in
             // A sheet left open covers the avatar; the system's close or confirm button dismisses it.
-            for name in ["Done", "Close"] where app.buttons[name].firstMatch.exists {
-                app.buttons[name].firstMatch.tap()
-            }
+            app.closeSheet(timeout: Self.settleTimeout)
             app.signOut(timeout: Self.settleTimeout)
         }
         let signIn = app.buttons["Sign in"]
@@ -55,21 +53,40 @@ final class TodayUITests: XCTestCase {
         week.tap()
     }
 
-    /// A week with a plan: the strip names today's session with its length; the sheet lists the
-    /// ride recorded today and the session still to come, then the session's steps; the week reads
+    /// A week with a plan: the strip names today's session with its length; the sheet lists the day
+    /// as the server orders it, with its structure chart and where the session lives, then the
+    /// session's steps and the sync state; the week reads
     /// each day in full, today raised, rest as rest, and the day before the history as unknown,
     /// and marks no day done, as the strip does not.
     @MainActor
     func testPlannedWeekReadsOnTheStripTheSheetAndTheWeek() throws {
         let (app, account) = try signIn(plan: .week)
 
-        openToday(app, strip: "Today: Threshold run · 1h 1m. Open Today.")
+        openToday(app, strip: "Today: Threshold run · 1h 1m · on Garmin Connect. Open Today.")
         let upcoming = app.element("Coming up: Threshold run · 1h 1m")
         XCTAssertTrue(
             upcoming.waitForExistence(timeout: Self.settleTimeout), "Today's session is not in the day's timeline.")
-        XCTAssertTrue(app.element("Done: Morning ride · 1h").exists, "Today's ride is not in the day's timeline.")
+        let ride = app.element("Done: Morning ride · 1h")
+        XCTAssertTrue(ride.exists, "Today's ride is not in the day's timeline.")
         XCTAssertTrue(app.staticTexts["Threshold run"].exists, "The session's heading is missing.")
         XCTAssertTrue(app.element("3 × Interval, Recovery · 4m · Z1").exists, "The session's set is missing.")
+
+        // The timeline keeps the server's order: the check-in, the coach's publish, the session, the ride.
+        let checkIn = app.element("Check-in")
+        let published = app.element("Marc updated your plan")
+        XCTAssertTrue(checkIn.exists && published.exists, "The check-in or the coach's publish is missing.")
+        XCTAssertLessThan(checkIn.frame.minY, published.frame.minY, "The check-in comes after the publish.")
+        XCTAssertLessThan(published.frame.minY, upcoming.frame.minY, "The publish comes after the session.")
+        XCTAssertLessThan(upcoming.frame.minY, ride.frame.minY, "The session comes after the ride.")
+
+        XCTAssertTrue(
+            app.element(
+                "Structure: Warm-up · 15m · Z2, 3 × Interval · 8m · Threshold, Recovery · 4m · Z1, and Cool-down · 10m · Z1"
+            ).exists, "The session's structure chart is missing or misspoken.")
+        XCTAssertTrue(
+            app.element(containing: "On Garmin Connect since").exists, "Where the session lives is not shown.")
+        XCTAssertTrue(app.element(containing: "Last synced").exists, "The sheet says nothing about the sync.")
+        XCTAssertTrue(account.requests.contains("GET /api/me/today"), "Today was never read from the server.")
 
         app.swipeUp()
         XCTAssertTrue(
@@ -103,6 +120,8 @@ final class TodayUITests: XCTestCase {
             app.element("Done: Morning ride · 1h").waitForExistence(timeout: Self.settleTimeout),
             "Today's ride is not in the day's timeline.")
         XCTAssertTrue(app.element("No plan yet").exists, "The sheet does not say there is no plan.")
+        XCTAssertFalse(
+            app.element(containing: "Structure:").exists, "A day with no plan draws a session's structure.")
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Coming up'")).firstMatch.exists,
             "A day with no plan lists a session to come.")

@@ -12,6 +12,7 @@ import SwiftUI
 /// The check-in cadence: four choices, the hour the server sends at, and why a write failed.
 struct CheckInScreen: View {
     let model: CheckInModel
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         Form {
@@ -34,6 +35,20 @@ struct CheckInScreen: View {
                 } footer: {
                     footer(preference)
                 }
+                if CheckInChoice.hour(of: preference) != nil {
+                    Section {
+                        Picker(selection: hour(preference)) {
+                            ForEach(Array(CheckInPreference.hours), id: \.self) { hour in
+                                Text(verbatim: SettingsWording.timeOfDay(DateComponents(hour: hour, minute: 0)))
+                                    .tag(hour)
+                            }
+                        } label: {
+                            Text(L10n.Routines.Settings.Editor.hourLabel).borealText(.body)
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    .settingsRow()
+                }
             } else if let error = model.checkIn.error {
                 LoadFailedRow(text: SettingsWording.failure(error, otherwise: L10n.Errors.unknown)) {
                     await model.load()
@@ -53,7 +68,21 @@ struct CheckInScreen: View {
         Binding {
             CheckInChoice.selected(preference)
         } set: { cadence in
-            Task { await model.setCadence(cadence) }
+            Task {
+                // A check-in that runs reaches the person as a notification: the system asks for
+                // its permission once, when they turn one on.
+                if await model.setCadence(cadence), cadence != .off {
+                    _ = await app.notifications.requestAuthorization()
+                }
+            }
+        }
+    }
+
+    private func hour(_ preference: CheckInPreference) -> Binding<Int> {
+        Binding {
+            preference.localHour
+        } set: { hour in
+            Task { await model.setHour(hour) }
         }
     }
 

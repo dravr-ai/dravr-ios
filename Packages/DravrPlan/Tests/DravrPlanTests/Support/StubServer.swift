@@ -26,6 +26,8 @@ struct RecordedRequest: Sendable {
 enum StubResponse: Sendable {
     /// A JSON response.
     case json(Int, String)
+    /// A response with its own headers, such as the `ETag` a conditional read comes back with.
+    case headed(Int, headers: [String: String], body: String)
     /// No response: the load fails with a URL loading error.
     case failure(URLError.Code)
 }
@@ -81,18 +83,24 @@ final class StubURLProtocol: URLProtocol {
         case .failure(let code):
             client?.urlProtocol(self, didFailWithError: URLError(code))
         case .json(let status, let body):
-            guard
-                let response = HTTPURLResponse(
-                    url: url, statusCode: status, httpVersion: "HTTP/1.1",
-                    headerFields: ["Content-Type": "application/json"])
-            else {
-                client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
-                return
-            }
-            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(body.utf8))
-            client?.urlProtocolDidFinishLoading(self)
+            respond(status: status, headers: [:], body: body, to: url)
+        case .headed(let status, let headers, let body):
+            respond(status: status, headers: headers, body: body, to: url)
         }
+    }
+
+    private func respond(status: Int, headers: [String: String], body: String, to url: URL) {
+        guard
+            let response = HTTPURLResponse(
+                url: url, statusCode: status, httpVersion: "HTTP/1.1",
+                headerFields: headers.merging(["Content-Type": "application/json"]) { given, _ in given })
+        else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+            return
+        }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
     }
 
     override func stopLoading() {}

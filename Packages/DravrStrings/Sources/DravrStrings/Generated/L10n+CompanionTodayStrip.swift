@@ -23,6 +23,13 @@ extension L10n.Companion.Today {
             L10n.text("companion.today.strip.a11yTomorrow", "\(weekday) \(session)")
         }
 
+        /// {{when}} · on {{places}}
+        ///
+        /// Catalogue key `companion.today.strip.placed`.
+        public static func placed(when: String, places: String) -> LocalizedStringResource {
+            L10n.text("companion.today.strip.placed", "\(when) \(places)")
+        }
+
         /// Today
         ///
         /// Catalogue key `companion.today.strip.today`.

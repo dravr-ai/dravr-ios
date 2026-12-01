@@ -8,12 +8,19 @@ public import DravrAPI
 
 private struct CheckInUpdate: Encodable {
     let cadence: CheckInCadence
+    /// Left out, the hour stays as it was.
+    let localHour: Int?
+
+    private enum CodingKeys: String, CodingKey {
+        case cadence
+        case localHour = "local_hour"
+    }
 }
 
 /// The routes that set when and whether Dravr speaks first.
 ///
-/// Routines fire on whole hours (ADR-036). The check-in's hour is the server's; the brief's is
-/// the coach's to move, between 5 and 23.
+/// Routines fire on whole hours (ADR-036). The person moves the check-in's hour and the coach the
+/// brief's, each between 5 and 23.
 public struct RoutineEndpoints: Sendable {
     private enum Path {
         static let notificationPreferences = "/api/notifications/preferences"
@@ -59,11 +66,15 @@ public struct RoutineEndpoints: Sendable {
             CheckInPreference.self, APIRequest(.get, Path.checkIn), admission: .activeOnly, through: session)
     }
 
-    /// Sets the check-in cadence and returns the routine as stored (`PUT /api/me/check-in`).
+    /// Sets the check-in cadence, and its hour when `localHour` is given, and returns the routine
+    /// as stored (`PUT /api/me/check-in`). The hour stays as it was when it is `nil`.
     ///
-    /// - Throws: ``AccountError``.
-    public func setCheckInCadence(_ cadence: CheckInCadence) async throws(AccountError) -> CheckInPreference {
-        let request = APIRequest(.put, Path.checkIn, body: try Wire.body(CheckInUpdate(cadence: cadence)))
+    /// - Throws: ``AccountError``; a 400 for an hour outside ``CheckInPreference/hours``.
+    public func setCheckIn(
+        _ cadence: CheckInCadence, localHour: Int? = nil
+    ) async throws(AccountError) -> CheckInPreference {
+        let update = CheckInUpdate(cadence: cadence, localHour: localHour)
+        let request = APIRequest(.put, Path.checkIn, body: try Wire.body(update))
         return try await Wire.read(CheckInPreference.self, request, admission: .activeOnly, through: session)
     }
 

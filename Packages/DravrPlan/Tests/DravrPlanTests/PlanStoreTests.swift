@@ -51,7 +51,8 @@ struct PlanStoreTests {
         #expect(store.state == .loaded)
         let snapshot = try #require(store.snapshot)
         #expect(snapshot.today.description == "2026-11-28")
-        #expect(snapshot.todayDay.plan?.sessions.map(\.workout) == ["Long run, 90 min"])
+        #expect(
+            snapshot.week.first { $0.date == snapshot.today }?.plan?.sessions.map(\.workout) == ["Long run, 90 min"])
         #expect(snapshot.season?.goalRace.name == "Spring Half Marathon")
         #expect(reader.seasonReads == 1)
         #expect(reader.spans.map(\.first.description) == ["2026-11-23"])
@@ -181,23 +182,6 @@ struct PlanStoreTests {
         #expect(store.state == .loaded)
         #expect(store.snapshot != nil)
         #expect(reader.seasonReads == 1)
-    }
-
-    @Test("a reset forgets the plan, and a read under way then does not bring it back")
-    func reset() async throws {
-        let reader = ScriptedPlanReader()
-        let store = try store(reader)
-        await store.load()
-        reader.hold()
-
-        let late = Task { await store.refresh() }
-        try await Self.untilWaiting(reader, 2)
-        store.reset()
-        reader.release()
-        await late.value
-
-        #expect(store.snapshot == nil)
-        #expect(store.state == .idle)
     }
 
     @Test("when the server's today is in another week, that week is read instead")

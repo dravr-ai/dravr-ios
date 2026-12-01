@@ -14,6 +14,8 @@ struct ServedRequest: Sendable {
     let path: String
     let query: [String: String]
     let body: Data
+    /// The request's headers, by lower-cased name.
+    let headers: [String: String]
 
     /// The body as UTF-8 text, or empty when it is not.
     var text: String {
@@ -41,6 +43,10 @@ enum StreamStep: Sendable {
 enum ServedResponse: Sendable {
     /// A JSON body with a status.
     case json(Int, Data)
+    /// A 200 JSON body held by an entity tag, which a later request sends back as `If-None-Match`.
+    case tagged(Data, etag: String)
+    /// `304 Not Modified`: the entity tag the request sent is still current.
+    case notModified(etag: String)
     /// A redirect to `location`.
     case redirect(String)
     /// No content.
@@ -235,11 +241,19 @@ final class ScriptedServer: Sendable {
             }
             body.append(chunk)
         }
+        let headers = Dictionary(
+            lines.dropFirst().compactMap { line -> (String, String)? in
+                let parts = line.split(separator: ":", maxSplits: 1)
+                guard parts.count == 2 else {
+                    return nil
+                }
+                return (parts[0].lowercased(), parts[1].trimmingCharacters(in: .whitespaces))
+            }, uniquingKeysWith: { _, last in last })
         let components = URLComponents(string: String(requestLine[1]))
         let query = Dictionary(
             (components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { _, last in last })
         return ServedRequest(
-            method: String(requestLine[0]), path: components?.path ?? "", query: query, body: body)
+            method: String(requestLine[0]), path: components?.path ?? "", query: query, body: body, headers: headers)
     }
 
     private static func write(_ response: ServedResponse, to connection: NetworkConnection<TCP>) async throws {
@@ -248,6 +262,14 @@ final class ScriptedServer: Sendable {
             try await connection.send(
                 head(status: status, headers: ["Content-Type": "application/json", "Content-Length": "\(body.count)"])
                     + body)
+        case .tagged(let body, let etag):
+            try await connection.send(
+                head(
+                    status: 200,
+                    headers: ["Content-Type": "application/json", "Content-Length": "\(body.count)", "ETag": etag])
+                    + body)
+        case .notModified(let etag):
+            try await connection.send(head(status: 304, headers: ["ETag": etag, "Content-Length": "0"]))
         case .redirect(let location):
             try await connection.send(head(status: 302, headers: ["Location": location, "Content-Length": "0"]))
         case .noContent:
@@ -261,20 +283,24 @@ final class ScriptedServer: Sendable {
         case .drop:
             break
         case .eventStream(let steps):
-            try await connection.send(
-                head(status: 200, headers: ["Content-Type": "text/event-stream", "Cache-Control": "no-cache"]))
-            for step in steps {
-                switch step {
-                case .frame(let event, let data):
-                    try await connection.send(Data("event: \(event)\ndata: \(data)\n\n".utf8))
-                case .pause(let duration):
-                    try await Task.sleep(for: duration)
-                case .gate(let gate):
-                    await gate.wait()
-                }
-            }
+            try await writeStream(steps, to: connection)
         }
         try await connection.send(Data(), endOfStream: true)
+    }
+
+    private static func writeStream(_ steps: [StreamStep], to connection: NetworkConnection<TCP>) async throws {
+        try await connection.send(
+            head(status: 200, headers: ["Content-Type": "text/event-stream", "Cache-Control": "no-cache"]))
+        for step in steps {
+            switch step {
+            case .frame(let event, let data):
+                try await connection.send(Data("event: \(event)\ndata: \(data)\n\n".utf8))
+            case .pause(let duration):
+                try await Task.sleep(for: duration)
+            case .gate(let gate):
+                await gate.wait()
+            }
+        }
     }
 
     private static func head(status: Int, headers: [String: String]) -> Data {

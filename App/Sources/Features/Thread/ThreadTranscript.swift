@@ -22,6 +22,7 @@ struct ThreadTranscript: View {
     @Binding var isAtBottom: Bool
     let postback: (_ value: String, _ label: String) -> Void
 
+    @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @Environment(\.calendar) private var calendar
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -43,6 +44,9 @@ struct ThreadTranscript: View {
                         for: store.rows, calendar: calendar, now: .now, humanCoachID: humanCoachID)
                 ) { item in
                     line(item)
+                }
+                if let pending = checkIn?.pending {
+                    PendingCheckInBubble(pending: pending)
                 }
                 if store.reply != nil || store.awaitingSince != nil {
                     PendingReplyView(

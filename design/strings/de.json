@@ -138,6 +138,38 @@
     "verdictStatusContradicted": "widerlegt",
     "verdictStatusUnsupported": "ungestützt"
   },
+  "check_in": {
+    "answer": {
+      "detailed": "Genauer…",
+      "fatigue": "Müde: etwas leichter",
+      "pain_or_ill": "Schmerzen oder krank",
+      "plan_ok": "Der Plan passt"
+    },
+    "energy": {
+      "high": "hoch",
+      "label": "Energie: {0}",
+      "low": "niedrig",
+      "normal": "normal"
+    },
+    "legs": {
+      "fresh": "frisch",
+      "heavy": "schwer",
+      "label": "Beine: {0}",
+      "normal": "normal"
+    },
+    "pain": {
+      "label": "Schmerzen: {0}",
+      "light": "leicht",
+      "none": "keine",
+      "strong": "stark"
+    },
+    "pause": {
+      "illness": "Krankheit",
+      "injury": "Verletzung",
+      "label": "Pause: {0}",
+      "travel": "Reise"
+    }
+  },
   "common": {
     "back": "Zurück",
     "cancel": "Abbrechen",
@@ -157,6 +189,90 @@
       "sms": "SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
+    },
+    "checkIn": {
+      "alertHint": "Starker Schmerz oder eine Pause benachrichtigt {{name}} sofort.",
+      "edit": "Bearbeiten",
+      "editLabel": "Deine Check-in-Antwort bearbeiten",
+      "energy": {
+        "high": "Hoch",
+        "low": "Niedrig",
+        "normal": "Normal",
+        "title": "Energie"
+      },
+      "legs": {
+        "fresh": "Frisch",
+        "heavy": "Schwer",
+        "normal": "Normal",
+        "title": "Beine"
+      },
+      "names": "{{first}} und {{second}}",
+      "night": "Nacht",
+      "nightRead": "{{duration}} · schon von {{source}} gelesen",
+      "noteFor": "Ein Wort für {{name}}",
+      "notePlaceholder": "Optional",
+      "pain": {
+        "light": "Leicht",
+        "none": "Keiner",
+        "strong": "Stark",
+        "title": "Schmerz"
+      },
+      "pause": {
+        "illness": "Krankheit",
+        "injury": "Verletzung",
+        "title": "Plan pausieren",
+        "travel": "Reise"
+      },
+      "rejected": "Deine Antwort konnte nicht gesendet werden. Versuch es noch einmal.",
+      "sendTo": "An {{names}} senden",
+      "title": "Check-in"
+    },
+    "coach": {
+      "athletes": {
+        "empty": "Du hast noch keine Athleten in deinen Gruppen.",
+        "loadFailed": "Deine Athleten konnten nicht geladen werden.",
+        "loadMore": "Mehr anzeigen",
+        "notSharing": "Teilt nicht mit dir"
+      },
+      "openProfile": "Profil und Einstellungen",
+      "room": {
+        "audienceLabel": "Wer deine Nachricht liest",
+        "audiencePrivate": "Nur {{agent}}",
+        "audienceRoom": "Gruppe",
+        "openFailed": "Der Raum von {{name}} konnte nicht geöffnet werden.",
+        "placeholderPrivate": "Frag {{agent}} · {{name}} sieht es nicht",
+        "placeholderRoom": "Schreib {{name}} · @{{agent}}",
+        "privateNote": "Nur für dich sichtbar · {{name}} sieht es nicht",
+        "subtitlePrivate": "du und {{agent}} · über {{name}}",
+        "subtitleRoom": "du, {{name}} und {{agent}}"
+      },
+      "tabAthletes": "Athleten",
+      "tabToday": "Heute",
+      "today": {
+        "alerted": "Schmerzen, Krankheit oder Pause · du wurdest sofort informiert",
+        "allAnswered": "Alle haben geantwortet.",
+        "answered": "{{answered}} von {{sharing}} haben geantwortet",
+        "athletes_one": "{{count}} Athlet",
+        "athletes_other": "{{count}} Athleten",
+        "checkIns": "Check-ins",
+        "conflict": "Der Plan von {{name}} hat sich seit diesem Vorschlag geändert: entscheide im Web.",
+        "decisionFailed": "Deine Antwort konnte nicht gesendet werden. Versuch es noch einmal.",
+        "decisions": "Deine Entscheidung · {{count}}",
+        "decisionsBy": "Deine Entscheidung bis {{time}} · {{count}}",
+        "defaultNote": "Ohne deine Antwort bis {{time}} bleibt dein Plan.",
+        "empty": "Noch niemand teilt sein Training mit dir.",
+        "kept": "{{name}}: Plan beibehalten",
+        "loadFailed": "Die heutigen Check-ins konnten nicht geladen werden.",
+        "notCoached": "{{name}} teilt das Training nicht mehr mit dir.",
+        "nothingWaits": "Nichts wartet auf deine Entscheidung.",
+        "now": "Jetzt",
+        "planOk_one": "{{count}} „Der Plan passt“",
+        "planOk_other": "{{count}} „Der Plan passt“",
+        "proposal": "Vorschlag: {{proposed}} statt {{planned}}",
+        "proposalOn": "{{date}}: {{proposed}} statt {{planned}}",
+        "validated": "{{name}}: bestätigt",
+        "waiting": "Noch nicht: {{names}}"
+      }
     },
     "deletion": {
       "blockerOther": "Etwas anderes hängt noch an deinem Konto: {{detail}}",
@@ -310,6 +426,10 @@
       "loadFailed": "Dein Plan konnte nicht geladen werden.",
       "noPlan": "Noch kein Plan",
       "nothingPlanned": "Nichts geplant",
+      "placement": {
+        "none": "Noch in keinem Kalender",
+        "onSince": "Auf {{provider}} seit {{time}}"
+      },
       "rest": "Ruhe",
       "session": "Einheit",
       "sessionLine": "{{title}} · {{duration}}",
@@ -320,12 +440,25 @@
       "strip": {
         "a11yToday": "Heute: {{session}}. Heute öffnen.",
         "a11yTomorrow": "Morgen, {{weekday}}: {{session}}. Plan öffnen.",
+        "placed": "{{when}} · auf {{places}}",
         "today": "Heute",
         "tomorrow": "Morgen · {{weekday}}"
       },
       "structure": "Aufbau",
+      "structureA11y": "Aufbau: {{steps}}",
+      "sync": {
+        "asOf": "Zuletzt synchronisiert: {{when}}",
+        "failed": "{{provider}} konnte nicht aktualisiert werden. Zuletzt synchronisiert {{when}}.",
+        "failedNever": "{{provider}} konnte nicht aktualisiert werden, und es wurde noch nichts synchronisiert.",
+        "failedShort": "{{provider}} wurde nicht synchronisiert"
+      },
       "tabToday": "Heute",
       "tabWeek": "Woche",
+      "timeline": {
+        "checkIn": "Check-in",
+        "planUpdated": "{{coach}} hat deinen Plan angepasst",
+        "planUpdatedUnnamed": "Dein menschlicher Coach hat deinen Plan angepasst"
+      },
       "viewPicker": "Ansicht",
       "week": {
         "empty": "Der Plan sagt nichts zu diesen Tagen.",

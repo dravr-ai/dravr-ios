@@ -121,6 +121,13 @@ extension L10n.Companion {
             L10n.text("companion.today.structure")
         }
 
+        /// Structure: {{steps}}
+        ///
+        /// Catalogue key `companion.today.structureA11y`.
+        public static func structureA11y(steps: String) -> LocalizedStringResource {
+            L10n.text("companion.today.structureA11y", "\(steps)")
+        }
+
         /// Today
         ///
         /// Catalogue key `companion.today.tabToday`.

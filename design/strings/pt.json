@@ -138,6 +138,38 @@
     "verdictStatusContradicted": "contradita",
     "verdictStatusUnsupported": "sem suporte"
   },
+  "check_in": {
+    "answer": {
+      "detailed": "Vou explicar…",
+      "fatigue": "Cansaço: alivia um pouco",
+      "pain_or_ill": "Dor ou doença",
+      "plan_ok": "O plano serve-me"
+    },
+    "energy": {
+      "high": "alta",
+      "label": "Energia: {0}",
+      "low": "baixa",
+      "normal": "normal"
+    },
+    "legs": {
+      "fresh": "frescas",
+      "heavy": "pesadas",
+      "label": "Pernas: {0}",
+      "normal": "normais"
+    },
+    "pain": {
+      "label": "Dor: {0}",
+      "light": "ligeira",
+      "none": "nenhuma",
+      "strong": "forte"
+    },
+    "pause": {
+      "illness": "doença",
+      "injury": "lesão",
+      "label": "Pausa: {0}",
+      "travel": "viagem"
+    }
+  },
   "common": {
     "back": "Voltar",
     "cancel": "Cancelar",
@@ -157,6 +189,90 @@
       "sms": "SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
+    },
+    "checkIn": {
+      "alertHint": "Uma dor forte ou uma pausa avisa {{name}} logo.",
+      "edit": "Editar",
+      "editLabel": "Editar a tua resposta do check-in",
+      "energy": {
+        "high": "Alta",
+        "low": "Baixa",
+        "normal": "Normal",
+        "title": "Energia"
+      },
+      "legs": {
+        "fresh": "Frescas",
+        "heavy": "Pesadas",
+        "normal": "Normais",
+        "title": "Pernas"
+      },
+      "names": "{{first}} e {{second}}",
+      "night": "Noite",
+      "nightRead": "{{duration}} · já lido de {{source}}",
+      "noteFor": "Uma palavra para {{name}}",
+      "notePlaceholder": "Opcional",
+      "pain": {
+        "light": "Ligeira",
+        "none": "Nenhuma",
+        "strong": "Forte",
+        "title": "Dor"
+      },
+      "pause": {
+        "illness": "Doença",
+        "injury": "Lesão",
+        "title": "Pôr o plano em pausa",
+        "travel": "Viagem"
+      },
+      "rejected": "A tua resposta não pôde ser enviada. Tenta outra vez.",
+      "sendTo": "Enviar para {{names}}",
+      "title": "Check-in"
+    },
+    "coach": {
+      "athletes": {
+        "empty": "Ainda não tens atletas nos teus grupos.",
+        "loadFailed": "Não foi possível carregar os teus atletas.",
+        "loadMore": "Mostrar mais",
+        "notSharing": "Não partilha contigo"
+      },
+      "openProfile": "Perfil e definições",
+      "room": {
+        "audienceLabel": "Quem lê a tua mensagem",
+        "audiencePrivate": "Só {{agent}}",
+        "audienceRoom": "Grupo",
+        "openFailed": "Não foi possível abrir a sala de {{name}}.",
+        "placeholderPrivate": "Pergunta a {{agent}} · {{name}} não vai ver",
+        "placeholderRoom": "Escreve a {{name}} · @{{agent}}",
+        "privateNote": "Só tu vês isto · {{name}} não vê",
+        "subtitlePrivate": "tu e {{agent}} · sobre {{name}}",
+        "subtitleRoom": "tu, {{name}} e {{agent}}"
+      },
+      "tabAthletes": "Atletas",
+      "tabToday": "Hoje",
+      "today": {
+        "alerted": "Dor, doença ou pausa · foste avisado de imediato",
+        "allAnswered": "Todos responderam.",
+        "answered": "{{answered}} de {{sharing}} responderam",
+        "athletes_one": "{{count}} atleta",
+        "athletes_other": "{{count}} atletas",
+        "checkIns": "Check-ins",
+        "conflict": "O plano de {{name}} mudou desde esta proposta: decide na web.",
+        "decisionFailed": "Não foi possível enviar a tua resposta. Tenta de novo.",
+        "decisions": "A tua decisão · {{count}}",
+        "decisionsBy": "A tua decisão antes das {{time}} · {{count}}",
+        "defaultNote": "Sem a tua resposta até às {{time}}, o teu plano mantém-se.",
+        "empty": "Ainda ninguém partilha o treino contigo.",
+        "kept": "{{name}}: plano mantido",
+        "loadFailed": "Não foi possível carregar os check-ins de hoje.",
+        "notCoached": "{{name}} já não partilha o treino contigo.",
+        "nothingWaits": "Nada espera a tua decisão.",
+        "now": "Agora",
+        "planOk_one": "{{count}} «O plano serve-me»",
+        "planOk_other": "{{count}} «O plano serve-me»",
+        "proposal": "Proposta: {{proposed}} em vez de {{planned}}",
+        "proposalOn": "{{date}}: {{proposed}} em vez de {{planned}}",
+        "validated": "{{name}}: validado",
+        "waiting": "Ainda não: {{names}}"
+      }
     },
     "deletion": {
       "blockerOther": "Há outra coisa que ainda depende da tua conta: {{detail}}",
@@ -310,6 +426,10 @@
       "loadFailed": "Não foi possível carregar o teu plano.",
       "noPlan": "Ainda não há plano",
       "nothingPlanned": "Nada planeado",
+      "placement": {
+        "none": "Ainda não está em nenhum calendário",
+        "onSince": "Em {{provider}} desde {{time}}"
+      },
       "rest": "Descanso",
       "session": "Treino",
       "sessionLine": "{{title}} · {{duration}}",
@@ -320,12 +440,25 @@
       "strip": {
         "a11yToday": "Hoje: {{session}}. Abrir Hoje.",
         "a11yTomorrow": "Amanhã, {{weekday}}: {{session}}. Abrir o plano.",
+        "placed": "{{when}} · em {{places}}",
         "today": "Hoje",
         "tomorrow": "Amanhã · {{weekday}}"
       },
       "structure": "Estrutura",
+      "structureA11y": "Estrutura: {{steps}}",
+      "sync": {
+        "asOf": "Última sincronização: {{when}}",
+        "failed": "{{provider}} não conseguiu atualizar. Última sincronização {{when}}.",
+        "failedNever": "{{provider}} não conseguiu atualizar e ainda nada foi sincronizado.",
+        "failedShort": "{{provider}} não sincronizou"
+      },
       "tabToday": "Hoje",
       "tabWeek": "Semana",
+      "timeline": {
+        "checkIn": "Check-in",
+        "planUpdated": "{{coach}} atualizou o teu plano",
+        "planUpdatedUnnamed": "O teu treinador humano atualizou o teu plano"
+      },
       "viewPicker": "Vista",
       "week": {
         "empty": "O plano não diz nada para estes dias.",

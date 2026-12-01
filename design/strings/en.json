@@ -138,6 +138,38 @@
     "verdictStatusContradicted": "contradicted",
     "verdictStatusUnsupported": "unsupported"
   },
+  "check_in": {
+    "answer": {
+      "detailed": "Let me explain…",
+      "fatigue": "Tired: ease off a little",
+      "pain_or_ill": "Pain or ill",
+      "plan_ok": "The plan works for me"
+    },
+    "energy": {
+      "high": "high",
+      "label": "Energy: {0}",
+      "low": "low",
+      "normal": "normal"
+    },
+    "legs": {
+      "fresh": "fresh",
+      "heavy": "heavy",
+      "label": "Legs: {0}",
+      "normal": "normal"
+    },
+    "pain": {
+      "label": "Pain: {0}",
+      "light": "light",
+      "none": "none",
+      "strong": "strong"
+    },
+    "pause": {
+      "illness": "illness",
+      "injury": "injury",
+      "label": "Pause: {0}",
+      "travel": "travel"
+    }
+  },
   "common": {
     "back": "Back",
     "cancel": "Cancel",
@@ -157,6 +189,90 @@
       "sms": "SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
+    },
+    "checkIn": {
+      "alertHint": "Strong pain or a pause tells {{name}} right away.",
+      "edit": "Edit",
+      "editLabel": "Edit your check-in answer",
+      "energy": {
+        "high": "High",
+        "low": "Low",
+        "normal": "Normal",
+        "title": "Energy"
+      },
+      "legs": {
+        "fresh": "Fresh",
+        "heavy": "Heavy",
+        "normal": "Normal",
+        "title": "Legs"
+      },
+      "names": "{{first}} and {{second}}",
+      "night": "Night",
+      "nightRead": "{{duration}} · already read from {{source}}",
+      "noteFor": "A word for {{name}}",
+      "notePlaceholder": "Optional",
+      "pain": {
+        "light": "Light",
+        "none": "None",
+        "strong": "Strong",
+        "title": "Pain"
+      },
+      "pause": {
+        "illness": "Illness",
+        "injury": "Injury",
+        "title": "Pause the plan",
+        "travel": "Travel"
+      },
+      "rejected": "Your answer couldn't be sent. Try again.",
+      "sendTo": "Send to {{names}}",
+      "title": "Check-in"
+    },
+    "coach": {
+      "athletes": {
+        "empty": "You don't have any athletes in your groups yet.",
+        "loadFailed": "Your athletes couldn't be loaded.",
+        "loadMore": "Show more",
+        "notSharing": "Doesn't share with you"
+      },
+      "openProfile": "Profile and settings",
+      "room": {
+        "audienceLabel": "Who reads your message",
+        "audiencePrivate": "{{agent}} only",
+        "audienceRoom": "Group",
+        "openFailed": "{{name}}'s room couldn't be opened.",
+        "placeholderPrivate": "Ask {{agent}} · {{name}} won't see it",
+        "placeholderRoom": "Message {{name}} · @{{agent}}",
+        "privateNote": "Only you can see this · {{name}} can't",
+        "subtitlePrivate": "you and {{agent}} · about {{name}}",
+        "subtitleRoom": "you, {{name}} and {{agent}}"
+      },
+      "tabAthletes": "Athletes",
+      "tabToday": "Today",
+      "today": {
+        "alerted": "Pain, illness or a pause · you were told right away",
+        "allAnswered": "Everyone answered.",
+        "answered": "{{answered}} of {{sharing}} answered",
+        "athletes_one": "{{count}} athlete",
+        "athletes_other": "{{count}} athletes",
+        "checkIns": "Check-ins",
+        "conflict": "{{name}}'s plan changed since this proposal: decide on the web.",
+        "decisionFailed": "Your answer couldn't be sent. Try again.",
+        "decisions": "Your call · {{count}}",
+        "decisionsBy": "Your call before {{time}} · {{count}}",
+        "defaultNote": "Without your answer by {{time}}, your plan stays.",
+        "empty": "Nobody shares their training with you yet.",
+        "kept": "{{name}}: plan kept",
+        "loadFailed": "Today's check-ins couldn't be loaded.",
+        "notCoached": "{{name}} no longer shares their training with you.",
+        "nothingWaits": "Nothing waits on you.",
+        "now": "Now",
+        "planOk_one": "{{count}} “The plan works for me”",
+        "planOk_other": "{{count}} “The plan works for me”",
+        "proposal": "Proposed: {{proposed}} instead of {{planned}}",
+        "proposalOn": "{{date}}: {{proposed}} instead of {{planned}}",
+        "validated": "{{name}}: validated",
+        "waiting": "Not yet: {{names}}"
+      }
     },
     "deletion": {
       "blockerOther": "Something else still relies on your account: {{detail}}",
@@ -310,6 +426,10 @@
       "loadFailed": "Your plan couldn't be loaded.",
       "noPlan": "No plan yet",
       "nothingPlanned": "Nothing planned",
+      "placement": {
+        "none": "Not on a calendar yet",
+        "onSince": "On {{provider}} since {{time}}"
+      },
       "rest": "Rest",
       "session": "Session",
       "sessionLine": "{{title}} · {{duration}}",
@@ -320,12 +440,25 @@
       "strip": {
         "a11yToday": "Today: {{session}}. Open Today.",
         "a11yTomorrow": "Tomorrow, {{weekday}}: {{session}}. Open the plan.",
+        "placed": "{{when}} · on {{places}}",
         "today": "Today",
         "tomorrow": "Tomorrow · {{weekday}}"
       },
       "structure": "Structure",
+      "structureA11y": "Structure: {{steps}}",
+      "sync": {
+        "asOf": "Last synced: {{when}}",
+        "failed": "{{provider}} couldn't refresh. Last synced {{when}}.",
+        "failedNever": "{{provider}} couldn't refresh, and nothing has synced from it yet.",
+        "failedShort": "{{provider}} didn't sync"
+      },
       "tabToday": "Today",
       "tabWeek": "Week",
+      "timeline": {
+        "checkIn": "Check-in",
+        "planUpdated": "{{coach}} updated your plan",
+        "planUpdatedUnnamed": "Your human coach updated your plan"
+      },
       "viewPicker": "View",
       "week": {
         "empty": "The plan says nothing for these days.",

@@ -42,7 +42,7 @@ final class TodayZoneUITests: XCTestCase {
                 timeout: UITestTimeout.step),
             "The sheet does not list the account's session for today: \(app.debugDescription)")
         assertWeekMarksToday(app, on: today, session: ScriptedAthlete.sessionToday)
-        closeSheet(app)
+        app.closeSheet(timeout: UITestTimeout.step)
 
         athlete.turnTheDay()
         app.leaveAndReturn()
@@ -53,7 +53,7 @@ final class TodayZoneUITests: XCTestCase {
         XCTAssertTrue(
             mondays.contains(ZonedWeek(zone: Self.accountZone, dayOffset: 1).monday(of: today.adding(1)).text),
             "The week holding the account's new day was never read: \(mondays)")
-        closeSheet(app)
+        app.closeSheet(timeout: UITestTimeout.step)
     }
 
     /// A training-plan body without its `plan` key is a broken answer: the strip says the plan
@@ -126,17 +126,8 @@ final class TodayZoneUITests: XCTestCase {
     }
 
     @MainActor
-    private func closeSheet(_ app: XCUIApplication) {
-        for name in ["Done", "Close"] where app.buttons[name].firstMatch.exists {
-            app.buttons[name].firstMatch.tap()
-            _ = app.buttons[name].firstMatch.waitForNonExistence(timeout: UITestTimeout.step)
-            return
-        }
-    }
-
-    @MainActor
     private func signOut(_ app: XCUIApplication) {
-        closeSheet(app)
+        app.closeSheet(timeout: UITestTimeout.step)
         app.signOut(timeout: UITestTimeout.step)
     }
 }

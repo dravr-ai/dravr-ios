@@ -47,23 +47,38 @@ private struct PillButtonBody: View {
     private static let pressedOpacity = 0.7
     private static let disabledOpacity = 0.4
 
+    /// How much of its ink, fill and border the pill shows. The pill's own layers fade and its
+    /// backing does not: faded as one view, a filled pill pinned over a scrolling body let the
+    /// body show through its label. A disabled one is backed by the surface for that reason.
+    private var weight: Double {
+        isEnabled ? (configuration.isPressed ? Self.pressedOpacity : 1) : Self.disabledOpacity
+    }
+
     var body: some View {
         configuration.label
             .borealText(.subheadline)
             .fontWeight(kind == .neutral ? BorealTokens.Weight.normal : BorealTokens.Weight.semibold)
             .multilineTextAlignment(.center)
-            .foregroundStyle(ink)
+            .foregroundStyle(ink.opacity(weight))
             .padding(.vertical, BorealTokens.Spacing.small)
             .padding(.horizontal, BorealTokens.Spacing.medium)
             .frame(minWidth: ComponentMetrics.minimumHitTarget, minHeight: ComponentMetrics.minimumHitTarget)
-            .background(kind == .filled ? BorealTokens.Colors.primary : .clear, in: outline)
+            .background {
+                if kind == .filled {
+                    ZStack {
+                        if !isEnabled {
+                            outline.fill(BorealTokens.Colors.surface)
+                        }
+                        outline.fill(BorealTokens.Colors.primary.opacity(weight))
+                    }
+                }
+            }
             .overlay {
                 if kind != .filled {
-                    outline.strokeBorder(border, lineWidth: ComponentMetrics.hairline)
+                    outline.strokeBorder(border.opacity(weight), lineWidth: ComponentMetrics.hairline)
                 }
             }
             .contentShape(outline)
-            .opacity(isEnabled ? (configuration.isPressed ? Self.pressedOpacity : 1) : Self.disabledOpacity)
     }
 
     private var outline: RoundedRectangle {

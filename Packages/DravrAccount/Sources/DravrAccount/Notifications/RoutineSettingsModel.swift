@@ -90,7 +90,25 @@ public final class CheckInModel {
             return false
         }
         do {
-            checkIn.store(try await endpoints.setCheckInCadence(cadence))
+            checkIn.store(try await endpoints.setCheckIn(cadence))
+            saving.succeed()
+            return true
+        } catch {
+            saving.fail(error)
+            return false
+        }
+    }
+
+    /// Moves the hour a running cadence goes out from. The hour belongs to a cadence the server
+    /// stores with it, so nothing is written before the routine has loaded with one; a person who
+    /// never chose a cadence has none to move. Returns whether the server stored it.
+    @discardableResult
+    public func setHour(_ hour: Int) async -> Bool {
+        guard let cadence = checkIn.value?.cadence, saving.begin() else {
+            return false
+        }
+        do {
+            checkIn.store(try await endpoints.setCheckIn(cadence, localHour: hour))
             saving.succeed()
             return true
         } catch {

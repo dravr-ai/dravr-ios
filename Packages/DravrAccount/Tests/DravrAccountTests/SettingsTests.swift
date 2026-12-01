@@ -76,6 +76,37 @@ struct SettingsTests {
         #expect(body as NSDictionary == ["cadence": "three_per_week"] as NSDictionary)
     }
 
+    @Test("the hour a running cadence goes out from is written beside its cadence")
+    func checkInHour() async throws {
+        let chosen = StubResponse(
+            status: 200, body: Data(#"{"cadence":"daily","local_hour":8}"#.utf8))
+        let moved = StubResponse(
+            status: 200, body: Data(#"{"cadence":"daily","local_hour":7}"#.utf8))
+        let harness = try AccountHarness(routes: ["GET /api/me/check-in": chosen, "PUT /api/me/check-in": moved])
+        let model = CheckInModel(session: harness.session)
+        await model.load()
+
+        #expect(await model.setHour(7))
+
+        let body = try #require(harness.server.requests.last?.jsonBody)
+        #expect(body as NSDictionary == ["cadence": "daily", "local_hour": 7] as NSDictionary)
+        #expect(model.checkIn.value?.localHour == 7)
+        #expect(CheckInPreference.hours == 5...23)
+    }
+
+    @Test("a person who never chose a cadence has no hour to move, and nothing is written")
+    func noHourWithoutCadence() async throws {
+        let harness = try AccountHarness(routes: [
+            "GET /api/me/check-in": try .capture(200, .checkIn),
+            "PUT /api/me/check-in": try .capture(200, .checkIn),
+        ])
+        let model = CheckInModel(session: harness.session)
+        await model.load()
+
+        #expect(await model.setHour(7) == false)
+        #expect(harness.server.requests.allSatisfy { $0.method == "GET" })
+    }
+
     @Test("the coach's brief decodes its state, hour and last run")
     func coachBrief() async throws {
         let harness = try AccountHarness(routes: [

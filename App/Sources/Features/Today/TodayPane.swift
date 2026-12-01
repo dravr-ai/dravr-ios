@@ -1,4 +1,4 @@
-// ABOUTME: The Today view of the sheet: the day's timeline (recorded, then planned), then each planned session with its steps.
+// ABOUTME: The Today view of the sheet: the day's timeline as the server orders it, then each planned session with its chart and steps.
 // ABOUTME: Recorded and planned sit side by side; the server does not say which workout answers which session.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -9,51 +9,75 @@ import DravrPlan
 import DravrStrings
 import SwiftUI
 
-/// The athlete's today, as the last plan read holds it.
+/// The athlete's Today, as the last read of `GET /api/me/today` holds it.
 struct TodayPane: View {
-    let snapshot: PlanSnapshot
+    let response: TodayResponse
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let day = snapshot.todayDay
-        let plan = DayPlan(day)
-        let hasTimeline = !day.activities.isEmpty || !plan.sessions.isEmpty
+        let rows = TodayWords.rows(response, locale: locale)
+        let sync = TodayWords.syncLine(response, locale: locale)
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.medium) {
-            if hasTimeline {
-                timeline(day.activities, plan.sessions)
+            // A failed refresh heads the day, where it is seen; a current sync is a footnote.
+            if let sync, sync.tone == .failed {
+                StatusLine(sync.text, tone: .warning)
             }
-            if let note = PlanWords.note(for: plan) {
+            if let heading = TodayWords.dayHeading(response, locale: locale) {
+                SectionHeader(heading)
+            }
+            if !rows.isEmpty {
+                timeline(rows)
+            }
+            if let note = PlanWords.note(for: response.plan) {
                 StatusLine(PlanWords.resolve(note, locale: locale), tone: .neutral)
             }
-            ForEach(plan.sessions) { session in
+            ForEach(response.sessions) { session in
                 SessionSection(
-                    title: session.workout, detail: PlanWords.detail(session, locale: locale),
-                    showsLeadingRule: hasTimeline
-                ) {
-                    ForEach(Array(session.blocks.enumerated()), id: \.offset) { _, block in
-                        SessionBlockRow(block: block)
-                    }
-                }
+                    title: session.title, detail: TodayWords.facts(session, locale: locale),
+                    notes: TodayWords.placements(session, in: response, locale: locale),
+                    showsLeadingRule: !rows.isEmpty,
+                    lead: { structure(of: session) },
+                    rows: {
+                        ForEach(Array(SessionStructure.blocks(session.steps).enumerated()), id: \.offset) { _, block in
+                            SessionBlockRow(block: block)
+                        }
+                    })
+            }
+            if let sync, sync.tone == .current {
+                StatusLine(sync.text, tone: .neutral)
             }
         }
     }
 
-    /// What was recorded today, each under a check with its start time, then each planned session
-    /// under a hollow ring. The server sends no time of day for a session, so its time column is
-    /// empty. A start time is shown in the account's zone, the one the server filed the day in.
-    private func timeline(_ activities: [HomeActivity], _ sessions: [PlanDay]) -> some View {
+    /// The day as the server lives it: each row under its marker, with its time in the account's
+    /// zone. A session has no time of its own, so its time column is empty.
+    private func timeline(_ rows: [TodayRow]) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
-            ForEach(activities) { activity in
-                TimelineRow(
-                    PlanWords.activityLine(activity, locale: locale),
-                    time: PlanWords.startTime(activity, locale: locale, timeZone: snapshot.timeZone),
-                    accessibilityLabel: PlanWords.doneSentence(activity, locale: locale))
+            ForEach(rows) { row in
+                TimelineRow(row.text, time: row.time, state: row.marker.state, accessibilityLabel: row.spoken)
             }
-            ForEach(sessions) { session in
-                TimelineRow(
-                    session.workout, time: nil, state: .upcoming,
-                    accessibilityLabel: PlanWords.upcomingSentence(session, locale: locale))
-            }
+        }
+    }
+
+    /// The session's structure as bars; nothing for a session whose steps carry no length.
+    @ViewBuilder private func structure(of session: TodaySession) -> some View {
+        let bars = SessionStructure.bars(session.steps).map {
+            StructureChart.Bar(seconds: $0.seconds, isWork: $0.isWork)
+        }
+        if !bars.isEmpty {
+            StructureChart(bars: bars, accessibilityLabel: TodayWords.structure(session, locale: locale))
+                .padding(.vertical, BorealTokens.Spacing.smMd)
+        }
+    }
+}
+
+extension TodayMarker {
+    /// The marker the timeline draws for it.
+    fileprivate var state: TimelineRow.State {
+        switch self {
+        case .done: .done
+        case .upcoming: .upcoming
+        case .noted: .noted
         }
     }
 }

@@ -39,9 +39,10 @@ private let threshold = """
 
 @Suite("What a day and a week show")
 struct DayPlanTests {
-    @Test("today's planned session, the rest entry dropped")
+    @Test("a day's planned session, the rest entry dropped")
     func todaySession() throws {
-        let plan = DayPlan(try snapshotWithWorkouts().todayDay)
+        let snapshot = try snapshotWithWorkouts()
+        let plan = DayPlan(try #require(snapshot.week.first { $0.date == snapshot.today }))
         #expect(plan.sessions.map(\.workout) == ["Long run, 90 min"])
     }
 

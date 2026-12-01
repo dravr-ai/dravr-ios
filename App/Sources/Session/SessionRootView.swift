@@ -20,6 +20,7 @@ struct SessionRootView: View {
     var body: some View {
         screen
             .task { await app.session.run() }
+            .onOpenURL { app.open($0) }
             .onChange(of: scenePhase) { _, phase in
                 // The launch's own restore runs from the task above; a return to the foreground
                 // reads the session again, which also brings back a Keychain the launch could

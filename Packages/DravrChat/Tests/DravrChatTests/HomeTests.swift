@@ -82,6 +82,17 @@ struct HomeLayoutTests {
         #expect(one?.rooms.count == 1)
     }
 
+    @Test("home names the personal thread, whether it is the only one or one of several")
+    func personalThread() throws {
+        let several = try Fixture.athleteRoomsList.decode(ConversationList.self)
+        let personal = try #require(several.conversations.first { $0.personal })
+        #expect(ThreadHome.layout(list: several)?.personalThread == ThreadAddress(personal))
+        let alone = try rewritten(.roomsListAfterSend) { row in row["group_id"] is String ? nil : row }
+        #expect(ThreadHome.layout(list: alone)?.personalThread?.isPersonal == true)
+        let room = ThreadHome.layout(list: try Fixture.roomsList.decode(ConversationList.self))
+        #expect(room?.personalThread == nil)
+    }
+
     @Test("a coach's thread about an athlete is not one of the person's threads")
     func subjectThreadLeftOut() throws {
         let coach = try Fixture.coachRoomsList.decode(ConversationList.self)

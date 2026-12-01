@@ -16,6 +16,7 @@
                 ("avatars", AnyView(avatars)), ("bubbles", AnyView(bubbles)), ("agentTurns", AnyView(agentTurns)),
                 ("notes", AnyView(notes)), ("cards", AnyView(cards)), ("buttons", AnyView(buttons)),
                 ("composers", AnyView(composers)), ("strips", AnyView(strips)), ("planDay", AnyView(planDay)),
+                ("structure", AnyView(structure)),
                 ("rooms", AnyView(rooms)),
                 ("loading", AnyView(loading)), ("empty", AnyView(empty)), ("failure", AnyView(failure)),
                 ("replyCards", AnyView(replyCards)), ("scenes", AnyView(scenes)),
@@ -155,9 +156,28 @@
                     accessibilityLabel: "Today: \(activityLine). Open Today."
                 ) {}
                 TodayStrip(
+                    overline: "Today · on Garmin Connect", title: "Threshold · 3 × 8 min", suffix: "57 min",
+                    bars: structureBars, accessibilityLabel: "Today: Threshold · 3 × 8 min, 57 min. Open Today."
+                ) {}
+                TodayStrip(
                     overline: "Tomorrow · Sunday", title: "Rest",
                     accessibilityLabel: "Tomorrow, Sunday: Rest. Open the plan.")
             }
+        }
+
+        /// 15 min warm-up, three sets of 8 min on and 4 min off, 10 min cool-down.
+        static let structureBars: [StructureChart.Bar] = [
+            .init(seconds: 900, isWork: false),
+            .init(seconds: 480, isWork: true), .init(seconds: 240, isWork: false),
+            .init(seconds: 480, isWork: true), .init(seconds: 240, isWork: false),
+            .init(seconds: 480, isWork: true), .init(seconds: 240, isWork: false),
+            .init(seconds: 600, isWork: false),
+        ]
+
+        static var structure: some View {
+            StructureChart(
+                bars: structureBars,
+                accessibilityLabel: "Structure: warm-up, 3 × 8 min on, 4 min off, cool-down")
         }
 
         static var planDay: some View {
@@ -167,6 +187,7 @@
                     TimelineRow(
                         "Threshold · 3 × 8 min", time: nil, state: .upcoming,
                         accessibilityLabel: "Coming up: Threshold · 3 × 8 min")
+                    TimelineRow("Check-in", time: "08:00", state: .noted, accessibilityLabel: "Check-in")
                 }
                 SessionSection(title: "Threshold · 3 × 8 min", detail: "57 min · Z4") {
                     MetricRow("Warm-up", value: "15 min · Z2")

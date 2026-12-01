@@ -16,7 +16,7 @@ import XCTest
 @MainActor
 final class WireContractTests: XCTestCase {
     /// The base URL the app under test was built against, which is the live stack's.
-    private var baseURL: URL {
+    var baseURL: URL {
         get throws {
             let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
             guard let url = URL(string: address.baseURL) else {
@@ -72,6 +72,44 @@ final class WireContractTests: XCTestCase {
         try await assertSameShape(
             ScriptedAccount(plan: .none, issuer: base.absoluteString).answer, .init("GET", "/api/me/training-plan"),
             none)
+    }
+
+    /// Today: the day the server shows, with a plan and with none, held by the entity tag the route
+    /// sends, which the same read sent back is answered `304` to, as the scripted server answers.
+    func testTodayKeepsItsShapeAndRevalidates() async throws {
+        let base = try baseURL
+        let athlete = try await LiveSession.signIn(try LiveAccount.of(.athlete), at: base)
+        let today = try await athlete.get("/api/me/today")
+        let body = try XCTUnwrap(today.json as? [String: Any], "Today is not a JSON object (HTTP \(today.status)).")
+        XCTAssertEqual(
+            body["has_plan"] as? Bool, true, "The seeded athlete has no plan, so a session's shape cannot be compared.")
+        try assertShowsASeededSession(body)
+        try await assertSameShape(
+            ScriptedAccount(plan: .week, issuer: base.absoluteString).answer, .init("GET", "/api/me/today"), today)
+
+        let tag = try XCTUnwrap(today.entityTag, "Today carries no ETag.")
+        XCTAssertEqual(tag, "\"\(body["revision"] as? String ?? "")\"", "The ETag is not the answer's revision.")
+        let unchanged = try await athlete.get("/api/me/today", headers: ["If-None-Match": tag])
+        XCTAssertEqual(unchanged.status, 304, "The same read with its own tag was answered in full.")
+        let scripted = ScriptedAccount(plan: .week, issuer: base.absoluteString)
+        let held = await scripted.answer(.init("GET", "/api/me/today"))
+        guard case .tagged(_, let scriptedTag) = held else {
+            return XCTFail("The scripted Today carries no entity tag: \(held)")
+        }
+        guard
+            case .notModified = await scripted.answer(
+                .init("GET", "/api/me/today", headers: ["if-none-match": scriptedTag]))
+        else {
+            return XCTFail("The scripted Today answers its own tag in full.")
+        }
+
+        let planless = try await LiveSession.signIn(try LiveAccount.of(.rooms), at: base)
+        let none = try await planless.get("/api/me/today")
+        XCTAssertEqual(
+            (none.json as? [String: Any])?["has_plan"] as? Bool, false,
+            "The account read for the planless shape has a plan; pick one with none.")
+        try await assertSameShape(
+            ScriptedAccount(plan: .none, issuer: base.absoluteString).answer, .init("GET", "/api/me/today"), none)
     }
 
     /// The personal thread: opened, listed, read, marked read and stopped, a turn sent to it, the
@@ -158,8 +196,35 @@ final class WireContractTests: XCTestCase {
             ? .reply("Your week was steady.", hold: nil, slices: 2, pace: .zero) : .unavailable
     }
 
+    /// The weekdays the `coach-plan-thread` seeder plans a run on (Tuesday, Thursday, Saturday, as
+    /// `Calendar` numbers them). It plans no other day, so the day shown on the others holds no
+    /// session and says nothing about a session's shape.
+    private static let seededSessionWeekdays: Set<Int> = [3, 5, 7]
+
+    /// Fails when the day shown is one the seeder plans a session on and the body carries none, so
+    /// the sessions' elements are compared with the script's and not skipped as an empty array.
+    /// The seeder places no session on a calendar, so `placements` stays empty live.
+    private func assertShowsASeededSession(_ body: [String: Any]) throws {
+        let date = try XCTUnwrap((body["day"] as? [String: Any])?["date"] as? String, "Today names no day.")
+        let zone = TimeZone(identifier: body["time_zone"] as? String ?? "") ?? .gmt
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = date.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+            let shown = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else {
+            return XCTFail("Today's day is not a civil date: \(date)")
+        }
+        guard Self.seededSessionWeekdays.contains(calendar.component(.weekday, from: shown)) else {
+            return
+        }
+        XCTAssertFalse(
+            (body["sessions"] as? [Any] ?? []).isEmpty,
+            "\(date) is a day the seeder plans a run on, yet Today holds no session, so its shape was not compared.")
+    }
+
     /// Asks `router` for `request` and fails on every difference of status or shape with `live`.
-    private func assertSameShape(
+    func assertSameShape(
         _ router: ScriptedServer.Router, _ request: ServedRequest, _ live: LiveAnswer,
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
@@ -174,6 +239,15 @@ final class WireContractTests: XCTestCase {
                 return XCTFail("\(route): the server answered no JSON (HTTP \(live.status))", file: file, line: line)
             }
             report(JSONShape.compare(scripted: scripted, live: liveBody), for: route, file: file, line: line)
+        case .tagged(let body, _):
+            XCTAssertEqual(
+                live.status, 200, "\(route): the script answers 200, the server \(live.status)", file: file, line: line)
+            guard let liveBody = live.json else {
+                return XCTFail("\(route): the server answered no JSON (HTTP \(live.status))", file: file, line: line)
+            }
+            report(
+                JSONShape.compare(scripted: try JSONSerialization.jsonObject(with: body), live: liveBody), for: route,
+                file: file, line: line)
         case .noContent:
             XCTAssertEqual(
                 live.status, 204, "\(route): the script answers 204, the server \(live.status)", file: file, line: line)
@@ -184,7 +258,7 @@ final class WireContractTests: XCTestCase {
 
     /// Fails on the drift of `found`, and records what it could not verify on the run's log and
     /// as an attachment, so a key no live body carried stays visible.
-    private func report(_ found: ShapeReport, for route: String, file: StaticString = #filePath, line: UInt = #line) {
+    func report(_ found: ShapeReport, for route: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertEqual(
             found.drift, [], "\(route) drifted from the server:\n" + found.drift.joined(separator: "\n"), file: file,
             line: line)
@@ -264,7 +338,10 @@ final class WireContractTests: XCTestCase {
 
 extension ServedRequest {
     /// A request as the scripted routers read it.
-    init(_ method: String, _ path: String, query: [String: String] = [:], body: Data = Data()) {
-        self.init(method: method, path: path, query: query, body: body)
+    init(
+        _ method: String, _ path: String, query: [String: String] = [:], body: Data = Data(),
+        headers: [String: String] = [:]
+    ) {
+        self.init(method: method, path: path, query: query, body: body, headers: headers)
     }
 }

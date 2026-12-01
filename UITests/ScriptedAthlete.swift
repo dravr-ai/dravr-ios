@@ -44,7 +44,10 @@ final class ScriptedAthlete: Sendable {
         /// The recorded plan week, dated around the account's today in `zone`, today being
         /// `dayOffset` days after the real date there (``ScriptedAthlete+Plan``).
         case zoned(TimeZone)
-        /// A training-plan body without its `plan` key: a broken answer, never "no plan".
+        /// The same plan on a day it keeps free: Today answers a rest day.
+        case rest(TimeZone)
+        /// A broken answer, never "no plan": the training-plan body has no `plan` key and Today's
+        /// has no `sync`.
         case broken
     }
 
@@ -59,7 +62,7 @@ final class ScriptedAthlete: Sendable {
     /// The correction the group's coach wrote under the athlete's own reply.
     static let correction = "Plutôt deux sorties faciles cette semaine, puis on reprend les blocs."
 
-    private struct State {
+    struct State {
         var standing: Standing
         var home: HomeAnswer
         var sessionEnded = false
@@ -68,10 +71,14 @@ final class ScriptedAthlete: Sendable {
         var requests: [ServedRequest] = []
         var plan = PlanAnswer.none
         var dayOffset = 0
+        var evening = false
+        var syncFailed = false
     }
 
     private let state: Mutex<State>
     let issuer: String
+    /// The check-in's routes and what the athlete answered on them.
+    let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID)
 
     /// Creates the account; `issuer` is the base URL the app was built against.
     init(standing: Standing = .active, home: HomeAnswer = .personalThread, issuer: String) {
@@ -107,6 +114,21 @@ final class ScriptedAthlete: Sendable {
     /// Changes how the plan reads answer from the next read on.
     func setPlan(_ plan: PlanAnswer) {
         state.withLock { $0.plan = plan }
+    }
+
+    /// Makes Today show tomorrow, as it does from the evening on the account's clock.
+    func setEvening(_ evening: Bool) {
+        state.withLock { $0.evening = evening }
+    }
+
+    /// Makes the last provider refresh fail, or not, in what Today says about the sync.
+    func setSyncFailed(_ failed: Bool) {
+        state.withLock { $0.syncFailed = failed }
+    }
+
+    /// The `If-None-Match` of every Today read, oldest first; `nil` for a read that held no tag.
+    func todayTags() -> [String?] {
+        state.withLock { $0.requests.filter { $0.path == ScriptedToday.path }.map { $0.headers["if-none-match"] } }
     }
 
     /// Moves the account's today one day on, as the account's midnight passing does.
@@ -148,8 +170,14 @@ final class ScriptedAthlete: Sendable {
         if let refusal = refusal(request, current) {
             return refusal
         }
-        return home(request, current) ?? room(request) ?? settings(request)
+        if request.method == "GET", request.path == "/api/chat/conversations/\(Self.personalID)/messages",
+            let thread = threadWithCheckInCard()
+        {
+            return thread
+        }
+        return checkIn.answer(request) ?? home(request, current) ?? room(request) ?? settings(request)
             ?? plan(request, answer: current.plan, dayOffset: current.dayOffset)
+            ?? today(request, current)
             ?? .json(404, Recorded.data("athlete.group-now"))
     }
 

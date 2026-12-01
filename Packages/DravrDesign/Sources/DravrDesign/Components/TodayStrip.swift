@@ -19,7 +19,9 @@ public struct TodayStrip: View {
     private let title: String
     private let suffix: String?
     private let tone: StatusTone?
+    private let bars: [StructureChart.Bar]
     private let accessibilityLabel: String
+    private let accessibilityValue: String?
     private let action: (() -> Void)?
 
     /// Creates a strip.
@@ -29,17 +31,23 @@ public struct TodayStrip: View {
     ///   - title: The session.
     ///   - suffix: What is pending about it, set after the title in a lighter ink.
     ///   - tone: A dot before the overline when the state needs attention.
+    ///   - bars: The session's structure, drawn as a small glyph before the chevron; none draws
+    ///     nothing. The glyph gives way to the text at the accessibility sizes.
     ///   - accessibilityLabel: The sentence VoiceOver reads for the whole strip.
+    ///   - accessibilityValue: What VoiceOver adds after it, such as the reason the dot is there.
     ///   - action: What a tap opens. Without one the strip is a plain label with no chevron.
     public init(
-        overline: String, title: String, suffix: String? = nil, tone: StatusTone? = nil, accessibilityLabel: String,
+        overline: String, title: String, suffix: String? = nil, tone: StatusTone? = nil,
+        bars: [StructureChart.Bar] = [], accessibilityLabel: String, accessibilityValue: String? = nil,
         action: (() -> Void)? = nil
     ) {
         self.overline = overline
         self.title = title
         self.suffix = suffix
         self.tone = tone
+        self.bars = bars
         self.accessibilityLabel = accessibilityLabel
+        self.accessibilityValue = accessibilityValue
         self.action = action
     }
 
@@ -50,11 +58,13 @@ public struct TodayStrip: View {
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: outline)
                 .accessibilityLabel(Text(verbatim: accessibilityLabel))
+                .accessibilityValue(Text(verbatim: accessibilityValue ?? ""))
         } else {
             label(isInteractive: false)
                 .glassEffect(.regular, in: outline)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: accessibilityLabel))
+                .accessibilityValue(Text(verbatim: accessibilityValue ?? ""))
         }
     }
 
@@ -74,6 +84,9 @@ public struct TodayStrip: View {
                     .lineLimit(Self.titleLineLimit(at: dynamicTypeSize))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if !bars.isEmpty, !dynamicTypeSize.isAccessibilitySize {
+                StructureChart(bars: bars, style: .glyph)
+            }
             if isInteractive {
                 Image(systemName: "chevron.forward")
                     .font(BorealTextStyle.footnote.font.weight(BorealTokens.Weight.semibold))

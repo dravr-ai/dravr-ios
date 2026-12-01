@@ -14,7 +14,9 @@ extension ScriptedAthlete {
     static let sessionTomorrow = "Easy run, 40 min"
 
     /// The plan behind the Today strip.
-    func plan(_ request: ServedRequest, answer: PlanAnswer, dayOffset: Int) -> ServedResponse? {
+    func plan(_ request: ServedRequest, answer given: PlanAnswer, dayOffset: Int) -> ServedResponse? {
+        // The plan reads behind a rest day are the same week; only Today says the day is kept free.
+        let answer: PlanAnswer = if case .rest(let zone) = given { .zoned(zone) } else { given }
         switch (request.method, request.path, answer) {
         case ("GET", "/api/me/training-plan", .none):
             return .json(200, Recorded.data("training-plan"))

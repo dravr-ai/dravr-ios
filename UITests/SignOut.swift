@@ -1,4 +1,4 @@
-// ABOUTME: Ends the session from settings at the end of a UI test, so the next launch starts signed out.
+// ABOUTME: Closes the sheet on top and signs out at the end of a UI test, so the next launch starts signed out.
 // ABOUTME: A signed Debug build keeps its session in the Keychain across launches, so every signed-in test ends here.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -7,6 +7,22 @@
 import XCTest
 
 extension XCUIApplication {
+    /// Closes the sheet on top with the system's confirm or close button, when one is up, and waits
+    /// for it to go. A button is tapped only while it can be hit: the hosted sign-in page's close
+    /// button is still in the tree while that page slides away, and tapping it then fails the test.
+    @MainActor
+    func closeSheet(timeout: TimeInterval) {
+        for name in ["Done", "Close"] {
+            let button = buttons[name].firstMatch
+            guard button.exists, button.isHittable else {
+                continue
+            }
+            button.tap()
+            _ = button.waitForNonExistence(timeout: timeout)
+            return
+        }
+    }
+
     /// Opens settings from the avatar, signs out and confirms, then waits for the sign-in screen.
     @MainActor
     func signOut(timeout: TimeInterval) {

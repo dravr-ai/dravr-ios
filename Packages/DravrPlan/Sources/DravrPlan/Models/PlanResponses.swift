@@ -88,8 +88,18 @@ public struct CalendarActivity: Decodable, Equatable, Sendable {
     public let activity: HomeActivity
 }
 
+/// What a surface needs to word a recorded workout: its name, when it started and how long it took.
+public protocol RecordedWorkout: Sendable {
+    /// The workout's name.
+    var name: String { get }
+    /// When it started.
+    var startDate: Date { get }
+    /// The elapsed time, in seconds.
+    var durationSeconds: Int { get }
+}
+
 /// One recorded workout as the athlete's Home lists it.
-public struct HomeActivity: Decodable, Equatable, Sendable, Identifiable {
+public struct HomeActivity: RecordedWorkout, Decodable, Equatable, Sendable, Identifiable {
     /// The pair that names a workout: a provider's id is unique only within that provider.
     public struct Identity: Hashable, Sendable {
         /// The provider's slug.

@@ -2,7 +2,7 @@
 
 The plan domain of the Dravr companion app: the athlete's two plan reads, their models, the days
 they describe, the words the Today surfaces show, and the observable `PlanStore` the screens render
-from. It depends on `DravrAPI` (requests, the session), `DravrFoundation` (logging) and
+from, and the observable `TodayStore` the strip and the sheet read. It depends on `DravrAPI` (requests, the session), `DravrFoundation` (logging) and
 `DravrStrings` (the catalogue's words), and has no UI. Plan logic is the
 server's: the package decodes what the server sends and never re-derives it.
 
@@ -17,7 +17,8 @@ server's: the package decodes what the server sends and never re-derives it.
 | What a day holds | `CalendarDay`, `PlanDayLookup`, `PlanSnapshot` |
 | Day and week | `DayPlan` (no plan, uncovered, rest or sessions), `WeekPlan` (no plan, silent or covered), `SessionBlock` and `SessionStructure` (a session's steps as single steps and sets, and its planned length) |
 | Words | `PlanWords`: the strip's line, a session's line and facts, a step's figure, a recorded workout's line and start time, the notes of a day and a week, resolved in the reader's locale. `PlanCardWords`: the plan card of a reply, from the goal race and the season's phases to a week's heading, the marks a session carries (outside the evidence, its evidence chip, the coach's call), what an edit counts as and a session's fuel |
-| State | `PlanStore` (`@Observable`, `@MainActor`), `PlanLoadState` |
+| Today | `TodayResponse` (`GET /api/me/today`), `TodayAnswer`, `TodayWords` |
+| State | `PlanStore` (`@Observable`, `@MainActor`) for the plan and the week, `TodayStore` (`@Observable`, `@MainActor`) for Today, `PlanLoadState` |
 
 ## Wiring it in the app
 
@@ -31,7 +32,18 @@ The view that shows the plan holds the store in `@State`, calls `load()` from `.
 hands `follow(_:on:)` the notifications after which a held today can be stale (the app returning
 to the foreground), from another `.task`; the store reads again at the athlete's midnight and
 after each notification (`PlanStore`'s documentation has the snippet). A `refresh()` made while a
-read is under way waits for that read. `reset()` on sign-out forgets the plan.
+read is under way waits for that read.
+The stores have no reset: a new identity is a new shell (`SessionRootView`), and its stores go with the old one.
+
+## Today
+
+The strip and the sheet read `TodayStore`, not the plan store: it holds the last answer of
+`GET /api/me/today`, which names the day to show (today, or from 18:00 on the athlete's clock,
+tomorrow), its sessions, where they live, the day's timeline and the sync state. Each read sends the
+answer's entity tag as `If-None-Match`, so a day that has not changed costs a `304` and no redraw.
+`followDayChange()` reads again at 18:00 and at midnight in the answer's zone, and retries after a
+minute, doubling up to an hour, when the answer still trails the clock; the app also reads again
+when it returns to the foreground and when the network comes back.
 
 ## Whose today
 

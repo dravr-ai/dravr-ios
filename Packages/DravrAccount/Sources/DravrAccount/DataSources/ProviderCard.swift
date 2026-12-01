@@ -80,6 +80,17 @@ public struct ProviderCard: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
+extension ProviderCard {
+    /// The name on the card of the provider whose user-facing key is `key` (`strava`, `garmin`,
+    /// `intervals_icu`, …), which is not always the card's key: Strava's card is `sciotte`.
+    /// `nil` when no card matches, which a caller answers with the server's own spelling.
+    public static func displayName(forProviderKey key: String, in cards: [ProviderCard]) -> String? {
+        let signInKey = AccountSignInTarget(rawValue: key)?.cardKey
+        return cards.first { $0.provider == signInKey }?.displayName
+            ?? cards.first { $0.provider == key }?.displayName
+    }
+}
+
 /// A coach's link to the person's provider, as the card shows it.
 public struct ProviderDelegation: Decodable, Equatable, Sendable {
     /// The link's id.

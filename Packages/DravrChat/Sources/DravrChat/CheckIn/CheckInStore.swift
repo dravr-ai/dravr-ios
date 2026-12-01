@@ -1,0 +1,142 @@
+// ABOUTME: The observable check-in: the day's state, the answer waiting to be sent, and why one was refused.
+// ABOUTME: Sends through the outbox, sends again when the network returns or the app comes back, and counts what the server took.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 dravr.ai
+
+public import DravrAPI
+public import DravrDesign
+public import Foundation
+public import Observation
+
+/// What the check-in screens render from.
+///
+/// ```swift
+/// @State private var checkIn = CheckInStore(userID: user.id, service: service, outbox: outbox)
+/// .task { await checkIn.load() }
+/// .task { await checkIn.follow(watcher.statuses()) }
+/// ```
+@MainActor
+@Observable
+public final class CheckInStore {
+    /// The athlete's day, `nil` until read (or when the read failed, which only hides what
+    /// the sheet shows beside the form).
+    public private(set) var today: CheckInToday?
+    /// The answer waiting to be sent, `nil` when there is none.
+    public private(set) var pending: PendingCheckIn?
+    /// Why the server refused the last answer; `nil` once the athlete gives another.
+    public private(set) var rejection: APIError?
+    /// How many answers the server has taken since the store was made: the thread reads its new
+    /// card when it changes.
+    public private(set) var deliveredCount = 0
+    /// Whether an answer is being sent.
+    public private(set) var isSending = false
+
+    /// The athlete whose day this is.
+    public nonisolated let userID: String
+    private let service: any CheckInService
+    private let outbox: CheckInOutbox
+    private let now: @Sendable () -> Date
+
+    /// Creates the store of the signed-in athlete `userID`.
+    public init(
+        userID: String, service: any CheckInService, outbox: CheckInOutbox,
+        now: @escaping @Sendable () -> Date = { .now }
+    ) {
+        self.userID = userID
+        self.service = service
+        self.outbox = outbox
+        self.now = now
+    }
+
+    /// The answer the athlete can still change at the moment, from the server or on its way.
+    public var changeable: CheckInAnswer? {
+        if let pending {
+            return pending.answer
+        }
+        guard let answer = today?.answer, answer.isEditable(at: now()) else {
+            return nil
+        }
+        return answer.answer
+    }
+
+    /// Whether the athlete can answer now: the day has no answer yet and was not answered on a
+    /// chat app, or its answer is still within its window. Before the day is read, they can.
+    public var canAnswer: Bool {
+        guard let today else {
+            return true
+        }
+        return changeable != nil || today.asksAgain
+    }
+
+    /// Reads the day and the waiting answer, then sends the waiting answer.
+    public func load() async {
+        pending = await outbox.pending(for: userID)
+        today = try? await service.today()
+        await flush()
+    }
+
+    /// Sends the waiting answer, if there is one. The outbox is always asked: an answer can wait
+    /// there that this store never saw, one given from a notification action while the app was
+    /// not open on this screen.
+    public func flush() async {
+        isSending = true
+        defer { isSending = false }
+        if let outcome = await outbox.flush(userID: userID) {
+            await apply(outcome)
+        } else {
+            pending = await outbox.pending(for: userID)
+        }
+    }
+
+    /// Gives `answer`: a change when the day already has one the athlete can still change.
+    ///
+    /// - Returns: How the try ended. `.queued` is not a failure: the answer is kept and goes by
+    ///   itself.
+    @discardableResult
+    public func submit(_ answer: CheckInAnswer) async -> CheckInOutcome {
+        rejection = nil
+        isSending = true
+        defer { isSending = false }
+        let editing = today?.answer.flatMap { $0.isEditable(at: now()) ? $0.id : nil }
+        let outcome = await outbox.submit(answer, editing: editing, userID: userID)
+        await apply(outcome)
+        return outcome
+    }
+
+    /// Sends the waiting answer each time `statuses` says the network came back, until the
+    /// calling task is cancelled.
+    public func follow(_ statuses: AsyncStream<NetworkPathStatus>) async {
+        await NetworkReturn.follow(statuses) {
+            Task { await self.flush() }
+        }
+    }
+
+    private func apply(_ outcome: CheckInOutcome) async {
+        switch outcome {
+        case .delivered(let stored):
+            today = today.map { day in
+                CheckInToday(
+                    date: day.date, answer: stored, answeredOnChat: day.answeredOnChat, pause: day.pause,
+                    lastNight: day.lastNight)
+            }
+            pending = nil
+            deliveredCount += 1
+        case .queued:
+            pending = await outbox.pending(for: userID)
+        case .settled(let existing):
+            today = today.map { day in
+                CheckInToday(
+                    date: day.date, answer: existing, answeredOnChat: day.answeredOnChat, pause: day.pause,
+                    lastNight: day.lastNight)
+            }
+            pending = nil
+        case .expired:
+            pending = nil
+            today = try? await service.today()
+        case .rejected(let error):
+            pending = nil
+            rejection = error
+        }
+    }
+}

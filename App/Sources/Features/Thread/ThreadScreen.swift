@@ -26,6 +26,7 @@ struct ThreadScreen<Strip: View>: View {
     @State private var position = ScrollPosition(edge: .bottom)
     @State private var isAtBottom = true
     @FocusState private var isComposing: Bool
+    @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -60,6 +61,10 @@ struct ThreadScreen<Strip: View>: View {
             }
             .task { await store.load() }
             .task { await group?.load() }
+            // The card of an answer the server took is in the thread: read it.
+            .onChange(of: checkIn?.deliveredCount) {
+                Task { await store.refresh() }
+            }
             // From the first value too: a thread opened while the scene is not active, such as
             // from a notification, must not start out polling as if it were on screen.
             .onChange(of: scenePhase, initial: true) { _, phase in

@@ -29,9 +29,12 @@ public struct CheckInPreference: Decodable, Equatable, Sendable {
     /// The cadence the person chose; `nil` when they never chose one, and are then never
     /// checked in on.
     public let cadence: CheckInCadence?
-    /// The local hour a due check-in goes out from. The server's, read-only: routines fire on
-    /// whole hours and the check-in's hour is not the person's to set.
+    /// The local hour a due check-in goes out from: the one the person chose, else the server's
+    /// default. Routines fire on whole hours, from ``hours``.
     public let localHour: Int
+
+    /// The hours a check-in can go out from: nothing wakes the person before 5.
+    public static let hours = 5...23
 
     enum CodingKeys: String, CodingKey {
         case cadence

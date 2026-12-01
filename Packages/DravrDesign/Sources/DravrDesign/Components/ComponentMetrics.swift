@@ -50,6 +50,20 @@ enum ComponentMetrics {
     static let timelineMarker: CGFloat = 20
     /// The stroke of the hollow ring that marks a timeline item still to come (the canvas's 2 pt border).
     static let upcomingRing: CGFloat = 2
+    /// The height of the structure chart on the Today sheet at the default text size.
+    static let structureChartHeight: CGFloat = 56
+    /// The gap between two bars of the chart, and of the strip's glyph.
+    static let structureChartGap: CGFloat = 3
+    static let structureGlyphGap: CGFloat = 1
+    /// The size of the strip's glyph.
+    static let structureGlyphWidth: CGFloat = 46
+    static let structureGlyphHeight: CGFloat = 22
+    /// The share of the chart's height an ease bar takes, against the whole height of work.
+    static let structureEaseShare: CGFloat = 0.36
+    /// The side of the small ring that marks a timeline item the server says is neither done nor to come.
+    static let notedRing: CGFloat = 12
+    /// The stroke of that ring.
+    static let notedRingWidth: CGFloat = 1.5
     /// The width of the weekday-and-number stamp at the head of a week row.
     static let dayStampWidth: CGFloat = 40
     /// The smallest height of a row in the week.

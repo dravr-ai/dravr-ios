@@ -33,6 +33,10 @@ final class ScriptedPlanReader: PlanReading, Sendable {
         /// The today of the next calendar reads, first in first out, before ``today`` answers:
         /// the athlete's midnight passing between two reads.
         var calendarTodays: [String] = []
+        /// The body `GET /api/me/today` answers; its revision is the entity tag it is held by.
+        var day = TodayFixture.body()
+        /// Failures for the next Today reads, first in first out, before ``day`` answers.
+        var dayFailures: [APIError] = []
     }
 
     /// Which recorded body a read answers with.
@@ -48,6 +52,7 @@ final class ScriptedPlanReader: PlanReading, Sendable {
         var script: Script
         var spans: [CalendarSpan] = []
         var seasonReads = 0
+        var dayReads: [String?] = []
         var held = false
         var waiters: [Int: CheckedContinuation<Void, Never>] = [:]
         var nextWaiter = 0
@@ -62,6 +67,11 @@ final class ScriptedPlanReader: PlanReading, Sendable {
     /// The spans the calendar was asked for, in order.
     var spans: [CalendarSpan] {
         state.withLock { $0.spans }
+    }
+
+    /// The entity tag each Today read sent, in order; `nil` for a read that held no answer.
+    var dayReads: [String?] {
+        state.withLock { $0.dayReads }
     }
 
     /// How many times the season was read.
@@ -141,6 +151,22 @@ final class ScriptedPlanReader: PlanReading, Sendable {
             return try Fixture.replacing(key: "to", in: started, with: span.last.description)
         }
         return try Self.decode(CalendarResponse.self, from: body)
+    }
+
+    /// Answers as the server does: `304` while the tag sent is the current revision's, else the body
+    /// and the tag it is held by.
+    func today(ifNoneMatch: String?) async throws(APIError) -> TodayAnswer {
+        state.withLock { $0.dayReads.append(ifNoneMatch) }
+        try await gate()
+        let (body, failure) = state.withLock { state in
+            (state.script.day, state.script.dayFailures.isEmpty ? nil : state.script.dayFailures.removeFirst())
+        }
+        if let failure {
+            throw failure
+        }
+        let response = try Self.decode(TodayResponse.self, from: body)
+        let tag = "\"\(response.revision)\""
+        return ifNoneMatch == tag ? .unchanged : .fresh(response, entityTag: tag)
     }
 
     /// Waits while the reader is held, and throws as `URLSession` does when the reading task is

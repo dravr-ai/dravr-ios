@@ -130,6 +130,18 @@ struct AccountTests {
         #expect(model.providerNames == ["strava", "trainingpeaks"])
     }
 
+    @Test("a provider's user-facing key finds the name on its card, whichever key the card has")
+    func providerNameFromKey() async throws {
+        let harness = try AccountHarness(routes: ["GET /api/providers": try .capture(200, .providers)])
+        let model = DataSourcesModel(session: harness.session)
+        await model.load()
+        let cards = try #require(model.cards.value)
+        #expect(ProviderCard.displayName(forProviderKey: "strava", in: cards) == "Strava")
+        #expect(ProviderCard.displayName(forProviderKey: "intervals_icu", in: cards) == "Intervals.icu")
+        #expect(ProviderCard.displayName(forProviderKey: "unknown_source", in: cards) == nil)
+        #expect(ProviderCard.displayName(forProviderKey: "strava", in: []) == nil)
+    }
+
     @Test("the captured onboarding status decodes its steps")
     func onboardingStatus() async throws {
         let harness = try AccountHarness(routes: ["GET /api/me/onboarding-status": try .capture(200, .onboardingStatus)]

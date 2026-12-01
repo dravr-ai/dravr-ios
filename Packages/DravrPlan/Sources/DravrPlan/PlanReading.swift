@@ -22,6 +22,23 @@ public protocol PlanReading: Sendable {
     ///
     /// - Throws: ``APIError``.
     func calendar(_ span: CalendarSpan) async throws(APIError) -> CalendarResponse
+
+    /// Reads the athlete's Today: the day the server says to show, with its sessions, its timeline
+    /// and the sync state.
+    ///
+    /// - Parameter ifNoneMatch: the entity tag of the answer held, so the server can say that it
+    ///   is still current.
+    /// - Returns: the day held fresh with its entity tag, or ``TodayAnswer/unchanged`` on a 304.
+    /// - Throws: ``APIError``.
+    func today(ifNoneMatch: String?) async throws(APIError) -> TodayAnswer
+}
+
+/// What a read of Today answers: the day, or that the day held is still current.
+public enum TodayAnswer: Equatable, Sendable {
+    /// The athlete's Today, with the entity tag to hold it by.
+    case fresh(TodayResponse, entityTag: String?)
+    /// The answer the caller holds is still current (`304 Not Modified`).
+    case unchanged
 }
 
 /// ``PlanReading`` over the signed-in session.
@@ -53,5 +70,14 @@ public struct PlanClient: PlanReading {
     /// Reads the athlete's days in `span`.
     public func calendar(_ span: CalendarSpan) async throws(APIError) -> CalendarResponse {
         try await session.send(PlanEndpoints.calendar(span, locale: locale)).decode(CalendarResponse.self)
+    }
+
+    /// Reads the athlete's Today, revalidating the answer held.
+    public func today(ifNoneMatch: String?) async throws(APIError) -> TodayAnswer {
+        let response = try await session.send(PlanEndpoints.today(locale: locale, ifNoneMatch: ifNoneMatch))
+        if response.isNotModified {
+            return .unchanged
+        }
+        return .fresh(try response.decode(TodayResponse.self), entityTag: response.entityTag)
     }
 }

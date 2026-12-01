@@ -12,6 +12,8 @@ struct LiveAnswer: Sendable {
     let status: Int
     let contentType: String
     let body: Data
+    /// The `ETag` the route sent, when it sent one.
+    let entityTag: String?
 
     /// The body as JSON, or `nil` when it is empty or not JSON.
     var json: Any? {
@@ -43,7 +45,7 @@ struct LiveSession: Sendable {
     ///
     /// - Throws: ``LiveSuiteError/request(_:)`` naming the step that failed, never the password.
     static func signIn(_ account: LiveAccount, at baseURL: URL) async throws -> Self {
-        let session = URLSession(configuration: .ephemeral)
+        let session = URLSession(configuration: uncachedConfiguration)
         let verifier = Self.randomURLSafe(byteCount: verifierBytes)
         let challenge = Self.base64URL(Data(SHA256.hash(data: Data(verifier.utf8))))
         let state = Self.randomURLSafe(byteCount: stateBytes)
@@ -93,9 +95,21 @@ struct LiveSession: Sendable {
     private static let stateBytes = 16
     private static let statusOK = 200
 
-    /// `GET path` with the session's bearer token.
-    func get(_ path: String, query: [String: String] = [:]) async throws -> LiveAnswer {
-        try await send(method: "GET", path, query: query, body: nil)
+    /// An ephemeral session with no response cache, as the app's transport has none. An ephemeral
+    /// session keeps one in memory, and a `304` to a request carrying its own `If-None-Match` comes
+    /// back from it as the cached `200`, so a revalidation could never be seen.
+    private static var uncachedConfiguration: URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return configuration
+    }
+
+    /// `GET path` with the session's bearer token, and `headers` besides.
+    func get(_ path: String, query: [String: String] = [:], headers: [String: String] = [:]) async throws
+        -> LiveAnswer
+    {
+        try await send(method: "GET", path, query: query, body: nil, headers: headers)
     }
 
     /// `POST path` with `body` as JSON, or no body.
@@ -106,8 +120,14 @@ struct LiveSession: Sendable {
         return try await send(method: "POST", path, query: [:], body: data, accept: accept)
     }
 
+    /// `PUT path` with `body` as JSON.
+    func put(_ path: String, json body: [String: Any]) async throws -> LiveAnswer {
+        try await send(method: "PUT", path, query: [:], body: try JSONSerialization.data(withJSONObject: body))
+    }
+
     private func send(
-        method: String, _ path: String, query: [String: String], body: Data?, accept: String = "application/json"
+        method: String, _ path: String, query: [String: String], body: Data?, accept: String = "application/json",
+        headers: [String: String] = [:]
     ) async throws -> LiveAnswer {
         var components = URLComponents(url: baseURL.appending(path: path), resolvingAgainstBaseURL: false)
         if !query.isEmpty {
@@ -122,6 +142,9 @@ struct LiveSession: Sendable {
         request.httpMethod = method
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         request.setValue(accept, forHTTPHeaderField: "Accept")
+        for (name, value) in headers {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -135,7 +158,8 @@ struct LiveSession: Sendable {
             throw LiveSuiteError.request("\(request.url?.path() ?? "") answered without HTTP")
         }
         return LiveAnswer(
-            status: http.statusCode, contentType: http.value(forHTTPHeaderField: "Content-Type") ?? "", body: data)
+            status: http.statusCode, contentType: http.value(forHTTPHeaderField: "Content-Type") ?? "", body: data,
+            entityTag: http.value(forHTTPHeaderField: "ETag"))
     }
 
     private static func form(_ base: URL, _ path: String, _ fields: [String: String]) -> URLRequest {

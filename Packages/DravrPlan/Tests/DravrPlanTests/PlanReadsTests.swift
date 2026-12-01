@@ -181,12 +181,13 @@ struct PlanSnapshotTests {
             calendar: try Fixture.decode(CalendarResponse.self, from: try Fixture.capturedWeekWithWorkouts()))
     }
 
-    @Test("today is the server's, with its session and its workout")
+    @Test("today is the server's, and its day sits in the week with its session and its workout")
     func today() throws {
         let snapshot = try snapshot()
         #expect(snapshot.today.description == "2026-11-28")
-        #expect(snapshot.todayDay.plan?.sessions.map(\.workout) == ["Long run, 90 min"])
-        #expect(snapshot.todayDay.activities.count == 1)
+        let day = try #require(snapshot.week.first { $0.date == snapshot.today })
+        #expect(day.plan?.sessions.map(\.workout) == ["Long run, 90 min"])
+        #expect(day.activities.count == 1)
     }
 
     @Test("the week runs Monday to Sunday around today, planned and recorded side by side")

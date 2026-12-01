@@ -132,6 +132,8 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
     public let channelType: String?
     /// The room words a coach's question quotes.
     public let quote: RoomQuote?
+    /// The card of the athlete's tap answer to the day's check-in, on the row that answer posted.
+    public let checkIn: CheckInCard?
     /// When the row was written.
     public let createdAt: Date
     /// On a reply: whether its turn was blocked or called a tool that writes. `nil` when unknown.
@@ -151,6 +153,7 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         envelopeNotice: EnvelopeNotice? = nil,
         channelType: String? = nil,
         quote: RoomQuote? = nil,
+        checkIn: CheckInCard? = nil,
         turnAttemptedWrite: Bool? = nil
     ) {
         self.id = id
@@ -164,6 +167,7 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         self.envelopeNotice = envelopeNotice
         self.channelType = channelType
         self.quote = quote
+        self.checkIn = checkIn
         self.turnAttemptedWrite = turnAttemptedWrite
     }
 
@@ -178,6 +182,7 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         case envelopeNotice = "envelope_notice"
         case channelType = "channel_type"
         case quote
+        case checkIn = "check_in"
         case createdAt = "created_at"
         case turnAttemptedWrite = "turn_attempted_write"
     }

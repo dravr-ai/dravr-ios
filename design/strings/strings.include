@@ -7,6 +7,12 @@
 companion.
 
 # Shared words and sentences the companion's screens show unchanged.
+# The check-in's four canonical answers, word for word on every surface.
+check_in.answer.
+check_in.legs.
+check_in.energy.
+check_in.pain.
+check_in.pause.
 common.back
 common.cancel
 common.close

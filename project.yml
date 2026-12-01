@@ -266,6 +266,9 @@ targets:
       - path: UITests/ScriptedPierre.swift
       - path: UITests/ScriptedPierreBodies.swift
       - path: UITests/ScriptedAccount.swift
+      - path: UITests/ScriptedToday.swift
+      - path: UITests/Recorded.swift
+      - path: UITests/ScriptedCheckIn.swift
       - path: UITests/SignOut.swift
     settings:
       base:

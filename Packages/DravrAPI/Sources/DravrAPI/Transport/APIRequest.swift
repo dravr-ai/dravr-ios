@@ -86,6 +86,10 @@ public struct APIRequest: Equatable, Sendable {
     public var body: RequestBody
     /// The content the caller reads.
     public var accept: AcceptedContent
+    /// The `ETag` of the answer the caller holds, sent as `If-None-Match`. The server then answers
+    /// `304 Not Modified` while that answer is current, and ``APIClient/send(_:accessToken:)``
+    /// returns it as a response with status 304 and no body instead of throwing.
+    public var ifNoneMatch: String?
 
     /// Creates a request.
     public init(
@@ -93,13 +97,15 @@ public struct APIRequest: Equatable, Sendable {
         _ path: String,
         query: [FormField] = [],
         body: RequestBody = .none,
-        accept: AcceptedContent = .json
+        accept: AcceptedContent = .json,
+        ifNoneMatch: String? = nil
     ) {
         self.method = method
         self.path = path
         self.query = query
         self.body = body
         self.accept = accept
+        self.ifNoneMatch = ifNoneMatch
     }
 }
 
@@ -132,6 +138,8 @@ enum HTTPHeader {
     static let clientPlatform = "X-Client-Platform"
     static let requestID = "x-request-id"
     static let retryAfter = "Retry-After"
+    static let ifNoneMatch = "If-None-Match"
+    static let entityTag = "ETag"
 
     /// The value that labels a request as coming from Dravr's own mobile app. Anything else, or
     /// no header, is read by the server as the web app.
@@ -159,6 +167,9 @@ enum RequestBuilder {
         urlRequest.setValue(HTTPHeader.mobilePlatform, forHTTPHeaderField: HTTPHeader.clientPlatform)
         if let acceptLanguage = locale.acceptLanguage {
             urlRequest.setValue(acceptLanguage, forHTTPHeaderField: HTTPHeader.acceptLanguage)
+        }
+        if let ifNoneMatch = request.ifNoneMatch {
+            urlRequest.setValue(ifNoneMatch, forHTTPHeaderField: HTTPHeader.ifNoneMatch)
         }
         if let accessToken {
             urlRequest.setValue(HTTPHeader.bearerPrefix + accessToken, forHTTPHeaderField: HTTPHeader.authorization)

@@ -6,8 +6,9 @@
 
 public import SwiftUI
 
-/// An item of the day's timeline: something done, under a filled check, or something still to
-/// come, under a hollow ring and in the heavier weight; then what it is, and when.
+/// An item of the day's timeline: something done, under a filled check, something still to
+/// come, under a hollow ring and in the heavier weight, or something only noted, under a small
+/// muted ring; then what it is, and when.
 ///
 /// The time sits after the text at the ordinary text sizes and under it at the accessibility sizes,
 /// where the marker grows with the text. An item with no time leaves the time column empty.
@@ -23,11 +24,16 @@ public struct TimelineRow: View {
         case done
         /// Still to come: a hollow ring in the primary colour, the text in the heavier weight.
         case upcoming
+        /// Happened, or is asked, and the server does not say done: a small hollow ring in the
+        /// muted ink, the text in the lighter ink. It claims neither a check nor a task to do.
+        case noted
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .callout) private var markerSide = ComponentMetrics.timelineMarker
     @ScaledMetric(relativeTo: .callout) private var ringWidth = ComponentMetrics.upcomingRing
+    @ScaledMetric(relativeTo: .callout) private var notedSide = ComponentMetrics.notedRing
+    @ScaledMetric(relativeTo: .callout) private var notedWidth = ComponentMetrics.notedRingWidth
     private let text: String
     private let time: String?
     private let state: State
@@ -90,6 +96,12 @@ public struct TimelineRow: View {
                 .strokeBorder(BorealTokens.Colors.primary, lineWidth: ringWidth)
                 .frame(width: markerSide, height: markerSide)
                 .accessibilityHidden(true)
+        case .noted:
+            Circle()
+                .strokeBorder(BorealTokens.Colors.outline, lineWidth: notedWidth)
+                .frame(width: notedSide, height: notedSide)
+                .frame(width: markerSide, height: markerSide)
+                .accessibilityHidden(true)
         }
     }
 
@@ -97,7 +109,7 @@ public struct TimelineRow: View {
         Text(verbatim: text)
             .borealText(.callout)
             .fontWeight(state == .upcoming ? BorealTokens.Weight.semibold : BorealTokens.Weight.normal)
-            .foregroundStyle(BorealTokens.Colors.onSurface)
+            .foregroundStyle(state == .noted ? BorealTokens.Colors.onSurfaceVariant : BorealTokens.Colors.onSurface)
     }
 
     @ViewBuilder
@@ -110,22 +122,26 @@ public struct TimelineRow: View {
     }
 }
 
-/// A planned session on the sheet: a hairline when something comes before it, its title, the line
-/// of facts under it, then its steps.
+/// A planned session on the sheet: a hairline when something comes before it, its title, the lines
+/// of facts under it, a lead such as its structure chart, then its steps.
 ///
 /// The steps are flat rows with a faint hairline between them; the section is content on the sheet,
 /// never a card and never glass. The leading hairline separates the section from what is above it,
 /// so a section at the top of the sheet goes without one rather than drawing a rule under the bar.
 ///
 /// ```swift
-/// SessionSection(title: day.workout, detail: durationAndIntensity, showsLeadingRule: hasTimeline) {
+/// SessionSection(title: day.workout, detail: durationAndIntensity, notes: whereItLives, showsLeadingRule: hasTimeline) {
+///     StructureChart(bars: bars, accessibilityLabel: spoken)
+/// } rows: {
 ///     ForEach(blocks) { MetricRow($0.label, value: $0.figure) }
 /// }
 /// ```
-public struct SessionSection<Rows: View>: View {
+public struct SessionSection<Lead: View, Rows: View>: View {
     private let title: String
     private let detail: String?
+    private let notes: [String]
     private let showsLeadingRule: Bool
+    private let lead: Lead
     private let rows: Rows
 
     /// Creates a section.
@@ -133,14 +149,19 @@ public struct SessionSection<Rows: View>: View {
     /// - Parameters:
     ///   - title: The session in the plan's own words; VoiceOver reaches it as a heading.
     ///   - detail: The facts under the title: duration, intensity.
+    ///   - notes: Further lines under the facts, each its own line: where the session lives.
     ///   - showsLeadingRule: Whether a hairline separates the section from what comes before it.
+    ///   - lead: What sits between the facts and the steps, such as the structure chart.
     ///   - rows: The session's steps, usually `MetricRow`s.
     public init(
-        title: String, detail: String? = nil, showsLeadingRule: Bool = true, @ViewBuilder rows: () -> Rows
+        title: String, detail: String? = nil, notes: [String] = [], showsLeadingRule: Bool = true,
+        @ViewBuilder lead: () -> Lead, @ViewBuilder rows: () -> Rows
     ) {
         self.title = title
         self.detail = detail
+        self.notes = notes
         self.showsLeadingRule = showsLeadingRule
+        self.lead = lead()
         self.rows = rows()
     }
 
@@ -158,12 +179,12 @@ public struct SessionSection<Rows: View>: View {
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                     .accessibilityAddTraits(.isHeader)
                 if let detail, !detail.isEmpty {
-                    Text(verbatim: detail)
-                        .borealText(.footnote)
-                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    fact(detail)
                 }
+                ForEach(notes, id: \.self) { fact($0) }
             }
             .padding(.bottom, BorealTokens.Spacing.small)
+            lead
             Group(subviews: rows) { subviews in
                 ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
                     if index > 0 {
@@ -176,12 +197,30 @@ public struct SessionSection<Rows: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
     }
+
+    private func fact(_ text: String) -> some View {
+        Text(verbatim: text)
+            .borealText(.footnote)
+            .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+    }
 }
 
-extension SessionSection where Rows == EmptyView {
+extension SessionSection where Lead == EmptyView {
+    /// Creates a section with no lead.
+    public init(
+        title: String, detail: String? = nil, notes: [String] = [], showsLeadingRule: Bool = true,
+        @ViewBuilder rows: () -> Rows
+    ) {
+        self.init(
+            title: title, detail: detail, notes: notes, showsLeadingRule: showsLeadingRule, lead: { EmptyView() },
+            rows: rows)
+    }
+}
+
+extension SessionSection where Lead == EmptyView, Rows == EmptyView {
     /// Creates a section with no steps: a session whose steps the plan does not give.
-    public init(title: String, detail: String? = nil, showsLeadingRule: Bool = true) {
-        self.init(title: title, detail: detail, showsLeadingRule: showsLeadingRule) { EmptyView() }
+    public init(title: String, detail: String? = nil, notes: [String] = [], showsLeadingRule: Bool = true) {
+        self.init(title: title, detail: detail, notes: notes, showsLeadingRule: showsLeadingRule) { EmptyView() }
     }
 }
 

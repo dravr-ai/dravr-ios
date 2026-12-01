@@ -62,13 +62,11 @@ public final class PlanStore {
 
     private let reader: any PlanReading
     private let clock: any PlanClock
-    /// Bumped by ``reset()``, so a read that was under way then does not bring the plan back.
-    private var generation = 0
     /// The read under way, which every ``refresh()`` made meanwhile waits on.
     ///
     /// It is an unstructured task the store owns rather than the first caller's own work, so
     /// the caller going away (a view's `.task` cancelled by a tab switch) does not cancel the read
-    /// the other callers are waiting on. Only ``reset()`` cancels it.
+    /// the other callers are waiting on.
     private var inFlight: Task<Void, Never>?
 
     /// Creates the store.
@@ -158,34 +156,21 @@ public final class PlanStore {
     /// The longest such wait.
     static let midnightRetryLimit: TimeInterval = 3_600
 
-    /// Forgets the plan. Call it when the person signs out, so the next account never sees it.
-    public func reset() {
-        generation += 1
-        inFlight?.cancel()
-        inFlight = nil
-        snapshot = nil
-        state = .idle
-    }
-
     private func startRead() -> Task<Void, Never> {
-        let startedIn = generation
         state = .loading
         let read = Task {
-            await self.complete(startedIn: startedIn)
+            await self.complete()
         }
         inFlight = read
         return read
     }
 
-    private func complete(startedIn: Int) async {
+    private func complete() async {
         let outcome: Result<PlanSnapshot, APIError>
         do {
             outcome = .success(try await read())
         } catch {
             outcome = .failure(error)
-        }
-        guard startedIn == generation else {
-            return
         }
         inFlight = nil
         switch outcome {
@@ -199,8 +184,7 @@ public final class PlanStore {
 
     private func settle(after error: APIError) {
         if case .transport(.cancelled) = error {
-            // URL loading cancelled the request without the server answering (the store cancels
-            // its own read only in `reset()`, whose read never gets here). Nothing failed, so the
+            // URL loading cancelled the request without the server answering. Nothing failed, so the
             // state returns to what the held answer says, and the next load reads again.
             state = snapshot == nil ? .idle : .loaded
             return

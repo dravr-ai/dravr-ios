@@ -12,7 +12,7 @@
 /// keeps free, a day it says nothing about, and an athlete with no plan at all.
 ///
 /// ```swift
-/// switch DayPlan(snapshot.todayDay) {
+/// switch DayPlan(snapshot.week[0]) {
 /// case .sessions(let sessions): sessions.map(\.workout)
 /// case .rest, .uncovered, .noPlan: []
 /// }
