@@ -20,3 +20,9 @@ xcuserdata/
 
 # Per-machine symlink into the team vault's Work Log (created by obsidian-vault-setup).
 claude_docs
+
+# Impeccable design plugin: PRODUCT.md is committed; the hook caches hold absolute local
+# paths and config.local.json holds one developer's overrides.
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/config.local.json
