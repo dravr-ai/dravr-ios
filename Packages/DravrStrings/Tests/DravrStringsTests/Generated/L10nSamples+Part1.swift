@@ -194,7 +194,6 @@ extension L10nSamples {
         L10n.Companion.Coach.Athletes.loadMore,
         L10n.Companion.Coach.Athletes.notSharing,
         L10n.Companion.Coach.Draft.later,
-        L10n.Companion.Coach.Draft.laterFailed,
         L10n.Companion.Coach.Draft.publish(name: "<name>"),
         L10n.Companion.Coach.Draft.publishFailed(name: "<name>"),
         L10n.Companion.Coach.Draft.setAside(name: "<name>"),
@@ -359,5 +358,6 @@ extension L10nSamples {
         L10n.Companion.Today.Placement.none,
         L10n.Companion.Today.Placement.onSince(provider: "<provider>", time: "<time>"),
         L10n.Companion.Today.rest,
+        L10n.Companion.Today.session,
     ]
 }

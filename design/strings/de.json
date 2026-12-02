@@ -236,7 +236,6 @@
       },
       "draft": {
         "later": "Später",
-        "laterFailed": "Der Vorschlag konnte nicht zurückgestellt werden.",
         "publish": "{{name}} vorschlagen",
         "publishFailed": "An {{name}} wurde nichts gesendet.",
         "setAside": "Zurückgestellt · der Plan von {{name}} bleibt, wie er ist.",
@@ -658,7 +657,7 @@
   },
   "providers": {
     "aiConsent": {
-      "allowed": "KI-Nutzung erlaubt. Dein Agent liest wieder {{provider}}-Daten.",
+      "allowed": "KI-Nutzung erlaubt. Dein Agent liest {{provider}}-Daten ab jetzt.",
       "blurb": "Bei manchen Diensten entscheidest du, ob dein KI-Agent ihre Daten lesen darf. Ein Widerruf beendet die KI-Nutzung sofort: Deine Daten bleiben in der App sichtbar und die Verbindung bleibt aktiv.",
       "failed": "Deine KI-Einwilligung konnte nicht aktualisiert werden. Bitte versuche es erneut.",
       "label": "Meinem KI-Agenten erlauben, {{provider}}-Daten zu lesen",
@@ -680,7 +679,7 @@
       "aiHint": "Ohne diese Erlaubnis siehst du deine Garmin-Daten trotzdem in Dravr, und kein KI-Agent liest sie.",
       "aiLabel": "Meinem KI-Agenten erlauben, meine Garmin-Daten zu lesen",
       "continue": "Weiter",
-      "intro": "Wähle, was Dravr mit deinen Garmin-Daten tun darf. Du kannst dich verbinden, ohne ein Kästchen anzukreuzen, und beides jederzeit unter Datenschutz & Daten ändern.",
+      "intro": "Wähle, was Dravr mit deinen Garmin-Daten tun darf. Du kannst dich verbinden, ohne ein Kästchen anzukreuzen, und beides jederzeit unter Datenschutz und Daten ändern.",
       "privacyLink": "Datenschutzerklärung von Garmin",
       "title": "Bevor du Garmin verbindest",
       "transferHint": "Dravr sendet dann Name, Datum, Schritte und Zielwerte jedes Workouts an Garmin, das sie nach seiner eigenen Datenschutzerklärung verwendet. Bitte Dravr nicht, etwas zu senden, das du nicht zu Garmin hochladen darfst.",

@@ -236,7 +236,6 @@
       },
       "draft": {
         "later": "Mais tarde",
-        "laterFailed": "Não foi possível pôr a proposta de lado.",
         "publish": "Propor a {{name}}",
         "publishFailed": "Nada foi enviado a {{name}}.",
         "setAside": "Posto de lado · o plano de {{name}} fica como está.",
@@ -658,7 +657,7 @@
   },
   "providers": {
     "aiConsent": {
-      "allowed": "Uso pela IA permitido. Seu agente volta a ler os dados de {{provider}}.",
+      "allowed": "Uso pela IA permitido. Seu agente lê os dados de {{provider}} a partir de agora.",
       "blurb": "Alguns serviços permitem que você escolha se o seu agente de IA pode ler os dados deles. Retirar o consentimento interrompe o uso pela IA na hora: seus dados continuam visíveis no app e a conexão continua ativa.",
       "failed": "Não foi possível atualizar seu consentimento de IA. Tente novamente.",
       "label": "Permitir que meu agente de IA leia os dados de {{provider}}",

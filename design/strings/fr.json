@@ -236,7 +236,6 @@
       },
       "draft": {
         "later": "Plus tard",
-        "laterFailed": "La proposition n'a pas pu être mise de côté.",
         "publish": "Proposer à {{name}}",
         "publishFailed": "Rien n'a été envoyé à {{name}}.",
         "setAside": "Mis de côté · le plan de {{name}} reste tel quel.",
@@ -658,12 +657,12 @@
   },
   "providers": {
     "aiConsent": {
-      "allowed": "Accès de l’IA autorisé. Votre agent lit de nouveau les données {{provider}}.",
+      "allowed": "Accès de l’IA autorisé. Ton agent lit les données {{provider}} dès maintenant.",
       "blurb": "Certains services te laissent choisir si ton agent IA peut lire leurs données. Retirer ton consentement arrête l’utilisation par l’IA immédiatement : tes données restent visibles dans l’app et la connexion reste active.",
       "failed": "Impossible de mettre à jour ton consentement IA. Réessaie.",
       "label": "Autoriser mon agent IA à lire les données {{provider}}",
       "title": "Utilisation de tes données par l’IA",
-      "withdrawn": "Accès de l’IA retiré. Votre agent ne lit plus les données {{provider}}."
+      "withdrawn": "Accès de l’IA retiré. Ton agent ne lit plus les données {{provider}}."
     },
     "authorizeAction": "Autoriser",
     "authorizeToKeepSyncing": "Autorise {{provider}} pour que la synchronisation continue",

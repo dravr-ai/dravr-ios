@@ -236,7 +236,6 @@
       },
       "draft": {
         "later": "Later",
-        "laterFailed": "The proposal couldn't be set aside.",
         "publish": "Propose to {{name}}",
         "publishFailed": "Nothing was sent to {{name}}.",
         "setAside": "Set aside · {{name}}'s plan stays as it is.",
@@ -658,7 +657,7 @@
   },
   "providers": {
     "aiConsent": {
-      "allowed": "AI use allowed. Your agent reads {{provider}} data again.",
+      "allowed": "AI use allowed. Your agent reads {{provider}} data from now on.",
       "blurb": "Some services let you choose whether your AI agent may read their data. Withdrawing stops AI use at once: your data stays visible in the app and the connection stays active.",
       "failed": "Could not update your AI consent. Please try again.",
       "label": "Let my AI agent read {{provider}} data",

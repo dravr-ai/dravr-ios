@@ -16,13 +16,6 @@ extension L10n.Companion.Coach {
             L10n.text("companion.coach.draft.later")
         }
 
-        /// The proposal couldn't be set aside.
-        ///
-        /// Catalogue key `companion.coach.draft.laterFailed`.
-        public static var laterFailed: LocalizedStringResource {
-            L10n.text("companion.coach.draft.laterFailed")
-        }
-
         /// Propose to {{name}}
         ///
         /// Catalogue key `companion.coach.draft.publish`.

@@ -9,7 +9,7 @@ public import Foundation
 extension L10n.Providers {
     /// The strings under `AiConsent`.
     public enum AiConsent {
-        /// AI use allowed. Your agent reads {{provider}} data again.
+        /// AI use allowed. Your agent reads {{provider}} data from now on.
         ///
         /// Catalogue key `providers.aiConsent.allowed`.
         public static func allowed(provider: String) -> LocalizedStringResource {

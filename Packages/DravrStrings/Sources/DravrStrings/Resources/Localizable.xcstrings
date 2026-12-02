@@ -6733,42 +6733,6 @@
         }
       }
     },
-    "companion.coach.draft.laterFailed": {
-      "comment": "Generated from the catalogue key companion.coach.draft.laterFailed; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Vorschlag konnte nicht zurückgestellt werden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The proposal couldn't be set aside."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo apartar la propuesta."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La proposition n'a pas pu être mise de côté."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível pôr a proposta de lado."
-          }
-        }
-      }
-    },
     "companion.coach.draft.publish": {
       "comment": "Generated from the catalogue key companion.coach.draft.publish; edit it in dravr-contremaitre. %1$@ is name.",
       "extractionState": "manual",
@@ -18404,31 +18368,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Nutzung erlaubt. Dein Agent liest wieder %1$@-Daten."
+            "value": "KI-Nutzung erlaubt. Dein Agent liest %1$@-Daten ab jetzt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI use allowed. Your agent reads %1$@ data again."
+            "value": "AI use allowed. Your agent reads %1$@ data from now on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uso por la IA permitido. Tu agente vuelve a leer los datos de %1$@."
+            "value": "Uso por la IA permitido. Tu agente lee los datos de %1$@ desde ahora."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accès de l’IA autorisé. Votre agent lit de nouveau les données %1$@."
+            "value": "Accès de l’IA autorisé. Ton agent lit les données %1$@ dès maintenant."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uso pela IA permitido. Seu agente volta a ler os dados de %1$@."
+            "value": "Uso pela IA permitido. Seu agente lê os dados de %1$@ a partir de agora."
           }
         }
       }
@@ -18602,7 +18566,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accès de l’IA retiré. Votre agent ne lit plus les données %1$@."
+            "value": "Accès de l’IA retiré. Ton agent ne lit plus les données %1$@."
           }
         },
         "pt": {
@@ -19052,7 +19016,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle, was Dravr mit deinen Garmin-Daten tun darf. Du kannst dich verbinden, ohne ein Kästchen anzukreuzen, und beides jederzeit unter Datenschutz & Daten ändern."
+            "value": "Wähle, was Dravr mit deinen Garmin-Daten tun darf. Du kannst dich verbinden, ohne ein Kästchen anzukreuzen, und beides jederzeit unter Datenschutz und Daten ändern."
           }
         },
         "en": {
