@@ -134,7 +134,7 @@ final class CheckInUITests: XCTestCase {
         openCheckIn(app)
         let strong = app.buttons["Strong"]
         let send = sendButton(app)
-        strong.scrollIntoClearArea(of: app, below: app.navigationBars["Check-in"], above: send)
+        app.scroll(app.scrollViews.firstMatch, to: strong, above: send)
         strong.tap()
         XCTAssertTrue(strong.isSelected, "The tap did not pick strong pain: \(app.debugDescription)")
         send.tap()

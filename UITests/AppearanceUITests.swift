@@ -67,7 +67,7 @@ final class AppearanceUITests: XCTestCase {
         assertDark(app, "Settings")
         for label in ["Data sources", "Notifications", "Check-ins", "Delete account", "Sign Out"] {
             let text = app.element(label)
-            scrollTo(text, in: app)
+            app.scroll(app.topList, to: text)
             assertReadable(text, in: app)
         }
         app.buttons["Close"].firstMatch.tap()
@@ -82,7 +82,7 @@ final class AppearanceUITests: XCTestCase {
     /// does.
     @MainActor
     private func assertReadable(_ element: XCUIElement, in app: XCUIApplication, line: UInt = #line) {
-        scrollTo(element, in: app)
+        app.scroll(app.topList, to: element)
         XCTAssertTrue(element.exists, "\"\(element.label)\" is not on screen.", line: line)
         let window = app.windows.firstMatch.frame
         XCTAssertGreaterThanOrEqual(
@@ -100,7 +100,7 @@ final class AppearanceUITests: XCTestCase {
     /// The control can be tapped where it is drawn, inside the screen, at least 44 pt tall.
     @MainActor
     private func assertControl(_ element: XCUIElement, in app: XCUIApplication, line: UInt = #line) {
-        scrollTo(element, in: app)
+        app.scroll(app.topList, to: element)
         XCTAssertTrue(element.waitUntilHittable(), "\"\(element.label)\" cannot be tapped.", line: line)
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(
@@ -117,14 +117,6 @@ final class AppearanceUITests: XCTestCase {
             luminance, 0.3,
             "\(screen) is not drawn dark (luminance \(luminance)). The suite runs on a simulator set to dark "
                 + "(`xcrun simctl ui <id> appearance dark`), as the gate's dark run sets it.", line: line)
-    }
-
-    /// Scrolls the screen on top until `element` can be tapped.
-    @MainActor
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) {
-            app.collectionViews.element(boundBy: max(app.collectionViews.count - 1, 0)).swipeUp()
-        }
     }
 
     // MARK: - Reading the pixels

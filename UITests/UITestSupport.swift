@@ -95,29 +95,4 @@ extension XCUIElement {
         let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: self)
         return XCTWaiter.wait(for: [hittable], timeout: timeout) == .completed
     }
-
-    /// Drags `scroller` until the element sits wholly in the clear area between `bar` and `floor`,
-    /// or gives up after `attempts` drags. `isHittable` alone is not enough: content scrolls under
-    /// a bar, and an element there counts as hittable while a tap at its centre lands on the bar
-    /// (the check-in sheet at the largest text size once stopped with "Strong" at y 41, under a
-    /// bar ending at 132). An element above the clear area, or not in the element tree yet (a lazy
-    /// transcript builds earlier rows only once they come near), brings earlier content down; any
-    /// other element, below the clear area or covered, brings later content up. Each drag is held
-    /// before it lifts, so the content moves by the drag alone and never flings the element past
-    /// the clear area.
-    func scrollIntoClearArea(
-        of scroller: XCUIElement, below bar: XCUIElement, above floor: XCUIElement? = nil, attempts: Int = 8
-    ) {
-        for _ in 0..<attempts {
-            let top = bar.frame.maxY
-            let bottom = floor.map { $0.frame.minY } ?? .greatestFiniteMagnitude
-            if isHittable, frame.minY >= top, frame.maxY <= bottom {
-                return
-            }
-            let earlier = !exists || frame.minY < top
-            let start = scroller.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: earlier ? 0.3 : 0.6))
-            let end = scroller.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: earlier ? 0.6 : 0.3))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
-        }
-    }
 }

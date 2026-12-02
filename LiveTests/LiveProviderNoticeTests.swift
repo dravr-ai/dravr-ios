@@ -11,8 +11,6 @@ import XCTest
 final class LiveProviderNoticeTests: XCTestCase {
     /// The providers whose connect owes a notice, as the cards name them.
     private static let noticeProviders = ["TrainingPeaks", "COROS"]
-    /// Screens scrolled at most to reach a card.
-    private static let maxScrolls = 6
 
     override func setUp() {
         continueAfterFailure = false
@@ -57,9 +55,7 @@ final class LiveProviderNoticeTests: XCTestCase {
     @MainActor
     private static func assertNotice(of name: String, in app: XCUIApplication) {
         let connect = app.buttons["Connect \(name)"]
-        for _ in 0..<maxScrolls where !(connect.exists && connect.isHittable) {
-            app.swipeUp()
-        }
+        app.scroll(app.topList, to: connect)
         XCTAssertTrue(connect.waitForExistence(timeout: LiveTiming.step), "\(name) offers no connect.")
         connect.tap()
         let sheet = app.navigationBars["Before you connect \(name)"]

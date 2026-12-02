@@ -273,6 +273,7 @@ targets:
       - path: UITests/ScriptedCoachBodies.swift
       - path: UITests/ScriptedCoachRoster.swift
       - path: UITests/SignOut.swift
+      - path: UITests/Scrolling.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.livetests

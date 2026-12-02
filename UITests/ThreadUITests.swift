@@ -153,7 +153,7 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(row.exists, "The reply's table row is not one element that reads its cells with their headers.")
 
         let evidence = app.buttons["Transposed from another sport"]
-        evidence.scrollIntoClearArea(of: app.scrollViews.firstMatch, below: app.navigationBars.firstMatch)
+        app.scroll(app.scrollViews.firstMatch, to: evidence, whenAbsent: .towardsStart)
         XCTAssertTrue(
             app.element(containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
         XCTAssertTrue(evidence.isHittable, "The session's evidence chip is not a button on the screen.")

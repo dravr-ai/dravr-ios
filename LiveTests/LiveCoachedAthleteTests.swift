@@ -8,9 +8,6 @@ import XCTest
 
 /// `coach-home-00@pierre.dev`: a member of a group a human coach runs, with a Strava source.
 final class LiveCoachedAthleteTests: XCTestCase {
-    /// Screens scrolled at most to reach a row of a long list.
-    private static let maxScrolls = 6
-
     override func setUp() {
         continueAfterFailure = false
     }
@@ -116,9 +113,7 @@ final class LiveCoachedAthleteTests: XCTestCase {
                 let card = app.descendants(matching: .any)
                     .matching(NSPredicate(format: "label BEGINSWITH %@", "\(row.name), \(row.description)")).firstMatch
                 let action = app.buttons[row.connected ? "Disconnect \(row.name)" : "Connect \(row.name)"]
-                for _ in 0..<Self.maxScrolls where !(card.exists && card.isHittable) {
-                    app.swipeUp()
-                }
+                app.scroll(app.topList, to: card)
                 XCTAssertTrue(
                     card.waitForExistence(timeout: LiveTiming.step), "\(row.name) is not listed with its description.")
                 XCTAssertTrue(

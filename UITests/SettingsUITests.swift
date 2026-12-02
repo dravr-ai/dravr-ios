@@ -38,7 +38,7 @@ final class SettingsUITests: XCTestCase {
             "The coach named by the member's groups is not listed: \(app.debugDescription)")
         XCTAssertTrue(coach.label.contains(ScriptedAthlete.coachedGroupName), "The coach's group is not named.")
         let hint = app.element("Dravr follows your iPhone's language. Your agent replies in it too.")
-        scrollTo(hint, in: app)
+        app.scroll(app.topList, to: hint)
         XCTAssertTrue(hint.exists, "The language hint is missing.")
 
         coach.tap()
@@ -55,7 +55,7 @@ final class SettingsUITests: XCTestCase {
         let app = openSettings(athlete)
 
         let delete = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).firstMatch
-        scrollTo(delete, in: app)
+        app.scroll(app.topList, to: delete)
         delete.tap()
         let email = app.textFields.matching(
             NSPredicate(format: "placeholderValue == %@", "Type \(ScriptedAthlete.email)")
@@ -117,7 +117,7 @@ final class SettingsUITests: XCTestCase {
                 && permissions.allElementsBoundByIndex.contains { $0.value as? String == "0" },
             "The permissions do not show the server's mix of granted and not granted.")
         let readLog = app.element("What your coach read")
-        scrollTo(readLog, in: app)
+        app.scroll(app.topList, to: readLog)
         XCTAssertTrue(readLog.exists, "The read log is missing.")
         XCTAssertTrue(
             athlete.count("GET /api/groups/\(ScriptedAthlete.coachedGroupID)/members/me/coach-reads") >= 1,
@@ -130,7 +130,7 @@ final class SettingsUITests: XCTestCase {
     @MainActor
     private func readDataSources(_ app: XCUIApplication, _ athlete: ScriptedAthlete) {
         let sources = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Data sources'")).firstMatch
-        scrollTo(sources, in: app)
+        app.scroll(app.topList, to: sources)
         sources.tap()
         XCTAssertTrue(
             app.element(containing: "Strava").waitForExistence(timeout: UITestTimeout.step),
@@ -184,7 +184,7 @@ final class SettingsUITests: XCTestCase {
     @MainActor
     private func openConnect(_ provider: String, in app: XCUIApplication) {
         let row = app.buttons["Connect \(provider)"]
-        scrollTo(row, in: app)
+        app.scroll(app.topList, to: row)
         XCTAssertTrue(row.exists, "\(provider) is not offered: \(app.debugDescription)")
         row.tap()
     }
@@ -194,21 +194,12 @@ final class SettingsUITests: XCTestCase {
     private func confirmDeletion(_ app: XCUIApplication) {
         let submit = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).allElementsBoundByIndex.last
         if let submit {
-            scrollTo(submit, in: app)
+            app.scroll(app.topList, to: submit)
             XCTAssertTrue(submit.isEnabled, "Deletion is not offered with the email and a password typed.")
             submit.tap()
         }
         let confirm = app.alerts.buttons["Delete my account"]
         XCTAssertTrue(confirm.waitForExistence(timeout: UITestTimeout.step), "Deletion was not confirmed first.")
         confirm.tap()
-    }
-
-    /// Scrolls the screen until `element` can be tapped, a screen at a time.
-    @MainActor
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        // The screen on top is the last list drawn; a swipe on the app could land on the one under it.
-        for _ in 0..<6 where !(element.exists && element.isHittable) {
-            app.collectionViews.element(boundBy: max(app.collectionViews.count - 1, 0)).swipeUp()
-        }
     }
 }
