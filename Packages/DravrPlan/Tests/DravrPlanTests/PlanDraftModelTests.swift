@@ -1,4 +1,4 @@
-// ABOUTME: Tests the coach's draft card model over the live client: Proposer publishes, Plus tard puts each date back.
+// ABOUTME: Tests the coach's draft card model over the live client: Proposer publishes, Plus tard sets the proposal aside and writes nothing.
 // ABOUTME: Also a conflict and Publish anyway, a stopped share, a failed decision, a late read, and a new proposal after one.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -16,10 +16,6 @@ struct PlanDraftModelTests {
     nonisolated private static let thread = "work-thread-1"
     nonisolated private static let read = "GET /api/chat/conversations/\(thread)/subject-plan"
     nonisolated private static let publish = "POST /api/chat/conversations/\(thread)/subject-plan/publish"
-
-    nonisolated private static func revert(_ date: String) -> String {
-        "POST /api/chat/conversations/\(thread)/subject-plan/draft/dates/\(date)/revert"
-    }
 
     @Test("a draft that changes dates shows them and offers both answers; nothing is written by reading")
     func load() async throws {
@@ -64,25 +60,36 @@ struct PlanDraftModelTests {
         #expect(model.isShown)
     }
 
-    @Test("Plus tard puts the live plan back on every proposed date, one at a time, and says so")
+    @Test("Plus tard sets the proposal aside without a write: the draft stays and the answers go")
     func setsAside() async throws {
-        let server = try serve([
-            Self.read: [.json(200, try DraftFixture.open())],
-            Self.revert(DraftFixture.thursday): [.json(200, try DraftFixture.open(proposed: [DraftFixture.friday]))],
-            Self.revert(DraftFixture.friday): [.json(200, try DraftFixture.open(proposed: []))],
-        ])
+        let server = try serve([Self.read: [.json(200, try DraftFixture.open())]])
         let model = try makeModel(server)
         await model.load(conversationID: Self.thread)
 
-        await model.setAside()
+        model.setAside()
 
-        #expect(
-            server.routes == [Self.read, Self.revert(DraftFixture.thursday), Self.revert(DraftFixture.friday)])
+        #expect(server.routes == [Self.read])
         #expect(model.outcome == .setAside)
-        #expect(model.changes.isEmpty)
+        #expect(model.changes.map(\.date.description) == [DraftFixture.thursday, DraftFixture.friday])
         #expect(model.isShown)
-        #expect(!model.canDecide)
-        #expect(server.count(Self.publish) == 0)
+        #expect(!model.offersAnswers)
+        #expect(model.failure == nil)
+    }
+
+    @Test("a proposal set aside stays so while reads bring the same changes")
+    func setAsideHolds() async throws {
+        let server = try serve([
+            Self.read: [.json(200, try DraftFixture.open()), .json(200, try DraftFixture.open())]
+        ])
+        let model = try makeModel(server)
+        await model.load(conversationID: Self.thread)
+        model.setAside()
+
+        await model.load(conversationID: Self.thread)
+
+        #expect(server.count(Self.read) == 2)
+        #expect(model.outcome == .setAside)
+        #expect(!model.offersAnswers)
     }
 
     @Test("a publish the athlete's changes refused shows the conflict, and Publish anyway overwrites them")
@@ -157,28 +164,6 @@ struct PlanDraftModelTests {
                 == "Nothing was sent to Léa.")
     }
 
-    @Test("Plus tard that fails part way keeps the dates it put back and says the proposal was not set aside")
-    func setAsideFails() async throws {
-        let server = try serve([
-            Self.read: [.json(200, try DraftFixture.open())],
-            Self.revert(DraftFixture.thursday): [.json(200, try DraftFixture.open(proposed: [DraftFixture.friday]))],
-            Self.revert(DraftFixture.friday): [.failure(.notConnectedToInternet)],
-        ])
-        let model = try makeModel(server)
-        await model.load(conversationID: Self.thread)
-
-        await model.setAside()
-
-        guard case .setAside(let error) = model.failure else {
-            Issue.record("a failed revert left \(String(describing: model.failure))")
-            return
-        }
-        #expect(error == .transport(.offline))
-        #expect(model.outcome == .none)
-        #expect(model.changes.map(\.date.description) == [DraftFixture.friday])
-        #expect(model.canDecide)
-    }
-
     @Test("a publish that finds the draft gone reads it again instead of failing")
     func draftGone() async throws {
         let server = try serve([
@@ -195,6 +180,26 @@ struct PlanDraftModelTests {
         #expect(server.count(Self.read) == 2)
     }
 
+    @Test("a draft that ends while set aside lets the same changes, proposed again, be offered")
+    func setAsideForgottenWhenDraftEnds() async throws {
+        let server = try serve([
+            Self.read: [
+                .json(200, try DraftFixture.open()),
+                .json(200, try DraftFixture.open(proposed: [])),
+                .json(200, try DraftFixture.open()),
+            ]
+        ])
+        let model = try makeModel(server)
+        await model.load(conversationID: Self.thread)
+        model.setAside()
+
+        await model.load(conversationID: Self.thread)
+        await model.load(conversationID: Self.thread)
+
+        #expect(model.outcome == .none)
+        #expect(model.offersAnswers)
+    }
+
     @Test("a new proposal after one was set aside replaces the line, and another thread starts afresh")
     func newProposal() async throws {
         let server = try serve([
@@ -202,12 +207,11 @@ struct PlanDraftModelTests {
                 .json(200, try DraftFixture.open(proposed: [DraftFixture.thursday])),
                 .json(200, try DraftFixture.open()),
             ],
-            Self.revert(DraftFixture.thursday): [.json(200, try DraftFixture.open(proposed: []))],
             "GET /api/chat/conversations/other/subject-plan": [.json(200, try DraftFixture.closed())],
         ])
         let model = try makeModel(server)
         await model.load(conversationID: Self.thread)
-        await model.setAside()
+        model.setAside()
         #expect(model.outcome == .setAside)
 
         await model.load(conversationID: Self.thread)

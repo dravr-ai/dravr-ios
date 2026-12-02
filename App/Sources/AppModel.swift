@@ -62,7 +62,7 @@ final class AppModel {
     ///   - manager: the owner of the tokens, which every store's requests go through.
     ///   - chat: the chat routes.
     ///   - plans: the plan reads.
-    ///   - drafts: a coach's draft of an athlete's plan: read, publish, set aside.
+    ///   - drafts: a coach's draft of an athlete's plan: read and publish.
     ///   - checkIn: the check-in routes.
     ///   - checkInStorage: where an answer that has not reached the server waits.
     ///   - notifications: the system's notification center.

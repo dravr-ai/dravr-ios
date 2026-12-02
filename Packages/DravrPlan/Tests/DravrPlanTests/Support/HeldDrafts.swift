@@ -68,10 +68,6 @@ struct HeldDrafts: PlanDrafting {
         await publishGate.hold()
         return try await base.publish(conversationID: conversationID, overwrite: overwrite)
     }
-
-    func revert(conversationID: String, date: CivilDate) async throws(APIError) -> SubjectPlan {
-        try await base.revert(conversationID: conversationID, date: date)
-    }
 }
 
 /// Counts the reads, across the tasks that send them.

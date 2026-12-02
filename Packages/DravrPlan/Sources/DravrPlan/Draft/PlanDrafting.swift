@@ -1,4 +1,4 @@
-// ABOUTME: The network boundary of a coach's draft of an athlete's plan: read it, publish it, put a date back to the live plan.
+// ABOUTME: The network boundary of a coach's draft of an athlete's plan: read it and publish it.
 // ABOUTME: PlanDraftClient is the live conformance over the subject-plan routes of a coach's thread about one athlete.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -26,12 +26,6 @@ public protocol PlanDrafting: Sendable {
     /// - Throws: ``APIError``; 409 when the athlete's plan moved under the draft and `overwrite`
     ///   is false (nothing is written), 404 `no_draft` when the coach holds none.
     func publish(conversationID: String, overwrite: Bool) async throws(APIError) -> PublishedDraft
-
-    /// Puts the live plan's entries back on `date` of the coach's draft, whole.
-    ///
-    /// - Returns: the read as it stands after the write.
-    /// - Throws: ``APIError``.
-    func revert(conversationID: String, date: CivilDate) async throws(APIError) -> SubjectPlan
 }
 
 /// The subject-plan routes, `crates/pierre-server/src/routes/chat/subject_plan.rs` and
@@ -51,11 +45,6 @@ public enum PlanDraftEndpoints {
         APIRequest(
             .post, "\(base(conversationID))/publish",
             body: try .json(encoding: PublishRequest(overwriteAthleteChanges: overwrite)))
-    }
-
-    /// `POST /api/chat/conversations/{id}/subject-plan/draft/dates/{date}/revert`, no body.
-    public static func revert(conversationID: String, date: CivilDate, locale: String?) -> APIRequest {
-        APIRequest(.post, "\(base(conversationID))/draft/dates/\(date)/revert", query: localeQuery(locale))
     }
 
     private static func base(_ conversationID: String) -> String {
@@ -106,11 +95,5 @@ public struct PlanDraftClient: PlanDrafting {
     public func publish(conversationID: String, overwrite: Bool) async throws(APIError) -> PublishedDraft {
         try await session.send(try PlanDraftEndpoints.publish(conversationID: conversationID, overwrite: overwrite))
             .decode(PublishedDraft.self)
-    }
-
-    /// Puts the live plan back on one date of the draft.
-    public func revert(conversationID: String, date: CivilDate) async throws(APIError) -> SubjectPlan {
-        try await session.send(PlanDraftEndpoints.revert(conversationID: conversationID, date: date, locale: locale))
-            .decode(SubjectPlan.self)
     }
 }

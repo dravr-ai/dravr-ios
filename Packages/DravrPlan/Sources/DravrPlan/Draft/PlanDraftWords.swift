@@ -115,8 +115,6 @@ public enum PlanDraftWords {
         switch failure {
         case .publish:
             PlanWords.resolve(L10n.Companion.Coach.Draft.publishFailed(name: name), locale: locale)
-        case .setAside:
-            PlanWords.resolve(L10n.Companion.Coach.Draft.laterFailed, locale: locale)
         }
     }
 

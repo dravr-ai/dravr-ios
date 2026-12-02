@@ -239,8 +239,8 @@ tier. Two routers script it:
   `ScriptedCoach+Draft`, for `CoachDraftUITests`: the agent's draft of Léa's plan rewrites her
   Thursday and adds a Friday session, and her lane draws the draft card; opening the room writes
   nothing; « Propose to Léa » publishes without overwriting and the card says she was told and that
-  her calendar was not written; « Later » puts each date back (`POST …/draft/dates/{date}/revert`)
-  and publishes nothing; a publish answered 503 says nothing reached her and why, keeping both
+  her calendar was not written; « Later » writes nothing (no publish and no revert) and keeps the
+  draft; a publish answered 503 says nothing reached her and why, keeping both
   answers; at the largest text size both answers stay on screen.
 - `UITests/ScriptedSignIn.swift`: the sign-in routes `ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` share (the
   authorize redirect, the token, the session read, sign-out). `ScriptedAthlete` keeps its own, which
@@ -371,7 +371,7 @@ The tests, by class:
 | `WireContractTests.testThreadRoutesKeepTheirShape` | Opening a topic, the list, the personal thread, its messages, the read marker, Stop, a turn's event stream frame by frame, the rows the turn left, `/reset`'s stream and rows, and logout have the scripted shapes and statuses |
 | `WireContractTests.testCoachDeskKeepsItsShape` | With a session laid on the coach's draft, the digest listing that proposal, Garder's answer, a second Garder refused with nothing waiting, the roster and an athlete opened have the shapes `ScriptedCoach` serves. An athlete shares unless the roster says `no_coach_consent`, as the app reads it |
 | `WireContractTests.testCoachRoomRoutesKeepTheirShape` | The coach's conversation list, their own thread about an athlete, the group and its transcript have the scripted shapes |
-| `WireContractTests.testCoachDraftRoutesKeepTheirShape` | With a session laid on the coach's draft, the subject-plan read proposing that date, the date put back (`POST …/draft/dates/{date}/revert`, « Plus tard ») and the publish (« Proposer à ») have the shapes `ScriptedCoach+Draft` serves. The publish follows the revert, so the plan it makes live holds the athlete's own sessions |
+| `WireContractTests.testCoachDraftRoutesKeepTheirShape` | With a session laid on the coach's draft, the subject-plan read proposing that date, the date put back (`POST …/draft/dates/{date}/revert`, which the contract uses to leave the athlete's own sessions live) and the publish (« Proposer à ») have the shapes `ScriptedCoach+Draft` serves. The publish follows the revert, so the plan it makes live holds the athlete's own sessions |
 | `WireContractTests.testMemberRoomRoutesKeepTheirShape` | A member's groups (`GET /api/groups/mine`), their room opened (`POST /api/chat/groups/{id}/room`, 201 opened or 200 held) and the list holding it have the shapes `ScriptedAthlete` serves |
 | `WireContractTests.testARefusedTurnKeepsTheAPIErrorEnvelope` | The scripted 503 a turn is refused with has the body of the server's refusals (`code`, `message`, `request_id`, `timestamp`), the envelope the app reads a retry from |
 | `LiveSignInTests.testAWrongPasswordIsRefusedOnThePageAndClosingItIsNoError` | The server's page refuses a wrong password itself; closed, the app is signed out on its sign-in screen with no alert and no failure notice |

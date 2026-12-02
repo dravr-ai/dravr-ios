@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end tests of the coach's draft card in Léa's private lane: Propose to Léa publishes, Later sets it aside.
+// ABOUTME: End-to-end tests of the coach's draft card in Léa's private lane: Propose to Léa publishes, Later keeps it for later.
 // ABOUTME: Also a publish that fails and says why, and the card held inside the screen at the largest text size.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -38,8 +38,8 @@ final class CoachDraftUITests: XCTestCase {
             "Publishing also put the plan back.")
     }
 
-    /// « Later » puts Léa's plan back on both dates the draft changes, publishes nothing, and says
-    /// her plan stays as it is.
+    /// « Later » sets the proposal aside without writing anything: no publish and no revert reach
+    /// the server, the draft stays as the coach left it, and the card says Léa's plan stays as it is.
     @MainActor
     func testLaterSetsTheProposalAside() throws {
         let coach = try serveCoach()
@@ -51,14 +51,14 @@ final class CoachDraftUITests: XCTestCase {
         let later = app.buttons["Later"]
         XCTAssertTrue(later.waitUntilHittable(), "The card offers no Later: \(app.debugDescription)")
         later.tap()
-        waitUntil("Later never put both dates back.") {
-            coach.count("POST \(Self.revertPath)") == 1 && coach.count("POST \(Self.revertAddedPath)") == 1
-        }
         XCTAssertTrue(
             app.element(containing: "Set aside · Léa's plan stays as it is.").waitForExistence(
                 timeout: UITestTimeout.step),
             "Setting the proposal aside is not confirmed: \(app.debugDescription)")
         XCTAssertEqual(coach.count("POST \(Self.publishPath)"), 0, "Later published the draft.")
+        XCTAssertEqual(
+            coach.count("POST \(Self.revertPath)") + coach.count("POST \(Self.revertAddedPath)"), 0,
+            "Later discarded the proposal instead of keeping it.")
         XCTAssertFalse(app.buttons["Later"].exists, "The card still offers Later once set aside.")
     }
 

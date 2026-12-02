@@ -67,25 +67,6 @@ struct PlanDraftClientTests {
         #expect(published.calendarPush == .pushed(complete: false))
     }
 
-    @Test("revert posts no body to the date's route, in the app's locale, and reads the plan it answers")
-    func revert() async throws {
-        let body = try DraftFixture.open(proposed: [DraftFixture.friday])
-        let server = StubServer { _ in .json(200, body) }
-        let client = PlanDraftClient(session: try server.signedInSession(), locale: "fr")
-        let thursday = try #require(CivilDate(DraftFixture.thursday))
-
-        let read = try await client.revert(conversationID: Self.thread, date: thursday)
-
-        let request = try #require(server.requests.first)
-        #expect(request.method == "POST")
-        #expect(
-            request.path
-                == "/api/chat/conversations/\(Self.thread)/subject-plan/draft/dates/\(DraftFixture.thursday)/revert")
-        #expect(request.query == "locale=fr")
-        #expect(request.body.isEmpty)
-        #expect(read.changes.map(\.date.description) == [DraftFixture.friday])
-    }
-
     @Test("a publish the athlete's changes refused arrives as a conflict, though its body has no code")
     func conflict() async throws {
         let body = try DraftFixture.conflict(weeks: ["2026-11-23"])

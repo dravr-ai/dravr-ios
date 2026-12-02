@@ -22,7 +22,7 @@ struct PlanDraftCard: View {
             outcome: model.outcome, failure: model.failure, offersAnswers: model.offersAnswers,
             isWorking: model.isWorking,
             publish: { Task { await model.publish() } },
-            setAside: { Task { await model.setAside() } })
+            setAside: { model.setAside() })
     }
 }
 
@@ -145,7 +145,7 @@ extension PlanDraftModel.Failure {
     /// The refusal behind the failure.
     fileprivate var error: APIError {
         switch self {
-        case .publish(let error), .setAside(let error): error
+        case .publish(let error): error
         }
     }
 }

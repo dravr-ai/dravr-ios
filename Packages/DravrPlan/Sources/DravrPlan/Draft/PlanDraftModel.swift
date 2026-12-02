@@ -12,9 +12,10 @@ public import Observation
 /// The coach's open draft of one athlete's plan, as the private lane's card draws and decides it.
 ///
 /// « Proposer à Léa » publishes the draft: it becomes the athlete's live plan and the server
-/// tells them. « Plus tard » sets the proposal aside: each date the draft changes gets the live
-/// plan's entries back (`POST …/draft/dates/{date}/revert`, what the digest's « Garder » does),
-/// so the athlete's plan stays as it is and nothing reaches them. Neither happens without a tap.
+/// tells them. « Plus tard » sets the proposal aside and writes nothing: the draft stays on the
+/// server as the coach left it, the athlete's plan stays as it is, and the card stops offering the
+/// answers until the draft changes or the coach opens the thread again. Only a publish writes,
+/// and never without a tap.
 ///
 /// ```swift
 /// @State private var draft = app.makePlanDraftModel()
@@ -30,7 +31,7 @@ public final class PlanDraftModel {
         case none
         /// The draft is the athlete's plan, and what it did to their calendar.
         case published(CalendarPush)
-        /// The proposal was set aside: the athlete's plan stays as it is.
+        /// The proposal was set aside for later: nothing was written, and the draft is kept.
         case setAside
         /// The athlete's plan moved under the draft; « Publier quand même » publishes over it.
         case conflict
@@ -42,8 +43,6 @@ public final class PlanDraftModel {
     public enum Failure: Equatable, Sendable {
         /// The publish failed; nothing reached the athlete.
         case publish(APIError)
-        /// Setting the proposal aside failed part way or entirely.
-        case setAside(APIError)
     }
 
     /// The last read of the athlete's plan and the draft over it; `nil` before one answered and
@@ -59,6 +58,9 @@ public final class PlanDraftModel {
     public private(set) var isWorking = false
 
     private var conversationID: String?
+    /// The changes the coach set aside: a read proposing these same changes keeps them set aside,
+    /// and a read proposing others is a new proposal the card offers again.
+    private var setAsideChanges: [DraftChange]?
     /// Bumped when a write starts, when it ends and on every change of thread, so a read that
     /// started before or during a write never lands after it and shows the draft as it was.
     private var generation = 0
@@ -111,6 +113,7 @@ public final class PlanDraftModel {
             athleteName = nil
             outcome = .none
             failure = nil
+            setAsideChanges = nil
         }
         let started = generation
         do {
@@ -149,23 +152,15 @@ public final class PlanDraftModel {
         }
     }
 
-    /// « Plus tard »: puts the live plan back on every date the draft changes, one date at a time.
-    /// A date already put back stays so when a later one fails; the read each write answers with
-    /// is the card's.
-    public func setAside() async {
-        guard let conversationID, let dates = subject?.proposedDates, canDecide else {
+    /// « Plus tard »: sets the proposal aside without writing anything. The draft stays on the
+    /// server; the card says the athlete's plan stays as it is, and offers the answers again when
+    /// a read brings different changes or the coach opens the thread anew.
+    public func setAside() {
+        guard canDecide else {
             return
         }
-        begin()
-        defer { end() }
-        for date in dates {
-            do {
-                apply(try await drafts.revert(conversationID: conversationID, date: date))
-            } catch {
-                await settle(error, in: conversationID, failure: Failure.setAside)
-                return
-            }
-        }
+        setAsideChanges = changes
+        failure = nil
         outcome = .setAside
     }
 
@@ -186,9 +181,17 @@ public final class PlanDraftModel {
         subject = read
         athleteName = read.athlete.displayName
         switch outcome {
-        case .published, .setAside:
+        case .published:
             if !read.changes.isEmpty {
                 outcome = .none
+            }
+        case .setAside:
+            if read.changes.isEmpty {
+                // The draft was published or discarded elsewhere: a later one is a new proposal.
+                setAsideChanges = nil
+            } else if read.changes != setAsideChanges {
+                outcome = .none
+                setAsideChanges = nil
             }
         case .conflict:
             if read.changes.isEmpty {

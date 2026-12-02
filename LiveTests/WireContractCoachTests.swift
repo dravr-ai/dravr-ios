@@ -79,7 +79,7 @@ extension WireContractTests {
     }
 
     /// The coach's draft card in the private lane: the subject-plan read with a proposal laid, the
-    /// date put back (« Plus tard »), then the publish (« Proposer à »).
+    /// date put back to the live plan, then the publish (« Proposer à »).
     ///
     /// The publish runs after the revert, so the draft it makes live holds the athlete's own
     /// sessions on every date: the athlete's plan reads as the seed laid it for the suites that
