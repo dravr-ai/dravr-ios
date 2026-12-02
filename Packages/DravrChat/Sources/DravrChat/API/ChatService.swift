@@ -95,8 +95,10 @@ public protocol ChatService: Sendable {
     /// personal thread rather than on nothing.
     func openPersonalTopic() async throws(APIError) -> Conversation
 
-    /// The caller's conversation in a group's room, opened now when they hold none. Refused
-    /// with a 403 when the caller is neither a member nor the group's human coach.
+    /// The caller's conversation in a group's room, opened now when they hold none
+    /// (`POST /api/chat/groups/{id}/room`): 200 with the one held, else 201 with the one opened.
+    /// Refused with a 403 when the caller is neither a member nor the group's human coach.
+    /// ``HomeStore`` calls it for every group a member holds no room row in.
     func roomConversation(groupID: String) async throws(APIError) -> Conversation
 
     /// The caller's own thread about one athlete of a group they coach, opened the first time

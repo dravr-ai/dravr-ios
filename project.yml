@@ -220,6 +220,8 @@ targets:
         buildPhase: resources
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.rooms-list-after.json
         buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.group-room.json
+        buildPhase: resources
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/coach.rooms-list-after.json
         buildPhase: resources
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/conversation-messages-after-send.json
@@ -273,7 +275,22 @@ targets:
       - path: UITests/ScriptedCoachBodies.swift
       - path: UITests/ScriptedCoachRoster.swift
       - path: UITests/SignOut.swift
+      - path: UITests/ScriptedSignIn.swift
       - path: UITests/Scrolling.swift
+      # The scripted athlete, whose member groups, room opening and list the wire contract holds
+      # to a live member (LiveTests/WireContractRoomsTests.swift), with the bodies those routes serve.
+      - path: UITests/ScriptedAthlete.swift
+      - path: UITests/ScriptedAthlete+Bodies.swift
+      - path: UITests/ScriptedAthlete+CheckIn.swift
+      - path: UITests/ScriptedAthlete+Plan.swift
+      - path: UITests/ScriptedAthlete+Settings.swift
+      - path: UITests/ScriptedAthlete+Today.swift
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/groups-mine.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.group-room.json
+        buildPhase: resources
+      - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.rooms-list-after.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.livetests

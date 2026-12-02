@@ -71,7 +71,7 @@ package per layer.
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
 | `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan, authorization, Intervals.icu key, browser sign-in hand-over, consents, disconnect), the athlete's human-coach relationship, notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
-| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
+| `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, the room it opens in every group the person is a member of and holds no room row in (`POST /api/chat/groups/{id}/room`, the groups from `GET /api/groups/mine`), whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), and the observable `PlanStore` ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
 A target links a package only once its code calls it. A bundle inherits no resource from the app
@@ -233,8 +233,13 @@ tier. Two routers script it:
   way to its confirmation; a digest that cannot be read offers Retry; Léa's room draws the agent's
   private note in the lane and sends « Dravr only » to the coach's own thread, never to the room; Tom,
   with no room, opens the coach's own thread; an account with coach access and no group, and an
-  athlete, get no coach UI. The roster rows copy every field of a live roster row.
-- `UITests/ScriptedAthlete.swift` (with `+Settings` and `+Plan`), for the athlete flows: one athlete
+  athlete, get no coach UI. The roster rows copy every field of a live roster row. Its read
+  marker refuses with 404, as the server does, a message id the conversation does not hold, so a
+  marker sent to the room for a row of the private lane fails the room test.
+- `UITests/ScriptedSignIn.swift`: the sign-in routes `ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` share (the
+  authorize redirect, the token, the session read, sign-out). `ScriptedAthlete` keeps its own, which
+  scripts the hosted page, a refused refresh and an ended session.
+- `UITests/ScriptedAthlete.swift` (with `+Bodies`, `+Settings` and `+Plan`), for the athlete flows: one athlete
   a test steers while the app runs. It answers with bodies recorded from a live server
   (`UITests/Recorded.swift` reads them): package fixtures the UI test bundle carries as resources
   (`project.yml` lists them) and the captures in `UITests/Recorded/` that no package test needs
@@ -245,7 +250,10 @@ tier. Two routers script it:
   (the pending capture's envelope with the code and message of `crates/pierre-core/src/errors/mod.rs`)
   and a correction entry of a group transcript (`crates/pierre-server/src/routes/chat/group_transcript.rs`).
   The test can change the account's standing, end its session, show the hosted page, make home's
-  list answer 503 or drop the connection, break the plan body, and turn the account's day.
+  list answer 503 or drop the connection, break the plan body, and turn the account's day. The athlete
+  is a member of the coached group `GET /api/groups/mine` names; its list holds their room there
+  archived, so home opens none, except under `.unfiledRoom`, where the list holds no row for it until
+  the app opens it (`POST /api/chat/groups/{id}/room`, 201 then 200).
 
 | Suite | Test | What it proves |
 |---|---|---|
@@ -255,6 +263,7 @@ tier. Two routers script it:
 | | `testPendingAccountChecksAgainAndOpensOnceActive` | A pending account waits on its screen; Check again asks the server, says "Still waiting", and opens home once the account is approved |
 | | `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut` | An account suspended mid-session (403 `AccountSuspended`) loses the thread to the suspended screen, whose action signs out |
 | `RoomsUITests` | `testRoomsListOpensARoomAndClearsItsUnread` | Several threads in the server's order with their unread counts and last message; search narrows the list and says when nothing matches; a group room shows members under their names and the coach's correction under its heading; opening it moves the read marker, and back on the list its badge is gone with no failure reported |
+| | `testAMembersRoomTheListLacksIsOpenedAndListed` | A member of a coached group whose list holds no row for it has their room opened on home's first read (`POST /api/chat/groups/{id}/room`), once, and the list read again lists it beside the personal thread; a refresh opens nothing more |
 | | `testFailedReadsOfferRetryAndRecover` | A first read the server refuses says so with Retry; a refresh that reaches no server and one the server refuses each show the bar, worded for its cause, over the rows already read; Retry clears it |
 | `SettingsUITests` | `testSettingsReadsTheAccountItsCoachAndItsDataSources` | The profile, the coach from `/api/groups/mine`, the language hint, nothing unbacked ("Apple Health", "Export Data", …); the coach's screen with the permissions as switches held still and the read log; data sources with the connected one apart, WHOOP's terms (its card says a consent is required) holding Continue until accepted, Intervals.icu's sheet |
 | | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the server's `password_incorrect` is said under the form; the deletion that goes through ends signed out with the server's receipt |
@@ -356,15 +365,16 @@ The tests, by class:
 | `WireContractTests.testThreadRoutesKeepTheirShape` | Opening a topic, the list, the personal thread, its messages, the read marker, Stop, a turn's event stream frame by frame, the rows the turn left, `/reset`'s stream and rows, and logout have the scripted shapes and statuses |
 | `WireContractTests.testCoachDeskKeepsItsShape` | With a session laid on the coach's draft, the digest listing that proposal, Garder's answer, a second Garder refused with nothing waiting, the roster and an athlete opened have the shapes `ScriptedCoach` serves. An athlete shares unless the roster says `no_coach_consent`, as the app reads it |
 | `WireContractTests.testCoachRoomRoutesKeepTheirShape` | The coach's conversation list, their own thread about an athlete, the group and its transcript have the scripted shapes |
+| `WireContractTests.testMemberRoomRoutesKeepTheirShape` | A member's groups (`GET /api/groups/mine`), their room opened (`POST /api/chat/groups/{id}/room`, 201 opened or 200 held) and the list holding it have the shapes `ScriptedAthlete` serves |
 | `WireContractTests.testARefusedTurnKeepsTheAPIErrorEnvelope` | The scripted 503 a turn is refused with has the body of the server's refusals (`code`, `message`, `request_id`, `timestamp`), the envelope the app reads a retry from |
 | `LiveSignInTests.testAWrongPasswordIsRefusedOnThePageAndClosingItIsNoError` | The server's page refuses a wrong password itself; closed, the app is signed out on its sign-in screen with no alert and no failure notice |
 | `LiveSignInTests.testClosingThePageReturnsToSignInWithoutAnError` | A page closed before signing in is no error: the button is ready again |
-| `LiveAthleteTests.testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession` | An athlete with no thread signs in on the hosted page and lands in the personal thread the app opens, which the server then lists; no tab bar; a relaunch reopens it without a sign-in |
+| `LiveAthleteTests.testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession` | An athlete with no thread signs in on the hosted page and lands in the one thread the app opens, which the server then lists: their room when they are a member of a group (the seeded athlete is), else the personal thread; no tab bar; a relaunch reopens it without a sign-in |
 | `LiveAthleteTests.testTodayAndTheWeekRaiseTheServersToday` | On a device whose clock is on another day, the week raises the server's today in the athlete's zone, and lists seven days |
 | `LiveCoachedAthleteTests.testSettingsNamesTheCoachTheServerHasAndOpensTheirScreen` | Settings names the coach `/api/groups/mine` names, and the row opens what that coach sees |
 | `LiveCoachedAthleteTests.testSettingsShowsOnlyWhatTheServerBacks` | Settings has its rows, and none the React Native app once drew with nothing behind them (health export, email updates, made-up totals) |
 | `LiveCoachedAthleteTests.testDataSourcesListEveryProviderTheServerOffers` | Data sources lists every card of `/api/providers` with its description, connected or not as the server says |
-| `LiveRoomsTests.testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt` | An athlete's room and personal thread make the list, nothing else on it; a row opens its thread and back returns to the list |
+| `LiveRoomsTests.testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt` | A member of a coached group lands on the list with the room home opened for them beside their personal thread, and the server then holds that room; a row opens its thread and back returns to the list. What the list leaves out is held by `HomeLayoutTests` |
 | `LiveRoomsTests.testACoachLandsOnTheirTabsAndARosterRowOpensTheAthletesRoom` | A coach lands on Today and Athletes, never the list; the roster's sharing athlete opens their room with a composer, and back returns to the tabs |
 | `LivePostbackTests.testAWelcomeButtonPostsItsValueAndTheCommandAnswers` | A welcome's "What can you see?" posts its value, not its label, as the next message; the server runs it as a command (`finish_reason` `command`) and the thread draws the reply with the command's own buttons. No model is involved, so it runs in every mode |
 | `LiveProviderNoticeTests.testConnectStatesTheNoticeAndHoldsContinueUntilItIsTicked` | Connecting TrainingPeaks or COROS states the notice first and holds Continue until it is ticked; closing it connects nothing |
@@ -546,11 +556,11 @@ app does not have, with the carnet issue that brings it when one exists.
 Native tests with no pitoune counterpart: scripted `SessionUITests.testAnEndedSessionAsksToSignInAgain`,
 `testPendingAccountChecksAgainAndOpensOnceActive`, `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut`,
 `RoomsUITests.testFailedReadsOfferRetryAndRecover`, `ThreadUITests.testReadingBackHoldsPositionAndOffersTheWayDown`,
-`testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the six contract tests of `WireContractTests`.
+`testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the nine contract tests of `WireContractTests`.
 
 Left out: pitoune's fixtures as data. Their bodies are web shapes from before the TurnEnvelope work;
 the scripted athlete serves bodies recorded from a live server, and the wire contract holds
-`ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` to the server's.
+`ScriptedPierre`, `ScriptedAccount`, `ScriptedCoach` and the scripted athlete's member routes to the server's.
 
 ### The gate
 
@@ -649,7 +659,7 @@ suite").
   is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app. What an
   alerted athlete reported and when (« Douleur forte au genou · 07:52 »): the digest names them only, so
   the row says pain, illness or a pause (carnet#1916). The private lane's draft card, « Proposer à Léa »
-  / « Plus tard » (carnet#1917). The Athlètes tab badge: no server count says what it would number.
+  / « Plus tard » (carnet#1917). The Athlètes tab badge: no server count says what it would number (carnet#1942).
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered

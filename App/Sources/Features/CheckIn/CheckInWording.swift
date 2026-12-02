@@ -6,6 +6,7 @@
 
 import DravrAccount
 import DravrChat
+import DravrDesign
 import DravrStrings
 import Foundation
 
@@ -85,7 +86,7 @@ enum CheckInWording {
         if let pause = detail.pause {
             parts.append(String(localized: L10n.CheckIn.Pause.label(value0: String(localized: cardPause(pause)))))
         }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: ComponentMetrics.inlineSeparator)
     }
 
     private static func cardLegs(_ legs: CheckInLegs) -> LocalizedStringResource {

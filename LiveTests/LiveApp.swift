@@ -273,6 +273,28 @@ extension XCUIApplication {
             .firstMatch
     }
 
+    /// Opens the thread titled `title` when home is the list of threads, and does nothing when home
+    /// is one thread, which is then that thread. A coached member's home is the list once home has
+    /// opened their room beside their personal thread.
+    @MainActor
+    func openFromList(_ title: String) {
+        let threads = navigationBars["Threads"]
+        let field = composer
+        let settled = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in threads.exists || field.exists }, object: nil)
+        _ = XCTWaiter.wait(for: [settled], timeout: LiveTiming.launch)
+        guard threads.exists else {
+            return
+        }
+        let row = buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, "\(title), "))
+            .firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "The list has no row for \(title).")
+        row.tap()
+    }
+
+    /// The most screens `endLiveTest` steps back through to reach the avatar.
+    private static let backSteps = 3
+
     /// Closes the sheet on top with its system close or done button, then ends the session, so
     /// the next test starts signed out.
     @MainActor
@@ -282,6 +304,11 @@ extension XCUIApplication {
         }
         for name in ["Done", "Close"] where buttons[name].firstMatch.exists {
             buttons[name].firstMatch.tap()
+        }
+        // A thread pushed from the list hides the avatar: back to the list, where it is.
+        let back = navigationBars.buttons["BackButton"]
+        for _ in 0..<Self.backSteps where !buttons["Profile and settings"].exists && back.exists {
+            back.tap()
         }
         signOut(timeout: LiveTiming.step)
     }

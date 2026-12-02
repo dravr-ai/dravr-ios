@@ -55,7 +55,7 @@ struct CheckInSheet: View {
                     Task { await send() }
                 } label: {
                     Text(L10n.Companion.CheckIn.sendTo(names: recipients.names))
-                        .frame(maxWidth: .infinity, minHeight: CheckInMetrics.target)
+                        .frame(maxWidth: .infinity, minHeight: ComponentMetrics.minimumHitTarget)
                 }
                 .environment(\.isEnabled, form.canSend && !store.isSending)
             }
@@ -134,7 +134,7 @@ struct CheckInFormView: View {
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
         }
-        .frame(minHeight: CheckInMetrics.target)
+        .frame(minHeight: ComponentMetrics.minimumHitTarget)
         .accessibilityElement(children: .combine)
     }
 
@@ -148,7 +148,7 @@ struct CheckInFormView: View {
                 String(localized: L10n.Companion.CheckIn.notePlaceholder), text: $form.note, axis: .vertical
             )
             .borealText(.body)
-            .frame(minHeight: CheckInMetrics.target)
+            .frame(minHeight: ComponentMetrics.minimumHitTarget)
             .accessibilityLabel(Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent)))
         }
     }
@@ -170,7 +170,7 @@ struct CheckInFormView: View {
                     Button {
                         form.togglePause(choice)
                     } label: {
-                        Text(CheckInWording.pause(choice)).frame(minHeight: CheckInMetrics.target)
+                        Text(CheckInWording.pause(choice)).frame(minHeight: ComponentMetrics.minimumHitTarget)
                     }
                     .buttonStyle(BorealPillButtonStyle(isOn ? .filled : .neutral))
                     .accessibilityAddTraits(isOn ? .isSelected : [])

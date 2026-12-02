@@ -56,8 +56,6 @@ public final class CoachTodayModel {
     nonisolated static let nothingPendingReason = "nothing_pending"
     /// `details.reason` of a decision the coaching gates refused.
     nonisolated static let notCoachedReason = "not_coached"
-    /// The status of a validation the athlete's plan moved under.
-    nonisolated static let conflictStatus = 409
 
     /// Creates the model over the signed-in session.
     public init(session: SessionManager) {
@@ -152,7 +150,7 @@ public final class CoachTodayModel {
         guard let apiError = error.apiError else {
             return .other
         }
-        if apiError.status == conflictStatus {
+        if apiError.isConflict {
             return .conflict
         }
         guard case .server(let refusal) = apiError else {

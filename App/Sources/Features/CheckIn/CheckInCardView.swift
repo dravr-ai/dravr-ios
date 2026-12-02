@@ -53,7 +53,8 @@ struct CheckInCardView: View {
                     Text(L10n.Companion.CheckIn.edit)
                         .borealText(.subheadline)
                         .fontWeight(BorealTokens.Weight.semibold)
-                        .frame(minWidth: CheckInMetrics.target, minHeight: CheckInMetrics.target)
+                        .frame(
+                            minWidth: ComponentMetrics.minimumHitTarget, minHeight: ComponentMetrics.minimumHitTarget)
                 }
                 .accessibilityLabel(Text(L10n.Companion.CheckIn.editLabel))
             }

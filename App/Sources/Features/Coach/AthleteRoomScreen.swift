@@ -44,7 +44,7 @@ struct AthleteRoomScreen: View {
         switch room.state {
         case .idle, .loading:
             LoadingState(String(localized: L10n.Common.loading))
-        case .failed:
+        case .failed, .notInCoachGroups:
             ContentState(
                 .failure, symbol: "exclamationmark.bubble",
                 title: String(localized: L10n.Companion.Coach.Room.openFailed(name: room.athleteName))

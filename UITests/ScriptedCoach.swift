@@ -38,6 +38,8 @@ final class ScriptedCoach: Sendable {
         var rows: [String: [ScriptedPierre.Row]]
         var requests: [ServedRequest] = []
         var serial = 0
+        /// The read-marker moves refused because they named a row of another conversation.
+        var refusedMarks = 0
     }
 
     let state: Mutex<State>
@@ -64,6 +66,11 @@ final class ScriptedCoach: Sendable {
         state.withLock { $0.requests.filter { $0.method == method && $0.path == path }.map(\.text) }
     }
 
+    /// How many read-marker moves the server refused for naming a row the conversation does not hold.
+    var refusedMarks: Int {
+        state.withLock { $0.refusedMarks }
+    }
+
     /// How many requests reached `METHOD /path`.
     func count(_ request: String) -> Int {
         requests.filter { $0 == request }.count
@@ -77,29 +84,9 @@ final class ScriptedCoach: Sendable {
             state.requests.append(request)
             return state
         }
-        return session(request) ?? desk(request, current) ?? chat(request)
+        return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user)
+            ?? desk(request, current) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
-    }
-
-    private func session(_ request: ServedRequest) -> ServedResponse? {
-        switch (request.method, request.path) {
-        case ("GET", "/oauth2/authorize"):
-            var callback = URLComponents(string: "dravr://auth/callback")
-            callback?.queryItems = [
-                URLQueryItem(name: "code", value: "coach-code"),
-                URLQueryItem(name: "state", value: request.query["state"]),
-                URLQueryItem(name: "iss", value: issuer),
-            ]
-            return .redirect(callback?.string ?? "")
-        case ("POST", "/oauth/token"):
-            return json(Self.tokens)
-        case ("GET", "/api/auth/session"):
-            return json(["user": Self.user, "access_token": Self.accessToken, "csrf_token": Self.csrfToken])
-        case ("POST", "/api/auth/logout"):
-            return json(["message": "Logged out successfully"])
-        default:
-            return nil
-        }
     }
 
     private func desk(_ request: ServedRequest, _ current: State) -> ServedResponse? {
@@ -149,6 +136,9 @@ final class ScriptedCoach: Sendable {
 
     private func chat(_ request: ServedRequest) -> ServedResponse? {
         switch (request.method, request.path) {
+        case ("GET", "/api/groups/mine"):
+            // The coach is a member of no group: a coach is attached to a group, not enrolled in it.
+            return json(["groups": [Any?]()])
         case ("GET", "/api/chat/conversations"):
             let rows = [Self.leaRoomRow, Self.leaWorkThreadRow]
             return json(["conversations": rows, "total": rows.count])
@@ -176,7 +166,7 @@ final class ScriptedCoach: Sendable {
     private func conversation(_ request: ServedRequest) -> ServedResponse? {
         switch (request.method, request.path) {
         case ("POST", let path) where path.hasSuffix("/read"):
-            return .noContent
+            return mark(in: Self.conversation(in: path), upTo: request.json["up_to_message_id"] as? String)
         case ("GET", let path) where path.hasSuffix("/messages"):
             let id = Self.conversation(in: path)
             let rows = state.withLock { $0.rows[id] }
@@ -189,6 +179,24 @@ final class ScriptedCoach: Sendable {
         default:
             return nil
         }
+    }
+
+    /// Moves a conversation's read marker. As the server does (`read_marker.rs`), a message id the
+    /// conversation does not hold is refused with 404, and counted, so a test sees a marker sent
+    /// to the wrong conversation.
+    private func mark(in conversationID: String, upTo messageID: String?) -> ServedResponse {
+        let held = state.withLock { state in
+            guard let messageID else {
+                return true
+            }
+            guard state.rows[conversationID]?.contains(where: { $0.id == messageID }) == true else {
+                state.refusedMarks += 1
+                return false
+            }
+            return true
+        }
+        return held
+            ? .noContent : json(["code": "ResourceNotFound", "message": "message not found"], status: Self.notFound)
     }
 
     /// A turn in one of the coach's conversations: the question and the agent's one-line answer,

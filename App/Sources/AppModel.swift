@@ -157,9 +157,22 @@ final class AppModel {
     /// The Info.plist key of the marketing version, which `MARKETING_VERSION` fills.
     private static let versionKey = "CFBundleShortVersionString"
 
-    /// A store of the signed-in person's home: their threads, and so the shell's root.
+    /// A store of the signed-in person's home: their threads, and so the shell's root, with the
+    /// room opened in every group they are a member of and hold no room row in.
     func makeHomeStore() -> HomeStore {
-        HomeStore(service: chat)
+        let groups = CoachEndpoints(session: manager)
+        return HomeStore(service: chat) { () async throws(APIError) -> [String] in
+            do throws(AccountError) {
+                return try await groups.memberGroups().groups.map(\.id)
+            } catch {
+                // The shell holds a home only for an active account, whose reads are always sent;
+                // one the route would not be sent for is in no group home can open.
+                guard let sent = error.apiError else {
+                    return []
+                }
+                throw sent
+            }
+        }
     }
 
     /// A store of the signed-in person's plan, read by the week of the Today sheet.

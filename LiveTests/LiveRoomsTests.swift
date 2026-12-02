@@ -1,5 +1,5 @@
-// ABOUTME: An athlete with a room and a personal thread on a real server lands on the list, one row each; a coach lands on their tabs.
-// ABOUTME: A row opens its thread with a composer and the way back returns to the list; a coach's roster row opens the athlete's room.
+// ABOUTME: A member of a coached group lands on the list, the room home opened for them beside their personal thread.
+// ABOUTME: A row opens its thread and back returns to the list; a coach lands on their tabs and a roster row opens a room.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -13,64 +13,64 @@ final class LiveRoomsTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// With a room and a personal thread, home is the list: one row for each, none for a
-    /// conversation that is neither, the Today strip under them; a row opens its thread and the
-    /// way back returns to the list. The account is an athlete's: a coach lands on their tabs.
+    /// A member of a coached group with a personal thread lands on the list, one row for the room
+    /// and one for the personal thread, the Today strip under them; a row opens its thread and the
+    /// way back returns to the list. The member's room is the app's to open: a member the seed put
+    /// in the group holds no room row until home opens it (`POST /api/chat/groups/{id}/room`), so
+    /// the room row on the list is the app's doing. What the list leaves out (a coach's thread
+    /// about an athlete, an archived thread) is held by `HomeLayoutTests` in DravrChat. The account
+    /// is an athlete's: a coach lands on their tabs.
     func testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt() async throws {
         let account = try LiveAccount.of(.member)
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
-        // The athlete's conversation in their group's room: the seed puts them in the group, and
-        // the server opens their room conversation on the first ask.
         let mine = try await server.get("/api/groups/mine")
         let groups = (mine.json as? [String: Any])?["groups"] as? [[String: Any]] ?? []
-        let groupID = try XCTUnwrap(
-            groups.first { $0["role"] as? String == "member" }?["id"] as? String,
+        let group = try XCTUnwrap(
+            groups.first { $0["role"] as? String == "member" },
             "\(account.email) is a member of no group (HTTP \(mine.status)).")
-        let room = try await server.post("/api/chat/groups/\(groupID)/room", json: [:])
-        XCTAssertTrue(
-            Self.successStatuses.contains(room.status), "The server did not open the room (HTTP \(room.status)).")
+        let groupID = try XCTUnwrap(group["id"] as? String)
         // The personal thread the list needs beside the room, opened the way the app opens one.
         let opened = try await server.post("/api/chat/personal/topics", json: [:])
         XCTAssertEqual(opened.status, 201, "The server did not open a personal thread (HTTP \(opened.status)).")
-        let list = try await server.get("/api/chat/conversations", query: ["limit": "200", "offset": "0"])
-        let conversations = (list.json as? [String: Any])?["conversations"] as? [[String: Any]] ?? []
-        let isThread: ([String: Any]) -> Bool = { $0["group_id"] is String || $0["personal"] as? Bool == true }
-        let listed = conversations.filter(isThread).compactMap { $0["title"] as? String }
-        let left = conversations.filter { !isThread($0) }.compactMap { $0["title"] as? String }
-        XCTAssertGreaterThan(listed.count, 1, "\(account.email) has \(listed.count) thread(s); the list needs several.")
+        let personal = try XCTUnwrap(
+            ((opened.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String,
+            "The opened personal thread has no title.")
 
-        try await MainActor.run {
+        // The server names a member's room after its group.
+        let title = try XCTUnwrap(group["name"] as? String, "The member's group has no name.")
+
+        await MainActor.run {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
             let threads = app.navigationBars["Threads"]
             XCTAssertTrue(
                 threads.waitForExistence(timeout: LiveTiming.launch),
-                "Several threads did not land on the list; the app shows: \(app.debugDescription)")
-            let rows = listed.map { Self.row(titled: $0, in: app) }
-            for (title, row) in zip(listed, rows) {
-                XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "The list has no row for \(title).")
-            }
-            for title in left {
-                XCTAssertFalse(
-                    Self.row(titled: title, in: app).exists,
-                    "The list shows \(title), which is neither a room nor a personal thread.")
-            }
+                "A member with a room and a personal thread did not land on the list; the app shows: "
+                    + app.debugDescription)
+            let roomRow = Self.row(titled: title, in: app)
+            XCTAssertTrue(
+                roomRow.waitForExistence(timeout: LiveTiming.step), "The list has no row for the room \(title).")
+            XCTAssertTrue(Self.row(titled: personal, in: app).exists, "The list has no row for \(personal).")
             XCTAssertEqual(
                 app.todayStrip.count, 1,
                 "The list does not keep the Today strip under its rows.")
 
-            let first = try XCTUnwrap(rows.first)
-            first.tap()
-            XCTAssertTrue(app.composer.waitForExistence(timeout: LiveTiming.step), "The row opened no thread.")
+            roomRow.tap()
+            XCTAssertTrue(app.composer.waitForExistence(timeout: LiveTiming.step), "The room's row opened no thread.")
             XCTAssertFalse(threads.exists, "The list stayed on screen over the thread.")
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(
                 threads.waitForExistence(timeout: LiveTiming.step), "The way back did not return to the list.")
-            XCTAssertTrue(first.waitForExistence(timeout: LiveTiming.step), "The list lost the row it was left from.")
+            XCTAssertTrue(roomRow.waitForExistence(timeout: LiveTiming.step), "The list lost the row it was left from.")
             app.endLiveTest()
         }
+        let list = try await server.get("/api/chat/conversations", query: ["limit": "200", "offset": "0"])
+        let conversations = (list.json as? [String: Any])?["conversations"] as? [[String: Any]] ?? []
+        XCTAssertTrue(
+            conversations.contains { $0["group_id"] as? String == groupID && $0["archived_at"] is NSNull },
+            "The server holds no room of \(account.email)'s in \(groupID) after home opened.")
     }
 
     /// An account that coaches lands on Aujourd'hui and Athlètes rather than the list, and the
@@ -120,7 +120,4 @@ final class LiveRoomsTests: XCTestCase {
     private static func row(titled title: String, in app: XCUIApplication) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, "\(title), ")).firstMatch
     }
-
-    /// The statuses of a room the server opened now (201) or already held (200).
-    private static let successStatuses: Set<Int> = [200, 201]
 }

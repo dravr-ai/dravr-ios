@@ -22,13 +22,11 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(app.element(containing: "Proposed: 3 × 8 instead of 4 × 8").exists, "Léa's change is missing.")
         XCTAssertTrue(app.element(containing: "your plan stays").exists, "What silence does is not said.")
         let waiting = app.element(containing: "Not yet: Jade, Noah, and Sami")
-        for _ in 0..<4 where !waiting.exists {
-            app.swipeUp()
-        }
+        app.scroll(app.topList, to: waiting)
         XCTAssertTrue(waiting.exists, "Who has not answered is not listed: \(app.debugDescription)")
-        app.swipeDown()
 
         let validate = app.buttons["Valider 3 × 8"]
+        app.scroll(app.topList, to: validate, whenAbsent: .towardsStart)
         XCTAssertTrue(validate.waitUntilHittable(), "Léa's Valider is not offered.")
         validate.tap()
         waitUntil("Valider never reached the server.") {
@@ -102,6 +100,9 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.answer).waitForExistence(timeout: UITestTimeout.step),
             "The agent's private answer is not shown.")
+        XCTAssertEqual(coach.refusedMarks, 0, "The room's read marker named a row of the private lane.")
+        XCTAssertFalse(
+            app.element(containing: "temporarily unavailable").exists, "A refused read marker reads as an outage.")
     }
 
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the

@@ -200,7 +200,8 @@ struct IntervalsSheet: View {
                     isKeyVisible.toggle()
                 } label: {
                     Image(systemName: isKeyVisible ? "eye.slash" : "eye")
-                        .frame(minWidth: Self.hitTarget, minHeight: Self.hitTarget)
+                        .frame(
+                            minWidth: ComponentMetrics.minimumHitTarget, minHeight: ComponentMetrics.minimumHitTarget)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
@@ -232,9 +233,6 @@ struct IntervalsSheet: View {
         .borealText(.body)
         .settingsRow()
     }
-
-    /// The smallest touch target, from Apple's Human Interface Guidelines.
-    private static let hitTarget: CGFloat = 44
 }
 
 extension String {

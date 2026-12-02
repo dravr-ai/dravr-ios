@@ -105,7 +105,7 @@ struct PlanCardView: View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.xsPlus) {
             Text(
                 verbatim: [PlanCardWords.seasonLabel(locale: locale), PlanCardWords.seasonRange(plan, locale: locale)]
-                    .compactMap { $0 }.joined(separator: " · ")
+                    .compactMap { $0 }.joined(separator: ComponentMetrics.inlineSeparator)
             )
             .borealText(.caption)
             .foregroundStyle(BorealTokens.Colors.outline)

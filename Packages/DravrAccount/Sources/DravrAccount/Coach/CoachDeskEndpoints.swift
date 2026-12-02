@@ -18,7 +18,6 @@ public struct CoachDeskEndpoints: Sendable {
 
     private enum Query {
         static let offset = "offset"
-        static let limit = "limit"
     }
 
     private let session: SessionManager
@@ -58,18 +57,13 @@ public struct CoachDeskEndpoints: Sendable {
         try await Wire.perform(APIRequest(.post, Path.opened, body: body), admission: .activeOnly, through: session)
     }
 
-    /// Reads one page of the roster.
+    /// Reads one page of the roster, of the server's own page size.
     ///
-    /// - Parameters:
-    ///   - offset: the first athlete of the page, in roster order.
-    ///   - limit: how many athletes the page holds; `nil` leaves the server's own page size.
+    /// - Parameter offset: the first athlete of the page, in roster order.
     /// - Returns: the page, with the offset of the next one.
     /// - Throws: ``AccountError``; 403 for a person who coaches no one.
-    public func roster(offset: Int, limit: Int? = nil) async throws(AccountError) -> RosterPage {
-        var query = [FormField(Query.offset, String(offset))]
-        if let limit {
-            query.append(FormField(Query.limit, String(limit)))
-        }
+    public func roster(offset: Int) async throws(AccountError) -> RosterPage {
+        let query = [FormField(Query.offset, String(offset))]
         return try await Wire.read(
             RosterPage.self, APIRequest(.get, Path.roster, query: query), admission: .activeOnly, through: session)
     }

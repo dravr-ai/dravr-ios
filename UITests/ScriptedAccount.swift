@@ -43,19 +43,13 @@ final class ScriptedAccount: Sendable {
     /// error envelope.
     @Sendable func answer(_ request: ServedRequest) async -> ServedResponse {
         log.withLock { $0.append("\(request.method) \(request.path)") }
+        if let signIn = ScriptedSignIn.answer(request, issuer: issuer, prefix: "scripted", user: Self.user) {
+            return signIn
+        }
         switch (request.method, request.path) {
-        case ("GET", "/oauth2/authorize"):
-            return .redirect(Self.callback(state: request.query["state"] ?? "", issuer: issuer))
-        case ("POST", "/oauth/token"):
-            return Self.json(
-                #"{"access_token": "scripted-access", "token_type": "Bearer", "expires_in": 3600, "#
-                    + #""refresh_token": "scripted-refresh", "scope": "read write", "user": \#(Self.user), "#
-                    + #""csrf_token": "scripted-csrf"}"#)
-        case ("GET", "/api/auth/session"):
-            return Self.json(
-                #"{"user": \#(Self.user), "access_token": "scripted-access", "csrf_token": "scripted-csrf"}"#)
-        case ("POST", "/api/auth/logout"):
-            return Self.json(#"{"message": "Logged out successfully"}"#)
+        case ("GET", "/api/groups/mine"):
+            // A person in no group: home opens no room.
+            return Self.json(#"{"groups": []}"#)
         case ("GET", ScriptedToday.path):
             return ScriptedToday.answer(today, to: request)
         case ("GET", "/api/me/training-plan"):
@@ -113,18 +107,6 @@ final class ScriptedAccount: Sendable {
     }
 
     /// The app's callback, as the hosted page redirects to it once the person has signed in.
-    private static func callback(state: String, issuer: String) -> String {
-        var components = URLComponents()
-        components.scheme = "dravr"
-        components.host = "auth"
-        components.path = "/callback"
-        components.queryItems = [
-            URLQueryItem(name: "code", value: "scripted-code"), URLQueryItem(name: "state", value: state),
-            URLQueryItem(name: "iss", value: issuer),
-        ]
-        return components.string ?? ""
-    }
-
     /// The personal thread a topic opens for the athlete, who has no thread until then.
     private static let personalThreadID = "fa372346-0544-47d7-a27f-e335f4e53656"
 
@@ -136,14 +118,16 @@ final class ScriptedAccount: Sendable {
          "subject_group_id": null, "subject_display_name": null}
         """
 
-    private static let user = """
-        {"id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10", "user_id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10",
-         "email": "athlete@scripted.invalid", "display_name": "Scripted Athlete", "is_admin": false,
-         "role": "user", "user_status": "active", "tenant_id": "4b5e8f0e-2a63-4c1e-8f43-6c1d2f9a7b31",
-         "email_verified": true, "activation": "active", "created_at": "2026-11-01T08:00:00+00:00",
-         "locale": "en", "coaching_persona": "casual", "manages_roster": false,
-         "analytics_consent": false, "analytics_consent_answered": true}
-        """
+    private static var user: [String: Any?] {
+        [
+            "id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10", "user_id": "7d0c7a52-5e0b-4c8a-9a51-0f7d6b1f2e10",
+            "email": "athlete@scripted.invalid", "display_name": "Scripted Athlete", "is_admin": false,
+            "role": "user", "user_status": "active", "tenant_id": "4b5e8f0e-2a63-4c1e-8f43-6c1d2f9a7b31",
+            "email_verified": true, "activation": "active", "created_at": "2026-11-01T08:00:00+00:00",
+            "locale": "en", "coaching_persona": "casual", "manages_roster": false,
+            "analytics_consent": false, "analytics_consent_answered": true,
+        ]
+    }
 
     private static let week = """
         {"week_start": "2026-11-23", "focus": "Threshold block", "current": true, "days": [

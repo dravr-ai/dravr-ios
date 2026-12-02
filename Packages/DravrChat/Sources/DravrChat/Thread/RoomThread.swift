@@ -74,9 +74,17 @@ public enum RoomThread {
     }
 
     /// The row a group thread's read marker names: the newest of the caller's own conversation,
-    /// never a row shown from the room. `nil` while the thread holds none of the caller's own.
+    /// never a row shown from the room nor one of a coach's private lane, whose rows belong to
+    /// another conversation the marker's route refuses. `nil` while the thread holds none of the
+    /// caller's own.
     public static func readMarkerRowID(in rows: [ThreadRow]) -> String? {
-        rows.last { $0.room == nil }?.id
+        rows.last(where: isOwnRow)?.id
+    }
+
+    /// Whether `row` is one of the caller's own conversation: neither shown from the room nor
+    /// drawn from the coach's private lane.
+    public static func isOwnRow(_ row: ThreadRow) -> Bool {
+        row.room == nil && row.audience == .room
     }
 
     /// Who a row is drawn as, for grouping a run: the caller and the agent by role, a room row

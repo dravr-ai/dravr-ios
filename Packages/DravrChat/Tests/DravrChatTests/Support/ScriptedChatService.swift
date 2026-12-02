@@ -34,6 +34,7 @@ final class ScriptedChatService: ChatService, Sendable {
         case personal
         case openPersonalTopic
         case athleteThread(athleteUserID: String, groupID: String)
+        case roomConversation(groupID: String)
     }
 
     private struct State {
@@ -213,7 +214,8 @@ final class ScriptedChatService: ChatService, Sendable {
     }
 
     func roomConversation(groupID: String) async throws(APIError) -> Conversation {
-        try Self.capture(.groupRoomHeld, as: Conversation.self)
+        state.withLock { $0.calls.append(.roomConversation(groupID: groupID)) }
+        return try Self.capture(.groupRoomHeld, as: Conversation.self)
     }
 
     func athleteThread(athleteUserID: String, groupID: String) async throws(APIError) -> Conversation {

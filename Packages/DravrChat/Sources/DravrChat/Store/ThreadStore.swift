@@ -255,7 +255,7 @@ public final class ThreadStore {
     /// A reply that arrived on a stream is not marked read by the server: the view calls this
     /// once the reply is on screen.
     public func markRead() async {
-        let newest = rows.last { $0.room == nil && !$0.id.hasPrefix(Self.pendingRowIDPrefix) }
+        let newest = rows.last { RoomThread.isOwnRow($0) && !$0.isLocal }
         guard let newest else {
             return
         }
@@ -354,25 +354,6 @@ extension ThreadStore {
         ownAwaitedSince = TurnRecovery.awaitedSince(page.awaitingReply, in: page.messages)
         if turn?.audience != .privateLane {
             settleFailedTurn(against: page.messages)
-        }
-    }
-
-    /// Reads the server's rows against the failed turn: a reply that landed after all takes the
-    /// failure down, and a question the server holds is no longer offered for a second send.
-    func settleFailedTurn(against serverRows: [ChatMessage]) {
-        guard let failed = failedTurn, var pending = turn else {
-            return
-        }
-        switch TurnRecovery.reading(of: serverRows, heldIDs: pending.heldIDs) {
-        case .answered:
-            failedTurn = nil
-            turn = nil
-        case .waiting(let questionReceived):
-            pending.questionReceived = questionReceived
-            turn = pending
-            failedTurn = FailedTurn(
-                question: failed.question, reason: failed.reason,
-                isRetryable: failed.reason.isTransient && !questionReceived)
         }
     }
 

@@ -5,21 +5,20 @@
 // Copyright (c) 2026 dravr.ai
 
 import DravrAccount
+import DravrDesign
+import DravrPlan
 import DravrStrings
 import Foundation
 
 /// How the coach's screens word the digest.
 enum CoachWording {
-    /// The punctuation between two facts on one line, as the canvas sets them.
-    static let separator = " · "
-
     /// « jeudi 26 novembre · 12 athlètes »: the coach's day, and how many athletes share with them.
     static func subtitle(day: Date, sharing: Int) -> String {
         [
             day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
             String(localized: L10n.Companion.Coach.Today.athletes(count: sharing)),
         ]
-        .joined(separator: separator)
+        .joined(separator: ComponentMetrics.inlineSeparator)
     }
 
     /// « Ton avis avant 15 h · 2 », or « Ton avis · 2 » when no proposal is for an athlete's today.
@@ -56,7 +55,7 @@ enum CoachWording {
                     answered: tally.answered.formatted(), sharing: tally.sharing.formatted())),
             String(localized: L10n.Companion.Coach.Today.planOk(count: tally.planOK)),
         ]
-        .joined(separator: separator)
+        .joined(separator: ComponentMetrics.inlineSeparator)
     }
 
     /// « Pas encore : Jade, Noah et Sami », or « Tout le monde a répondu. ».
@@ -89,15 +88,14 @@ enum CoachWording {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// An athlete's civil date (`YYYY-MM-DD`) as the coach reads a day: « samedi 28 nov. ». The date
-    /// is the athlete's, so it is read and written in UTC, where no offset can move it a day.
+    /// An athlete's civil date (`YYYY-MM-DD`) as the coach reads a day: « samedi 28 nov. », read
+    /// and written as the plan's own dates are (``CivilDate``, ``PlanFormat``), so no zone can move
+    /// it a day.
     private static func civilDay(_ text: String) -> String {
-        guard let day = try? Date(text, strategy: Date.ISO8601FormatStyle().year().month().day()) else {
+        guard let day = CivilDate(text) else {
             // The server writes every date in this one form; a value in any other is shown as sent.
             return text
         }
-        var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.abbreviated)
-        style.timeZone = .gmt
-        return day.formatted(style)
+        return PlanFormat.date(day, .dateTime.weekday(.wide).day().month(.abbreviated), locale: .current)
     }
 }

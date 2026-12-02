@@ -85,16 +85,19 @@ final class LiveTurnRestoreTests: XCTestCase {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
         let question = "Look at my last four weeks of training and tell me how my load moved, week by week."
+        let personal = try await LiveFailedTurnTests.personalTitle(of: server)
 
         await MainActor.run {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
+            app.openFromList(personal)
             app.send(question)
             XCTAssertTrue(
                 app.buttons["Stop this reply"].waitForExistence(timeout: LiveTiming.step), "The turn never started.")
             app.terminate()
             app.launch()
+            app.openFromList(personal)
             let awaiting = app.element(containing: "is replying")
             XCTAssertTrue(
                 awaiting.waitForExistence(timeout: LiveTiming.launch),
@@ -138,11 +141,13 @@ final class LiveFailedTurnTests: XCTestCase {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
         let question = "How did my week go? \(UUID().uuidString.prefix(8))"
+        let personal = try await Self.personalTitle(of: server)
 
         await MainActor.run {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
+            app.openFromList(personal)
             app.send(question)
             XCTAssertTrue(
                 app.buttons["Send"].waitForExistence(timeout: LiveTiming.step)
@@ -187,6 +192,21 @@ final class LiveFailedTurnTests: XCTestCase {
     }
 
     /// The caller's personal thread's rows, oldest first.
+    /// The title of the athlete's personal thread, which a coached member opens from the list:
+    /// the one the server resolves, else one a topic opens now, as home opens one.
+    static func personalTitle(of server: LiveSession) async throws -> String {
+        let personal = try await server.get("/api/chat/personal")
+        if let held = ((personal.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String {
+            return held
+        }
+        let opened = try await server.post("/api/chat/personal/topics", json: [:])
+        guard let title = ((opened.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String
+        else {
+            throw LiveSuiteError.request("the server opened no personal thread (HTTP \(opened.status))")
+        }
+        return title
+    }
+
     static func rows(of server: LiveSession) async throws -> [[String: Any]] {
         let personal = try await server.get("/api/chat/personal")
         let conversation = (personal.json as? [String: Any])?["conversation"] as? [String: Any]

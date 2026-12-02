@@ -7,9 +7,6 @@
 import Foundation
 
 extension ScriptedPierre {
-    static let accessToken = "ui-test-access"
-    static let csrfToken = "ui-test-csrf"
-
     static var user: [String: Any?] {
         [
             "id": "c0a80000-0000-4000-8000-0000000000a1", "user_id": "c0a80000-0000-4000-8000-0000000000a1",
@@ -18,13 +15,6 @@ extension ScriptedPierre {
             "activation": "active", "created_at": "2026-11-01T08:00:00Z", "locale": "en",
             "coaching_persona": "casual", "manages_roster": false, "analytics_consent": false,
             "analytics_consent_answered": true,
-        ]
-    }
-
-    static var tokens: [String: Any?] {
-        [
-            "access_token": accessToken, "token_type": "Bearer", "expires_in": 3_600,
-            "refresh_token": "ui-test-refresh", "scope": "offline_access", "user": user, "csrf_token": csrfToken,
         ]
     }
 

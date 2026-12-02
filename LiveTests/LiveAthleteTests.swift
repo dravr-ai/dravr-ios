@@ -1,4 +1,4 @@
-// ABOUTME: An athlete with no thread signs in on a real server: the personal thread opens, survives a relaunch, and Today reads their week.
+// ABOUTME: An athlete with no thread signs in on a real server: the thread home opens survives a relaunch, Today reads their week.
 // ABOUTME: The server's today in the athlete's own time zone is the day the strip and the week raise, whatever the device says.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -6,7 +6,7 @@
 
 import XCTest
 
-/// `planathlete@pierre.dev`, seeded with a live season and no thread.
+/// `planathlete@pierre.dev`, seeded with a live season, a coached squad and no thread.
 final class LiveAthleteTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -19,9 +19,11 @@ final class LiveAthleteTests: XCTestCase {
     }
 
     /// An athlete the server holds no thread for signs in through the hosted page and lands in the
-    /// personal thread the app opens for them, which the server then lists; a relaunch reopens it
-    /// without asking them to sign in again. The live half of the React Native app's login/06,
-    /// home/01 and seeded-session suites.
+    /// one thread the app opens for them, which the server then lists: their room in the group they
+    /// are a member of (the seed puts this athlete in a coached squad, and home opens a member's
+    /// missing room), or, for an athlete in no group, the personal thread a topic opens. A relaunch
+    /// reopens it without asking them to sign in again. The live half of the React Native app's
+    /// login/06, home/01 and seeded-session suites.
     func testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession() async throws {
         let account = try LiveAccount.of(.athlete)
         let server = try await liveSession()
@@ -29,6 +31,8 @@ final class LiveAthleteTests: XCTestCase {
         XCTAssertEqual(
             (before.json as? [String: Any])?["total"] as? Int, 0,
             "The athlete already has a thread, so this run cannot prove the app opens one: run on a fresh stack.")
+        let mine = try await server.get("/api/groups/mine")
+        let groupID = ((mine.json as? [String: Any])?["groups"] as? [[String: Any]])?.first?["id"] as? String
 
         await MainActor.run {
             let app = XCUIApplication.live()
@@ -36,14 +40,16 @@ final class LiveAthleteTests: XCTestCase {
             app.signIn(as: account)
             XCTAssertTrue(
                 app.composer.waitForExistence(timeout: LiveTiming.launch),
-                "Home did not open on the personal thread; the shell shows: \(app.debugDescription)")
+                "Home did not open on one thread; the shell shows: \(app.debugDescription)")
             XCTAssertFalse(app.buttons["Sign in"].exists, "The sign-in screen is still up.")
             // Thread-first: no tab bar, so no retired tab can come back (chat/09 of the React Native app).
             XCTAssertEqual(app.tabBars.count, 0, "The signed-in shell has a tab bar.")
-            let agentLine = app.agentRows(matching: ".+").firstMatch
-            XCTAssertTrue(
-                agentLine.waitForExistence(timeout: LiveTiming.step),
-                "The opened thread shows none of the agent's words.")
+            if groupID == nil {
+                let agentLine = app.agentRows(matching: ".+").firstMatch
+                XCTAssertTrue(
+                    agentLine.waitForExistence(timeout: LiveTiming.step),
+                    "The opened personal thread shows none of the agent's words.")
+            }
 
             app.terminate()
             app.launch()
@@ -56,7 +62,13 @@ final class LiveAthleteTests: XCTestCase {
         let after = try await server.get("/api/chat/conversations")
         let listed = (after.json as? [String: Any])?["conversations"] as? [[String: Any]] ?? []
         XCTAssertEqual(listed.count, 1, "The server does not list the one thread the app opened.")
-        XCTAssertEqual(listed.first?["personal"] as? Bool, true, "The thread the app opened is not the personal one.")
+        if let groupID {
+            XCTAssertEqual(
+                listed.first?["group_id"] as? String, groupID, "The thread the app opened is not the member's room.")
+        } else {
+            XCTAssertEqual(
+                listed.first?["personal"] as? Bool, true, "The thread the app opened is not the personal one.")
+        }
     }
 
     /// The strip and the week raise the day the server calls today, in the athlete's time zone,

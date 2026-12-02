@@ -52,7 +52,14 @@ struct ThreadTranscript: View {
                             line(item)
                         }
                     case .privateLane(let items):
-                        PrivateLaneBlock(athleteName: store.privateLane?.athleteName ?? "") {
+                        // Lane rows exist only in a thread with a lane; without one they read as shared.
+                        if let lane = store.privateLane {
+                            PrivateLaneBlock(athleteName: lane.athleteName) {
+                                ForEach(items) { item in
+                                    line(item)
+                                }
+                            }
+                        } else {
                             ForEach(items) { item in
                                 line(item)
                             }

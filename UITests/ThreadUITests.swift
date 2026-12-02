@@ -356,18 +356,17 @@ final class ThreadUITests: XCTestCase {
     /// Longer than a slow mark takes, so a mark cancelled or answered meanwhile has said its last.
     private static let markSettleTimeout: TimeInterval = 6
 
-    /// Drags the transcript down from its upper half, above where the keyboard sits, until its
-    /// first rows are on screen.
+    /// Brings the transcript back to its first rows, dragging in its upper part only, above where
+    /// the keyboard sits.
     @MainActor
     private func scrollBack(_ app: XCUIApplication) {
-        let transcript = transcriptView(app)
-        let top = app.element(containing: "Question 0")
-        for _ in 0..<8 where !(top.exists && top.isHittable) {
-            let start = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
-            let end = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
-        }
+        app.scroll(
+            transcriptView(app), to: app.element(containing: "Question 0"), whenAbsent: .towardsStart,
+            band: Self.aboveKeyboard)
     }
+
+    /// The upper part of the transcript, which the keyboard never covers.
+    private static let aboveKeyboard: ClosedRange<CGFloat> = 0.15...0.45
 
     /// The thread's scroll view: the one holding the rows, not the keyboard's or the composer's.
     @MainActor

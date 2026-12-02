@@ -143,19 +143,9 @@ final class ScriptedPierre: Sendable {
             // The app may cancel the mark meanwhile; the answer then goes to a closed connection.
             try? await Task.sleep(for: markLatency)
         }
-        return session(request) ?? thread(request) ?? plan(request)
+        return ScriptedSignIn.answer(request, issuer: issuer, prefix: "ui-test", user: Self.user) ?? thread(request)
+            ?? plan(request)
             ?? json(["error": "not scripted", "code": "ResourceNotFound"], status: 404)
-    }
-
-    private func session(_ request: ServedRequest) -> ServedResponse? {
-        switch (request.method, request.path) {
-        case ("GET", "/oauth2/authorize"): authorize(request)
-        case ("POST", "/oauth/token"): json(Self.tokens)
-        case ("GET", "/api/auth/session"):
-            json(["user": Self.user, "access_token": Self.accessToken, "csrf_token": Self.csrfToken])
-        case ("POST", "/api/auth/logout"): json(["message": "Logged out successfully"])
-        default: nil
-        }
     }
 
     private func thread(_ request: ServedRequest) -> ServedResponse? {
@@ -164,6 +154,9 @@ final class ScriptedPierre: Sendable {
         let isRotated = state.withLock { $0.rotated }
         let current = isRotated ? Self.rotatedConversation : Self.conversation
         switch (request.method, request.path) {
+        case ("GET", "/api/groups/mine"):
+            // A person in no group: home opens no room.
+            return json(["groups": [Any?]()])
         case ("GET", "/api/chat/conversations"):
             var row = current
             // The rotated thread is empty: it has no last message to preview.
@@ -207,16 +200,6 @@ final class ScriptedPierre: Sendable {
 
     /// The hosted page answers at once: it sends the person back with a code for the `state`
     /// the app sent, from the issuer the app expects.
-    private func authorize(_ request: ServedRequest) -> ServedResponse {
-        var callback = URLComponents(string: "dravr://auth/callback")
-        callback?.queryItems = [
-            URLQueryItem(name: "code", value: "ui-test-code"),
-            URLQueryItem(name: "state", value: request.query["state"]),
-            URLQueryItem(name: "iss", value: issuer),
-        ]
-        return .redirect(callback?.string ?? "")
-    }
-
     private func turn(question: String) -> ServedResponse {
         let next: (script: TurnScript, serial: Int)? = state.withLock { state in
             guard !state.turns.isEmpty else {

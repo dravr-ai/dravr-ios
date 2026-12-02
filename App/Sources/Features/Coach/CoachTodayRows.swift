@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+import DravrAPI
 import DravrAccount
 import DravrDesign
 import DravrStrings
@@ -100,7 +101,7 @@ struct DecisionRow: View {
         line.font = BorealTextStyle.subheadline.font.weight(BorealTokens.Weight.semibold)
         line.foregroundColor = BorealTokens.Colors.onSurface
         if let evidence = decision.evidence, !evidence.isEmpty {
-            var rest = AttributedString(CoachWording.separator + evidence)
+            var rest = AttributedString(ComponentMetrics.inlineSeparator + evidence)
             rest.foregroundColor = BorealTokens.Colors.onSurfaceVariant
             line.append(rest)
         }
@@ -127,6 +128,27 @@ struct DecisionRow: View {
 #Preview("Rows") {
     VStack(spacing: BorealTokens.Spacing.medium) {
         AlertedAthleteRow(name: "Inès") {}
+    }
+    .padding()
+    .background(BorealTokens.Colors.surface)
+}
+
+#Preview("Decisions") {
+    // A decision as the digest sends it: the model has no initializer of its own, so the preview
+    // decodes the server's shape, and a body that did not decode would draw no row.
+    let body = #"""
+        {"athlete_user_id": "lea", "name": "Léa", "check_in": "fatigue",
+         "evidence": "Fatigue : allège un peu · nuit 5 h 40, Garmin",
+         "validate_label": "Valider 3 × 8", "keep_label": "Garder 4 × 8", "decide_by": "2026-11-26T14:00:00Z",
+         "dates": [{"date": "2026-11-26", "today": true, "planned": "4 × 8", "proposed": "3 × 8"},
+                   {"date": "2026-11-28", "today": false, "planned": "1 h 30", "proposed": "1 h 15"}]}
+        """#
+    let decision = try? WireCoding.makeDecoder().decode(DigestDecision.self, from: Data(body.utf8))
+    VStack(spacing: BorealTokens.Spacing.medium) {
+        if let decision {
+            DecisionRow(decision: decision, isDeciding: false, note: nil) { _ in }
+            DecisionRow(decision: decision, isDeciding: false, note: .conflict(name: "Léa")) { _ in }
+        }
     }
     .padding()
     .background(BorealTokens.Colors.surface)

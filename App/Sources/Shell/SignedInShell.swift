@@ -100,10 +100,7 @@ struct SignedInShell: View {
         .sheet(item: $sheet) { presented in
             switch presented {
             case .settings:
-                SettingsScreen(email: user.email, version: app.version) {
-                    sheet = nil
-                    Task { await app.session.signOut() }
-                }
+                ShellSettingsSheet(app: app, email: user.email) { sheet = nil }
             case .today:
                 TodaySheet(today: today, plan: plan)
             case .checkIn:
@@ -182,15 +179,9 @@ struct SignedInShell: View {
     /// The avatar at the leading edge of home, which opens profile and settings.
     @ToolbarContentBuilder private var profileItem: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button {
+            ProfileAvatarButton(name: user.displayName, email: user.email, label: L10n.Companion.Rooms.openProfile) {
                 sheet = .settings
-            } label: {
-                Text(verbatim: Self.initial(of: user))
-                    .borealText(.subheadline)
-                    .fontWeight(BorealTokens.Weight.semibold)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
             }
-            .accessibilityLabel(Text(L10n.Companion.Rooms.openProfile))
         }
     }
 
@@ -204,12 +195,6 @@ struct SignedInShell: View {
             }
             .accessibilityLabel(Text(L10n.Companion.Thread.openPlan))
         }
-    }
-
-    /// The letter the avatar shows: the first of the person's name, else of their email.
-    private static func initial(of user: UserInfo) -> String {
-        let name = user.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? user.email
-        return name.first.map { String($0).uppercased() } ?? ""
     }
 }
 

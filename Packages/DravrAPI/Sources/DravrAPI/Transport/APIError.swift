@@ -66,6 +66,11 @@ public enum APIError: Error, Equatable, Sendable {
         return error.refusal
     }
 
+    /// Whether the server answered 409: the request met a state that moved under it.
+    public var isConflict: Bool {
+        status == HTTPStatus.conflict
+    }
+
     /// Whether the server did not accept the credential (a 401), the one status a refresh fixes.
     public var isUnauthorized: Bool {
         status == HTTPStatus.unauthorized
@@ -96,6 +101,7 @@ enum HTTPStatus {
     static let badRequest = 400
     static let unauthorized = 401
     static let forbidden = 403
+    static let conflict = 409
     static let tooManyRequests = 429
     static let serviceUnavailable = 503
 }

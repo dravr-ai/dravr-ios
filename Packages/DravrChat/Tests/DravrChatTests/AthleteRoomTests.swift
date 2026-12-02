@@ -121,7 +121,7 @@ struct AthleteRoomTests {
         #expect(opening.address.groupID == nil)
         #expect(
             service.calls == [
-                .conversations(limit: AthleteRoomModel.listPage),
+                .conversations(limit: ConversationList.largestPage),
                 .athleteThread(athleteUserID: try #require(thread.subjectUserID), groupID: capturedGroupID),
             ])
     }
@@ -143,7 +143,7 @@ struct AthleteRoomTests {
         #expect(opening.address.conversationID == "room-lea")
         #expect(opening.address.groupID == Self.soloGroup)
         #expect(opening.lane?.athleteUserID == Self.lea)
-        #expect(service.calls == [.conversations(limit: AthleteRoomModel.listPage)])
+        #expect(service.calls == [.conversations(limit: ConversationList.largestPage)])
     }
 
     @Test("a refused work thread fails the opening, and opening again asks again")
@@ -158,10 +158,28 @@ struct AthleteRoomTests {
         await model.open()
         #expect(model.state == .failed(refusal))
 
-        service.answerAthleteThread(.success(try Fixture.coachAthleteThread.decode(Conversation.self)))
+        let thread = try Fixture.coachAthleteThread.decode(Conversation.self)
+        service.answerAthleteThread(.success(thread))
         await model.open()
-        #expect(model.state != .failed(refusal))
+        guard case .opened(let opening) = model.state else {
+            Issue.record("opening again did not open the work thread: \(model.state)")
+            return
+        }
+        #expect(opening.isWorkThread)
+        #expect(opening.address.conversationID == thread.id)
         #expect(service.calls.count == 4)
+    }
+
+    @Test("an athlete the coach's conversations place in no group of theirs opens nothing, and says so")
+    func notInCoachGroups() async throws {
+        let service = ScriptedChatService(page: try emptyPage())
+        service.queueLists(.success(try list([])))
+        let model = AthleteRoomModel(athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [], service: service)
+
+        await model.open()
+
+        #expect(model.state == .notInCoachGroups)
+        #expect(service.calls == [.conversations(limit: ConversationList.largestPage)])
     }
 
     // MARK: - Rows

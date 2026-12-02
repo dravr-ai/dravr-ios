@@ -6,7 +6,6 @@
 
 import DravrAPI
 import DravrAccount
-import DravrDesign
 import DravrStrings
 import SwiftUI
 
@@ -71,10 +70,7 @@ struct CoachShell: View {
             Task { await today.load() }
         }
         .sheet(isPresented: $showsSettings) {
-            SettingsScreen(email: user.email, version: app.version) {
-                showsSettings = false
-                Task { await app.session.signOut() }
-            }
+            ShellSettingsSheet(app: app, email: user.email) { showsSettings = false }
         }
     }
 
@@ -87,15 +83,9 @@ struct CoachShell: View {
     /// The avatar at the leading edge of each tab's root, which opens profile and settings.
     @ToolbarContentBuilder private var profileItem: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button {
+            ProfileAvatarButton(name: user.displayName, email: user.email, label: L10n.Companion.Coach.openProfile) {
                 showsSettings = true
-            } label: {
-                Text(verbatim: Initial.of(user.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? user.email))
-                    .borealText(.subheadline)
-                    .fontWeight(BorealTokens.Weight.semibold)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
             }
-            .accessibilityLabel(Text(L10n.Companion.Coach.openProfile))
         }
     }
 }

@@ -153,4 +153,23 @@ extension ThreadStore {
         isStopping = false
         turn = nil
     }
+
+    /// Reads the server's rows against the failed turn: a reply that landed after all takes the
+    /// failure down, and a question the server holds is no longer offered for a second send.
+    func settleFailedTurn(against serverRows: [ChatMessage]) {
+        guard let failed = failedTurn, var pending = turn else {
+            return
+        }
+        switch TurnRecovery.reading(of: serverRows, heldIDs: pending.heldIDs) {
+        case .answered:
+            failedTurn = nil
+            turn = nil
+        case .waiting(let questionReceived):
+            pending.questionReceived = questionReceived
+            turn = pending
+            failedTurn = FailedTurn(
+                question: failed.question, reason: failed.reason,
+                isRetryable: failed.reason.isTransient && !questionReceived)
+        }
+    }
 }

@@ -62,6 +62,32 @@ final class RoomsUITests: XCTestCase {
             app.element(containing: "You're offline.").exists, "Coming back from the room reports a failed read.")
     }
 
+    /// A member of a coached group whose list holds no row for it has their room opened on the
+    /// first read of home, once, and the list read again holds it: home is then the list, the
+    /// room beside the personal thread, and a refresh opens nothing more.
+    @MainActor
+    func testAMembersRoomTheListLacksIsOpenedAndListed() throws {
+        let athlete = try serveAthlete(home: .unfiledRoom)
+        let app = launchSignedIn(athlete)
+        defer { app.signOut(timeout: UITestTimeout.step) }
+
+        let room = row(app, ScriptedAthlete.coachedGroupName)
+        XCTAssertTrue(
+            room.waitForExistence(timeout: UITestTimeout.step),
+            "The member's room is not listed: \(app.debugDescription)")
+        XCTAssertTrue(row(app, ScriptedAthlete.personalTitle).exists, "The personal thread left the list.")
+        let opening = "POST /api/chat/groups/\(ScriptedAthlete.coachedGroupID)/room"
+        XCTAssertEqual(athlete.count(opening), 1, "The room was not opened exactly once: \(athlete.requests)")
+        let reads = athlete.requests.filter { $0 == "GET /api/chat/conversations" || $0 == opening }
+        XCTAssertEqual(
+            Array(reads.prefix(3)), ["GET /api/chat/conversations", opening, "GET /api/chat/conversations"],
+            "Home did not read the list again after opening the room: \(reads)")
+
+        pullToRefresh(app)
+        XCTAssertTrue(room.waitForExistence(timeout: UITestTimeout.step), "A refresh lost the room.")
+        XCTAssertEqual(athlete.count(opening), 1, "A refresh opened the room a second time.")
+    }
+
     /// A home the server could not answer says so with Retry, which reads it again. Once listed, a
     /// refresh that reaches no server and one the server refuses each show the bar over the rows
     /// that were read, worded for its cause, and Retry takes the bar away once the server answers.

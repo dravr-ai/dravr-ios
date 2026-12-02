@@ -141,6 +141,10 @@ public struct ConversationList: Decodable, Equatable, Sendable {
     /// How many conversations the caller is in altogether: the number to page against.
     public let total: Int
 
+    /// The largest page `GET /api/chat/conversations` serves. Home reads one such page: a person
+    /// in more threads than this sees the newest ones, which is the order the list is sorted in.
+    public static let largestPage = 200
+
     /// The rows that are group rooms, in the order the server listed them.
     public var rooms: [ConversationSummary] {
         conversations.filter { $0.groupID != nil }

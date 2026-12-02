@@ -7,10 +7,9 @@
 import DravrDesign
 import SwiftUI
 
-/// The smallest a row of the form may be, the 44 pt target and, in the large-type list, the
-/// 60 pt row of the design.
+/// The smallest a row of the form may be in the large-type list: the 60 pt row of the design.
+/// Every other control keeps the system's 44 pt target, `ComponentMetrics.minimumHitTarget`.
 enum CheckInMetrics {
-    static let target: CGFloat = 44
     static let listRow: CGFloat = 60
 }
 

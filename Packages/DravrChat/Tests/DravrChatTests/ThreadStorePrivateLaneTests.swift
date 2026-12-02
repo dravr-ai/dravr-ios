@@ -113,8 +113,8 @@ struct ThreadStorePrivateLaneTests {
         #expect(store.rows.allSatisfy { $0.audience == .room })
     }
 
-    @Test("a work thread the gates refuse fails the private turn before it is sent, and offers it again")
-    func refusedWorkThread() async throws {
+    @Test("a work thread that cannot be opened fails the private turn before it is sent, and offers it again")
+    func unopenedWorkThread() async throws {
         let service = try roomService()
         let refusal = APIError.server(
             ServerError(status: 503, code: ServerErrorCode(rawValue: "ResourceUnavailable"), message: "busy"))
@@ -128,6 +128,24 @@ struct ThreadStorePrivateLaneTests {
         #expect(service.sendTargets.isEmpty)
         #expect(store.failedTurn?.question.content == "Lighten Thursday?")
         #expect(store.rows.contains { $0.audience == .privateLane && $0.message.content == "Lighten Thursday?" })
+    }
+
+    @Test("the read marker names the room conversation's own newest row, never a newer row of the lane")
+    func markReadSkipsTheLane() async throws {
+        let service = try roomService()
+        let note = ChatMessage(id: "lane-newest", role: .assistant, content: "Private note", createdAt: .distantFuture)
+        service.answerMessages(
+            of: Self.workThread, with: MessagePage(messages: [note], feedback: [], hasMore: false, awaitingReply: nil))
+        let store = store(service, lane: lane(workConversationID: Self.workThread))
+        await store.load()
+        #expect(store.rows.last?.id == note.id)
+
+        await store.markRead()
+
+        let own = try #require(store.rows.last { $0.room == nil && $0.audience == .room })
+        #expect(service.calls.last == .markRead(upTo: own.id))
+        #expect(RoomThread.readMarkerRowID(in: store.rows) == own.id)
+        #expect(store.refreshError == nil)
     }
 
     @Test("stopping a private turn stops it in the work thread")

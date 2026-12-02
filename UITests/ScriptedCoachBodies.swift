@@ -7,8 +7,6 @@
 import Foundation
 
 extension ScriptedCoach {
-    static let accessToken = "coach-access"
-    static let csrfToken = "coach-csrf"
     static let coachID = "c0a80000-0000-4000-8000-00000000c0a1"
     static let leaID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a105"
     static let tomID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a106"
@@ -51,13 +49,6 @@ extension ScriptedCoach {
             "tenant_id": "c0a80000-0000-4000-8000-00000000c0e1", "email_verified": true, "activation": "active",
             "created_at": "2026-11-01T08:00:00Z", "locale": "en", "coaching_persona": "casual",
             "manages_roster": true, "analytics_consent": false, "analytics_consent_answered": true,
-        ]
-    }
-
-    static var tokens: [String: Any?] {
-        [
-            "access_token": accessToken, "token_type": "Bearer", "expires_in": 3_600,
-            "refresh_token": "coach-refresh", "scope": "offline_access", "user": user, "csrf_token": csrfToken,
         ]
     }
 

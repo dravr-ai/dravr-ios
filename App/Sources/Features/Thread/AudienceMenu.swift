@@ -38,7 +38,7 @@ struct AudienceMenu: View {
             .borealText(.subheadline)
             .fontWeight(BorealTokens.Weight.semibold)
             .foregroundStyle(BorealTokens.Colors.onSurface)
-            .frame(minHeight: Self.minimumHitTarget)
+            .frame(minHeight: ComponentMetrics.minimumHitTarget)
         }
         .buttonStyle(.glass)
         // Beside the field the pill keeps its own width; at the accessibility sizes it sits over
@@ -48,9 +48,6 @@ struct AudienceMenu: View {
         .accessibilityLabel(Text(choice))
         .accessibilityHint(Text(L10n.Companion.Coach.Room.audienceLabel))
     }
-
-    /// The smallest touch target, from Apple's Human Interface Guidelines.
-    private static var minimumHitTarget: CGFloat { 44 }
 
     /// The pill's words: the room's name, or for the private lane the agent's name beside the
     /// lock, so the field beside it keeps the row's width (canvas F3).

@@ -66,9 +66,7 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertTrue(sources.waitForExistence(timeout: UITestTimeout.step), "Settings never opened.")
         assertDark(app, "Settings")
         for label in ["Data sources", "Notifications", "Check-ins", "Delete account", "Sign Out"] {
-            let text = app.element(label)
-            app.scroll(app.topList, to: text)
-            assertReadable(text, in: app)
+            assertReadable(app.element(label), in: app)
         }
         app.buttons["Close"].firstMatch.tap()
     }

@@ -41,6 +41,9 @@ public final class AthleteRoomModel {
         case opened(AthleteRoomOpening)
         /// The athlete's thread could not be reached; ``open()`` asks again.
         case failed(APIError)
+        /// The coach's conversations place the athlete in none of the coach's groups, so there is
+        /// no room or thread to open: the server no longer holds them in one. ``open()`` asks again.
+        case notInCoachGroups
     }
 
     /// The athlete.
@@ -52,9 +55,6 @@ public final class AthleteRoomModel {
 
     private let groupIDs: [String]
     private let service: any ChatService
-
-    /// The page size of the conversation list read, the largest the route serves.
-    nonisolated static let listPage = 200
 
     /// Creates the model.
     ///
@@ -75,7 +75,7 @@ public final class AthleteRoomModel {
         switch state {
         case .loading, .opened:
             return
-        case .idle, .failed:
+        case .idle, .failed, .notInCoachGroups:
             break
         }
         state = .loading
@@ -87,7 +87,7 @@ public final class AthleteRoomModel {
             else {
                 // The roster lists every athlete under at least one group, so an athlete with
                 // none is one the server no longer holds in the coach's groups.
-                state = .failed(.invalidRequest(path: Self.athleteThreadPath))
+                state = .notInCoachGroups
                 return
             }
             switch route {
@@ -107,14 +107,11 @@ public final class AthleteRoomModel {
         }
     }
 
-    /// The route an athlete in no group of the coach's would have opened, named in the failure.
-    private static let athleteThreadPath = "/api/chat/athletes/{id}/thread"
-
     /// Every conversation the coach is in, page after page.
     private func conversations() async throws(APIError) -> [ConversationSummary] {
         var rows: [ConversationSummary] = []
         while true {
-            let page = try await service.conversations(limit: Self.listPage, offset: rows.count)
+            let page = try await service.conversations(limit: ConversationList.largestPage, offset: rows.count)
             rows += page.conversations
             if page.conversations.isEmpty || rows.count >= page.total {
                 return rows

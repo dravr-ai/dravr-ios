@@ -195,6 +195,35 @@ struct CoachDeskTests {
         }
     }
 
+    @Test("a further page that fails keeps the athletes and says why, and reading it again appends it")
+    func loadMoreFailsThenAppends() async throws {
+        let held = 45
+        let answers = AnswerQueue([
+            StubResponse(status: 200, body: try rosterPage(nextOffset: held)),
+            .status(503),
+            StubResponse(status: 200, body: try rosterPage(nextOffset: nil, onlyFirst: 1, id: "later-athlete")),
+        ])
+        let harness = try AccountHarness { _ in answers.next() }
+        let model = CoachRosterModel(session: harness.session)
+        await model.load()
+
+        await model.loadMore()
+
+        #expect(model.moreError?.apiError != nil)
+        #expect(model.roster.value?.athletes.count == held)
+        #expect(model.roster.value?.nextOffset == held)
+        #expect(!model.isLoadingMore)
+
+        await model.loadMore()
+
+        #expect(model.moreError == nil)
+        #expect(model.roster.value?.athletes.count == held + 1)
+        #expect(model.roster.value?.athletes.last?.userID == "later-athlete")
+        #expect(model.roster.value?.nextOffset == nil)
+        #expect(
+            harness.server.requests.map(\.query) == [["offset": "0"], ["offset": "\(held)"], ["offset": "\(held)"]])
+    }
+
     @Test("the next page appends at the offset the last one named, each athlete once")
     func nextPage() throws {
         let first = RosterPage(athletes: [athlete("a"), athlete("b")], nextOffset: 2)
@@ -204,6 +233,23 @@ struct CoachDeskTests {
 
         #expect(roster.athletes.map(\.id) == ["a", "b", "c"])
         #expect(roster.nextOffset == nil)
+    }
+
+    /// The captured roster as one page that names `nextOffset`, holding its first `onlyFirst`
+    /// athletes when given, the first of them under `id`.
+    private func rosterPage(nextOffset: Int?, onlyFirst: Int? = nil, id: String? = nil) throws -> Data {
+        var page = try #require(
+            try JSONSerialization.jsonObject(with: try Fixture.coachRoster.data()) as? [String: Any])
+        var athletes = try #require(page["athletes"] as? [[String: Any]])
+        if let onlyFirst {
+            athletes = Array(athletes.prefix(onlyFirst))
+        }
+        if let id, !athletes.isEmpty {
+            athletes[0]["user_id"] = id
+        }
+        page["athletes"] = athletes
+        page["next_offset"] = nextOffset ?? NSNull()
+        return try JSONSerialization.data(withJSONObject: page)
     }
 
     private func athlete(_ id: String) -> RosterAthlete {

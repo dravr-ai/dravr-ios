@@ -21,6 +21,14 @@ public enum HomeState: Equatable, Sendable {
 
 /// The person's threads, and so the root of the signed-in shell.
 ///
+/// A member of a group holds a conversation in its room only once one is filed for them: a join
+/// typed in a thread files it, but a join with no thread to inherit from (a seat a coach added, a
+/// held invite whose filing failed) leaves the membership standing and the room to the app, which
+/// the server expects to file it on first open. Each read therefore asks which groups the person
+/// is a member of, and opens their room in every one the conversation list holds no row for
+/// (`POST /api/chat/groups/{id}/room`, which answers the room already held when there is one)
+/// before deciding home, so a member never lands on a home without their group.
+///
 /// ```swift
 /// @State private var home: HomeStore
 ///
@@ -36,16 +44,14 @@ public enum HomeState: Equatable, Sendable {
 @MainActor
 @Observable
 public final class HomeStore {
-    /// The largest page the conversation list serves. A person in more threads than this sees
-    /// the newest ones, which is the order the list is sorted in.
-    public static let listPageSize = 200
-
     /// Where home stands.
     public private(set) var state = HomeState.idle
     /// Why the last read after the first one failed; the home already shown stays.
     public private(set) var refreshError: APIError?
 
     private let service: any ChatService
+    /// The groups the person is a live member of (`GET /api/groups/mine`), by id.
+    private let memberGroupIDs: @Sendable () async throws(APIError) -> [String]
     /// The read under way, which every ``load()`` and ``refresh()`` made meanwhile waits on.
     ///
     /// It is an unstructured task the store owns rather than the first caller's own work, so the
@@ -61,9 +67,16 @@ public final class HomeStore {
 
     /// Creates the store.
     ///
-    /// - Parameter service: the chat routes; `LiveChatService` in the app.
-    public init(service: any ChatService) {
+    /// - Parameters:
+    ///   - service: the chat routes; `LiveChatService` in the app.
+    ///   - memberGroupIDs: the ids of the groups the person is a live member of, read from
+    ///     `GET /api/groups/mine` (`CoachEndpoints.memberGroups()` in DravrAccount, which this
+    ///     package does not link).
+    public init(
+        service: any ChatService, memberGroupIDs: @escaping @Sendable () async throws(APIError) -> [String]
+    ) {
         self.service = service
+        self.memberGroupIDs = memberGroupIDs
     }
 
     /// Reads home for the first time, or again after a failed first read. Does nothing once home
@@ -148,7 +161,7 @@ public final class HomeStore {
         generation += 1
         let ticket = generation
         do {
-            let list = try await service.conversations(limit: Self.listPageSize, offset: 0)
+            let list = try await service.conversations(limit: ConversationList.largestPage, offset: 0)
             let layout = try await layout(of: list)
             if ticket == generation {
                 state = .loaded(layout)
@@ -164,7 +177,23 @@ public final class HomeStore {
     }
 
     private func resolve() async throws(APIError) -> HomeLayout {
-        try await layout(of: try await service.conversations(limit: Self.listPageSize, offset: 0))
+        try await layout(of: try await listFilingRooms())
+    }
+
+    /// The conversation list, read again after opening the person's room in every group they are a
+    /// member of and the list holds no row for. A row of the group's, archived or not, counts as
+    /// held: opening a room the person archived would bring it back.
+    private func listFilingRooms() async throws(APIError) -> ConversationList {
+        let list = try await service.conversations(limit: ConversationList.largestPage, offset: 0)
+        let held = Set(list.conversations.compactMap(\.groupID))
+        let unfiled = try await memberGroupIDs().filter { !held.contains($0) }
+        guard !unfiled.isEmpty else {
+            return list
+        }
+        for groupID in unfiled {
+            _ = try await service.roomConversation(groupID: groupID)
+        }
+        return try await service.conversations(limit: ConversationList.largestPage, offset: 0)
     }
 
     /// Home for `list`. A person with no thread listed lands in their personal thread: the one the

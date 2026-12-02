@@ -11,9 +11,9 @@ public import SwiftUI
 /// The token file carries a spacing scale and a radius scale and no size scale, so the size of an
 /// avatar or of a touch target is named once here. A view that should grow with the person's text
 /// size reads one of these through `ScaledMetric`.
-enum ComponentMetrics {
+public enum ComponentMetrics {
     /// The smallest touch target, from Apple's Human Interface Guidelines.
-    static let minimumHitTarget: CGFloat = 44
+    public static let minimumHitTarget: CGFloat = 44
     /// The corner radius that makes a control of the smallest target height a capsule, and keeps
     /// the same corner once the control grows to several lines.
     static let chromeRadius: CGFloat = minimumHitTarget / 2
@@ -77,7 +77,7 @@ enum ComponentMetrics {
     /// The most lines a room title's name and subtitle each take at the accessibility sizes.
     static let titleLineLimitAccessible = 2
     /// The glyph that separates two short facts set on one line ("coach · 08:05").
-    static let inlineSeparator = " · "
+    public static let inlineSeparator = " · "
     /// The space between a message and the time set after it in the same bubble.
     static let timeSeparator = "\u{2002}"
     /// The glyph VoiceOver pauses on between the parts of a combined element.

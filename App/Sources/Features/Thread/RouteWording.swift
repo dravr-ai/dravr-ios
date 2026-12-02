@@ -11,8 +11,8 @@ import Foundation
 
 /// Fills the catalogue's route sentences from a route and its figures.
 enum RouteWording {
-    /// The separator between the grade and the gradient of a climb, and between the spoken parts.
-    private static let detailSeparator = " · "
+    /// The separator between the spoken parts; the grade and the gradient of a climb are set
+    /// apart by `ComponentMetrics.inlineSeparator`.
     private static let spokenSeparator = ". "
 
     /// The words of `route`'s card, with its figures formatted for `locale`.
@@ -61,7 +61,7 @@ enum RouteWording {
     private static func climb(number: Int, _ figures: RouteFigures.Climb) -> RouteCardWords.Climb {
         let name = String(localized: L10n.Companion.Thread.Route.climb(number: String(number)))
         let grade = grade(figures)
-        let detail = [grade, figures.gradient].compactMap { $0 }.joined(separator: detailSeparator)
+        let detail = [grade, figures.gradient].compactMap { $0 }.joined(separator: ComponentMetrics.inlineSeparator)
         let gradient = String(localized: L10n.Companion.Thread.Route.climbGradient(gradient: figures.gradient))
         return RouteCardWords.Climb(
             name: name, detail: detail, spoken: [name, grade, gradient].compactMap { $0 }.joined(separator: ", "))

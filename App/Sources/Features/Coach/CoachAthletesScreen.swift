@@ -83,19 +83,27 @@ struct CoachAthletesScreen: View {
         return athlete.groups.map(\.name).formatted(.list(type: .and))
     }
 
-    /// The next page: read when it scrolls into view, or on a tap after a failed read.
+    /// The next page: read when it scrolls into view, or on a tap after a failed read, which says
+    /// why it failed above the pill that reads it again.
     @ViewBuilder private var more: some View {
-        HStack {
-            Spacer()
-            if roster.isLoadingMore {
-                ProgressView()
-            } else {
-                Button(String(localized: L10n.Companion.Coach.Athletes.loadMore)) {
-                    Task { await roster.loadMore() }
-                }
-                .buttonStyle(BorealPillButtonStyle(.neutral))
+        VStack(spacing: BorealTokens.Spacing.small) {
+            if let failure = roster.moreError, !roster.isLoadingMore {
+                StatusLine(
+                    String(localized: failure.apiError?.failureMessage ?? L10n.Companion.Coach.Athletes.loadFailed),
+                    tone: .error)
             }
-            Spacer()
+            HStack {
+                Spacer()
+                if roster.isLoadingMore {
+                    ProgressView()
+                } else {
+                    Button(String(localized: L10n.Companion.Coach.Athletes.loadMore)) {
+                        Task { await roster.loadMore() }
+                    }
+                    .buttonStyle(BorealPillButtonStyle(.neutral))
+                }
+                Spacer()
+            }
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
