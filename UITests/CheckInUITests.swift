@@ -133,11 +133,11 @@ final class CheckInUITests: XCTestCase {
 
         openCheckIn(app)
         let strong = app.buttons["Strong"]
-        for _ in 0..<6 where !strong.isHittable {
-            app.swipeUp()
-        }
+        let send = sendButton(app)
+        strong.scrollIntoClearArea(of: app, below: app.navigationBars["Check-in"], above: send)
         strong.tap()
-        sendButton(app).tap()
+        XCTAssertTrue(strong.isSelected, "The tap did not pick strong pain: \(app.debugDescription)")
+        send.tap()
         let waiting = app.element(containing: Self.queuedLine)
         XCTAssertTrue(waiting.waitForExistence(timeout: UITestTimeout.step), "The answer is not shown as waiting.")
         XCTAssertTrue(waiting.label.contains("Pain: strong"), waiting.label)

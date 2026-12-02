@@ -11,8 +11,6 @@ final class ThreadUITests: XCTestCase {
     private static let launchTimeout: TimeInterval = 60
     /// Seconds allowed for one step of a turn to reach the screen.
     private static let stepTimeout: TimeInterval = 20
-    /// Screens scrolled at most to reach a card.
-    private static let scrollAttempts = 8
 
     private var server: ScriptedServer?
 
@@ -155,7 +153,7 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(row.exists, "The reply's table row is not one element that reads its cells with their headers.")
 
         let evidence = app.buttons["Transposed from another sport"]
-        scrollTo(evidence, in: app)
+        evidence.scrollIntoClearArea(of: app.scrollViews.firstMatch, below: app.navigationBars.firstMatch)
         XCTAssertTrue(
             app.element(containing: "Goal race, Parkrun PB").exists, "The plan card does not name the goal race.")
         XCTAssertTrue(evidence.isHittable, "The session's evidence chip is not a button on the screen.")
@@ -233,25 +231,6 @@ final class ThreadUITests: XCTestCase {
         return (
             try XCTUnwrap(object["content"] as? String), try XCTUnwrap(object["scene_blocks"] as? String)
         )
-    }
-
-    /// Scrolls the transcript back until `target` sits wholly below the top bar, or gives up after
-    /// a few drags. `isHittable` alone is not enough: the transcript scrolls under the bar, and an
-    /// element there counts as hittable while a tap at its centre lands on the bar (on an iPhone
-    /// Air the thread opened with the evidence chip at y 46–90, under a bar ending at 122). Each
-    /// drag is held before it lifts, so the transcript moves by the drag alone and never flings the
-    /// target past the clear area.
-    @MainActor
-    private func scrollTo(_ target: XCUIElement, in app: XCUIApplication) {
-        let transcript = app.scrollViews.firstMatch
-        let bar = app.navigationBars.firstMatch
-        var attempts = 0
-        while !(target.isHittable && target.frame.minY >= bar.frame.maxY), attempts < Self.scrollAttempts {
-            let start = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-            let end = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
-            attempts += 1
-        }
     }
 
     /// Starts the scripted server on the port the app was built against.
