@@ -46,6 +46,7 @@ final class AppModel {
     private let manager: SessionManager
     private let chat: any ChatService
     private let plans: any PlanReading
+    private let drafts: any PlanDrafting
     private let checkIn: any CheckInService
     private let checkInOutbox: CheckInOutbox
     /// The check-in of the shell on screen, which a notification action answers through so the
@@ -61,6 +62,7 @@ final class AppModel {
     ///   - manager: the owner of the tokens, which every store's requests go through.
     ///   - chat: the chat routes.
     ///   - plans: the plan reads.
+    ///   - drafts: a coach's draft of an athlete's plan: read, publish, set aside.
     ///   - checkIn: the check-in routes.
     ///   - checkInStorage: where an answer that has not reached the server waits.
     ///   - notifications: the system's notification center.
@@ -68,13 +70,14 @@ final class AppModel {
     ///   - version: the version Settings shows.
     init(
         session: SessionModel, manager: SessionManager, chat: any ChatService, plans: any PlanReading,
-        checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
+        drafts: any PlanDrafting, checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
         notifications: any NotificationCentering, networkPath: any NetworkPathWatching, version: String
     ) {
         self.session = session
         self.manager = manager
         self.chat = chat
         self.plans = plans
+        self.drafts = drafts
         self.checkIn = checkIn
         self.checkInOutbox = CheckInOutbox(service: checkIn, storage: checkInStorage)
         self.notifications = notifications
@@ -97,6 +100,7 @@ final class AppModel {
             manager: manager,
             chat: LiveChatService(session: manager),
             plans: PlanClient(session: manager, locale: locale.uiLocale),
+            drafts: PlanDraftClient(session: manager, locale: locale.uiLocale),
             checkIn: LiveCheckInService(session: manager),
             checkInStorage: FileCheckInOutboxStorage(url: checkInOutboxURL),
             notifications: SystemNotificationCenter(), networkPath: NWPathMonitorWatcher(),
@@ -188,6 +192,11 @@ final class AppModel {
     /// A store of one thread; `lane` is the coach's private lane in a room of one athlete.
     func makeThreadStore(for address: ThreadAddress, lane: PrivateLane? = nil) -> ThreadStore {
         ThreadStore(conversationID: address.conversationID, groupID: address.groupID, privateLane: lane, service: chat)
+    }
+
+    /// The coach's draft card in a private lane: the dates the draft changes, Proposer and Plus tard.
+    func makePlanDraftModel() -> PlanDraftModel {
+        PlanDraftModel(drafts: drafts)
     }
 
     /// The coach's roster, which also says whether the account coaches at all.

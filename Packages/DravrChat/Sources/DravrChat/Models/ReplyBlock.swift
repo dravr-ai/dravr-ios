@@ -16,19 +16,6 @@ public struct VerdictChip: Decodable, Equatable, Sendable {
     public let contradicted: Bool
 }
 
-/// The athlete a coach's plan card is about.
-public struct PlanSubject: Decodable, Equatable, Sendable {
-    /// The athlete's user id.
-    public let userID: String
-    /// The athlete's roster name.
-    public let displayName: String
-
-    private enum CodingKeys: String, CodingKey {
-        case userID = "user_id"
-        case displayName = "display_name"
-    }
-}
-
 /// A provider connection that must be made again: a sign-in, or an authorization where the provider has only that.
 public struct ReconnectPrompt: Decodable, Equatable, Sendable {
     /// The provider's slug, such as `whoop`.

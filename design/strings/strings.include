@@ -97,15 +97,29 @@ chat.verdictStatusUnsupported
 usage.burst.messageQuota
 usage.used.messageQuota
 
-# The human coach: in a room, on the plan, and what the athlete lets them see and do.
+# The human coach: in a room, on the plan and its draft, and what the athlete lets them see and do.
 delegation.coachConsentsHint
 delegation.coachConsentsTitle
 delegation.sensitiveT2Label
 delegation.wellnessAppsLabel
 humanCoach.assistantOptIn.label
 humanCoach.coachCall.badge
+humanCoach.digest.nothing
 humanCoach.inviteJourney.yourCoach
 humanCoach.missedSessionCheck.label
+humanCoach.planDraft.conflictSeason
+humanCoach.planDraft.conflictTitle
+humanCoach.planDraft.conflictWeeks
+humanCoach.planDraft.consentRevoked
+humanCoach.planDraft.overwrite
+humanCoach.planDraft.published
+humanCoach.planDraft.pushChooseCalendar
+humanCoach.planDraft.pushNoAccess
+humanCoach.planDraft.pushNoCalendar
+humanCoach.planDraft.pushNoConsent
+humanCoach.planDraft.pushNotWritten
+humanCoach.planDraft.pushed
+humanCoach.planDraft.pushedPartly
 humanCoach.privateLane.bubbleAria
 humanCoach.privateLane.divider
 humanCoach.privateLane.replyTag
@@ -151,6 +165,8 @@ plan.card.selectedBy.
 plan.card.thisWeek
 plan.card.weekOf
 plan.card.weeksShort
+plan.workspace.history.moreDatesN
+plan.workspace.history.moreDatesOne
 
 # Data sources: connect, consents, history, notices and provider sign-in.
 providers.aiConsent.allowed

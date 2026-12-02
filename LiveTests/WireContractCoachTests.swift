@@ -1,4 +1,4 @@
-// ABOUTME: The wire contract of the coach shell: the scripted coach's digest, roster, room and lane routes against a live coach.
+// ABOUTME: The wire contract of the coach shell: the scripted coach's digest, roster, room, lane and draft routes, live.
 // ABOUTME: Each body ScriptedCoach serves is compared by shape with the server's answer to the seeded coach, a proposal laid first.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -23,7 +23,7 @@ extension WireContractTests {
         try await assertSameShape(coach.answer, .init("GET", "/api/coach/roster"), roster)
         let (athleteID, groupID) = try sharingAthlete(in: roster)
 
-        try await layProposal(on: athleteID, in: groupID, as: live)
+        _ = try await layProposal(on: athleteID, in: groupID, as: live)
         let digest = try await live.get("/api/coach/brief/digest")
         let decisions = (digest.json as? [String: Any])?["decisions"] as? [[String: Any]] ?? []
         XCTAssertFalse(decisions.isEmpty, "The proposal laid on the seeded athlete is not in the digest.")
@@ -78,6 +78,39 @@ extension WireContractTests {
             try await live.get("/api/chat/groups/\(groupID)/transcript"))
     }
 
+    /// The coach's draft card in the private lane: the subject-plan read with a proposal laid, the
+    /// date put back (« Plus tard »), then the publish (« Proposer à »).
+    ///
+    /// The publish runs after the revert, so the draft it makes live holds the athlete's own
+    /// sessions on every date: the athlete's plan reads as the seed laid it for the suites that
+    /// follow, and no day-change line reaches the room.
+    @objc
+    func testCoachDraftRoutesKeepTheirShape() async throws {
+        let base = try baseURL
+        let live = try await LiveSession.signIn(try LiveAccount.of(.rooms), at: base)
+        let coach = ScriptedCoach(issuer: base.absoluteString)
+        let (athleteID, groupID) = try sharingAthlete(in: try await live.get("/api/coach/roster"))
+        let (threadID, date) = try await layProposal(on: athleteID, in: groupID, as: live)
+        let scripted = "/api/chat/conversations/\(ScriptedCoach.leaWorkThreadID)/subject-plan"
+        let path = "/api/chat/conversations/\(threadID)/subject-plan"
+
+        let read = try await live.get(path)
+        let proposed = (read.json as? [String: Any])?["proposed_dates"] as? [String] ?? []
+        XCTAssertTrue(proposed.contains(date), "The date laid on the draft, \(date), is not proposed: \(proposed).")
+        try await assertSameShape(coach.answer, .init("GET", scripted), read)
+
+        let reverted = try await live.post("\(path)/draft/dates/\(date)/revert")
+        let left = (reverted.json as? [String: Any])?["proposed_dates"] as? [String] ?? []
+        XCTAssertFalse(left.contains(date), "The revert left \(date) proposed.")
+        try await assertSameShape(
+            coach.answer, .init("POST", "\(scripted)/draft/dates/\(ScriptedCoach.proposedDate)/revert"), reverted)
+
+        try await assertSameShape(
+            coach.answer,
+            .init("POST", "\(scripted)/publish", body: Data(#"{"overwrite_athlete_changes":false}"#.utf8)),
+            try await live.post("\(path)/publish", json: ["overwrite_athlete_changes": false]))
+    }
+
     // MARK: - Steps
 
     /// The first athlete of `roster` who shares with the coach, with a group they are coached in.
@@ -100,7 +133,10 @@ extension WireContractTests {
     /// Adds a session to the coach's draft of the athlete's plan on the last day of their week,
     /// which the seed's plan week holds and which is never before their today: a proposal that
     /// waits on the coach whatever the day the suite runs, and that no hourly default decides.
-    private func layProposal(on athleteID: String, in groupID: String, as live: LiveSession) async throws {
+    /// Returns the coach's thread about the athlete and the date laid.
+    private func layProposal(
+        on athleteID: String, in groupID: String, as live: LiveSession
+    ) async throws -> (threadID: String, date: String) {
         let thread = try await live.post("/api/chat/athletes/\(athleteID)/thread", json: ["group_id": groupID])
         let threadID = try XCTUnwrap(
             (thread.json as? [String: Any])?["id"] as? String, "The coach's thread about the athlete has no id.")
@@ -117,6 +153,7 @@ extension WireContractTests {
                 ]
             ])
         XCTAssertEqual(added.status, Self.okStatus, "The session was not added to the coach's draft on \(date).")
+        return (threadID, date)
     }
 
     /// The roster status of an athlete who stopped sharing with the coach.

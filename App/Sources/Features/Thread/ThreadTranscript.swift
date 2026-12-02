@@ -6,6 +6,7 @@
 
 import DravrChat
 import DravrDesign
+import DravrPlan
 import DravrStrings
 import SwiftUI
 
@@ -21,6 +22,9 @@ struct ThreadTranscript: View {
     /// The athlete a coach's own thread is about, for a thread whose every line is private; `nil`
     /// for any other thread.
     let workThreadAthlete: String?
+    /// The coach's draft of the athlete's plan, drawn last in the private lane; `nil` in a thread
+    /// with no lane.
+    let planDraft: PlanDraftModel?
     @Binding var position: ScrollPosition
     @Binding var isAtBottom: Bool
     let postback: (_ value: String, _ label: String) -> Void
@@ -65,6 +69,9 @@ struct ThreadTranscript: View {
                             }
                         }
                     }
+                }
+                if let planDraft, planDraft.isShown {
+                    draftCard(planDraft)
                 }
                 if let lane = store.privateLane, let error = store.laneError {
                     PrivateLaneFailure(athleteName: lane.athleteName, error: error) {
@@ -126,6 +133,18 @@ struct ThreadTranscript: View {
     private var segments: [ThreadSegment] {
         ThreadTimeline.segments(
             ThreadTimeline.items(for: store.rows, calendar: calendar, now: .now, humanCoachID: humanCoachID))
+    }
+
+    /// The draft card: inside the lane's block in a room, on its own in the coach's thread, whose
+    /// every line is already private.
+    @ViewBuilder private func draftCard(_ model: PlanDraftModel) -> some View {
+        if let lane = store.privateLane {
+            PrivateLaneBlock(athleteName: lane.athleteName) {
+                PlanDraftCard(model: model, athleteName: lane.athleteName)
+            }
+        } else if let workThreadAthlete {
+            PlanDraftCard(model: model, athleteName: workThreadAthlete)
+        }
     }
 
     private var pendingReply: some View {

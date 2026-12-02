@@ -234,6 +234,14 @@
         "loadMore": "Show more",
         "notSharing": "Doesn't share with you"
       },
+      "draft": {
+        "later": "Later",
+        "laterFailed": "The proposal couldn't be set aside.",
+        "publish": "Propose to {{name}}",
+        "publishFailed": "Nothing was sent to {{name}}.",
+        "setAside": "Set aside · {{name}}'s plan stays as it is.",
+        "title": "Proposed changes for {{name}}"
+      },
       "openProfile": "Profile and settings",
       "room": {
         "audienceLabel": "Who reads your message",
@@ -525,11 +533,29 @@
     "coachCall": {
       "badge": "Coach's call"
     },
+    "digest": {
+      "nothing": "nothing planned"
+    },
     "inviteJourney": {
       "yourCoach": "{{name}} · your coach"
     },
     "missedSessionCheck": {
       "label": "Tell {{coach}} when planned sessions are missed"
+    },
+    "planDraft": {
+      "conflictSeason": "{{name}}'s season was rebuilt after this draft began, so the draft's weeks may no longer fit it.",
+      "conflictTitle": "{{name}}'s plan changed since this draft began",
+      "conflictWeeks": "Weeks changed in both the draft and the live plan: {{weeks}}",
+      "consentRevoked": "{{name}} stopped sharing with you, so their plan can't be changed.",
+      "overwrite": "Publish anyway",
+      "published": "Published. {{name}} has been notified.",
+      "pushChooseCalendar": "Not on {{name}}'s calendar: they have several and haven't picked one for Dravr.",
+      "pushNoAccess": "Not on {{name}}'s calendar: their calendar app doesn't let you write it yet.",
+      "pushNoCalendar": "Not on {{name}}'s calendar: they haven't connected one Dravr can write to.",
+      "pushNoConsent": "Not on {{name}}'s calendar: they haven't allowed you to write it yet.",
+      "pushNotWritten": "Not on {{name}}'s calendar yet. Ask the agent here why.",
+      "pushed": "It's on {{name}}'s calendar too.",
+      "pushedPartly": "It's on {{name}}'s calendar, except some days that were edited there or couldn't be written. Ask the agent here which."
     },
     "privateLane": {
       "bubbleAria": "Only you and {{agent}} can see this message",
@@ -618,6 +644,12 @@
       "thisWeek": "This week",
       "weekOf": "Week of {{date}}",
       "weeksShort": "{{count}} wk"
+    },
+    "workspace": {
+      "history": {
+        "moreDatesN": "{{count}} more dates",
+        "moreDatesOne": "{{count}} more date"
+      }
     }
   },
   "profile": {

@@ -82,3 +82,38 @@ private final class ArrivalCounter: Sendable {
         }
     }
 }
+
+/// Forwards every request to the live transport, and keeps the `heldArrival`-th request to
+/// `route` (`METHOD /path`), counted from 1, from being sent until `gate` opens.
+///
+/// A test double. It exists to cancel a request at a moment chosen by the test: the task that
+/// sent the held request is cancelled while it waits, and the live `URLSession` then ends it as
+/// cancelled, as it ends any request of a cancelled task, whatever the server answers.
+struct UnsentTransport: HTTPTransport {
+    private let base: URLSessionTransport
+    private let gate: AnswerGate
+    private let method: String
+    private let heldPath: String
+    private let heldArrival: Int
+    private let arrivals = ArrivalCounter()
+
+    init(base: URLSessionTransport, gate: AnswerGate, route: String, heldArrival: Int) {
+        let parts = route.split(separator: " ", maxSplits: 1).map(String.init)
+        self.base = base
+        self.gate = gate
+        self.method = parts.first ?? ""
+        self.heldPath = parts.last ?? ""
+        self.heldArrival = heldArrival
+    }
+
+    func data(for request: URLRequest) async throws(TransportError) -> (Data, HTTPURLResponse) {
+        if request.httpMethod == method, request.url?.path() == heldPath, arrivals.next() == heldArrival {
+            await gate.hold()
+        }
+        return try await base.data(for: request)
+    }
+
+    func bytes(for request: URLRequest) async throws(TransportError) -> (URLSession.AsyncBytes, HTTPURLResponse) {
+        try await base.bytes(for: request)
+    }
+}

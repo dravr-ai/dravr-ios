@@ -272,6 +272,7 @@ targets:
       - path: UITests/Recorded.swift
       - path: UITests/ScriptedCheckIn.swift
       - path: UITests/ScriptedCoach.swift
+      - path: UITests/ScriptedCoach+Draft.swift
       - path: UITests/ScriptedCoachBodies.swift
       - path: UITests/ScriptedCoachRoster.swift
       - path: UITests/SignOut.swift
@@ -285,6 +286,8 @@ targets:
       - path: UITests/ScriptedAthlete+Plan.swift
       - path: UITests/ScriptedAthlete+Settings.swift
       - path: UITests/ScriptedAthlete+Today.swift
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.training-plan.json
+        buildPhase: resources
       - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/groups-mine.json
         buildPhase: resources
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.group-room.json

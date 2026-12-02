@@ -1,4 +1,4 @@
-// ABOUTME: A coach on the scripted server: the canvas's morning digest, a roster, Léa's room of one athlete and its private lane.
+// ABOUTME: A coach on the scripted server: the canvas's morning digest, a roster, Léa's room, its private lane and draft.
 // ABOUTME: Keeps what the app decided and sent, so a test reads the digest change and the lane fill, and logs every request.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -11,7 +11,8 @@ import Synchronization
 ///
 /// Its bodies keep the live server's shapes (``ScriptedCoachRoster``, `ScriptedCoachBodies`), which
 /// the wire contract holds to a real stack (`LiveTests/WireContractCoachTests.swift`). Léa and Tom
-/// wait on the coach's call; Inès reported pain; Jade, Noah and Sami have not answered.
+/// wait on the coach's call; Inès reported pain; Jade, Noah and Sami have not answered. The agent's
+/// draft of Léa's plan proposes her Thursday in the private lane (`ScriptedCoach+Draft.swift`).
 final class ScriptedCoach: Sendable {
     /// How the roster answers the coach's first read.
     enum Access: Sendable {
@@ -40,17 +41,20 @@ final class ScriptedCoach: Sendable {
         var serial = 0
         /// The read-marker moves refused because they named a row of another conversation.
         var refusedMarks = 0
+        /// Where Léa's draft stands, and how its publish answers.
+        var draftStage = DraftStage()
+        var publishAnswer: PublishAnswer
     }
 
     let state: Mutex<State>
     let issuer: String
 
     /// Creates the coach; `issuer` is the base URL the app was built against.
-    init(access: Access = .coach, digest: DigestAnswer = .morning, issuer: String) {
+    init(access: Access = .coach, digest: DigestAnswer = .morning, publish: PublishAnswer = .lands, issuer: String) {
         state = Mutex(
             State(
                 access: access, digest: digest,
-                rows: [Self.leaRoomID: [], Self.leaWorkThreadID: [Self.privateNote]]))
+                rows: [Self.leaRoomID: [], Self.leaWorkThreadID: [Self.privateNote]], publishAnswer: publish))
         self.issuer = issuer
     }
 
@@ -85,7 +89,7 @@ final class ScriptedCoach: Sendable {
             return state
         }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user)
-            ?? desk(request, current) ?? chat(request)
+            ?? desk(request, current) ?? draft(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
     }
 

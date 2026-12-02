@@ -234,6 +234,14 @@
         "loadMore": "Mehr anzeigen",
         "notSharing": "Teilt nicht mit dir"
       },
+      "draft": {
+        "later": "Später",
+        "laterFailed": "Der Vorschlag konnte nicht zurückgestellt werden.",
+        "publish": "{{name}} vorschlagen",
+        "publishFailed": "An {{name}} wurde nichts gesendet.",
+        "setAside": "Zurückgestellt · der Plan von {{name}} bleibt, wie er ist.",
+        "title": "Vorgeschlagene Änderungen für {{name}}"
+      },
       "openProfile": "Profil und Einstellungen",
       "room": {
         "audienceLabel": "Wer deine Nachricht liest",
@@ -525,11 +533,29 @@
     "coachCall": {
       "badge": "Entscheidung des Coachs"
     },
+    "digest": {
+      "nothing": "nichts geplant"
+    },
     "inviteJourney": {
       "yourCoach": "{{name}} · dein Coach"
     },
     "missedSessionCheck": {
       "label": "{{coach}} benachrichtigen, wenn geplante Einheiten verpasst werden"
+    },
+    "planDraft": {
+      "conflictSeason": "Die Saison von {{name}} wurde nach Beginn dieses Entwurfs neu aufgebaut, daher passen die Wochen des Entwurfs womöglich nicht mehr dazu.",
+      "conflictTitle": "Der Plan von {{name}} hat sich seit Beginn dieses Entwurfs geändert",
+      "conflictWeeks": "Im Entwurf und im aktuellen Plan geänderte Wochen: {{weeks}}",
+      "consentRevoked": "{{name}} teilt keine Daten mehr mit dir, daher kann der Plan nicht mehr geändert werden.",
+      "overwrite": "Trotzdem veröffentlichen",
+      "published": "Veröffentlicht. {{name}} wurde benachrichtigt.",
+      "pushChooseCalendar": "Nicht im Kalender von {{name}}: Mehrere Kalender sind verbunden, aber keiner wurde für Dravr ausgewählt.",
+      "pushNoAccess": "Nicht im Kalender von {{name}}: Die Kalender-App lässt dich noch nicht hineinschreiben.",
+      "pushNoCalendar": "Nicht im Kalender von {{name}}: Es ist kein Kalender verbunden, in den Dravr schreiben kann.",
+      "pushNoConsent": "Nicht im Kalender von {{name}}: {{name}} hat dir das Schreiben noch nicht erlaubt.",
+      "pushNotWritten": "Noch nicht im Kalender von {{name}}. Frag den Agenten hier, warum.",
+      "pushed": "Der Plan steht auch im Kalender von {{name}}.",
+      "pushedPartly": "Der Plan steht im Kalender von {{name}}, bis auf einige Tage, die dort bearbeitet wurden oder nicht geschrieben werden konnten. Frag den Agenten hier, welche."
     },
     "privateLane": {
       "bubbleAria": "Diese Nachricht ist nur für dich und {{agent}} sichtbar",
@@ -618,6 +644,12 @@
       "thisWeek": "Diese Woche",
       "weekOf": "Woche vom {{date}}",
       "weeksShort": "{{count}} Wo"
+    },
+    "workspace": {
+      "history": {
+        "moreDatesN": "{{count}} weitere Tage",
+        "moreDatesOne": "{{count}} weiterer Tag"
+      }
     }
   },
   "profile": {

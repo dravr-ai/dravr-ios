@@ -211,9 +211,21 @@ final class CoachUITests: XCTestCase {
         "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
 
+    /// The composer field VoiceOver calls `label`.
+    @MainActor
+    private func composer(_ app: XCUIApplication, label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "(elementType == %d OR elementType == %d) AND label == %@",
+                XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue, label)
+        ).firstMatch
+    }
+}
+
+extension XCTestCase {
     /// Signs the coach in, launched with `arguments` added, and waits for Aujourd'hui.
     @MainActor
-    private func launchCoach(waitForToday: Bool = true, arguments: [String] = []) -> XCUIApplication {
+    func launchCoach(waitForToday: Bool = true, arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication.english()
         app.launchArguments += arguments
         app.launch()
@@ -231,32 +243,21 @@ final class CoachUITests: XCTestCase {
 
     /// Opens `name` from the Athlètes tab.
     @MainActor
-    private func openAthlete(_ app: XCUIApplication, _ name: String) {
+    func openAthlete(_ app: XCUIApplication, _ name: String) {
         app.tabBars.buttons["Athletes"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         XCTAssertTrue(row.waitUntilHittable(), "\(name) is not on the roster: \(app.debugDescription)")
         row.tap()
     }
 
-    /// The composer field VoiceOver calls `label`.
-    @MainActor
-    private func composer(_ app: XCUIApplication, label: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(
-            NSPredicate(
-                format: "(elementType == %d OR elementType == %d) AND label == %@",
-                XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue, label)
-        ).firstMatch
-    }
-}
-
-extension XCTestCase {
     /// Starts the scripted coach on the address the app under test was built with, and stops its
     /// server when the test ends.
     func serveCoach(
-        access: ScriptedCoach.Access = .coach, digest: ScriptedCoach.DigestAnswer = .morning
+        access: ScriptedCoach.Access = .coach, digest: ScriptedCoach.DigestAnswer = .morning,
+        publish: ScriptedCoach.PublishAnswer = .lands
     ) throws -> ScriptedCoach {
         let address = try ScriptedAddress(bundle: Bundle(for: CoachUITests.self))
-        let coach = ScriptedCoach(access: access, digest: digest, issuer: address.baseURL)
+        let coach = ScriptedCoach(access: access, digest: digest, publish: publish, issuer: address.baseURL)
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: coach.answer)
         addTeardownBlock { server.stop() }
         return coach

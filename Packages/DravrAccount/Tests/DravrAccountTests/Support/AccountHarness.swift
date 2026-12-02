@@ -40,10 +40,12 @@ import Synchronization
 /// `groups-mine-empty` alice's, who is in no group.
 ///
 /// `coach-roster` is `GET /api/coach/roster` for the seeded `coachhome@pierre.dev`, captured
-/// against dravr-platform main on 2026-11-28 (45 athletes, three of them no longer sharing, one
-/// with no source). The digest bodies (`coach-digest`, `coach-decision-*`, `coach-roster-refused`)
-/// are written in the shapes `DigestView`, `DecisionResponse`, `DecisionConflict` and the API
-/// error envelope serialize to in `crates/pierre-server/src/routes/coach_brief.rs` and
+/// against dravr-platform main on 2026-11-28 and cut to five of its 45 athletes: the first, the
+/// three no longer sharing and the one with no source, each row as captured. Its `scope` and each
+/// group's `athlete_count` are counted again over those five, as the server counts them. The
+/// digest bodies (`coach-digest`, `coach-decision-*`, `coach-roster-refused`) are written in the
+/// shapes `DigestView`, `DecisionResponse`, `DecisionConflict` and the API error envelope
+/// serialize to in `crates/pierre-server/src/routes/coach_brief.rs` and
 /// `services/coach_digest.rs`, with the canvas's athletes: no seeded account has a proposal
 /// waiting on its coach. The live wire contract (`LiveTests/WireContractCoachTests.swift`) holds
 /// the scripted coach's digest, decision and roster bodies to the server's.

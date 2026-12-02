@@ -1,5 +1,5 @@
 // ABOUTME: An athlete's room as the coach opens it: the room of that one athlete with the private lane, or the coach's own thread.
-// ABOUTME: Opens it through AthleteRoomModel, then draws ThreadScreen over a store bound to the lane.
+// ABOUTME: Opens it through AthleteRoomModel, then draws ThreadScreen over a store bound to the lane, with the draft card.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -7,6 +7,7 @@
 import DravrAccount
 import DravrChat
 import DravrDesign
+import DravrPlan
 import DravrStrings
 import SwiftUI
 
@@ -67,18 +68,20 @@ private struct OpenedAthleteRoom: View {
     let athleteName: String
     @State private var store: ThreadStore
     @State private var group: RoomGroupModel?
+    @State private var planDraft: PlanDraftModel
 
     init(app: AppModel, opening: AthleteRoomOpening, athleteName: String) {
         self.opening = opening
         self.athleteName = athleteName
         _store = State(initialValue: app.makeThreadStore(for: opening.address, lane: opening.lane))
         _group = State(initialValue: opening.address.groupID.map { app.makeRoomGroupModel(groupID: $0) })
+        _planDraft = State(initialValue: app.makePlanDraftModel())
     }
 
     var body: some View {
         ThreadScreen(
             store: store, group: group, address: opening.address,
-            workThreadAthlete: opening.isWorkThread ? athleteName : nil
+            workThreadAthlete: opening.isWorkThread ? athleteName : nil, planDraft: planDraft
         ) {
             EmptyView()
         }

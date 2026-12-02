@@ -6697,6 +6697,222 @@
         }
       }
     },
+    "companion.coach.draft.later": {
+      "comment": "Generated from the catalogue key companion.coach.draft.later; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más tarde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        }
+      }
+    },
+    "companion.coach.draft.laterFailed": {
+      "comment": "Generated from the catalogue key companion.coach.draft.laterFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Vorschlag konnte nicht zurückgestellt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The proposal couldn't be set aside."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo apartar la propuesta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La proposition n'a pas pu être mise de côté."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível pôr a proposta de lado."
+          }
+        }
+      }
+    },
+    "companion.coach.draft.publish": {
+      "comment": "Generated from the catalogue key companion.coach.draft.publish; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vorschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propose to %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proponer a %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposer à %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propor a %1$@"
+          }
+        }
+      }
+    },
+    "companion.coach.draft.publishFailed": {
+      "comment": "Generated from the catalogue key companion.coach.draft.publishFailed; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An %1$@ wurde nichts gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was sent to %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se envió nada a %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'a été envoyé à %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi enviado a %1$@."
+          }
+        }
+      }
+    },
+    "companion.coach.draft.setAside": {
+      "comment": "Generated from the catalogue key companion.coach.draft.setAside; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgestellt · der Plan von %1$@ bleibt, wie er ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside · %1$@'s plan stays as it is."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apartado · el plan de %1$@ sigue igual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis de côté · le plan de %1$@ reste tel quel."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posto de lado · o plano de %1$@ fica como está."
+          }
+        }
+      }
+    },
+    "companion.coach.draft.title": {
+      "comment": "Generated from the catalogue key companion.coach.draft.title; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorgeschlagene Änderungen für %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposed changes for %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios propuestos para %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changements proposés pour %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterações propostas para %1$@"
+          }
+        }
+      }
+    },
     "companion.coach.openProfile": {
       "comment": "Generated from the catalogue key companion.coach.openProfile; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -14905,6 +15121,42 @@
         }
       }
     },
+    "humanCoach.digest.nothing": {
+      "comment": "Generated from the catalogue key humanCoach.digest.nothing; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nichts geplant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nothing planned"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nada previsto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rien de prévu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nada previsto"
+          }
+        }
+      }
+    },
     "humanCoach.inviteJourney.yourCoach": {
       "comment": "Generated from the catalogue key humanCoach.inviteJourney.yourCoach; edit it in dravr-contremaitre. %1$@ is name.",
       "extractionState": "manual",
@@ -14973,6 +15225,474 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisar %1$@ quando sessões planeadas não forem feitas"
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.conflictSeason": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.conflictSeason; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Saison von %1$@ wurde nach Beginn dieses Entwurfs neu aufgebaut, daher passen die Wochen des Entwurfs womöglich nicht mehr dazu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s season was rebuilt after this draft began, so the draft's weeks may no longer fit it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La temporada de %1$@ se rehízo después de empezar este borrador, así que las semanas del borrador quizá ya no encajen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La saison de %1$@ a été reconstruite après le début de ce brouillon : les semaines du brouillon risquent de ne plus s’y ajuster."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A época de %1$@ foi refeita depois de este rascunho começar, por isso as semanas do rascunho podem já não encaixar."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.conflictTitle": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.conflictTitle; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan von %1$@ hat sich seit Beginn dieses Entwurfs geändert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s plan changed since this draft began"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan de %1$@ ha cambiado desde que empezó este borrador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan de %1$@ a changé depuis le début de ce brouillon"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano de %1$@ mudou desde que este rascunho começou"
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.conflictWeeks": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.conflictWeeks; edit it in dravr-contremaitre. %1$@ is weeks.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Entwurf und im aktuellen Plan geänderte Wochen: %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weeks changed in both the draft and the live plan: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas cambiadas tanto en el borrador como en el plan actual: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaines modifiées à la fois dans le brouillon et dans le plan actuel : %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas alteradas no rascunho e no plano atual: %1$@"
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.consentRevoked": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.consentRevoked; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ teilt keine Daten mehr mit dir, daher kann der Plan nicht mehr geändert werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ stopped sharing with you, so their plan can't be changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha dejado de compartir sus datos contigo, así que ya no se puede cambiar su plan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ne partage plus ses données avec toi : son plan ne peut plus être modifié."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deixou de partilhar os dados contigo, por isso o plano já não pode ser alterado."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.overwrite": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.overwrite; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem veröffentlichen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publish anyway"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicar de todos modos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publier quand même"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicar mesmo assim"
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.published": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.published; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veröffentlicht. %1$@ wurde benachrichtigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Published. %1$@ has been notified."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicado. Se ha avisado a %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publié. Une notification a été envoyée à %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicado. Enviámos uma notificação a %1$@."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushChooseCalendar": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushChooseCalendar; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht im Kalender von %1$@: Mehrere Kalender sind verbunden, aber keiner wurde für Dravr ausgewählt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on %1$@'s calendar: they have several and haven't picked one for Dravr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No está en el calendario de %1$@: tiene varios y no ha elegido uno para Dravr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas dans le calendrier de %1$@ : plusieurs calendriers sont connectés et aucun n’a été choisi pour Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está no calendário de %1$@: tem vários e não escolheu nenhum para o Dravr."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushNoAccess": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushNoAccess; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht im Kalender von %1$@: Die Kalender-App lässt dich noch nicht hineinschreiben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on %1$@'s calendar: their calendar app doesn't let you write it yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No está en el calendario de %1$@: su app de calendario todavía no te deja escribir en él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas dans le calendrier de %1$@ : son application de calendrier ne te permet pas encore d’y écrire."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está no calendário de %1$@: a app de calendário ainda não te deixa escrever nele."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushNoCalendar": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushNoCalendar; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht im Kalender von %1$@: Es ist kein Kalender verbunden, in den Dravr schreiben kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on %1$@'s calendar: they haven't connected one Dravr can write to."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No está en el calendario de %1$@: no ha conectado ninguno en el que Dravr pueda escribir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas dans le calendrier de %1$@ : aucun calendrier où Dravr peut écrire n’est connecté."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está no calendário de %1$@: não há nenhum calendário ligado onde o Dravr possa escrever."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushNoConsent": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushNoConsent; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht im Kalender von %1$@: %1$@ hat dir das Schreiben noch nicht erlaubt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on %1$@'s calendar: they haven't allowed you to write it yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No está en el calendario de %1$@: todavía no te ha dado permiso para escribir en él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas dans le calendrier de %1$@ : %1$@ ne t’a pas encore donné l’accès en écriture."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está no calendário de %1$@: ainda não te deu permissão para escrever nele."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushNotWritten": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushNotWritten; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht im Kalender von %1$@. Frag den Agenten hier, warum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on %1$@'s calendar yet. Ask the agent here why."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no está en el calendario de %1$@. Pregunta al agente aquí por qué."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore dans le calendrier de %1$@. Demande à l’agent ici pourquoi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não está no calendário de %1$@. Pergunta ao agente aqui porquê."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushed": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushed; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan steht auch im Kalender von %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's on %1$@'s calendar too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan también está en el calendario de %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan est aussi dans le calendrier de %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano também está no calendário de %1$@."
+          }
+        }
+      }
+    },
+    "humanCoach.planDraft.pushedPartly": {
+      "comment": "Generated from the catalogue key humanCoach.planDraft.pushedPartly; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan steht im Kalender von %1$@, bis auf einige Tage, die dort bearbeitet wurden oder nicht geschrieben werden konnten. Frag den Agenten hier, welche."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's on %1$@'s calendar, except some days that were edited there or couldn't be written. Ask the agent here which."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan está en el calendario de %1$@, salvo algunos días que se editaron allí o no se pudieron escribir. Pregunta al agente aquí cuáles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan est dans le calendrier de %1$@, sauf quelques jours modifiés là-bas ou qui n’ont pas pu être écrits. Demande à l’agent ici lesquels."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano está no calendário de %1$@, exceto alguns dias que foram editados lá ou que não puderam ser escritos. Pergunta ao agente aqui quais."
           }
         }
       }
@@ -17493,6 +18213,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld sem"
+          }
+        }
+      }
+    },
+    "plan.workspace.history.moreDates": {
+      "comment": "Generated from the catalogue keys plan.workspace.history.moreDatesN, plan.workspace.history.moreDatesOne; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld weiterer Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld weitere Tage"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld more date"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld more dates"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld fecha más"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld fechas más"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld autre date"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld autres dates"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld autre date"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "mais %1$lld data"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "mais %1$lld datas"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "mais %1$lld data"
+                }
+              }
+            }
           }
         }
       }

@@ -19,6 +19,7 @@ server's: the package decodes what the server sends and never re-derives it.
 | Words | `PlanWords`: the strip's line, a session's line and facts, a step's figure, a recorded workout's line and start time, the notes of a day and a week, resolved in the reader's locale. `PlanCardWords`: the plan card of a reply, from the goal race and the season's phases to a week's heading, the marks a session carries (outside the evidence, its evidence chip, the coach's call), what an edit counts as and a session's fuel |
 | Today | `TodayResponse` (`GET /api/me/today`), `TodayAnswer`, `TodayWords` |
 | State | `PlanStore` (`@Observable`, `@MainActor`) for the plan and the week, `TodayStore` (`@Observable`, `@MainActor`) for Today, `PlanLoadState` |
+| A coach's draft | `PlanDrafting` (boundary), `PlanDraftClient` (live) and `PlanDraftEndpoints`: the subject-plan read of the coach's thread about an athlete, its publish and a date put back to the live plan. `SubjectPlan` (the live plan, the draft, `DraftState`, the server's `proposed_dates`), `DraftChange` (each proposed date's sessions, by title), `PublishedDraft` and `CalendarPush`. `PlanDraftModel` (`@Observable`, `@MainActor`), the private lane's card: « Proposer à » publishes, « Plus tard » puts each proposed date back, neither without a tap. `PlanDraftWords` |
 
 ## Wiring it in the app
 
@@ -66,3 +67,9 @@ one week for: three run sessions, no rest entry, no phase list. Every test that 
 decodes that capture. A key no capture holds (a rest entry, steps, fuelling, evidence, a second
 session on one date) is decoded from an entry the test writes to the server's `DayCard`, and the
 test says so.
+
+The coach's subject-plan bodies (`Support/DraftFixture.swift`) are built in the shape
+`SubjectPlanResponse` serializes to, around that capture: its plan is the live plan, and the
+draft rewrites its Thursday and adds a Friday session. No seeded account holds such a draft on
+demand; the live wire contract (`LiveTests/WireContractCoachTests.swift`) holds the scripted
+coach's subject-plan bodies to a real server's.

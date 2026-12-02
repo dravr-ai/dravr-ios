@@ -32,12 +32,10 @@ struct CoachDeskTests {
         #expect(digest.checkIns.planOK == 7)
         #expect(digest.checkIns.waiting.map(\.name) == ["Jade", "Noah", "Sami"])
         #expect(digest.checkIns.alerted.map(\.name) == ["Inès"])
-        #expect(digest.pending == 2)
         let lea = try #require(digest.decisions.first)
         #expect(lea.validateLabel == "Valider Threshold 3 × 8 min")
         #expect(lea.keepLabel == "Garder Threshold 4 × 8 min")
         #expect(lea.evidence?.hasPrefix("Tired") == true)
-        #expect(lea.checkIn == "fatigue")
         #expect(lea.dates.first?.isToday == true)
         let tom = try #require(digest.decisions.last)
         #expect(tom.evidence == nil)
@@ -164,7 +162,7 @@ struct CoachDeskTests {
 
         let roster = try #require(model.roster.value)
         #expect(model.standing == .coach)
-        #expect(roster.athletes.count == 45)
+        #expect(roster.athletes.count == 5)
         #expect(roster.nextOffset == nil)
         #expect(roster.athletes.filter { !$0.status.sharesWithCoach }.count == 3)
         #expect(roster.athletes.first { $0.status == .noSource }?.status.sharesWithCoach == true)
@@ -197,7 +195,7 @@ struct CoachDeskTests {
 
     @Test("a further page that fails keeps the athletes and says why, and reading it again appends it")
     func loadMoreFailsThenAppends() async throws {
-        let held = 45
+        let held = try capturedCount()
         let answers = AnswerQueue([
             StubResponse(status: 200, body: try rosterPage(nextOffset: held)),
             .status(503),
@@ -222,6 +220,34 @@ struct CoachDeskTests {
         #expect(model.roster.value?.nextOffset == nil)
         #expect(
             harness.server.requests.map(\.query) == [["offset": "0"], ["offset": "\(held)"], ["offset": "\(held)"]])
+    }
+
+    @Test("a further page whose load is cancelled keeps the athletes and leaves no failure to show")
+    func loadMoreCancelled() async throws {
+        let held = try capturedCount()
+        let answers = AnswerQueue([
+            StubResponse(status: 200, body: try rosterPage(nextOffset: held)),
+            StubResponse(status: 200, body: try rosterPage(nextOffset: nil, onlyFirst: 1, id: "later-athlete")),
+        ])
+        let gate = AnswerGate()
+        // The second roster request, the further page, waits before it is sent.
+        let harness = try AccountHarness(
+            transport: { UnsentTransport(base: $0, gate: gate, route: Self.rosterRoute, heldArrival: 2) },
+            { _ in answers.next() })
+        let model = CoachRosterModel(session: harness.session)
+        await model.load()
+
+        let loading = Task { await model.loadMore() }
+        try await eventually { await gate.isHolding }
+        loading.cancel()
+        await gate.open()
+        await loading.value
+
+        #expect(model.moreError == nil)
+        #expect(model.roster.value?.athletes.count == held)
+        #expect(model.roster.value?.nextOffset == held)
+        #expect(model.roster.value?.athletes.contains { $0.userID == "later-athlete" } == false)
+        #expect(!model.isLoadingMore)
     }
 
     @Test("the next page appends at the offset the last one named, each athlete once")
@@ -250,6 +276,12 @@ struct CoachDeskTests {
         page["athletes"] = athletes
         page["next_offset"] = nextOffset ?? NSNull()
         return try JSONSerialization.data(withJSONObject: page)
+    }
+
+    /// How many athletes the captured roster holds.
+    private func capturedCount() throws -> Int {
+        let page = try JSONSerialization.jsonObject(with: try Fixture.coachRoster.data()) as? [String: Any]
+        return try #require(page?["athletes"] as? [Any]).count
     }
 
     private func athlete(_ id: String) -> RosterAthlete {

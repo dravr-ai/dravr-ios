@@ -15,6 +15,8 @@ struct RecordedRequest: Sendable {
     let path: String
     let query: String?
     let headers: [String: String]
+    /// The body as text; empty for a request that sends none.
+    let body: String
 
     /// A header by case-insensitive name.
     func header(_ name: String) -> String? {
@@ -77,7 +79,9 @@ final class StubURLProtocol: URLProtocol {
             method: request.httpMethod ?? "GET",
             path: url.path,
             query: url.query(percentEncoded: true),
-            headers: request.allHTTPHeaderFields ?? [:]
+            headers: request.allHTTPHeaderFields ?? [:],
+            // A body that is not UTF-8 is recorded as empty: every request the app sends is JSON.
+            body: String(bytes: Self.body(of: request), encoding: .utf8) ?? ""
         )
         switch handler(recorded) {
         case .failure(let code):
@@ -104,6 +108,29 @@ final class StubURLProtocol: URLProtocol {
     }
 
     override func stopLoading() {}
+
+    /// URLSession hands a custom protocol a JSON body as a stream rather than as `httpBody`.
+    private static func body(of request: URLRequest) -> Data {
+        if let body = request.httpBody {
+            return body
+        }
+        guard let stream = request.httpBodyStream else {
+            return Data()
+        }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        let capacity = 4096
+        var buffer = [UInt8](repeating: 0, count: capacity)
+        while stream.hasBytesAvailable {
+            let read = stream.read(&buffer, maxLength: capacity)
+            guard read > 0 else {
+                break
+            }
+            data.append(buffer, count: read)
+        }
+        return data
+    }
 }
 
 /// A `SecureStore` held in memory.

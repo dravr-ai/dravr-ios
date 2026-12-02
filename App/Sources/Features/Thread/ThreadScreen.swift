@@ -8,6 +8,7 @@ import DravrAPI
 import DravrAccount
 import DravrChat
 import DravrDesign
+import DravrPlan
 import DravrStrings
 import SwiftUI
 
@@ -24,6 +25,9 @@ struct ThreadScreen<Strip: View>: View {
     /// The athlete a coach's own thread is about, when the thread is that work thread: every line
     /// of it is the coach's and the agent's alone.
     var workThreadAthlete: String?
+    /// The coach's draft of the athlete's plan, for a thread with a private lane or a coach's own
+    /// thread about an athlete; `nil` for any other thread.
+    var planDraft: PlanDraftModel?
     @ViewBuilder let strip: Strip
     @State private var draft = ""
     @State private var position = ScrollPosition(edge: .bottom)
@@ -85,6 +89,28 @@ struct ThreadScreen<Strip: View>: View {
                 }
                 await store.markRead()
             }
+            // The draft is read with the lane: on opening, and again whenever a private row joins
+            // it, since the agent's reply there is what saves a draft.
+            .task(id: draftRead) {
+                guard let draftRead else {
+                    return
+                }
+                await planDraft?.load(conversationID: draftRead.conversationID)
+            }
+    }
+
+    /// When the draft is read again: the coach's thread the draft is read through, and the newest
+    /// private row. `nil` while the room's private lane has no thread yet, or with no draft card.
+    private var draftRead: DraftRead? {
+        guard planDraft != nil else {
+            return nil
+        }
+        let conversationID = workThreadAthlete != nil ? store.conversationID : store.laneConversationID
+        guard let conversationID else {
+            return nil
+        }
+        let newest = store.rows.last { workThreadAthlete != nil || $0.audience == .privateLane }
+        return DraftRead(conversationID: conversationID, newestPrivateRow: newest?.id)
     }
 
     @ViewBuilder private var content: some View {
@@ -114,7 +140,8 @@ struct ThreadScreen<Strip: View>: View {
             } else {
                 ThreadTranscript(
                     store: store, agentName: agentName, humanCoachID: group?.group.value?.coachUserID,
-                    workThreadAthlete: workThreadAthlete, position: $position, isAtBottom: $isAtBottom,
+                    workThreadAthlete: workThreadAthlete, planDraft: planDraft, position: $position,
+                    isAtBottom: $isAtBottom,
                     postback: postback
                 )
                 .safeAreaInset(edge: .top) {
@@ -260,4 +287,10 @@ struct ThreadScreen<Strip: View>: View {
         ThreadAgent.title(groupAgentTitle: group?.group.value?.agentTitle, conversationAgentTitle: address.agentTitle)
             ?? String(localized: "brand.name")
     }
+}
+
+/// What the draft card's read follows: the coach's thread and its newest private row.
+private struct DraftRead: Equatable {
+    let conversationID: String
+    let newestPrivateRow: String?
 }

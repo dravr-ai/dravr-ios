@@ -80,9 +80,6 @@ public struct DigestDecision: Decodable, Equatable, Identifiable, Sendable {
     public let name: String
     /// Each proposed date, ascending.
     public let dates: [ProposedDate]
-    /// Their check-in answer today, as the server spells it (`plan_ok`, `fatigue`, `pain_or_ill`,
-    /// `detailed`); `nil` when they gave none.
-    public let checkIn: String?
     /// The answer in the coach's words and last night as a source measured it; `nil` with neither.
     public let evidence: String?
     /// « Valider 3 × 8 »: the server's label for publishing the proposal.
@@ -101,7 +98,6 @@ public struct DigestDecision: Decodable, Equatable, Identifiable, Sendable {
         case athleteUserID = "athlete_user_id"
         case name
         case dates
-        case checkIn = "check_in"
         case evidence
         case validateLabel = "validate_label"
         case keepLabel = "keep_label"
@@ -115,8 +111,6 @@ public struct CoachDigest: Decodable, Equatable, Sendable {
     public let checkIns: CheckInTally
     /// The proposals that wait on the coach, one per athlete.
     public let decisions: [DigestDecision]
-    /// How many proposals wait: the count the lock screen may show.
-    public let pending: Int
 
     /// The earliest moment a proposal for an athlete's today stops waiting on the coach, when any
     /// does: the time the "before" heading and the default note name.
@@ -127,7 +121,6 @@ public struct CoachDigest: Decodable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case checkIns = "check_ins"
         case decisions
-        case pending
     }
 }
 
@@ -139,13 +132,11 @@ public enum DigestCall: String, Codable, Equatable, Sendable {
     case keep
 }
 
-/// What a decision did (`POST /api/coach/brief/decisions`): the call as it landed, the dates it
-/// covered, and the digest as it stands after it.
+/// What a decision did (`POST /api/coach/brief/decisions`): the call as it landed, and the
+/// digest as it stands after it.
 public struct DigestDecisionOutcome: Decodable, Equatable, Sendable {
     /// The call as the server recorded it.
     public let decision: DigestCall
-    /// The dates the proposal named.
-    public let dates: [String]
     /// The digest after the call.
     public let digest: CoachDigest
 }
