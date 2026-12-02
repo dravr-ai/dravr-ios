@@ -78,10 +78,10 @@ public struct TodayStrip: View {
                     Text(verbatim: overline)
                         .borealText(.caption)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                        .lineLimit(Self.overlineLineLimit(at: dynamicTypeSize))
+                        .lineLimit(Self.lineLimit(at: dynamicTypeSize))
                 }
                 Text(titleLine)
-                    .lineLimit(Self.titleLineLimit(at: dynamicTypeSize))
+                    .lineLimit(Self.lineLimit(at: dynamicTypeSize))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !bars.isEmpty, !dynamicTypeSize.isAccessibilitySize {
@@ -116,16 +116,11 @@ public struct TodayStrip: View {
         return StyledLine.make(parts)
     }
 
-    /// At the accessibility sizes the strip caps its lines, so with the composer under it the dock
-    /// leaves most of the screen to the thread. What is cut stays in the spoken sentence, which the
-    /// caller writes whole.
-    static func overlineLineLimit(at size: DynamicTypeSize) -> Int? {
-        size.isAccessibilitySize ? ComponentMetrics.stripOverlineLineLimit : nil
-    }
-
-    /// The most lines the title and its suffix take: capped at the accessibility sizes, free below.
-    static func titleLineLimit(at size: DynamicTypeSize) -> Int? {
-        size.isAccessibilitySize ? ComponentMetrics.stripTitleLineLimit : nil
+    /// At the accessibility sizes each of the strip's two lines takes at most as many lines as any
+    /// row's text does, so with the composer under it the dock leaves most of the screen to the
+    /// thread. What is cut stays in the spoken sentence, which the caller writes whole.
+    static func lineLimit(at size: DynamicTypeSize) -> Int? {
+        size.isAccessibilitySize ? ComponentMetrics.titleLineLimitAccessible : nil
     }
 
     /// A capsule at one line, the same corner once the text wraps to several.

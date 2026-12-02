@@ -184,12 +184,12 @@ struct ComponentSpeechTests {
         #expect(MessageBubble.columnWidth(isOwn: false, isAccessibilitySize: true)(thread) == thread - 16)
     }
 
-    @Test("the Today strip caps its lines at the accessibility sizes only")
+    @Test("the Today strip caps each line at two, at the accessibility sizes only")
     func stripLineLimits() {
-        #expect(TodayStrip.overlineLineLimit(at: .accessibility5) == 1)
-        #expect(TodayStrip.titleLineLimit(at: .accessibility1) == 2)
-        #expect(TodayStrip.overlineLineLimit(at: .xxxLarge) == nil)
-        #expect(TodayStrip.titleLineLimit(at: .large) == nil)
+        #expect(TodayStrip.lineLimit(at: .accessibility1) == 2)
+        #expect(TodayStrip.lineLimit(at: .accessibility5) == 2)
+        #expect(TodayStrip.lineLimit(at: .xxxLarge) == nil)
+        #expect(TodayStrip.lineLimit(at: .large) == nil)
     }
 
     @Test(

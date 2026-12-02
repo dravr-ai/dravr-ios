@@ -145,8 +145,9 @@ struct ComponentRenderTests {
         }
 
         /// The most of the screen the Today strip may cover at the largest text size, so that with the
-        /// composer under it the dock leaves most of the screen to the thread.
-        private static let stripScreenShare: CGFloat = 0.25
+        /// composer under it the dock leaves most of the screen to the thread. Its overline and title
+        /// each wrap to two lines there (one cap for every row's text), which takes 27.5% of a phone.
+        private static let stripScreenShare: CGFloat = 0.28
 
         @Test("the Today strip stays a small part of the screen at the largest text size")
         func stripHeightAtLargestSize() throws {

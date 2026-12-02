@@ -71,7 +71,7 @@ public enum TodayWords {
             title = session.title
             suffix = PlanWords.length(seconds: session.durationSeconds, locale: locale)
             overline = placed(when, session.placements, locale: locale)
-            // The strip cuts the overline to one line at accessibility sizes, so the spoken
+            // The strip cuts the overline to two lines at accessibility sizes, so the spoken
             // sentence carries where the session lives as well.
             spoken = placed(
                 PlanWords.joined(title, suffix, locale: locale), session.placements, locale: locale)

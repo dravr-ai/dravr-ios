@@ -70,11 +70,8 @@ public enum ComponentMetrics {
     static let weekRowHeight: CGFloat = 52
     /// The most lines a preview or the composer shows before it scrolls or truncates.
     static let composerLineLimit = 5
-    /// The most lines the Today strip's overline takes at the accessibility text sizes.
-    static let stripOverlineLineLimit = 1
-    /// The most lines the Today strip's title takes at the accessibility text sizes.
-    static let stripTitleLineLimit = 2
-    /// The most lines a room title's name and subtitle each take at the accessibility sizes.
+    /// The most lines one line of text in a row (a room's name or subtitle, the Today strip's
+    /// overline or title) takes at the accessibility sizes.
     static let titleLineLimitAccessible = 2
     /// The glyph that separates two short facts set on one line ("coach · 08:05").
     public static let inlineSeparator = " · "
