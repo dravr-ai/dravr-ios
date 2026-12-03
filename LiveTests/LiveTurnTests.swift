@@ -95,6 +95,13 @@ final class LiveTurnRestoreTests: XCTestCase {
             app.send(question)
             XCTAssertTrue(
                 app.buttons["Stop this reply"].waitForExistence(timeout: LiveTiming.step), "The turn never started.")
+        }
+        // Stop shows as the app starts sending, before the server holds the question: closing the
+        // app then can lose the question itself, so the app closes only once the server keeps it.
+        try await LiveFailedTurnTests.awaitQuestion(question, on: server)
+
+        await MainActor.run {
+            let app = XCUIApplication.live()
             app.terminate()
             app.launch()
             app.openFromList(personal)
@@ -191,7 +198,6 @@ final class LiveFailedTurnTests: XCTestCase {
         return String(words.prefix(replyOpening))
     }
 
-    /// The caller's personal thread's rows, oldest first.
     /// The title of the athlete's personal thread, which a coached member opens from the list:
     /// the one the server resolves, else one a topic opens now, as home opens one.
     static func personalTitle(of server: LiveSession) async throws -> String {
@@ -207,6 +213,25 @@ final class LiveFailedTurnTests: XCTestCase {
         return title
     }
 
+    /// Waits until the caller's personal thread on the server holds `question` as one of its own
+    /// messages, reading it again each second for up to ``LiveTiming/step``.
+    ///
+    /// - Throws: ``LiveSuiteError/request(_:)`` when the server still lacks it at the end.
+    static func awaitQuestion(_ question: String, on server: LiveSession) async throws {
+        let deadline = Date().addingTimeInterval(LiveTiming.step)
+        while Date() < deadline {
+            let held = try await rows(of: server).contains {
+                $0["role"] as? String == "user" && $0["content"] as? String == question
+            }
+            if held {
+                return
+            }
+            try await Task.sleep(for: .seconds(1))
+        }
+        throw LiveSuiteError.request("the server never held the question the app sent")
+    }
+
+    /// The caller's personal thread's rows, oldest first.
     static func rows(of server: LiveSession) async throws -> [[String: Any]] {
         let personal = try await server.get("/api/chat/personal")
         let conversation = (personal.json as? [String: Any])?["conversation"] as? [String: Any]
