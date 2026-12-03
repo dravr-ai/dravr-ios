@@ -7309,42 +7309,6 @@
         }
       }
     },
-    "companion.coach.today.alerted": {
-      "comment": "Generated from the catalogue key companion.coach.today.alerted; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schmerzen, Krankheit oder Pause · du wurdest sofort informiert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pain, illness or a pause · you were told right away"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dolor, enfermedad o pausa · se te avisó al momento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Douleur, maladie ou pause · tu as été prévenu tout de suite"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dor, doença ou pausa · foste avisado de imediato"
-          }
-        }
-      }
-    },
     "companion.coach.today.allAnswered": {
       "comment": "Generated from the catalogue key companion.coach.today.allAnswered; edit it in dravr-contremaitre.",
       "extractionState": "manual",

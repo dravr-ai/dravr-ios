@@ -9,13 +9,6 @@ public import Foundation
 extension L10n.Companion.Coach {
     /// The strings under `Today`.
     public enum Today {
-        /// Pain, illness or a pause · you were told right away
-        ///
-        /// Catalogue key `companion.coach.today.alerted`.
-        public static var alerted: LocalizedStringResource {
-            L10n.text("companion.coach.today.alerted")
-        }
-
         /// Everyone answered.
         ///
         /// Catalogue key `companion.coach.today.allAnswered`.

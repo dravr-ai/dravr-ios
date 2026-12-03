@@ -210,7 +210,6 @@ extension L10nSamples {
         L10n.Companion.Coach.Room.subtitleRoom(name: "<name>", agent: "<agent>"),
         L10n.Companion.Coach.tabAthletes,
         L10n.Companion.Coach.tabToday,
-        L10n.Companion.Coach.Today.alerted,
         L10n.Companion.Coach.Today.allAnswered,
         L10n.Companion.Coach.Today.answered(answered: "<answered>", sharing: "<sharing>"),
         L10n.Companion.Coach.Today.athletes(count: 2),
@@ -359,5 +358,6 @@ extension L10nSamples {
         L10n.Companion.Today.Placement.onSince(provider: "<provider>", time: "<time>"),
         L10n.Companion.Today.rest,
         L10n.Companion.Today.session,
+        L10n.Companion.Today.sessionLine(title: "<title>", duration: "<duration>"),
     ]
 }

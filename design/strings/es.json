@@ -256,7 +256,6 @@
       "tabAthletes": "Atletas",
       "tabToday": "Hoy",
       "today": {
-        "alerted": "Dolor, enfermedad o pausa · se te avisó al momento",
         "allAnswered": "Todos respondieron.",
         "answered": "{{answered}} de {{sharing}} respondieron",
         "athletes_one": "{{count}} atleta",

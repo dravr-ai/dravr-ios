@@ -256,7 +256,6 @@
       "tabAthletes": "Athleten",
       "tabToday": "Heute",
       "today": {
-        "alerted": "Schmerzen, Krankheit oder Pause · du wurdest sofort informiert",
         "allAnswered": "Alle haben geantwortet.",
         "answered": "{{answered}} von {{sharing}} haben geantwortet",
         "athletes_one": "{{count}} Athlet",
