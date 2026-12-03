@@ -1729,6 +1729,42 @@
         }
       }
     },
+    "chat.outsideAppThreadReadOnly": {
+      "comment": "Generated from the catalogue key chat.outsideAppThreadReadOnly; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Verlauf gehört zu einer externen App. Lies ihn hier; antworte in dieser App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This thread belongs to an outside app. Read it here; reply from that app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este hilo pertenece a una app externa. Léelo aquí; responde desde esa app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fil appartient à une app externe. Lis-le ici ; réponds depuis cette app."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conversa pertence a uma app externa. Lê-a aqui; responde a partir dessa app."
+          }
+        }
+      }
+    },
     "chat.roomCorrectionOf": {
       "comment": "Generated from the catalogue key chat.roomCorrectionOf; edit it in dravr-contremaitre. %1$@ is excerpt.",
       "extractionState": "manual",

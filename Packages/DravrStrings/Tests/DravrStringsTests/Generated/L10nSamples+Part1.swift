@@ -57,6 +57,7 @@ extension L10nSamples {
         L10n.Chat.fuelLabel,
         L10n.Chat.fuelSodiumLoss(value: "<value>"),
         L10n.Chat.fuelWithheld,
+        L10n.Chat.outsideAppThreadReadOnly,
         L10n.Chat.roomCorrectionOf(excerpt: "<excerpt>"),
         L10n.Chat.roomCorrectionOwn,
         L10n.Chat.roomCorrectionOwnNamed(coach: "<coach>"),
@@ -358,6 +359,5 @@ extension L10nSamples {
         L10n.Companion.Today.Placement.onSince(provider: "<provider>", time: "<time>"),
         L10n.Companion.Today.rest,
         L10n.Companion.Today.session,
-        L10n.Companion.Today.sessionLine(title: "<title>", duration: "<duration>"),
     ]
 }

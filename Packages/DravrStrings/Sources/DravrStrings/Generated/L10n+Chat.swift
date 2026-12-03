@@ -72,6 +72,13 @@ extension L10n {
             L10n.text("chat.fuelWithheld")
         }
 
+        /// This thread belongs to an outside app. Read it here; reply from that app.
+        ///
+        /// Catalogue key `chat.outsideAppThreadReadOnly`.
+        public static var outsideAppThreadReadOnly: LocalizedStringResource {
+            L10n.text("chat.outsideAppThreadReadOnly")
+        }
+
         /// On: {{excerpt}}
         ///
         /// Catalogue key `chat.roomCorrectionOf`.

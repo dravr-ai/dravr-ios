@@ -196,11 +196,17 @@ struct ThreadScreen<Strip: View>: View {
 
     private func composerBar(prompt: String, fieldLabel: String) -> some View {
         ComposerBar(text: $draft, prompt: prompt, fieldLabel: fieldLabel, focus: $isComposing, primary: primary)
-            // A send waits for the first read: the store refuses one made earlier.
-            .environment(\.isEnabled, store.loadState == .loaded)
+            // A send waits for the first read: the store refuses one made earlier. An outside
+            // app's thread takes none at all: the server refuses a post on it.
+            .environment(\.isEnabled, store.loadState == .loaded && !address.isOutsideApp)
     }
 
     private var prompt: String {
+        // An outside app's thread is read here and answered from that app, which the disabled
+        // composer says in place of whom a line would go to.
+        if address.isOutsideApp {
+            return String(localized: L10n.Chat.outsideAppThreadReadOnly)
+        }
         if let workThreadAthlete {
             return String(
                 localized: L10n.Companion.Coach.Room.placeholderPrivate(agent: agentName, name: workThreadAthlete))
@@ -212,7 +218,7 @@ struct ThreadScreen<Strip: View>: View {
     }
 
     private var fieldLabel: String {
-        if workThreadAthlete != nil {
+        if address.isOutsideApp || workThreadAthlete != nil {
             return prompt
         }
         return String(

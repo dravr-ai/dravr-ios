@@ -22,6 +22,9 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
     public let agentTitle: String?
     /// Whether this is the caller's personal thread.
     public let isPersonal: Bool
+    /// Whether an outside app owns the thread (``ConversationSummary/isOutsideApp``): read here,
+    /// answered from that app.
+    public let isOutsideApp: Bool
 
     /// The thread's identity in a list and in a navigation path.
     public var id: String {
@@ -35,26 +38,30 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
     }
 
     /// Creates an address from its parts.
-    public init(conversationID: String, groupID: String?, title: String, agentTitle: String?, isPersonal: Bool) {
+    public init(
+        conversationID: String, groupID: String?, title: String, agentTitle: String?, isPersonal: Bool,
+        isOutsideApp: Bool
+    ) {
         self.conversationID = conversationID
         self.groupID = groupID
         self.title = title
         self.agentTitle = agentTitle
         self.isPersonal = isPersonal
+        self.isOutsideApp = isOutsideApp
     }
 
     /// The address of a row of the conversation list.
     public init(_ summary: ConversationSummary) {
         self.init(
             conversationID: summary.id, groupID: summary.groupID, title: summary.groupName ?? summary.title,
-            agentTitle: summary.agentTitle, isPersonal: summary.personal)
+            agentTitle: summary.agentTitle, isPersonal: summary.personal, isOutsideApp: summary.isOutsideApp)
     }
 
     /// The address of a conversation a route opened, such as the personal thread. That answer
-    /// names no agent title.
+    /// names no agent title, and the app opens no outside app's thread that way.
     public init(_ conversation: Conversation) {
         self.init(
             conversationID: conversation.id, groupID: conversation.groupID, title: conversation.title,
-            agentTitle: nil, isPersonal: conversation.personal)
+            agentTitle: nil, isPersonal: conversation.personal, isOutsideApp: false)
     }
 }

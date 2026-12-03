@@ -60,6 +60,7 @@
     "fuelLabel": "Fuel",
     "fuelSodiumLoss": "~{{value}} mg/h sodium lost",
     "fuelWithheld": "amounts withheld: a medical flag is on file, so your clinician sets them",
+    "outsideAppThreadReadOnly": "This thread belongs to an outside app. Read it here; reply from that app.",
     "roomCorrectionOf": "On: {{excerpt}}",
     "roomCorrectionOwn": "Your human coach's correction",
     "roomCorrectionOwnNamed": "Correction from {{coach}}, your human coach",

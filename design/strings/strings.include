@@ -59,6 +59,7 @@ chat.fuelFluid
 chat.fuelLabel
 chat.fuelSodiumLoss
 chat.fuelWithheld
+chat.outsideAppThreadReadOnly
 chat.roomCorrectionOf
 chat.roomCorrectionOwn
 chat.roomCorrectionOwnNamed

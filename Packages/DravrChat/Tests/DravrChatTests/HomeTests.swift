@@ -392,7 +392,9 @@ struct HomeStoreTests {
 @Suite("A thread's header names its room or its agent")
 struct ThreadSubtitleTests {
     private func address(title: String, groupID: String?) -> ThreadAddress {
-        ThreadAddress(conversationID: "c", groupID: groupID, title: title, agentTitle: nil, isPersonal: groupID == nil)
+        ThreadAddress(
+            conversationID: "c", groupID: groupID, title: title, agentTitle: nil, isPersonal: groupID == nil,
+            isOutsideApp: false)
     }
 
     @Test("a room names how many people are in it, once its roster is read")

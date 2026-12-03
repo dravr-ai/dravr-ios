@@ -99,7 +99,7 @@ public final class AthleteRoomModel {
                     AthleteRoomOpening(
                         address: ThreadAddress(
                             conversationID: thread.id, groupID: nil, title: thread.subjectDisplayName ?? thread.title,
-                            agentTitle: nil, isPersonal: false),
+                            agentTitle: nil, isPersonal: false, isOutsideApp: false),
                         lane: nil))
             }
         } catch {

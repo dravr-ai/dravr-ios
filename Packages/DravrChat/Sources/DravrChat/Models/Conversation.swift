@@ -109,6 +109,13 @@ public struct ConversationSummary: Decodable, Equatable, Identifiable, Sendable 
         return .direct
     }
 
+    /// Whether an outside app owns the thread: one an API key or an A2A agent started. It is read
+    /// here and answered from that app, since the server refuses a post on it (dravr-platform
+    /// carnet#1966). The web reads the same two channels (`isOutsideAppThread`).
+    public var isOutsideApp: Bool {
+        channelType == "api" || channelType == "a2a"
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id
         case title

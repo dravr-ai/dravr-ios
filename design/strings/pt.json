@@ -60,6 +60,7 @@
     "fuelLabel": "Abastecimento",
     "fuelSodiumLoss": "~{{value}} mg/h de sódio perdido",
     "fuelWithheld": "quantidades ocultas: há um alerta médico no teu perfil, por isso é o teu profissional de saúde que as define",
+    "outsideAppThreadReadOnly": "Esta conversa pertence a uma app externa. Lê-a aqui; responde a partir dessa app.",
     "roomCorrectionOf": "Sobre: {{excerpt}}",
     "roomCorrectionOwn": "Correção do teu treinador humano",
     "roomCorrectionOwnNamed": "Correção de {{coach}}, o teu treinador humano",

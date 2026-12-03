@@ -60,6 +60,7 @@
     "fuelLabel": "Verpflegung",
     "fuelSodiumLoss": "~{{value}} mg/h Natriumverlust",
     "fuelWithheld": "Mengen ausgeblendet: In deinem Profil ist ein medizinischer Hinweis hinterlegt, deshalb legt deine behandelnde Fachperson sie fest",
+    "outsideAppThreadReadOnly": "Dieser Verlauf gehört zu einer externen App. Lies ihn hier; antworte in dieser App.",
     "roomCorrectionOf": "Zu: {{excerpt}}",
     "roomCorrectionOwn": "Korrektur deines menschlichen Coaches",
     "roomCorrectionOwnNamed": "Korrektur von {{coach}}, deinem menschlichen Coach",

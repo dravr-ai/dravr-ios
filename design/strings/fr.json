@@ -60,6 +60,7 @@
     "fuelLabel": "Ravitaillement",
     "fuelSodiumLoss": "~{{value}} mg/h de sodium perdu",
     "fuelWithheld": "quantités masquées : un signalement médical figure à ton dossier, c’est ton professionnel de santé qui les fixe",
+    "outsideAppThreadReadOnly": "Ce fil appartient à une app externe. Lis-le ici ; réponds depuis cette app.",
     "roomCorrectionOf": "Sur : {{excerpt}}",
     "roomCorrectionOwn": "Correction de ton coach humain",
     "roomCorrectionOwnNamed": "Correction de {{coach}}, ton coach humain",

@@ -45,7 +45,7 @@ struct RoomHeader: View {
     RoomHeader(
         address: ThreadAddress(
             conversationID: "preview", groupID: "preview-group", title: "Club du samedi", agentTitle: nil,
-            isPersonal: false),
+            isPersonal: false, isOutsideApp: false),
         group: nil, agentName: "Dravr", memberCount: 6
     )
     .padding()
