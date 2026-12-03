@@ -30,6 +30,39 @@ public struct DigestAthlete: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// An athlete who reported pain, illness or a pause, which the server told the coach at once: what they
+/// reported, in the coach's words, and when the coach was told.
+public struct AlertedAthlete: Decodable, Equatable, Identifiable, Sendable {
+    /// The athlete's user id.
+    public let athleteUserID: String
+    /// Their roster name.
+    public let name: String
+    /// Their answer in the coach's words, « Douleur forte · plan en pause ».
+    public let report: String
+    /// When the coach was told.
+    public let alertedAt: Date
+
+    /// The athlete's user id.
+    public var id: String {
+        athleteUserID
+    }
+
+    /// Creates an alerted athlete.
+    public init(athleteUserID: String, name: String, report: String, alertedAt: Date) {
+        self.athleteUserID = athleteUserID
+        self.name = name
+        self.report = report
+        self.alertedAt = alertedAt
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case athleteUserID = "athlete_user_id"
+        case name
+        case report
+        case alertedAt = "alerted_at"
+    }
+}
+
 /// The day's check-ins across the athletes who share with the coach.
 public struct CheckInTally: Decodable, Equatable, Sendable {
     /// How many athletes share their training with the coach.
@@ -41,7 +74,7 @@ public struct CheckInTally: Decodable, Equatable, Sendable {
     /// Who has not answered yet, in roster order.
     public let waiting: [DigestAthlete]
     /// Who reported pain, illness or a pause: the server told the coach at once.
-    public let alerted: [DigestAthlete]
+    public let alerted: [AlertedAthlete]
 
     enum CodingKeys: String, CodingKey {
         case sharing

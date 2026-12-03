@@ -21,6 +21,12 @@ enum CoachWording {
         .joined(separator: ComponentMetrics.inlineSeparator)
     }
 
+    /// « Douleur forte · plan en pause · 07:52 »: what an alerted athlete reported, in the coach's
+    /// words, then when the coach was told.
+    static func alerted(_ athlete: AlertedAthlete) -> String {
+        [athlete.report, time(athlete.alertedAt)].joined(separator: ComponentMetrics.inlineSeparator)
+    }
+
     /// « Ton avis avant 15 h · 2 », or « Ton avis · 2 » when no proposal is for an athlete's today.
     static func decisionsHeading(_ digest: CoachDigest) -> String {
         let count = digest.decisions.count

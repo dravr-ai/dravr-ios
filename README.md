@@ -663,9 +663,8 @@ suite").
   server data and the watch experience are built by later work against the server.
 - **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
   notification with inline Valider / Garder (canvas D4): the digest push carries no actions and there
-  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app. What an
-  alerted athlete reported and when (« Douleur forte au genou · 07:52 »): the digest names them only, so
-  the row says pain, illness or a pause (carnet#1916). The Athlètes tab badge: no server count says what it would number (carnet#1942).
+  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app. The
+  Athlètes tab badge: no server count says what it would number (carnet#1942).
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered

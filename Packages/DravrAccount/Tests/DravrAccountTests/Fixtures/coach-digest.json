@@ -9,7 +9,8 @@
       { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a103", "name": "Sami" }
     ],
     "alerted": [
-      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104", "name": "Inès" }
+      { "athlete_user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104", "name": "Inès",
+        "report": "Strong pain · Plan on pause", "alerted_at": "2026-11-26T12:52:00Z" }
     ]
   },
   "decisions": [

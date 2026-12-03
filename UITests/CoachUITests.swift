@@ -17,6 +17,9 @@ final class CoachUITests: XCTestCase {
 
         XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "No urgent section.")
         XCTAssertTrue(app.element(containing: "Inès").exists, "The athlete in pain is not listed.")
+        XCTAssertTrue(
+            app.element(containing: ScriptedCoach.inesReport).exists,
+            "Inès's row does not say what she reported: \(app.debugDescription)")
         XCTAssertTrue(app.element(containing: "Your call before").exists, "The decisions carry no deadline.")
         XCTAssertTrue(app.element(containing: "Fatigue : allège un peu").exists, "Léa's evidence is missing.")
         XCTAssertTrue(app.element(containing: "Proposed: 3 × 8 instead of 4 × 8").exists, "Léa's change is missing.")

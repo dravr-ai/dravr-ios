@@ -65,7 +65,7 @@ struct CoachTodayScreen: View {
             if !digest.checkIns.alerted.isEmpty {
                 section(String(localized: L10n.Companion.Coach.Today.now)) {
                     ForEach(digest.checkIns.alerted) { athlete in
-                        AlertedAthleteRow(name: athlete.name) { open(athlete.athleteUserID, athlete.name) }
+                        AlertedAthleteRow(athlete: athlete) { open(athlete.athleteUserID, athlete.name) }
                     }
                 }
             }

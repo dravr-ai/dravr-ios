@@ -7,13 +7,12 @@
 import DravrAPI
 import DravrAccount
 import DravrDesign
-import DravrStrings
 import SwiftUI
 
-/// An athlete who reported pain, illness or a pause, which the server told the coach at once.
-/// The whole row opens the athlete.
+/// An athlete who reported pain, illness or a pause, which the server told the coach at once:
+/// what they reported and when. The whole row opens the athlete.
 struct AlertedAthleteRow: View {
-    let name: String
+    let athlete: AlertedAthlete
     let open: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -25,15 +24,14 @@ struct AlertedAthleteRow: View {
         Button(action: open) {
             HStack(spacing: BorealTokens.Spacing.smMd) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    BorealAvatar(.initials(Initial.of(name)), size: .list)
+                    BorealAvatar(.initials(Initial.of(athlete.name)), size: .list)
                 }
                 VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-                    Text(verbatim: name)
+                    Text(verbatim: athlete.name)
                         .borealText(.callout)
                         .fontWeight(BorealTokens.Weight.semibold)
                         .foregroundStyle(BorealTokens.Colors.onSurface)
-                    // LIMITATION(registre#1916): the alerted line is generic; the digest names no reason or time
-                    StatusLine(String(localized: L10n.Companion.Coach.Today.alerted), tone: .error)
+                    StatusLine(CoachWording.alerted(athlete), tone: .error)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")
@@ -127,7 +125,10 @@ struct DecisionRow: View {
 
 #Preview("Rows") {
     VStack(spacing: BorealTokens.Spacing.medium) {
-        AlertedAthleteRow(name: "Inès") {}
+        AlertedAthleteRow(
+            athlete: AlertedAthlete(
+                athleteUserID: "preview", name: "Inès", report: "Douleur forte · plan en pause", alertedAt: .now)
+        ) {}
     }
     .padding()
     .background(BorealTokens.Colors.surface)

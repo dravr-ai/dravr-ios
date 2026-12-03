@@ -11,6 +11,8 @@ extension ScriptedCoach {
     static let leaID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a105"
     static let tomID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a106"
     static let inesID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104"
+    /// What Inès reported this morning, in the coach's words.
+    static let inesReport = "Strong pain · Plan on pause"
     static let leaGroupID = "e3a7c9d2-1111-4c55-9a00-00000000a001"
     static let teamGroupID = "e3a7c9d2-1111-4c55-9a00-00000000a002"
     static let leaRoomID = "e3a7c9d2-2222-4c55-9a00-00000000b001"
@@ -89,7 +91,12 @@ extension ScriptedCoach {
         return [
             "check_ins": [
                 "sharing": 10, "answered": 7, "plan_ok": 4, "waiting": waiting,
-                "alerted": [["athlete_user_id": inesID, "name": "Inès"]],
+                "alerted": [
+                    [
+                        "athlete_user_id": inesID, "name": "Inès", "report": Self.inesReport,
+                        "alerted_at": "2026-11-26T12:52:00Z",
+                    ]
+                ],
             ] as [String: Any?],
             "decisions": decisions, "pending": decisions.count,
         ]
