@@ -233,7 +233,9 @@
         "empty": "Tu n'as pas encore d'athlète dans tes groupes.",
         "loadFailed": "Tes athlètes n'ont pas pu être chargés.",
         "loadMore": "Afficher plus",
-        "notSharing": "Ne partage pas avec toi"
+        "notSharing": "Ne partage pas avec toi",
+        "unread_one": "{{count}} athlète avec des messages non lus",
+        "unread_other": "{{count}} athlètes avec des messages non lus"
       },
       "draft": {
         "later": "Plus tard",

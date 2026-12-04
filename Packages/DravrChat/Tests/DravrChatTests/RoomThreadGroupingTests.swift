@@ -29,22 +29,52 @@ struct RoomEntryIDTests {
 
 @Suite("readMarkerRowId")
 struct ReadMarkerTests {
-    @Test("names the caller's newest own row, past the room rows woven in after it")
-    func newestOwn() throws {
+    @Test("names the newest row the server holds: a room row past the caller's own, sent by its entry")
+    func newestRoomRow() throws {
         let rows = RoomThread.compose(
             own: try ownRows(),
             room: [try entry("t-9", at: "2026-09-14T12:00:00Z", content: "see you Saturday")])
 
         #expect(rows.map(\.id) == ["msg-1", "msg-2", "room-t-9"])
-        #expect(RoomThread.readMarkerRowID(in: rows) == "msg-2")
+        #expect(RoomThread.readMarkerRowID(in: rows) == "room-t-9")
+        #expect(RoomThread.readMark(in: rows) == .entry("t-9"))
     }
 
-    @Test("is nil for a thread holding none of the caller's own rows")
+    @Test("names the caller's own row when it is newer than every room row")
+    func newestOwn() throws {
+        let rows = RoomThread.compose(
+            own: try ownRows(), room: [try entry("t-1", at: "2026-09-14T09:00:00Z")])
+
+        #expect(rows.map(\.id) == ["room-t-1", "msg-1", "msg-2"])
+        #expect(RoomThread.readMarkerRowID(in: rows) == "msg-2")
+        #expect(RoomThread.readMark(in: rows) == .message("msg-2"))
+    }
+
+    @Test("never names a row of the coach's private lane nor one shown before the server stored it")
+    func skipsLaneAndLocal() throws {
+        let pending = try message(
+            ThreadStore.pendingRowIDPrefix + "q", .user, "Sending", at: "2026-09-14T13:00:00Z")
+        let note = try message("lane-1", .assistant, "Private note", at: "2026-09-14T14:00:00Z")
+        let rows = RoomThread.compose(
+            own: try ownRows() + [pending],
+            room: [try entry("t-9", at: "2026-09-14T12:00:00Z")],
+            privateLane: [note])
+
+        #expect(rows.suffix(2).map(\.id) == [pending.id, "lane-1"])
+        #expect(RoomThread.readMarkerRowID(in: rows) == "room-t-9")
+        #expect(RoomThread.readMark(in: rows) == .entry("t-9"))
+    }
+
+    @Test("a room holding none of the caller's own rows marks its newest entry; nothing marks nothing")
     func noneOwn() throws {
         let rows = RoomThread.compose(own: [], room: [try entry("t-9", at: "2026-09-14T12:00:00Z")])
 
-        #expect(RoomThread.readMarkerRowID(in: rows) == nil)
+        #expect(RoomThread.readMark(in: rows) == .entry("t-9"))
         #expect(RoomThread.readMarkerRowID(in: []) == nil)
+        #expect(RoomThread.readMark(in: []) == nil)
+        let laneOnly = RoomThread.compose(
+            own: [], room: [], privateLane: [try message("lane-1", .assistant, "Private", at: "2026-09-14T14:00:00Z")])
+        #expect(RoomThread.readMark(in: laneOnly) == nil)
     }
 }
 

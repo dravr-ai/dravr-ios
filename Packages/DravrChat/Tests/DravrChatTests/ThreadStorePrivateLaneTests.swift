@@ -143,7 +143,7 @@ struct ThreadStorePrivateLaneTests {
         await store.markRead()
 
         let own = try #require(store.rows.last { $0.room == nil && $0.audience == .room })
-        #expect(service.calls.last == .markRead(upTo: own.id))
+        #expect(service.calls.last == .markRead(upTo: .message(own.id)))
         #expect(RoomThread.readMarkerRowID(in: store.rows) == own.id)
         #expect(store.refreshError == nil)
     }

@@ -1,4 +1,4 @@
-// ABOUTME: Tests the coach's desk: the digest and its Valider / Garder, the roster a page at a time, and the coach gate.
+// ABOUTME: Tests the coach's desk: the digest and its Valider / Garder, the roster a page at a time, the unread count, the gate.
 // ABOUTME: Each decision refusal the server documents leaves the note the screen words, or reads the digest again.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -17,6 +17,7 @@ struct CoachDeskTests {
     nonisolated private static let digestRoute = "GET /api/coach/brief/digest"
     nonisolated private static let decisionRoute = "POST /api/coach/brief/decisions"
     nonisolated private static let rosterRoute = "GET /api/coach/roster"
+    nonisolated private static let unreadRoute = "GET /api/coach/unread"
     nonisolated private static let lea = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a105"
 
     @Test("the digest reads its tally, its decisions with their evidence, and the hour the plans stay")
@@ -251,6 +252,42 @@ struct CoachDeskTests {
         #expect(model.roster.value?.nextOffset == held)
         #expect(model.roster.value?.athletes.contains { $0.userID == "later-athlete" } == false)
         #expect(!model.isLoadingMore)
+    }
+
+    @Test("the unread read counts what the server counts and names the room of each athlete")
+    func unread() async throws {
+        let harness = try AccountHarness(routes: [Self.unreadRoute: try .capture(200, .coachUnread)])
+        let model = CoachUnreadModel(session: harness.session)
+        #expect(model.badge == 0)
+
+        await model.load()
+
+        let unread = try #require(model.unread.value)
+        #expect(unread.unreadAthletes == 2)
+        #expect(model.badge == 2)
+        #expect(unread.athletes.map(\.userID) == [Self.lea, "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104"])
+        #expect(model.groupID(of: Self.lea) == "e3a7c9d2-1111-4c55-9a00-00000000a001")
+        #expect(model.groupID(of: "not-unread") == nil)
+        #expect(harness.server.routes == [Self.unreadRoute])
+    }
+
+    @Test("an unread read that fails keeps the count the server last gave, and a refusal leaves none")
+    func unreadFailureKeepsTheCount() async throws {
+        let answers = AnswerQueue([try .capture(200, .coachUnread), .status(503)])
+        let harness = try AccountHarness { _ in answers.next() }
+        let model = CoachUnreadModel(session: harness.session)
+        await model.load()
+
+        await model.load()
+
+        #expect(model.unread.error != nil)
+        #expect(model.badge == 2)
+
+        let refused = try AccountHarness(routes: [Self.unreadRoute: try .capture(403, .coachRosterRefused)])
+        let stranger = CoachUnreadModel(session: refused.session)
+        await stranger.load()
+        #expect(stranger.unread.error?.apiError?.refusal != nil)
+        #expect(stranger.badge == 0)
     }
 
     @Test("the next page appends at the offset the last one named, each athlete once")

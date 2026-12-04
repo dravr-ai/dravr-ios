@@ -52,7 +52,8 @@ public struct ThreadRow: Equatable, Identifiable, Sendable {
     }
 
     /// The row's id. A room row's id is never a message id: never send one to feedback, to the
-    /// verdicts read or to the read marker.
+    /// verdicts read or to the read marker, which takes the entry it shows instead
+    /// (``RoomThread/readMark(in:)``).
     public var id: String {
         message.id
     }

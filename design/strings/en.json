@@ -233,7 +233,9 @@
         "empty": "You don't have any athletes in your groups yet.",
         "loadFailed": "Your athletes couldn't be loaded.",
         "loadMore": "Show more",
-        "notSharing": "Doesn't share with you"
+        "notSharing": "Doesn't share with you",
+        "unread_one": "{{count}} athlete with unread messages",
+        "unread_other": "{{count}} athletes with unread messages"
       },
       "draft": {
         "later": "Later",

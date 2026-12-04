@@ -1,5 +1,5 @@
 // ABOUTME: The coach's shell: « Aujourd'hui » and « Athlètes » on the system tab bar, each a stack opening an athlete's room.
-// ABOUTME: Holds the digest and the roster; settings open from the avatar, as in the athlete's shell.
+// ABOUTME: Holds the digest, the roster and the Athlètes badge's unread count; settings open from the avatar.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -23,6 +23,9 @@ struct CoachShell: View {
     let user: UserInfo
     let roster: CoachRosterModel
     @State private var today: CoachTodayModel
+    @State private var unread: CoachUnreadModel
+    /// Bumped each time the unread count must be read again; its task reads it, the first time on appear.
+    @State private var unreadReads = 0
     @State private var tab = CoachTab.today
     @State private var todayPath: [CoachAthlete] = []
     @State private var athletesPath: [CoachAthlete] = []
@@ -34,6 +37,7 @@ struct CoachShell: View {
         self.user = user
         self.roster = roster
         _today = State(initialValue: app.makeCoachTodayModel())
+        _unread = State(initialValue: app.makeCoachUnreadModel())
     }
 
     var body: some View {
@@ -53,7 +57,9 @@ struct CoachShell: View {
                 NavigationStack(path: $athletesPath) {
                     CoachAthletesScreen(roster: roster) { row in
                         athletesPath.append(
-                            CoachAthlete(userID: row.userID, name: row.name, groupIDs: row.groups.map(\.id)))
+                            CoachAthlete(
+                                userID: row.userID, name: row.name, groupIDs: row.groups.map(\.id),
+                                unreadGroupID: unread.groupID(of: row.userID)))
                         // Opening an athlete acts on their item of the brief, whichever tab it came from.
                         Task { await today.opened(row.userID) }
                     }
@@ -61,23 +67,43 @@ struct CoachShell: View {
                     .navigationDestination(for: CoachAthlete.self) { AthleteRoomScreen(app: app, athlete: $0) }
                 }
             }
+            // The server's count of athletes whose room words the coach has not read; 0 shows none.
+            .badge(unread.badge)
+            .accessibilityValue(L10n.Companion.Coach.Athletes.unread(count: unread.badge), isEnabled: unread.badge > 0)
         }
         .task { await today.load() }
+        // A task SwiftUI owns, so a read in flight is cancelled with the shell (a sign-out).
+        .task(id: unreadReads) { await unread.load() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
                 return
             }
             Task { await today.load() }
+            unreadReads += 1
+        }
+        // Coming back from an athlete's room reads the count again: reading the room moved the
+        // coach's read marker past the athlete's words, which the server no longer counts.
+        .onChange(of: todayPath.isEmpty) { _, isEmpty in
+            if isEmpty {
+                unreadReads += 1
+            }
+        }
+        .onChange(of: athletesPath.isEmpty) { _, isEmpty in
+            if isEmpty {
+                unreadReads += 1
+            }
         }
         .sheet(isPresented: $showsSettings) {
             ShellSettingsSheet(app: app, email: user.email) { showsSettings = false }
         }
     }
 
-    /// The athlete a row of the digest names, with their groups when the roster read so far lists them.
+    /// The athlete a row of the digest names, with their groups when the roster read so far lists
+    /// them, and the room the unread count names for them.
     private func athlete(_ athleteUserID: String, name: String) -> CoachAthlete {
         let groups = roster.roster.value?.athletes.first { $0.userID == athleteUserID }?.groups.map(\.id) ?? []
-        return CoachAthlete(userID: athleteUserID, name: name, groupIDs: groups)
+        return CoachAthlete(
+            userID: athleteUserID, name: name, groupIDs: groups, unreadGroupID: unread.groupID(of: athleteUserID))
     }
 
     /// The avatar at the leading edge of each tab's root, which opens profile and settings.

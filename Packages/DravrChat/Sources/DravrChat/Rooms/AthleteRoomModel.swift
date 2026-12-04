@@ -1,5 +1,5 @@
 // ABOUTME: Opens the thread a coach reaches from an athlete: reads the coach's conversations, then follows AthleteRoomRoute.
-// ABOUTME: A room of one athlete opens with its private lane; otherwise the coach's own thread about the athlete is opened.
+// ABOUTME: A room of one athlete opens with its private lane, the unread one first; otherwise the coach's own thread opens.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -54,6 +54,7 @@ public final class AthleteRoomModel {
     public private(set) var state = State.idle
 
     private let groupIDs: [String]
+    private let unreadGroupID: String?
     private let service: any ChatService
 
     /// Creates the model.
@@ -62,11 +63,17 @@ public final class AthleteRoomModel {
     ///   - athleteUserID: the athlete.
     ///   - athleteName: their roster name.
     ///   - groupIDs: the coach's groups the athlete belongs to, in roster order.
+    ///   - unreadGroupID: the room `GET /api/coach/unread` names for the athlete, which opens
+    ///     first, even when the coach holds no copy of it yet (``AthleteRoomRoute/unopenedRoom(groupID:lane:)``).
     ///   - service: the chat routes.
-    public init(athleteUserID: String, athleteName: String, groupIDs: [String], service: any ChatService) {
+    public init(
+        athleteUserID: String, athleteName: String, groupIDs: [String], unreadGroupID: String? = nil,
+        service: any ChatService
+    ) {
         self.athleteUserID = athleteUserID
         self.athleteName = athleteName
         self.groupIDs = groupIDs
+        self.unreadGroupID = unreadGroupID
         self.service = service
     }
 
@@ -83,7 +90,8 @@ public final class AthleteRoomModel {
             let list = try await conversations()
             guard
                 let route = AthleteRoomRoute.of(
-                    athleteUserID: athleteUserID, athleteName: athleteName, groupIDs: groupIDs, in: list)
+                    athleteUserID: athleteUserID, athleteName: athleteName, groupIDs: groupIDs,
+                    unreadGroupID: unreadGroupID, in: list)
             else {
                 // The roster lists every athlete under at least one group, so an athlete with
                 // none is one the server no longer holds in the coach's groups.
@@ -93,6 +101,9 @@ public final class AthleteRoomModel {
             switch route {
             case .room(let summary, let lane):
                 state = .opened(AthleteRoomOpening(address: ThreadAddress(summary), lane: lane))
+            case .unopenedRoom(let groupID, let lane):
+                let room = try await service.roomConversation(groupID: groupID)
+                state = .opened(AthleteRoomOpening(address: ThreadAddress(room), lane: lane))
             case .workThread(let groupID):
                 let thread = try await service.athleteThread(athleteUserID: athleteUserID, groupID: groupID)
                 state = .opened(

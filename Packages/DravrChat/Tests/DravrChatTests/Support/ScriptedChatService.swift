@@ -29,7 +29,7 @@ final class ScriptedChatService: ChatService, Sendable {
         case transcript(groupID: String, before: String?)
         case send(OutgoingMessage)
         case stop
-        case markRead(upTo: String?)
+        case markRead(upTo: ReadMark?)
         case conversations(limit: Int)
         case personal
         case openPersonalTopic
@@ -299,9 +299,9 @@ final class ScriptedChatService: ChatService, Sendable {
         return true
     }
 
-    func markRead(conversationID: String, upTo messageID: String?) async throws(APIError) {
+    func markRead(conversationID: String, upTo mark: ReadMark?) async throws(APIError) {
         let held = state.withLock { state in
-            state.calls.append(.markRead(upTo: messageID))
+            state.calls.append(.markRead(upTo: mark))
             defer { state.heldMark = nil }
             return state.heldMark
         }

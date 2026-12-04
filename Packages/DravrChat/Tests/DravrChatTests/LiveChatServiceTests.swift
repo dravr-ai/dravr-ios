@@ -200,24 +200,26 @@ struct LiveChatServiceTests {
         }
     }
 
-    @Test("stop reads whether a turn was stopped; the read marker names its row or the newest")
+    @Test("stop reads whether a turn was stopped; the read marker names its row, a room entry or the newest")
     func stopAndRead() async throws {
         let server = try ChatServer { request in
             request.path.hasSuffix("/stop") ? .json(200, Data(#"{"stopped":true}"#.utf8)) : .noContent
         }
 
         let stopped = try await server.service.stop(conversationID: "c-1")
-        try await server.service.markRead(conversationID: "c-1", upTo: "m-3")
+        try await server.service.markRead(conversationID: "c-1", upTo: .message("m-3"))
         try await server.service.markRead(conversationID: "c-1", upTo: nil)
+        try await server.service.markRead(conversationID: "c-1", upTo: .entry("t-9"))
 
         #expect(stopped)
         #expect(
             server.requests.map(\.path) == [
                 "/api/chat/conversations/c-1/stop", "/api/chat/conversations/c-1/read",
-                "/api/chat/conversations/c-1/read",
+                "/api/chat/conversations/c-1/read", "/api/chat/conversations/c-1/read",
             ])
         #expect(server.requests.allSatisfy { $0.method == "POST" })
         #expect(server.requests[1].json == ["up_to_message_id": "m-3"])
         #expect(server.requests[2].body.isEmpty)
+        #expect(server.requests[3].json == ["up_to_entry_id": "t-9"])
     }
 }

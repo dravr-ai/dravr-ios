@@ -37,15 +37,11 @@ extension L10n.Companion.Coach {
             L10n.text("companion.coach.athletes.notSharing")
         }
 
-        /// The string the full catalogue key `key` under `companion.coach.athletes` names, or `nil` for a key
-        /// this build does not carry: for a key the server sends.
-        public static func named(_ key: String) -> LocalizedStringResource? {
-            [
-                "companion.coach.athletes.empty": Self.empty,
-                "companion.coach.athletes.loadFailed": Self.loadFailed,
-                "companion.coach.athletes.loadMore": Self.loadMore,
-                "companion.coach.athletes.notSharing": Self.notSharing,
-            ][key]
+        /// {{count}} athletes with unread messages
+        ///
+        /// Catalogue key `companion.coach.athletes.unread`.
+        public static func unread(count: Int) -> LocalizedStringResource {
+            L10n.text("companion.coach.athletes.unread", "\(count)")
         }
     }
 }

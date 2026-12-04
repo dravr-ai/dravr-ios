@@ -1,0 +1,13 @@
+{
+  "unread_athletes": 2,
+  "athletes": [
+    {
+      "user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a105",
+      "group_id": "e3a7c9d2-1111-4c55-9a00-00000000a001"
+    },
+    {
+      "user_id": "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104",
+      "group_id": "e3a7c9d2-1111-4c55-9a00-00000000a003"
+    }
+  ]
+}

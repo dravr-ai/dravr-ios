@@ -1,5 +1,5 @@
 // ABOUTME: Where a coach's tap on an athlete leads: their room of one athlete with the private lane, or the coach's own thread.
-// ABOUTME: Decided from what the server names: a room row whose solo_athlete is the athlete, else the work thread the coach opens.
+// ABOUTME: Decided from what the server names: the unread room, a room row whose solo_athlete is the athlete, else the work thread.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -34,6 +34,11 @@ public enum AthleteRoomRoute: Equatable, Sendable {
     /// The room the coach shares with the athlete alone and the agent: the room's thread, with
     /// the coach's private lane drawn in it and offered in the composer.
     case room(ConversationSummary, lane: PrivateLane)
+    /// The athlete's room of one athlete that the server counts unread and the coach holds no
+    /// copy of yet, never having opened it: the coach's copy is opened
+    /// (`POST /api/chat/groups/{id}/room`) and shown as ``room(_:lane:)`` is, so reading it
+    /// clears the athlete.
+    case unopenedRoom(groupID: String, lane: PrivateLane)
     /// No such room in the coach's list: the coach's own thread about the athlete under
     /// `groupID`, which only the coach and the agent read.
     case workThread(groupID: String)
@@ -46,27 +51,35 @@ public enum AthleteRoomRoute: Equatable, Sendable {
     /// `athlete` under that room's group. Without such a room, the work thread is opened under
     /// the athlete's first group. An athlete whose groups are not known (a roster page not read
     /// yet) is looked for in `list` itself: a room naming them, then a work thread about them.
-    /// `nil` when no group is known for the athlete.
+    ///
+    /// `unreadGroupID` is the room `GET /api/coach/unread` names for the athlete. It is looked at
+    /// first, so the tap opens the room whose words the badge counts, and it is opened even when
+    /// the list holds no copy of it for the coach: a tap on an unread athlete always reads what
+    /// made them unread. `nil` when no group is known for the athlete.
     public static func of(
-        athleteUserID: String, athleteName: String, groupIDs: [String], in list: [ConversationSummary]
+        athleteUserID: String, athleteName: String, groupIDs: [String], unreadGroupID: String? = nil,
+        in list: [ConversationSummary]
     ) -> Self? {
-        let groupIDs = groupIDs.isEmpty ? groups(of: athleteUserID, in: list) : groupIDs
-        for groupID in groupIDs {
+        let known = groupIDs.isEmpty ? groups(of: athleteUserID, in: list) : groupIDs
+        let ordered = unreadGroupID.map { unread in [unread] + known.filter { $0 != unread } } ?? known
+        for groupID in ordered {
+            let work = list.first { row in
+                row.groupID == nil && row.subjectUserID == athleteUserID && row.subjectGroupID == groupID
+            }
+            let lane = PrivateLane(
+                athleteUserID: athleteUserID, athleteName: athleteName, groupID: groupID,
+                workConversationID: work?.id)
             let room = list.first { row in
                 row.groupID == groupID && row.archivedAt == nil && row.soloAthlete?.userID == athleteUserID
             }
             if let room {
-                let work = list.first { row in
-                    row.groupID == nil && row.subjectUserID == athleteUserID && row.subjectGroupID == groupID
-                }
-                return .room(
-                    room,
-                    lane: PrivateLane(
-                        athleteUserID: athleteUserID, athleteName: athleteName, groupID: groupID,
-                        workConversationID: work?.id))
+                return .room(room, lane: lane)
+            }
+            if groupID == unreadGroupID {
+                return .unopenedRoom(groupID: groupID, lane: lane)
             }
         }
-        return groupIDs.first.map { .workThread(groupID: $0) }
+        return ordered.first.map { .workThread(groupID: $0) }
     }
 
     /// The groups `list` places `athleteUserID` in, in list order: those of the rooms naming them

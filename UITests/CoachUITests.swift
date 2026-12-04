@@ -108,6 +108,41 @@ final class CoachUITests: XCTestCase {
             app.element(containing: "temporarily unavailable").exists, "A refused read marker reads as an outage.")
     }
 
+    /// Léa's words in her room are unread, so Athlètes carries the server's count. Opening her room
+    /// marks it read up to its newest entry, and back on the roster the count is read again and the
+    /// badge is gone.
+    @MainActor
+    func testAthletesBadgeClearsOnceTheRoomIsRead() throws {
+        let coach = try serveCoach()
+        let app = launchCoach()
+        defer { app.signOut(timeout: UITestTimeout.step) }
+
+        let tab = app.tabBars.buttons["Athletes"]
+        let badged = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS '1 athlete with unread messages'"), object: tab)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [badged], timeout: UITestTimeout.step), .completed,
+            "Athletes does not carry the unread count: \(String(describing: tab.value)) \(app.debugDescription)")
+
+        openAthlete(app, "Léa")
+        waitUntil("Reading Léa's room never moved the marker up to its newest entry.") {
+            coach.bodies(of: "POST", "/api/chat/conversations/\(ScriptedCoach.leaRoomID)/read")
+                .contains { $0.contains(ScriptedCoach.leaEntryIDs[1]) }
+        }
+        XCTAssertEqual(coach.refusedMarks, 0, "The room's read marker named an entry of another room.")
+        let reads = coach.count("GET /api/coach/unread")
+        app.navigationBars.buttons["BackButton"].tap()
+        waitUntil("Coming back from the room did not read the count again.") {
+            coach.count("GET /api/coach/unread") > reads
+        }
+        let cleared = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "NOT (value CONTAINS 'unread')"), object: tab)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [cleared], timeout: UITestTimeout.step), .completed,
+            "Athletes is still badged after the room was read: \(String(describing: tab.value)); "
+                + "requests: \(coach.requests.suffix(8))")
+    }
+
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the
     /// screen: the audience pill wraps over the field instead of widening the composer past it.
     @MainActor

@@ -1,4 +1,4 @@
-// ABOUTME: The wire contract of the coach shell: the scripted coach's digest, roster, room, lane and draft routes, live.
+// ABOUTME: The wire contract of the coach shell: the scripted coach's digest, roster, unread, room, lane and draft routes, live.
 // ABOUTME: Each body ScriptedCoach serves is compared by shape with the server's answer to the seeded coach, a proposal laid first.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -7,8 +7,8 @@
 import XCTest
 
 extension WireContractTests {
-    /// The coach's desk: a proposal laid on the seeded athlete, the digest that lists it, Garder
-    /// on it, Garder again once nothing waits, and the athlete opened.
+    /// The coach's desk: the unread count, a proposal laid on the seeded athlete, the digest that
+    /// lists it, Garder on it, Garder again once nothing waits, and the athlete opened.
     ///
     /// Garder, not Valider: keeping the live plan leaves the athlete's plan and room as the seed
     /// laid them for the suites that follow, where Valider would publish the draft and tell the
@@ -21,6 +21,8 @@ extension WireContractTests {
         let coach = ScriptedCoach(issuer: base.absoluteString)
         let roster = try await live.get("/api/coach/roster")
         try await assertSameShape(coach.answer, .init("GET", "/api/coach/roster"), roster)
+        try await assertSameShape(
+            coach.answer, .init("GET", "/api/coach/unread"), try await live.get("/api/coach/unread"))
         let (athleteID, groupID) = try sharingAthlete(in: roster)
 
         _ = try await layProposal(on: athleteID, in: groupID, as: live)

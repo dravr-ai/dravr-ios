@@ -81,8 +81,9 @@ struct ThreadScreen<Strip: View>: View {
             .onChange(of: scenePhase, initial: true) { _, phase in
                 Task { await store.setForeground(phase == .active) }
             }
-            // A reply that streamed here is not marked read by the server: mark it once it is on
-            // screen, in the foreground, with no turn still writing.
+            // A reply that streamed here is not marked read by the server, nor is what other members
+            // wrote in the room: mark the newest of them once it is on screen, in the foreground,
+            // with no turn still writing.
             .task(id: readMarker) {
                 guard readMarker != nil else {
                     return

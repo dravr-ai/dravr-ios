@@ -82,6 +82,7 @@ enum Fixture: String {
     case coachDecisionNothingPending = "coach-decision-nothing-pending"
     case coachDecisionNotCoached = "coach-decision-not-coached"
     case coachDecisionConflict = "coach-decision-conflict"
+    case coachUnread = "coach-unread"
 
     /// The captured body.
     func data() throws -> Data {

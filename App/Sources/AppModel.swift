@@ -209,10 +209,16 @@ final class AppModel {
         CoachTodayModel(session: manager)
     }
 
+    /// The athletes whose room words the coach has not read: the Athlètes tab's badge.
+    func makeCoachUnreadModel() -> CoachUnreadModel {
+        CoachUnreadModel(session: manager)
+    }
+
     /// The opening of one athlete's room or of the coach's own thread about them.
     func makeAthleteRoomModel(for athlete: CoachAthlete) -> AthleteRoomModel {
         AthleteRoomModel(
-            athleteUserID: athlete.userID, athleteName: athlete.name, groupIDs: athlete.groupIDs, service: chat)
+            athleteUserID: athlete.userID, athleteName: athlete.name, groupIDs: athlete.groupIDs,
+            unreadGroupID: athlete.unreadGroupID, service: chat)
     }
 
     /// The group behind one room, which the room's header and rows name its coach and agent from.

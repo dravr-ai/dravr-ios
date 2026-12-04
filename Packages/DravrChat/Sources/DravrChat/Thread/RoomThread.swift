@@ -73,12 +73,32 @@ public enum RoomThread {
         return entryID.isEmpty ? nil : entryID
     }
 
-    /// The row a group thread's read marker names: the newest of the caller's own conversation,
-    /// never a row shown from the room nor one of a coach's private lane, whose rows belong to
-    /// another conversation the marker's route refuses. `nil` while the thread holds none of the
-    /// caller's own.
+    /// The row a thread's read marker reaches: the newest the server holds that is either one of
+    /// the caller's own conversation or one shown from the room, whose entry the marker's route
+    /// takes as `up_to_entry_id`. So reading what another member wrote, which is never a row of
+    /// the caller's own conversation, moves the marker past it: that is what clears a coach's
+    /// unread athlete. Never a row of a coach's private lane, which belongs to another
+    /// conversation the route refuses, nor a row shown before the server stored it. `nil` while
+    /// the thread holds no such row.
     public static func readMarkerRowID(in rows: [ThreadRow]) -> String? {
-        rows.last(where: isOwnRow)?.id
+        rows.last(where: isMarkable)?.id
+    }
+
+    /// What the read marker is moved to for ``readMarkerRowID(in:)``'s row: the row itself, or
+    /// the room entry it shows.
+    public static func readMark(in rows: [ThreadRow]) -> ReadMark? {
+        guard let row = rows.last(where: isMarkable) else {
+            return nil
+        }
+        if let entryID = entryID(of: row) {
+            return .entry(entryID)
+        }
+        return .message(row.id)
+    }
+
+    /// Whether the read marker may name `row`: stored by the server, and the caller's own or the room's.
+    private static func isMarkable(_ row: ThreadRow) -> Bool {
+        !row.isLocal && (isOwnRow(row) || entryID(of: row) != nil)
     }
 
     /// Whether `row` is one of the caller's own conversation: neither shown from the room nor

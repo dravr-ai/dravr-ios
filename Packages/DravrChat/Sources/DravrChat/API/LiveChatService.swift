@@ -46,12 +46,23 @@ enum ChatRoute {
     }
 }
 
-/// The body of `POST /api/chat/conversations/{id}/read`.
+/// The body of `POST /api/chat/conversations/{id}/read`: one of its two fields, never both.
 private struct MarkRead: Encodable {
-    let upToMessageID: String
+    let mark: ReadMark
 
     private enum CodingKeys: String, CodingKey {
         case upToMessageID = "up_to_message_id"
+        case upToEntryID = "up_to_entry_id"
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch mark {
+        case .message(let messageID):
+            try container.encode(messageID, forKey: .upToMessageID)
+        case .entry(let entryID):
+            try container.encode(entryID, forKey: .upToEntryID)
+        }
     }
 }
 
@@ -180,10 +191,10 @@ public struct LiveChatService: ChatService {
     }
 
     /// Advances the caller's read marker.
-    public func markRead(conversationID: String, upTo messageID: String?) async throws(APIError) {
+    public func markRead(conversationID: String, upTo mark: ReadMark?) async throws(APIError) {
         let body: RequestBody =
-            if let messageID {
-                try .json(encoding: MarkRead(upToMessageID: messageID))
+            if let mark {
+                try .json(encoding: MarkRead(mark: mark))
             } else {
                 .none
             }

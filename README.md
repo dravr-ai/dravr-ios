@@ -234,8 +234,10 @@ tier. Two routers script it:
   private note in the lane and sends « Dravr only » to the coach's own thread, never to the room; Tom,
   with no room, opens the coach's own thread; an account with coach access and no group, and an
   athlete, get no coach UI. The roster rows copy every field of a live roster row. Its read
-  marker refuses with 404, as the server does, a message id the conversation does not hold, so a
-  marker sent to the room for a row of the private lane fails the room test. With
+  marker refuses with 404, as the server does, a message id the conversation does not hold and an
+  entry of another room, so a marker sent to the room for a row of the private lane fails the room
+  test. `GET /api/coach/unread` counts Léa until the room's marker passes her newest words: Athlètes
+  is badged, reading her room sends `up_to_entry_id`, and back on the roster the badge is gone. With
   `ScriptedCoach+Draft`, for `CoachDraftUITests`: the agent's draft of Léa's plan rewrites her
   Thursday and adds a Friday session, and her lane draws the draft card; opening the room writes
   nothing; « Propose to Léa » publishes without overwriting and the card says she was told and that
@@ -369,7 +371,7 @@ The tests, by class:
 | `WireContractTests.testSignInAnswersKeepTheirShape` | The token answer, the session read and the authorization callback of a real sign-in have the shapes `ScriptedPierre` and `ScriptedAccount` serve |
 | `WireContractTests.testPlanReadsKeepTheirShape` | `GET /api/me/training-plan` and `GET /api/me/calendar` of an athlete with a season, and the plan of one with none, have the scripted shapes |
 | `WireContractTests.testThreadRoutesKeepTheirShape` | Opening a topic, the list, the personal thread, its messages, the read marker, Stop, a turn's event stream frame by frame, the rows the turn left, `/reset`'s stream and rows, and logout have the scripted shapes and statuses |
-| `WireContractTests.testCoachDeskKeepsItsShape` | With a session laid on the coach's draft, the digest listing that proposal, Garder's answer, a second Garder refused with nothing waiting, the roster and an athlete opened have the shapes `ScriptedCoach` serves. An athlete shares unless the roster says `no_coach_consent`, as the app reads it |
+| `WireContractTests.testCoachDeskKeepsItsShape` | With a session laid on the coach's draft, the digest listing that proposal, Garder's answer, a second Garder refused with nothing waiting, the roster, the unread count and an athlete opened have the shapes `ScriptedCoach` serves. An athlete shares unless the roster says `no_coach_consent`, as the app reads it |
 | `WireContractTests.testCoachRoomRoutesKeepTheirShape` | The coach's conversation list, their own thread about an athlete, the group and its transcript have the scripted shapes |
 | `WireContractTests.testCoachDraftRoutesKeepTheirShape` | With a session laid on the coach's draft, the subject-plan read proposing that date, the date put back (`POST …/draft/dates/{date}/revert`, which the contract uses to leave the athlete's own sessions live) and the publish (« Proposer à ») have the shapes `ScriptedCoach+Draft` serves. The publish follows the revert, so the plan it makes live holds the athlete's own sessions |
 | `WireContractTests.testMemberRoomRoutesKeepTheirShape` | A member's groups (`GET /api/groups/mine`), their room opened (`POST /api/chat/groups/{id}/room`, 201 opened or 200 held) and the list holding it have the shapes `ScriptedAthlete` serves |
@@ -663,8 +665,7 @@ suite").
   server data and the watch experience are built by later work against the server.
 - **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
   notification with inline Valider / Garder (canvas D4): the digest push carries no actions and there
-  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app. The
-  Athlètes tab badge: no server count says what it would number (carnet#1942).
+  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app.
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered

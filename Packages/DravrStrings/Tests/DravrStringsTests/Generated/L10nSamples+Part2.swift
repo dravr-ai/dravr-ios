@@ -9,6 +9,7 @@ import Foundation
 
 extension L10nSamples {
     static let part2: [LocalizedStringResource] = [
+        L10n.Companion.Today.session,
         L10n.Companion.Today.sessionLine(title: "<title>", duration: "<duration>"),
         L10n.Companion.Today.sessions(count: 2),
         L10n.Companion.Today.stepRepeat(count: 2, step: "<step>"),

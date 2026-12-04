@@ -62,6 +62,17 @@ public struct MessageWindow: Equatable, Sendable {
     }
 }
 
+/// What a read marker is moved up to: `POST /api/chat/conversations/{id}/read` takes one or the
+/// other, never both.
+public enum ReadMark: Equatable, Sendable {
+    /// A row of the caller's own conversation (`up_to_message_id`).
+    case message(String)
+    /// An entry of the room the conversation is in (`up_to_entry_id`): how reading what other
+    /// members wrote moves the marker, since their words are never rows of the caller's own
+    /// conversation. The server refuses an entry of another group.
+    case entry(String)
+}
+
 /// The events of one turn. The stream throws ``TurnStreamError`` when the body ends without a
 /// terminal event.
 public typealias TurnEventStream = AsyncThrowingStream<TurnEvent, any Error>
@@ -136,8 +147,12 @@ public protocol ChatService: Sendable {
     /// - Returns: whether a running turn was stopped.
     func stop(conversationID: String) async throws(APIError) -> Bool
 
-    /// Advances the caller's read marker to `messageID`, or to the newest row when `nil`.
-    func markRead(conversationID: String, upTo messageID: String?) async throws(APIError)
+    /// Advances the caller's read marker to `mark`, or to the newest row of their own
+    /// conversation when `nil`. The marker never moves back.
+    ///
+    /// - Throws: ``APIError``; 404 when `mark` names a row of another conversation or an entry of
+    ///   another group's room.
+    func markRead(conversationID: String, upTo mark: ReadMark?) async throws(APIError)
 }
 
 /// The room a group thread shows: its roster and its entries.

@@ -251,16 +251,16 @@ public final class ThreadStore {
         }
     }
 
-    /// Advances the caller's read marker to the newest row of their own conversation on screen.
-    /// A reply that arrived on a stream is not marked read by the server: the view calls this
-    /// once the reply is on screen.
+    /// Advances the caller's read marker to the newest row on screen that is their own or the
+    /// room's (``RoomThread/readMark(in:)``): a room row by its entry, so the other members' words
+    /// are read too. A reply that arrived on a stream is not marked read by the server: the view
+    /// calls this once the reply is on screen. A row of the coach's private lane is never sent.
     public func markRead() async {
-        let newest = rows.last { RoomThread.isOwnRow($0) && !$0.isLocal }
-        guard let newest else {
+        guard let mark = RoomThread.readMark(in: rows) else {
             return
         }
         do {
-            try await service.markRead(conversationID: conversationID, upTo: newest.id)
+            try await service.markRead(conversationID: conversationID, upTo: mark)
         } catch {
             // The view cancels a mark whose row a newer one replaced, as when a read lands the
             // turn's own rows over the pending one: that is not a failed read.

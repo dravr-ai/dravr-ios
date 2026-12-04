@@ -1,5 +1,5 @@
-// ABOUTME: The routes of a coach's desk: the morning digest, a decision on one proposal, the roster, an athlete opened.
-// ABOUTME: Paths follow dravr-platform `crates/pierre-server/src/routes/coach_brief.rs` and `coach_roster.rs`.
+// ABOUTME: The routes of a coach's desk: the morning digest, a decision, the roster, an athlete opened, the unread.
+// ABOUTME: Paths follow dravr-platform `routes/coach_brief.rs`, `routes/coach_roster.rs`, `routes/coach_unread.rs`.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -14,6 +14,7 @@ public struct CoachDeskEndpoints: Sendable {
         static let decisions = "/api/coach/brief/decisions"
         static let opened = "/api/coach/brief/opened"
         static let roster = "/api/coach/roster"
+        static let unread = "/api/coach/unread"
     }
 
     private enum Query {
@@ -66,6 +67,13 @@ public struct CoachDeskEndpoints: Sendable {
         let query = [FormField(Query.offset, String(offset))]
         return try await Wire.read(
             RosterPage.self, APIRequest(.get, Path.roster, query: query), admission: .activeOnly, through: session)
+    }
+
+    /// Reads which athletes have room words the coach has not read: the Athlètes tab's badge.
+    ///
+    /// - Throws: ``AccountError``; 403 for a person who coaches no one.
+    public func unread() async throws(AccountError) -> CoachUnread {
+        try await Wire.read(CoachUnread.self, APIRequest(.get, Path.unread), admission: .activeOnly, through: session)
     }
 }
 

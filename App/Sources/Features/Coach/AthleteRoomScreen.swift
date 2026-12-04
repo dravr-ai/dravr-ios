@@ -20,6 +20,9 @@ struct CoachAthlete: Hashable {
     /// The coach's groups they belong to, in roster order; empty when the roster read so far does
     /// not list them, and the conversation list then says where they are.
     let groupIDs: [String]
+    /// The room `GET /api/coach/unread` named for them when they were opened, which opens first
+    /// even when the coach never opened it; `nil` when the server counted nothing unread for them.
+    let unreadGroupID: String?
 }
 
 /// Opens the athlete's thread, then shows it.

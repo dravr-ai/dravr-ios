@@ -102,6 +102,14 @@ extension ScriptedCoach {
         ]
     }
 
+    /// `GET /api/coach/unread`: the athletes in `unread`, each with the room holding their unread words.
+    static func unread(_ unread: [String: String]) -> [String: Any?] {
+        let athletes = unread.sorted { $0.key < $1.key }.map { athlete, group -> [String: Any?] in
+            ["user_id": athlete, "group_id": group]
+        }
+        return ["unread_athletes": athletes.count, "athletes": athletes]
+    }
+
     /// The 404 of a decision on a proposal that no longer waits.
     static var nothingPending: [String: Any?] {
         [
@@ -217,18 +225,21 @@ extension ScriptedCoach {
         ]
     }
 
+    /// The ids of Léa's room entries, oldest first: her check-in, then the agent's change.
+    static let leaEntryIDs = ["c0e10000-0000-4000-8000-000000000001", "c0e10000-0000-4000-8000-000000000002"]
+    /// Where Léa's newest words of her own are among ``leaEntryIDs``: a read marker at or past it reads her.
+    static let leaNewestWordsIndex = 0
+
     /// Léa's room: her check-in, then the agent's change the coach validated.
     static var leaTranscript: [String: Any?] {
         [
             "group_id": leaGroupID,
             "members": [["user_id": leaID, "display_name": "Léa", "role": "member", "peer_sharing_consent": false]],
             "entries": [
+                entry(leaEntryIDs[0], speaker: "member", content: "Fatigue : allège un peu", at: (8, 5)),
                 entry(
-                    "c0e10000-0000-4000-8000-000000000001", speaker: "member", content: "Fatigue : allège un peu",
-                    at: (8, 5)),
-                entry(
-                    "c0e10000-0000-4000-8000-000000000002", speaker: "coach",
-                    content: "Seuil · 3 × 8 min au lieu de 4 × 8, validé par Marc.", at: (8, 41)),
+                    leaEntryIDs[1], speaker: "coach", content: "Seuil · 3 × 8 min au lieu de 4 × 8, validé par Marc.",
+                    at: (8, 41)),
             ],
         ]
     }

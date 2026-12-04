@@ -39,8 +39,12 @@ final class ScriptedCoach: Sendable {
         var rows: [String: [ScriptedPierre.Row]]
         var requests: [ServedRequest] = []
         var serial = 0
-        /// The read-marker moves refused because they named a row of another conversation.
+        /// The read-marker moves refused because they named a row of another conversation or an
+        /// entry of another room.
         var refusedMarks = 0
+        /// The athletes `GET /api/coach/unread` counts, each with the room holding their unread
+        /// words: Léa, until the coach's marker in her room passes her newest words.
+        var unread = [ScriptedCoach.leaID: ScriptedCoach.leaGroupID]
         /// Where Léa's draft stands, and how its publish answers.
         var draftStage = DraftStage()
         var publishAnswer: PublishAnswer
@@ -109,6 +113,11 @@ final class ScriptedCoach: Sendable {
             return decide(request)
         case ("POST", "/api/coach/brief/opened"):
             return .noContent
+        case ("GET", "/api/coach/unread"):
+            guard current.access == .coach else {
+                return json(Self.notACoach, status: Self.forbidden)
+            }
+            return json(Self.unread(current.unread))
         default:
             return nil
         }
@@ -170,7 +179,16 @@ final class ScriptedCoach: Sendable {
     private func conversation(_ request: ServedRequest) -> ServedResponse? {
         switch (request.method, request.path) {
         case ("POST", let path) where path.hasSuffix("/read"):
-            return mark(in: Self.conversation(in: path), upTo: request.json["up_to_message_id"] as? String)
+            let messageID = request.json["up_to_message_id"] as? String
+            let entryID = request.json["up_to_entry_id"] as? String
+            switch (messageID, entryID) {
+            case (.some, .some):
+                return json(["code": "InvalidInput", "message": "one of the two"], status: Self.badRequest)
+            case (_, .some(let entryID)):
+                return mark(in: Self.conversation(in: path), upToEntry: entryID)
+            case (let messageID, .none):
+                return mark(in: Self.conversation(in: path), upTo: messageID)
+            }
         case ("GET", let path) where path.hasSuffix("/messages"):
             let id = Self.conversation(in: path)
             let rows = state.withLock { $0.rows[id] }
@@ -201,6 +219,24 @@ final class ScriptedCoach: Sendable {
         }
         return held
             ? .noContent : json(["code": "ResourceNotFound", "message": "message not found"], status: Self.notFound)
+    }
+
+    /// Moves a conversation's read marker up to a room entry. As the server does, an entry that is
+    /// not of the conversation's own room is refused with 404, and counted. Passing Léa's newest
+    /// words in her room reads her: `GET /api/coach/unread` stops counting her.
+    private func mark(in conversationID: String, upToEntry entryID: String) -> ServedResponse {
+        let held = state.withLock { state in
+            guard conversationID == Self.leaRoomID, let reached = Self.leaEntryIDs.firstIndex(of: entryID) else {
+                state.refusedMarks += 1
+                return false
+            }
+            if reached >= Self.leaNewestWordsIndex {
+                state.unread[Self.leaID] = nil
+            }
+            return true
+        }
+        return held
+            ? .noContent : json(["code": "ResourceNotFound", "message": "entry not found"], status: Self.notFound)
     }
 
     /// A turn in one of the coach's conversations: the question and the agent's one-line answer,
@@ -251,6 +287,7 @@ final class ScriptedCoach: Sendable {
     }
 
     private static let athletesPath = "/api/chat/athletes/"
+    private static let badRequest = 400
     private static let notFound = 404
     private static let forbidden = 403
     private static let unavailable = 503

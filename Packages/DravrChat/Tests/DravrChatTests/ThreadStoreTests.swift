@@ -187,7 +187,23 @@ struct ThreadStoreTests {
         await sending.value
         await store.markRead()
 
-        #expect(harness.service.calls.last == .markRead(upTo: "85ef69e3-db41-424b-8fd0-10db3aa87e85"))
+        #expect(harness.service.calls.last == .markRead(upTo: .message("85ef69e3-db41-424b-8fd0-10db3aa87e85")))
+    }
+
+    @Test("a room whose newest row is another member's marks the read up to that row's entry")
+    func markReadNamesTheRoomEntry() async throws {
+        let harness = StoreHarness(
+            page: try emptyPage(), groupID: capturedGroupID,
+            transcript: try Fixture.coachTranscript.decode(RoomTranscript.self))
+        let store = harness.store
+        await store.load()
+        let newest = try #require(store.rows.last)
+        let entryID = try #require(RoomThread.entryID(of: newest))
+
+        await store.markRead()
+
+        #expect(harness.service.calls.last == .markRead(upTo: .entry(entryID)))
+        #expect(store.refreshError == nil)
     }
 
     @Test("streamed text appends, and a retraction empties the bubble before the reply")
@@ -237,7 +253,7 @@ struct ThreadStoreTests {
             ])
         #expect(RoomThread.readMarkerRowID(in: store.rows) == "b92e06c8-cbf7-48fa-8679-165865dc3ed0")
         await store.markRead()
-        #expect(harness.service.calls.last == .markRead(upTo: "b92e06c8-cbf7-48fa-8679-165865dc3ed0"))
+        #expect(harness.service.calls.last == .markRead(upTo: .message("b92e06c8-cbf7-48fa-8679-165865dc3ed0")))
     }
 
     @Test("a slash command's controls are kept as the reply's blocks")

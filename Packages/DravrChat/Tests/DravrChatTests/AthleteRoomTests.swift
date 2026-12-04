@@ -79,6 +79,75 @@ struct AthleteRoomTests {
         #expect(route == .workThread(groupID: Self.soloGroup))
     }
 
+    @Test("the unread room the coach never opened is opened, with the lane, instead of the work thread")
+    func unopenedUnreadRoom() throws {
+        let list = [try row("work-lea", subject: Self.lea, subjectGroup: Self.soloGroup)]
+
+        let route = AthleteRoomRoute.of(
+            athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [Self.teamGroup, Self.soloGroup],
+            unreadGroupID: Self.soloGroup, in: list)
+
+        #expect(
+            route
+                == .unopenedRoom(
+                    groupID: Self.soloGroup,
+                    lane: PrivateLane(
+                        athleteUserID: Self.lea, athleteName: "Léa", groupID: Self.soloGroup,
+                        workConversationID: "work-lea")))
+    }
+
+    @Test("the unread room is looked at first, ahead of another room of the athlete's the roster lists first")
+    func unreadRoomFirst() throws {
+        let otherSolo = "55555555-5555-4555-8555-555555555555"
+        let list = [
+            try row("room-first", group: otherSolo, solo: Self.lea),
+            try row("room-unread", group: Self.soloGroup, solo: Self.lea),
+        ]
+
+        let route = AthleteRoomRoute.of(
+            athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [otherSolo, Self.soloGroup],
+            unreadGroupID: Self.soloGroup, in: list)
+
+        guard case .room(let room, let lane) = route else {
+            Issue.record("expected the unread room, got \(String(describing: route))")
+            return
+        }
+        #expect(room.id == "room-unread")
+        #expect(lane.groupID == Self.soloGroup)
+        let read = AthleteRoomRoute.of(
+            athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [otherSolo, Self.soloGroup], in: list)
+        guard case .room(let first, _) = read else {
+            Issue.record("expected the first room, got \(String(describing: read))")
+            return
+        }
+        #expect(first.id == "room-first")
+    }
+
+    @Test("the model opens the coach's copy of an unread room they never opened, and opens no work thread")
+    func opensUnopenedRoom() async throws {
+        let service = ScriptedChatService(page: try emptyPage())
+        service.queueLists(.success(try list([])))
+        let model = AthleteRoomModel(
+            athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [Self.soloGroup], unreadGroupID: Self.soloGroup,
+            service: service)
+
+        await model.open()
+
+        guard case .opened(let opening) = model.state else {
+            Issue.record("the unread room did not open: \(model.state)")
+            return
+        }
+        let held = try Fixture.groupRoomHeld.decode(Conversation.self)
+        #expect(opening.address.conversationID == held.id)
+        #expect(opening.address.isRoom)
+        #expect(opening.lane?.groupID == Self.soloGroup)
+        #expect(!opening.isWorkThread)
+        #expect(
+            service.calls == [
+                .conversations(limit: ConversationList.largestPage), .roomConversation(groupID: Self.soloGroup),
+            ])
+    }
+
     @Test("an athlete in none of the coach's groups has no route")
     func noGroup() throws {
         #expect(AthleteRoomRoute.of(athleteUserID: Self.lea, athleteName: "Léa", groupIDs: [], in: []) == nil)
