@@ -88,6 +88,8 @@ final class ScriptedAthlete: Sendable {
     let issuer: String
     /// The check-in's routes and what the athlete answered on them.
     let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID)
+    /// The coach relationship's one-time notices and the answers given to them.
+    let coachNotices = ScriptedCoachNotices()
 
     /// Creates the account; `issuer` is the base URL the app was built against.
     init(standing: Standing = .active, home: HomeAnswer = .personalThread, issuer: String) {

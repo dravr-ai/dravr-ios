@@ -23,6 +23,13 @@ extension L10n {
             L10n.text("delegation.coachConsentsTitle")
         }
 
+        /// Sharing updated
+        ///
+        /// Catalogue key `delegation.consentsSavedToast`.
+        public static var consentsSavedToast: LocalizedStringResource {
+            L10n.text("delegation.consentsSavedToast")
+        }
+
         /// Let {{coach}} read your health records (lab results, clinical records, blood glucose)
         ///
         /// Catalogue key `delegation.sensitiveT2Label`.
@@ -36,6 +43,20 @@ extension L10n {
         /// Catalogue key `delegation.wellnessAppsLabel`.
         public static func wellnessAppsLabel(coach: String) -> LocalizedStringResource {
             L10n.text("delegation.wellnessAppsLabel", "\(coach)")
+        }
+
+        /// Stop sharing
+        ///
+        /// Catalogue key `delegation.wellnessRevokeConfirm`.
+        public static var wellnessRevokeConfirm: LocalizedStringResource {
+            L10n.text("delegation.wellnessRevokeConfirm")
+        }
+
+        /// Keep sharing
+        ///
+        /// Catalogue key `delegation.wellnessWidenedKeep`.
+        public static var wellnessWidenedKeep: LocalizedStringResource {
+            L10n.text("delegation.wellnessWidenedKeep")
         }
     }
 }

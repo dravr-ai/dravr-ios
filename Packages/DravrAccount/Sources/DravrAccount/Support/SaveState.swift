@@ -28,6 +28,11 @@ public struct SaveState: Equatable, Sendable {
         isSaving = false
     }
 
+    /// Forgets why the last write failed, once what it would have changed is read again.
+    mutating func forgetFailure() {
+        error = nil
+    }
+
     /// Records a failed write. A cancelled request is not a failure.
     mutating func fail(_ failure: AccountError) {
         isSaving = false

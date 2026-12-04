@@ -9,6 +9,19 @@ public import Foundation
 extension L10n.HumanCoach {
     /// The strings under `AssistantOptIn`.
     public enum AssistantOptIn {
+        /// Each AI tool is run by its own company, such as Anthropic for Claude, which receives what the tool reads and
+        /// may process it outside Québec under its own terms. {{coach}} chooses the tool, not you. Turning this on is
+        /// your express consent to Dravr sharing your place in the group overview, your activity history and whether
+        /// you have a published plan with that company. Data Dravr syncs from services that keep it inside Dravr is
+        /// never shown; export files you import yourself can be. Leaving this off does not stop {{coach}}'s tools
+        /// reading you by name while you share your training with your coach; turn that off to stop them. You can turn
+        /// this off at any time; what a tool already received cannot be taken back.
+        ///
+        /// Catalogue key `humanCoach.assistantOptIn.hint`.
+        public static func hint(coach: String) -> LocalizedStringResource {
+            L10n.text("humanCoach.assistantOptIn.hint", "\(coach)")
+        }
+
         /// Let the AI tools {{coach}} connects to Dravr see you in the group overview
         ///
         /// Catalogue key `humanCoach.assistantOptIn.label`.

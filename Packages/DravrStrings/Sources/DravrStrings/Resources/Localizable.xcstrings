@@ -14185,6 +14185,42 @@
         }
       }
     },
+    "delegation.consentsSavedToast": {
+      "comment": "Generated from the catalogue key delegation.consentsSavedToast; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe aktualisiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing updated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso compartido actualizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage mis à jour"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilha atualizada"
+          }
+        }
+      }
+    },
     "delegation.sensitiveT2Label": {
       "comment": "Generated from the catalogue key delegation.sensitiveT2Label; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -14253,6 +14289,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixar %1$@ ver o teu sono, VFC, frequência cardíaca em repouso, peso, prontidão e notas diárias das tuas aplicações ligadas"
+          }
+        }
+      }
+    },
+    "delegation.wellnessRevokeConfirm": {
+      "comment": "Generated from the catalogue key delegation.wellnessRevokeConfirm; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de compartir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le partage"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar de partilhar"
+          }
+        }
+      }
+    },
+    "delegation.wellnessWidenedKeep": {
+      "comment": "Generated from the catalogue key delegation.wellnessWidenedKeep; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep sharing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir compartiendo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer le partage"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar a partilhar"
           }
         }
       }
@@ -14869,6 +14977,114 @@
         }
       }
     },
+    "groups.consentFailed": {
+      "comment": "Generated from the catalogue key groups.consentFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe-Einwilligung konnte nicht aktualisiert werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to update sharing consent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar el consentimiento de compartición"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de mettre à jour le consentement de partage"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível atualizar o consentimento de partilha"
+          }
+        }
+      }
+    },
+    "groups.sharingOff": {
+      "comment": "Generated from the catalogue key groups.sharingOff; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir desactivado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage désactivé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilha desativada"
+          }
+        }
+      }
+    },
+    "groups.sharingOn": {
+      "comment": "Generated from the catalogue key groups.sharingOn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen aktiviert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir activado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage activé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilha ativada"
+          }
+        }
+      }
+    },
     "home.activities.mapLoading": {
       "comment": "Generated from the catalogue key home.activities.mapLoading; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -15121,6 +15337,114 @@
         }
       }
     },
+    "humanCoach.assistantNotice.body": {
+      "comment": "Generated from the catalogue key humanCoach.assistantNotice.body; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange du dein Training mit %1$@ teilst, können KI-Tools, die %1$@ mit Dravr verbindet, etwa Claude, dein Training und deinen Plan unter deinem Namen lesen. Das Unternehmen, das das jeweilige Tool betreibt, erhält, was es liest, und kann es außerhalb von Québec verarbeiten. Du kannst weiter teilen oder aufhören: Wenn du aufhörst, verlieren dein Coach und dessen Tools den Zugriff."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you share your training with %1$@, AI tools %1$@ connects to Dravr, such as Claude, can read your training and your plan by name. The company that runs each tool receives what it reads and may process it outside Québec. You can keep sharing, or stop: stopping ends both your coach's and their tools' access."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras compartas tu entrenamiento con %1$@, las herramientas de IA que %1$@ conecta a Dravr, como Claude, pueden leer tu entrenamiento y tu plan con tu nombre. La empresa que opera cada herramienta recibe lo que esta lee y puede tratarlo fuera de Quebec. Puedes seguir compartiendo o dejar de hacerlo: dejar de compartir pone fin al acceso de tu entrenador y al de sus herramientas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que tu partages ton entraînement avec %1$@, les outils d’IA que %1$@ connecte à Dravr, comme Claude, peuvent lire nominativement ton entraînement et ton plan. L’entreprise qui exploite chaque outil reçoit ce qu’il lit et peut le traiter à l’extérieur du Québec. Tu peux continuer à partager, ou arrêter : arrêter met fin à l’accès de ton coach comme à celui de ses outils."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto partilhares o teu treino com %1$@, as ferramentas de IA que %1$@ liga ao Dravr, como o Claude, podem ler o teu treino e o teu plano com o teu nome. A empresa que opera cada ferramenta recebe o que ela lê e pode tratá-lo fora do Quebeque. Podes continuar a partilhar ou parar: parar termina o acesso do teu treinador e das respetivas ferramentas."
+          }
+        }
+      }
+    },
+    "humanCoach.assistantNotice.title": {
+      "comment": "Generated from the catalogue key humanCoach.assistantNotice.title; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools deines Coaches"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach's AI tools"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas de IA de tu entrenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils d’IA de ton coach"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de IA do teu treinador"
+          }
+        }
+      }
+    },
+    "humanCoach.assistantOptIn.hint": {
+      "comment": "Generated from the catalogue key humanCoach.assistantOptIn.hint; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes KI-Tool wird von einem eigenen Unternehmen betrieben, etwa Anthropic bei Claude, das erhält, was das Tool liest, und es nach seinen eigenen Bedingungen außerhalb von Québec verarbeiten kann. %1$@ wählt das Tool, nicht du. Wenn du das einschaltest, willigst du ausdrücklich ein, dass Dravr deinen Platz in der Gruppenübersicht, deinen Aktivitätsverlauf und ob du einen veröffentlichten Plan hast an dieses Unternehmen weitergibt. Daten, die Dravr von Diensten synchronisiert, die sie innerhalb von Dravr halten, werden nie gezeigt; Exportdateien, die du selbst importierst, können gezeigt werden. Lässt du das ausgeschaltet, hindert das die Tools von %1$@ nicht daran, dich namentlich zu lesen, solange du dein Training mit deinem Coach teilst; schalte das aus, um sie zu stoppen. Du kannst das jederzeit ausschalten; was ein Tool bereits erhalten hat, kann nicht zurückgeholt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each AI tool is run by its own company, such as Anthropic for Claude, which receives what the tool reads and may process it outside Québec under its own terms. %1$@ chooses the tool, not you. Turning this on is your express consent to Dravr sharing your place in the group overview, your activity history and whether you have a published plan with that company. Data Dravr syncs from services that keep it inside Dravr is never shown; export files you import yourself can be. Leaving this off does not stop %1$@'s tools reading you by name while you share your training with your coach; turn that off to stop them. You can turn this off at any time; what a tool already received cannot be taken back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada herramienta de IA la opera su propia empresa, como Anthropic en el caso de Claude, que recibe lo que la herramienta lee y puede tratarlo fuera de Quebec según sus propias condiciones. %1$@ elige la herramienta, no tú. Activar esto es tu consentimiento expreso para que Dravr comparta con esa empresa tu lugar en el resumen del grupo, tu historial de actividades y si tienes un plan publicado. Los datos que Dravr sincroniza desde servicios que los mantienen dentro de Dravr nunca se muestran; los archivos de exportación que importas tú mismo sí pueden mostrarse. Dejar esto desactivado no impide que las herramientas de %1$@ te lean por tu nombre mientras compartas tu entrenamiento con tu entrenador; desactiva eso para impedirlo. Puedes desactivar esto en cualquier momento; lo que una herramienta ya recibió no se puede recuperar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque outil d’IA est exploité par sa propre entreprise, comme Anthropic pour Claude, qui reçoit ce que l’outil lit et peut le traiter à l’extérieur du Québec selon ses propres conditions. C’est %1$@ qui choisit l’outil, pas toi. Activer ceci constitue ton consentement exprès à ce que Dravr communique à cette entreprise ta place dans l’aperçu du groupe, ton historique d’activités et le fait que tu aies ou non un plan publié. Les données que Dravr synchronise depuis des services qui les gardent à l’intérieur de Dravr ne sont jamais montrées ; les fichiers d’export que tu importes toi-même peuvent l’être. Laisser ceci désactivé n’empêche pas les outils de %1$@ de te lire nominativement tant que tu partages ton entraînement avec ton coach ; désactive ce partage pour les en empêcher. Tu peux désactiver ceci à tout moment ; ce qu’un outil a déjà reçu ne peut pas être repris."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada ferramenta de IA é operada pela sua própria empresa, como a Anthropic no caso do Claude, que recebe o que a ferramenta lê e pode tratá-lo fora do Quebeque segundo os seus próprios termos. É %1$@ quem escolhe a ferramenta, não tu. Ativar isto é o teu consentimento expresso para que o Dravr partilhe com essa empresa o teu lugar na visão geral do grupo, o teu histórico de atividades e se tens um plano publicado. Os dados que o Dravr sincroniza de serviços que os mantêm dentro do Dravr nunca são mostrados; os ficheiros de exportação que importas tu mesmo podem sê-lo. Deixar isto desativado não impede as ferramentas de %1$@ de te lerem pelo nome enquanto partilhares o teu treino com o teu treinador; desativa isso para as impedir. Podes desativar isto a qualquer momento; o que uma ferramenta já recebeu não pode ser recuperado."
+          }
+        }
+      }
+    },
     "humanCoach.assistantOptIn.label": {
       "comment": "Generated from the catalogue key humanCoach.assistantOptIn.label; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -15265,6 +15589,42 @@
         }
       }
     },
+    "humanCoach.missedSessionCheck.hint": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionCheck.hint; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn zu keiner der an aufeinanderfolgenden geplanten Tagen geplanten Einheiten eine passende Aktivität vorliegt, zeigen Zu erledigen und das Morgen-Briefing von %1$@ das mit den Zahlen an. Dravr vergleicht nur, was geplant war, mit dem, was aufgezeichnet wurde; es rät nie, warum. Schalte das aus, und Dravr prüft nicht mehr: %1$@ sieht nur, dass verpasste Einheiten für eine betreute Person nicht geprüft wurden, nie warum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When none of the sessions planned on consecutive planned days has a matching activity, %1$@’s To handle and morning brief say so, with the counts. Dravr only compares what was planned with what was recorded; it never guesses why. Turn this off and Dravr stops checking: %1$@ only sees that missed sessions weren’t checked for one of their athletes, never why."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando ninguna de las sesiones planificadas en días planificados consecutivos tiene una actividad coincidente, Por atender y el resumen de la mañana de %1$@ lo indican, con las cifras. Dravr solo compara lo planificado con lo registrado; nunca adivina por qué. Desactívalo y Dravr deja de revisar: %1$@ solo ve que las sesiones no realizadas no se revisaron para uno de sus atletas, nunca por qué."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand aucune des séances planifiées sur des jours planifiés consécutifs n’a d’activité correspondante, À traiter et le brief du matin de %1$@ le signalent, avec les chiffres. Dravr compare seulement ce qui était prévu à ce qui a été enregistré ; il ne devine jamais pourquoi. Désactive-le et Dravr arrête de vérifier : %1$@ voit seulement que les séances manquées n’ont pas été vérifiées pour l’un de ses athlètes, jamais pourquoi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando nenhuma das sessões planeadas em dias planeados consecutivos tem uma atividade correspondente, A tratar e o resumo da manhã de %1$@ indicam-no, com os números. O Dravr só compara o que foi planeado com o que foi registado; nunca adivinha porquê. Desliga isto e o Dravr deixa de verificar: %1$@ só vê que as sessões não feitas não foram verificadas para um dos seus atletas, nunca porquê."
+          }
+        }
+      }
+    },
     "humanCoach.missedSessionCheck.label": {
       "comment": "Generated from the catalogue key humanCoach.missedSessionCheck.label; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -15297,6 +15657,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisar %1$@ quando sessões planeadas não forem feitas"
+          }
+        }
+      }
+    },
+    "humanCoach.missedSessionNotice.body": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionNotice.body; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange du dein Training mit %1$@ teilst, vergleicht Dravr deine geplanten Einheiten mit dem, was du aufgezeichnet hast. Wenn zu keiner der an aufeinanderfolgenden geplanten Tagen geplanten Einheiten eine passende Aktivität vorliegt, zeigen Zu erledigen und das Morgen-Briefing von %1$@ das mit den Zahlen an. Dravr rät nie, warum. Das ist eingeschaltet, solange du es nicht ausschaltest, und du kannst es unten jederzeit ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you share your training with %1$@, Dravr compares your planned sessions with what you recorded. When none of the sessions planned on consecutive planned days has a matching activity, %1$@’s To handle and morning brief say so, with the counts. Dravr never guesses why. This is on unless you turn it off, and you can change it at any time below."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras compartes tu entrenamiento con %1$@, Dravr compara tus sesiones planificadas con lo que registraste. Cuando ninguna de las sesiones planificadas en días planificados consecutivos tiene una actividad coincidente, Por atender y el resumen de la mañana de %1$@ lo indican, con las cifras. Dravr nunca adivina por qué. Está activado salvo que lo desactives, y puedes cambiarlo en cualquier momento más abajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que tu partages ton entraînement avec %1$@, Dravr compare tes séances planifiées à ce que tu as enregistré. Quand aucune des séances planifiées sur des jours planifiés consécutifs n’a d’activité correspondante, À traiter et le brief du matin de %1$@ le signalent, avec les chiffres. Dravr ne devine jamais pourquoi. C’est activé tant que tu ne le désactives pas, et tu peux le changer à tout moment ci-dessous."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto partilhas o teu treino com %1$@, o Dravr compara as tuas sessões planeadas com o que registaste. Quando nenhuma das sessões planeadas em dias planeados consecutivos tem uma atividade correspondente, A tratar e o resumo da manhã de %1$@ indicam-no, com os números. O Dravr nunca adivinha porquê. Está ligado a menos que o desligues, e podes mudá-lo a qualquer momento abaixo."
+          }
+        }
+      }
+    },
+    "humanCoach.missedSessionNotice.keepOn": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionNotice.keepOn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeschaltet lassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar activado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser activé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter ligado"
+          }
+        }
+      }
+    },
+    "humanCoach.missedSessionNotice.title": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionNotice.title; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verpasste geplante Einheiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missed planned sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones planificadas no realizadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séances planifiées manquées"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões planeadas não feitas"
+          }
+        }
+      }
+    },
+    "humanCoach.missedSessionNotice.turnOff": {
+      "comment": "Generated from the catalogue key humanCoach.missedSessionNotice.turnOff; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desligar"
           }
         }
       }
@@ -16201,6 +16705,42 @@
         }
       }
     },
+    "humanCoach.routineDetection.hint": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetection.hint; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr lernt dein übliches Muster aus deinen letzten 8 Trainingswochen: wie oft du trainierst und wie lange deine Pausen dauern. Wenn für dich nichts geplant ist und deine aktuelle Pause länger ist als jede in diesem Muster, zeigen Zu erledigen und das Morgen-Briefing von %1$@, das der Agent von Dravr schreibt, das mit den Zahlen an. Es rät nie, warum, und es braucht mindestens 4 Wochen deines Trainings, bevor es etwas sagt. Aus, bis du es einschaltest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr learns your usual pattern from your last 8 weeks of training: how often you train and how long your breaks last. When nothing is planned for you and your current break is longer than any in that pattern, %1$@’s To handle and the morning brief Dravr’s agent writes for them say so, with the counts. It never guesses why, and it needs at least 4 weeks of your training before it says anything. Off until you turn it on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr aprende tu patrón habitual a partir de tus últimas 8 semanas de entrenamiento: con qué frecuencia entrenas y cuánto duran tus pausas. Cuando no hay nada planificado para ti y tu pausa actual es más larga que cualquiera de ese patrón, Por atender y el resumen de la mañana de %1$@, escrito por el agente de Dravr, lo indican, con las cifras. Nunca adivina por qué, y necesita al menos 4 semanas de tu entrenamiento antes de decir nada. Desactivado hasta que lo actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr apprend tes habitudes à partir de tes 8 dernières semaines d’entraînement : à quelle fréquence tu t’entraînes et combien de temps durent tes pauses. Quand rien n’est planifié pour toi et que ta pause actuelle dépasse toutes celles de ces habitudes, À traiter et le brief du matin de %1$@, rédigé par l’agent de Dravr, le signalent, avec les chiffres. Il ne devine jamais pourquoi, et il lui faut au moins 4 semaines de ton entraînement avant de dire quoi que ce soit. Désactivé tant que tu ne l’actives pas."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr aprende o teu padrão habitual a partir das tuas últimas 8 semanas de treino: com que frequência treinas e quanto duram as tuas pausas. Quando não há nada planeado para ti e a tua pausa atual é mais longa do que qualquer uma desse padrão, A tratar e o resumo da manhã de %1$@, escrito pelo agente do Dravr, indicam-no, com os números. Nunca adivinha porquê, e precisa de pelo menos 4 semanas do teu treino antes de dizer alguma coisa. Desligado até o ligares."
+          }
+        }
+      }
+    },
     "humanCoach.routineDetection.label": {
       "comment": "Generated from the catalogue key humanCoach.routineDetection.label; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -16233,6 +16773,294 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisar %1$@ quando uma pausa for invulgar para ti"
+          }
+        }
+      }
+    },
+    "humanCoach.routineDetectionNotice.body": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetectionNotice.body; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr kann %1$@ benachrichtigen, wenn eine Pause in deinem Training länger ist als für dich üblich. Dazu lernt Dravr dein Muster aus deinen letzten 8 Trainingswochen (wie oft du trainierst, wie lange deine Pausen dauern) und vergleicht deine aktuelle Pause damit, wenn für dich nichts geplant ist. %1$@ sieht die Zahlen, nie eine Vermutung über den Grund. Es bleibt aus, solange du es nicht einschaltest, und du kannst es unten jederzeit ausschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr can tell %1$@ when a break in your training is longer than usual for you. To do that, Dravr learns your pattern from your last 8 weeks of training (how often you train, how long your breaks last) and compares your current break with it whenever nothing is planned for you. %1$@ sees the counts, never a guess at why. It stays off unless you turn it on, and you can turn it off at any time below."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr puede avisar a %1$@ cuando una pausa en tu entrenamiento es más larga de lo habitual para ti. Para ello, Dravr aprende tu patrón a partir de tus últimas 8 semanas de entrenamiento (con qué frecuencia entrenas, cuánto duran tus pausas) y compara con él tu pausa actual cuando no hay nada planificado para ti. %1$@ ve las cifras, nunca una suposición sobre el porqué. Está desactivado salvo que lo actives, y puedes desactivarlo en cualquier momento más abajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr peut prévenir %1$@ quand une pause dans ton entraînement est plus longue que d’habitude pour toi. Pour cela, Dravr apprend tes habitudes à partir de tes 8 dernières semaines d’entraînement (à quelle fréquence tu t’entraînes, combien de temps durent tes pauses) et y compare ta pause actuelle quand rien n’est planifié pour toi. %1$@ voit les chiffres, jamais une supposition sur la raison. C’est désactivé tant que tu ne l’actives pas, et tu peux le désactiver à tout moment ci-dessous."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr pode avisar %1$@ quando uma pausa no teu treino é mais longa do que o habitual para ti. Para isso, o Dravr aprende o teu padrão a partir das tuas últimas 8 semanas de treino (com que frequência treinas, quanto duram as tuas pausas) e compara com ele a tua pausa atual quando não há nada planeado para ti. %1$@ vê os números, nunca um palpite sobre o porquê. Fica desligado a menos que o ligues, e podes desligá-lo a qualquer momento abaixo."
+          }
+        }
+      }
+    },
+    "humanCoach.routineDetectionNotice.notNow": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetectionNotice.notNow; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas maintenant"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora não"
+          }
+        }
+      }
+    },
+    "humanCoach.routineDetectionNotice.title": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetectionNotice.title; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungewöhnliche Pausen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unusual breaks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausas inusuales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauses inhabituelles"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausas invulgares"
+          }
+        }
+      }
+    },
+    "humanCoach.routineDetectionNotice.turnOn": {
+      "comment": "Generated from the catalogue key humanCoach.routineDetectionNotice.turnOn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligar"
+          }
+        }
+      }
+    },
+    "humanCoach.shareTraining": {
+      "comment": "Generated from the catalogue key humanCoach.shareTraining; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Training mit meinem Coach teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share my training with my coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir mi entrenamiento con mi coach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager mon entraînement avec mon coach"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilhar o meu treino com o meu coach"
+          }
+        }
+      }
+    },
+    "humanCoach.shareTrainingHint": {
+      "comment": "Generated from the catalogue key humanCoach.shareTrainingHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Coach sieht dein Training, deinen Plan und deine Nachrichten im Chat dieser Gruppe. KI-Tools, die dein Coach mit Dravr verbindet, etwa Claude, können dein Training und deinen Plan ebenfalls lesen. Schaltest du dies aus, endet beides. Gilt nur für diese Gruppe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach sees your training, your plan and your messages in this group's chat. AI tools your coach connects to Dravr, such as Claude, can read your training and your plan too. Turning this off stops both. Applies to this group only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach ve tu entrenamiento, tu plan y tus mensajes en el chat de este grupo. Las herramientas de IA que tu coach conecta a Dravr, como Claude, también pueden leer tu entrenamiento y tu plan. Al desactivarlo se detienen ambas cosas. Solo afecta a este grupo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach voit ton entraînement, ton plan et tes messages dans la discussion de ce groupe. Les outils d’IA que ton coach connecte à Dravr, comme Claude, peuvent aussi lire ton entraînement et ton plan. Désactiver ce partage arrête les deux. Ne s’applique qu’à ce groupe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coach vê o teu treino, o teu plano e as tuas mensagens no chat deste grupo. As ferramentas de IA que o teu coach liga ao Dravr, como o Claude, também podem ler o teu treino e o teu plano. Desativar esta opção interrompe ambos. Aplica-se apenas a este grupo."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingOffNotice": {
+      "comment": "Generated from the catalogue key humanCoach.sharingOffNotice; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Coach sieht dein Training, deinen Plan und deine Nachrichten in dieser Gruppe nicht mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach no longer sees your training, your plan or your messages in this group."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach ya no ve tu entrenamiento, tu plan ni tus mensajes en este grupo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach ne voit plus ton entraînement, ton plan ni tes messages dans ce groupe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coach deixa de ver o teu treino, o teu plano e as tuas mensagens neste grupo."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingOnNotice": {
+      "comment": "Generated from the catalogue key humanCoach.sharingOnNotice; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Coach sieht dein Training in dieser Gruppe wieder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach sees your training in this group again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach vuelve a ver tu entrenamiento en este grupo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach voit de nouveau ton entraînement dans ce groupe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coach volta a ver o teu treino neste grupo."
           }
         }
       }

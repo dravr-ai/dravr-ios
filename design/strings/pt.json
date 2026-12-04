@@ -482,8 +482,11 @@
   "delegation": {
     "coachConsentsHint": "Estas opções vão além de partilhar o teu treino com {{coach}}, e só tu as ativas ou desativas.",
     "coachConsentsTitle": "O que o teu treinador humano pode fazer",
+    "consentsSavedToast": "Partilha atualizada",
     "sensitiveT2Label": "Deixar {{coach}} ler seus registros de saúde (resultados de laboratório, prontuários clínicos, glicemia)",
-    "wellnessAppsLabel": "Deixar {{coach}} ver o teu sono, VFC, frequência cardíaca em repouso, peso, prontidão e notas diárias das tuas aplicações ligadas"
+    "wellnessAppsLabel": "Deixar {{coach}} ver o teu sono, VFC, frequência cardíaca em repouso, peso, prontidão e notas diárias das tuas aplicações ligadas",
+    "wellnessRevokeConfirm": "Deixar de partilhar",
+    "wellnessWidenedKeep": "Continuar a partilhar"
   },
   "errors": {
     "dailyMessageLimitReached": "Limite diário de mensagens atingido ({{current, number}}/{{limit, number}}). Reinicia amanhã.",
@@ -505,6 +508,11 @@
   "garminAttribution": {
     "part": "Criado em parte com dados fornecidos por dispositivos Garmin.",
     "sole": "Criado com dados fornecidos por dispositivos Garmin."
+  },
+  "groups": {
+    "consentFailed": "Não foi possível atualizar o consentimento de partilha",
+    "sharingOff": "Partilha desativada",
+    "sharingOn": "Partilha ativada"
   },
   "home": {
     "activities": {
@@ -528,7 +536,12 @@
     }
   },
   "humanCoach": {
+    "assistantNotice": {
+      "body": "Enquanto partilhares o teu treino com {{coach}}, as ferramentas de IA que {{coach}} liga ao Dravr, como o Claude, podem ler o teu treino e o teu plano com o teu nome. A empresa que opera cada ferramenta recebe o que ela lê e pode tratá-lo fora do Quebeque. Podes continuar a partilhar ou parar: parar termina o acesso do teu treinador e das respetivas ferramentas.",
+      "title": "As ferramentas de IA do teu treinador"
+    },
     "assistantOptIn": {
+      "hint": "Cada ferramenta de IA é operada pela sua própria empresa, como a Anthropic no caso do Claude, que recebe o que a ferramenta lê e pode tratá-lo fora do Quebeque segundo os seus próprios termos. É {{coach}} quem escolhe a ferramenta, não tu. Ativar isto é o teu consentimento expresso para que o Dravr partilhe com essa empresa o teu lugar na visão geral do grupo, o teu histórico de atividades e se tens um plano publicado. Os dados que o Dravr sincroniza de serviços que os mantêm dentro do Dravr nunca são mostrados; os ficheiros de exportação que importas tu mesmo podem sê-lo. Deixar isto desativado não impede as ferramentas de {{coach}} de te lerem pelo nome enquanto partilhares o teu treino com o teu treinador; desativa isso para as impedir. Podes desativar isto a qualquer momento; o que uma ferramenta já recebeu não pode ser recuperado.",
       "label": "Permitir que as ferramentas de IA que {{coach}} liga ao Dravr te vejam na visão geral do grupo"
     },
     "coachCall": {
@@ -541,7 +554,14 @@
       "yourCoach": "{{name}} · seu coach"
     },
     "missedSessionCheck": {
+      "hint": "Quando nenhuma das sessões planeadas em dias planeados consecutivos tem uma atividade correspondente, A tratar e o resumo da manhã de {{coach}} indicam-no, com os números. O Dravr só compara o que foi planeado com o que foi registado; nunca adivinha porquê. Desliga isto e o Dravr deixa de verificar: {{coach}} só vê que as sessões não feitas não foram verificadas para um dos seus atletas, nunca porquê.",
       "label": "Avisar {{coach}} quando sessões planeadas não forem feitas"
+    },
+    "missedSessionNotice": {
+      "body": "Enquanto partilhas o teu treino com {{coach}}, o Dravr compara as tuas sessões planeadas com o que registaste. Quando nenhuma das sessões planeadas em dias planeados consecutivos tem uma atividade correspondente, A tratar e o resumo da manhã de {{coach}} indicam-no, com os números. O Dravr nunca adivinha porquê. Está ligado a menos que o desligues, e podes mudá-lo a qualquer momento abaixo.",
+      "keepOn": "Manter ligado",
+      "title": "Sessões planeadas não feitas",
+      "turnOff": "Desligar"
     },
     "planDraft": {
       "conflictSeason": "A época de {{name}} foi refeita depois de este rascunho começar, por isso as semanas do rascunho podem já não encaixar.",
@@ -575,8 +595,19 @@
       "wellness": "bem-estar"
     },
     "routineDetection": {
+      "hint": "O Dravr aprende o teu padrão habitual a partir das tuas últimas 8 semanas de treino: com que frequência treinas e quanto duram as tuas pausas. Quando não há nada planeado para ti e a tua pausa atual é mais longa do que qualquer uma desse padrão, A tratar e o resumo da manhã de {{coach}}, escrito pelo agente do Dravr, indicam-no, com os números. Nunca adivinha porquê, e precisa de pelo menos 4 semanas do teu treino antes de dizer alguma coisa. Desligado até o ligares.",
       "label": "Avisar {{coach}} quando uma pausa for invulgar para ti"
     },
+    "routineDetectionNotice": {
+      "body": "O Dravr pode avisar {{coach}} quando uma pausa no teu treino é mais longa do que o habitual para ti. Para isso, o Dravr aprende o teu padrão a partir das tuas últimas 8 semanas de treino (com que frequência treinas, quanto duram as tuas pausas) e compara com ele a tua pausa atual quando não há nada planeado para ti. {{coach}} vê os números, nunca um palpite sobre o porquê. Fica desligado a menos que o ligues, e podes desligá-lo a qualquer momento abaixo.",
+      "notNow": "Agora não",
+      "title": "Pausas invulgares",
+      "turnOn": "Ligar"
+    },
+    "shareTraining": "Partilhar o meu treino com o meu coach",
+    "shareTrainingHint": "O teu coach vê o teu treino, o teu plano e as tuas mensagens no chat deste grupo. As ferramentas de IA que o teu coach liga ao Dravr, como o Claude, também podem ler o teu treino e o teu plano. Desativar esta opção interrompe ambos. Aplica-se apenas a este grupo.",
+    "sharingOffNotice": "O teu coach deixa de ver o teu treino, o teu plano e as tuas mensagens neste grupo.",
+    "sharingOnNotice": "O teu coach volta a ver o teu treino neste grupo.",
     "threadByline": "treinador",
     "threadHeader": "{{coach}}, treinador · {{agent}}, agente",
     "whoSees": {

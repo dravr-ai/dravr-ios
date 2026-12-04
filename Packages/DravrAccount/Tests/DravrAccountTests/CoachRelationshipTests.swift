@@ -35,6 +35,7 @@ struct CoachRelationshipTests {
         let consents = relationship.consents
         #expect(consents.calendarWrite == CoachConsent(granted: false, answeredAt: nil, supported: true))
         #expect(consents.missedSessionCheck.granted)
+        #expect(consents.missedSessionNoticeDue)
         #expect(consents.routineDetectionNoticeDue)
         #expect(!consents.wellnessNoticeDue)
         #expect(consents.wellnessReadSkipped == nil)

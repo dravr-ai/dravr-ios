@@ -482,8 +482,11 @@
   "delegation": {
     "coachConsentsHint": "Ces options vont plus loin que le partage de ton entraînement avec {{coach}}, et toi seul les actives ou les désactives.",
     "coachConsentsTitle": "Ce que ton coach humain peut faire",
+    "consentsSavedToast": "Partage mis à jour",
     "sensitiveT2Label": "Laisser {{coach}} lire tes dossiers de santé (résultats de laboratoire, dossiers cliniques, glycémie)",
-    "wellnessAppsLabel": "Laisser {{coach}} voir ton sommeil, ta VFC, ta fréquence cardiaque au repos, ton poids, ta forme du jour et tes notes quotidiennes depuis tes applications connectées"
+    "wellnessAppsLabel": "Laisser {{coach}} voir ton sommeil, ta VFC, ta fréquence cardiaque au repos, ton poids, ta forme du jour et tes notes quotidiennes depuis tes applications connectées",
+    "wellnessRevokeConfirm": "Arrêter le partage",
+    "wellnessWidenedKeep": "Continuer le partage"
   },
   "errors": {
     "dailyMessageLimitReached": "Limite de messages quotidiens atteinte ({{current, number}}/{{limit, number}}). Réinitialisation demain.",
@@ -505,6 +508,11 @@
   "garminAttribution": {
     "part": "Créé en partie à partir de données fournies par des appareils Garmin.",
     "sole": "Créé à partir de données fournies par des appareils Garmin."
+  },
+  "groups": {
+    "consentFailed": "Impossible de mettre à jour le consentement de partage",
+    "sharingOff": "Partage désactivé",
+    "sharingOn": "Partage activé"
   },
   "home": {
     "activities": {
@@ -528,7 +536,12 @@
     }
   },
   "humanCoach": {
+    "assistantNotice": {
+      "body": "Tant que tu partages ton entraînement avec {{coach}}, les outils d’IA que {{coach}} connecte à Dravr, comme Claude, peuvent lire nominativement ton entraînement et ton plan. L’entreprise qui exploite chaque outil reçoit ce qu’il lit et peut le traiter à l’extérieur du Québec. Tu peux continuer à partager, ou arrêter : arrêter met fin à l’accès de ton coach comme à celui de ses outils.",
+      "title": "Les outils d’IA de ton coach"
+    },
     "assistantOptIn": {
+      "hint": "Chaque outil d’IA est exploité par sa propre entreprise, comme Anthropic pour Claude, qui reçoit ce que l’outil lit et peut le traiter à l’extérieur du Québec selon ses propres conditions. C’est {{coach}} qui choisit l’outil, pas toi. Activer ceci constitue ton consentement exprès à ce que Dravr communique à cette entreprise ta place dans l’aperçu du groupe, ton historique d’activités et le fait que tu aies ou non un plan publié. Les données que Dravr synchronise depuis des services qui les gardent à l’intérieur de Dravr ne sont jamais montrées ; les fichiers d’export que tu importes toi-même peuvent l’être. Laisser ceci désactivé n’empêche pas les outils de {{coach}} de te lire nominativement tant que tu partages ton entraînement avec ton coach ; désactive ce partage pour les en empêcher. Tu peux désactiver ceci à tout moment ; ce qu’un outil a déjà reçu ne peut pas être repris.",
       "label": "Permettre aux outils d’IA que {{coach}} connecte à Dravr de te voir dans l’aperçu du groupe"
     },
     "coachCall": {
@@ -541,7 +554,14 @@
       "yourCoach": "{{name}} · ton coach"
     },
     "missedSessionCheck": {
+      "hint": "Quand aucune des séances planifiées sur des jours planifiés consécutifs n’a d’activité correspondante, À traiter et le brief du matin de {{coach}} le signalent, avec les chiffres. Dravr compare seulement ce qui était prévu à ce qui a été enregistré ; il ne devine jamais pourquoi. Désactive-le et Dravr arrête de vérifier : {{coach}} voit seulement que les séances manquées n’ont pas été vérifiées pour l’un de ses athlètes, jamais pourquoi.",
       "label": "Prévenir {{coach}} quand des séances planifiées sont manquées"
+    },
+    "missedSessionNotice": {
+      "body": "Tant que tu partages ton entraînement avec {{coach}}, Dravr compare tes séances planifiées à ce que tu as enregistré. Quand aucune des séances planifiées sur des jours planifiés consécutifs n’a d’activité correspondante, À traiter et le brief du matin de {{coach}} le signalent, avec les chiffres. Dravr ne devine jamais pourquoi. C’est activé tant que tu ne le désactives pas, et tu peux le changer à tout moment ci-dessous.",
+      "keepOn": "Laisser activé",
+      "title": "Séances planifiées manquées",
+      "turnOff": "Désactiver"
     },
     "planDraft": {
       "conflictSeason": "La saison de {{name}} a été reconstruite après le début de ce brouillon : les semaines du brouillon risquent de ne plus s’y ajuster.",
@@ -575,8 +595,19 @@
       "wellness": "bien-être"
     },
     "routineDetection": {
+      "hint": "Dravr apprend tes habitudes à partir de tes 8 dernières semaines d’entraînement : à quelle fréquence tu t’entraînes et combien de temps durent tes pauses. Quand rien n’est planifié pour toi et que ta pause actuelle dépasse toutes celles de ces habitudes, À traiter et le brief du matin de {{coach}}, rédigé par l’agent de Dravr, le signalent, avec les chiffres. Il ne devine jamais pourquoi, et il lui faut au moins 4 semaines de ton entraînement avant de dire quoi que ce soit. Désactivé tant que tu ne l’actives pas.",
       "label": "Prévenir {{coach}} quand une pause sort de tes habitudes"
     },
+    "routineDetectionNotice": {
+      "body": "Dravr peut prévenir {{coach}} quand une pause dans ton entraînement est plus longue que d’habitude pour toi. Pour cela, Dravr apprend tes habitudes à partir de tes 8 dernières semaines d’entraînement (à quelle fréquence tu t’entraînes, combien de temps durent tes pauses) et y compare ta pause actuelle quand rien n’est planifié pour toi. {{coach}} voit les chiffres, jamais une supposition sur la raison. C’est désactivé tant que tu ne l’actives pas, et tu peux le désactiver à tout moment ci-dessous.",
+      "notNow": "Pas maintenant",
+      "title": "Pauses inhabituelles",
+      "turnOn": "Activer"
+    },
+    "shareTraining": "Partager mon entraînement avec mon coach",
+    "shareTrainingHint": "Ton coach voit ton entraînement, ton plan et tes messages dans la discussion de ce groupe. Les outils d’IA que ton coach connecte à Dravr, comme Claude, peuvent aussi lire ton entraînement et ton plan. Désactiver ce partage arrête les deux. Ne s’applique qu’à ce groupe.",
+    "sharingOffNotice": "Ton coach ne voit plus ton entraînement, ton plan ni tes messages dans ce groupe.",
+    "sharingOnNotice": "Ton coach voit de nouveau ton entraînement dans ce groupe.",
     "threadByline": "coach",
     "threadHeader": "{{coach}}, coach · {{agent}}, agent",
     "whoSees": {

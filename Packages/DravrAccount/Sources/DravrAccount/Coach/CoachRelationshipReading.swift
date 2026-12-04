@@ -1,5 +1,5 @@
 // ABOUTME: How the athlete's settings read one coach relationship: whose it is, what the coach may do, what a read was.
-// ABOUTME: Pure readings of the group, consents and read log the server returned; the app words them.
+// ABOUTME: Pure readings of the group, sharing, consents and read log, its due notices and writable rows included.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -27,6 +27,19 @@ public struct CoachConsentRow: Equatable, Sendable, Identifiable {
 
     /// The kind, which is unique in a relationship.
     public var id: CoachConsentKind { kind }
+
+    /// The write that sets this consent to `granted`, for the consents the web's Group info →
+    /// Sharing writes beside coach sharing; `nil` for wellness and health records, whose web block
+    /// ("What your human coach can do") asks before a revoke and ties one to the other, so this
+    /// screen shows them and does not write them.
+    public func answer(granting granted: Bool) -> CoachConsentAnswer? {
+        switch kind {
+        case .assistant: .assistantRead(granted)
+        case .missedSessions: .missedSessionCheck(granted)
+        case .routineDetection: .routineDetection(granted)
+        case .wellness, .healthRecords: nil
+        }
+    }
 }
 
 extension CoachRelationship {
@@ -49,6 +62,29 @@ extension CoachRelationship {
             (.healthRecords, consents.sensitiveRecordsRead),
         ]
         return all.filter { $0.1.supported }.map { CoachConsentRow(kind: $0.0, granted: $0.1.granted) }
+    }
+}
+
+/// A notice the person is told once about their coach, until they answer it.
+public enum CoachNotice: Equatable, Sendable, CaseIterable {
+    /// AI tools the coach connects to Dravr read the person by name: keep sharing or stop.
+    case assistant
+    /// The coach is told of the planned sessions the person missed: keep on or turn off.
+    case missedSessions
+    /// May the coach be told of a break unusual for the person: turn on or not now.
+    case routineDetection
+}
+
+extension CoachRelationship {
+    /// The notices the server says are due, in the order the web's Group info shows them. The
+    /// server owes none to a person who does not share with the coach.
+    public var dueNotices: [CoachNotice] {
+        let due: [(CoachNotice, Bool)] = [
+            (.assistant, sharing.assistantNoticeDue),
+            (.missedSessions, consents.missedSessionNoticeDue),
+            (.routineDetection, consents.routineDetectionNoticeDue),
+        ]
+        return due.filter { $0.1 }.map { $0.0 }
     }
 }
 

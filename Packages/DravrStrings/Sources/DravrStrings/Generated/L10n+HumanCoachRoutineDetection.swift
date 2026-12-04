@@ -9,6 +9,17 @@ public import Foundation
 extension L10n.HumanCoach {
     /// The strings under `RoutineDetection`.
     public enum RoutineDetection {
+        /// Dravr learns your usual pattern from your last 8 weeks of training: how often you train and how long your
+        /// breaks last. When nothing is planned for you and your current break is longer than any in that pattern,
+        /// {{coach}}’s To handle and the morning brief Dravr’s agent writes for them say so, with the counts. It never
+        /// guesses why, and it needs at least 4 weeks of your training before it says anything. Off until you turn it
+        /// on.
+        ///
+        /// Catalogue key `humanCoach.routineDetection.hint`.
+        public static func hint(coach: String) -> LocalizedStringResource {
+            L10n.text("humanCoach.routineDetection.hint", "\(coach)")
+        }
+
         /// Tell {{coach}} when a break is unusual for you
         ///
         /// Catalogue key `humanCoach.routineDetection.label`.

@@ -482,8 +482,11 @@
   "delegation": {
     "coachConsentsHint": "These go further than sharing your training with {{coach}}, and only you turn them on or off.",
     "coachConsentsTitle": "What your human coach can do",
+    "consentsSavedToast": "Sharing updated",
     "sensitiveT2Label": "Let {{coach}} read your health records (lab results, clinical records, blood glucose)",
-    "wellnessAppsLabel": "Let {{coach}} see your sleep, HRV, resting heart rate, weight, readiness and daily notes from your connected apps"
+    "wellnessAppsLabel": "Let {{coach}} see your sleep, HRV, resting heart rate, weight, readiness and daily notes from your connected apps",
+    "wellnessRevokeConfirm": "Stop sharing",
+    "wellnessWidenedKeep": "Keep sharing"
   },
   "errors": {
     "dailyMessageLimitReached": "Daily message limit reached ({{current, number}}/{{limit, number}}). Resets tomorrow.",
@@ -505,6 +508,11 @@
   "garminAttribution": {
     "part": "Created in part using data provided by Garmin devices.",
     "sole": "Created using data provided by Garmin devices."
+  },
+  "groups": {
+    "consentFailed": "Failed to update sharing consent",
+    "sharingOff": "Sharing off",
+    "sharingOn": "Sharing on"
   },
   "home": {
     "activities": {
@@ -528,7 +536,12 @@
     }
   },
   "humanCoach": {
+    "assistantNotice": {
+      "body": "While you share your training with {{coach}}, AI tools {{coach}} connects to Dravr, such as Claude, can read your training and your plan by name. The company that runs each tool receives what it reads and may process it outside Québec. You can keep sharing, or stop: stopping ends both your coach's and their tools' access.",
+      "title": "Your coach's AI tools"
+    },
     "assistantOptIn": {
+      "hint": "Each AI tool is run by its own company, such as Anthropic for Claude, which receives what the tool reads and may process it outside Québec under its own terms. {{coach}} chooses the tool, not you. Turning this on is your express consent to Dravr sharing your place in the group overview, your activity history and whether you have a published plan with that company. Data Dravr syncs from services that keep it inside Dravr is never shown; export files you import yourself can be. Leaving this off does not stop {{coach}}'s tools reading you by name while you share your training with your coach; turn that off to stop them. You can turn this off at any time; what a tool already received cannot be taken back.",
       "label": "Let the AI tools {{coach}} connects to Dravr see you in the group overview"
     },
     "coachCall": {
@@ -541,7 +554,14 @@
       "yourCoach": "{{name}} · your coach"
     },
     "missedSessionCheck": {
+      "hint": "When none of the sessions planned on consecutive planned days has a matching activity, {{coach}}’s To handle and morning brief say so, with the counts. Dravr only compares what was planned with what was recorded; it never guesses why. Turn this off and Dravr stops checking: {{coach}} only sees that missed sessions weren’t checked for one of their athletes, never why.",
       "label": "Tell {{coach}} when planned sessions are missed"
+    },
+    "missedSessionNotice": {
+      "body": "While you share your training with {{coach}}, Dravr compares your planned sessions with what you recorded. When none of the sessions planned on consecutive planned days has a matching activity, {{coach}}’s To handle and morning brief say so, with the counts. Dravr never guesses why. This is on unless you turn it off, and you can change it at any time below.",
+      "keepOn": "Keep on",
+      "title": "Missed planned sessions",
+      "turnOff": "Turn off"
     },
     "planDraft": {
       "conflictSeason": "{{name}}'s season was rebuilt after this draft began, so the draft's weeks may no longer fit it.",
@@ -575,8 +595,19 @@
       "wellness": "wellness"
     },
     "routineDetection": {
+      "hint": "Dravr learns your usual pattern from your last 8 weeks of training: how often you train and how long your breaks last. When nothing is planned for you and your current break is longer than any in that pattern, {{coach}}’s To handle and the morning brief Dravr’s agent writes for them say so, with the counts. It never guesses why, and it needs at least 4 weeks of your training before it says anything. Off until you turn it on.",
       "label": "Tell {{coach}} when a break is unusual for you"
     },
+    "routineDetectionNotice": {
+      "body": "Dravr can tell {{coach}} when a break in your training is longer than usual for you. To do that, Dravr learns your pattern from your last 8 weeks of training (how often you train, how long your breaks last) and compares your current break with it whenever nothing is planned for you. {{coach}} sees the counts, never a guess at why. It stays off unless you turn it on, and you can turn it off at any time below.",
+      "notNow": "Not now",
+      "title": "Unusual breaks",
+      "turnOn": "Turn on"
+    },
+    "shareTraining": "Share my training with my coach",
+    "shareTrainingHint": "Your coach sees your training, your plan and your messages in this group's chat. AI tools your coach connects to Dravr, such as Claude, can read your training and your plan too. Turning this off stops both. Applies to this group only.",
+    "sharingOffNotice": "Your coach no longer sees your training, your plan or your messages in this group.",
+    "sharingOnNotice": "Your coach sees your training in this group again.",
     "threadByline": "coach",
     "threadHeader": "{{coach}}, coach · {{agent}}, agent",
     "whoSees": {

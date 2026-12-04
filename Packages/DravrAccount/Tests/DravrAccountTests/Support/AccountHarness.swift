@@ -39,6 +39,10 @@ import Synchronization
 /// `coach-home-01@pierre.dev`, a member of one coached group who never opened its room, and
 /// `groups-mine-empty` alice's, who is in no group.
 ///
+/// `coach-consents` carries `missed_session_notice_due`, which the server added after the first
+/// capture (dravr-platform ccb8ace0f), with the value its rule gives that member: the check is
+/// offered, they share and never answered it, so `true`.
+///
 /// `coach-roster` is `GET /api/coach/roster` for the seeded `coachhome@pierre.dev`, captured
 /// against dravr-platform main on 2026-11-28 and cut to five of its 45 athletes: the first, the
 /// three no longer sharing and the one with no source, each row as captured. Its `scope` and each

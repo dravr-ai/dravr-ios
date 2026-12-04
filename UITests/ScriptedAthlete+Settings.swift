@@ -1,10 +1,11 @@
 // ABOUTME: The scripted athlete's settings routes: profile facts, data sources, the coach relationship and deletion.
-// ABOUTME: Every body is a live server's recording; the deletion refuses the first password, as the server words a wrong one.
+// ABOUTME: Bodies are a live server's recordings; a notice's answer clears it, a wrong deletion password is refused.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
 import Foundation
+import Synchronization
 
 extension ScriptedAthlete {
     /// The group whose human coach Settings names, as `GET /api/groups/mine` lists it.
@@ -55,10 +56,14 @@ extension ScriptedAthlete {
             return .json(200, Recorded.data("groups-mine"))
         case ("GET", group):
             return .json(200, Recorded.encode(Self.coachedGroup()))
-        case ("GET", group + "/members/me/coach-sharing"):
-            return .json(200, Recorded.data("coach-sharing"))
-        case ("GET", group + "/members/me/coach-consents"):
-            return .json(200, Recorded.data("coach-consents"))
+        case ("GET", group + ScriptedCoachNotices.sharingPath):
+            return .json(200, coachNotices.sharing())
+        case ("GET", group + ScriptedCoachNotices.consentsPath):
+            return .json(200, coachNotices.consents())
+        case ("PUT", group + ScriptedCoachNotices.sharingPath):
+            return coachNotices.answerSharing(request)
+        case ("PUT", group + ScriptedCoachNotices.consentsPath):
+            return coachNotices.answerConsents(request)
         case ("GET", group + "/members/me/coach-reads"):
             return .json(200, Recorded.data("coach-reads"))
         default:
@@ -87,5 +92,125 @@ extension ScriptedAthlete {
         group["coach_user_id"] = mine["coach_user_id"]
         group["coach_display_name"] = mine["coach_display_name"]
         return group
+    }
+}
+
+/// The member's coach sharing and consents as the server keeps the answers written to them, and
+/// the documents it then serves.
+///
+/// A test double. It exists because a real server answers each notice once per member and keeps
+/// the answer: a seeded member is due the notices only until a first run answers them, and it
+/// refuses a write only for an account it has a reason to refuse. The double gives every UI test a
+/// member who never answered, and a refusal on demand (``refuseConsents()``). It starts from the
+/// recordings (`coach-sharing`, `coach-consents`: a member who shares and never answered, so all
+/// three notices are due) and applies the server's rules (`pierre-services/src/coach_consents.rs`):
+/// every answer is stamped, which clears its notice, and none is due to a member who stopped
+/// sharing. Only values change, never a field's shape. The live suite writes to a real server
+/// (`LiveCoachedAthleteTests`).
+final class ScriptedCoachNotices: Sendable {
+    static let sharingPath = "/members/me/coach-sharing"
+    static let consentsPath = "/members/me/coach-consents"
+    /// When an answer is stamped.
+    private static let answeredAt = "2026-12-04T15:00:00Z"
+
+    /// The body of the server's refusal of a consent grant: `require_app_for_grant` in
+    /// `pierre-services/src/coach_consents.rs`, an `AppError` with `PermissionDenied`, its message
+    /// and `details.reason` as written there, serialized as `ErrorResponse`.
+    private static var refusal: Data {
+        Recorded.encode([
+            "code": "PermissionDenied",
+            "message": "Grant what your human coach may do in the Dravr app; from here it can only be revoked",
+            "details": ["reason": "consent_grant_needs_app"],
+            "request_id": "req-scripted-consents", "timestamp": "2026-12-04T15:00:00Z",
+        ])
+    }
+
+    private struct Answers: Sendable {
+        var sharing: Bool?
+        var assistantRead: Bool?
+        var missedSessionCheck: Bool?
+        var routineDetection: Bool?
+        var refusesConsents = false
+    }
+
+    private let answers = Mutex(Answers())
+
+    /// Refuses every later `PUT …/coach-consents` that grants a consent with the server's 403,
+    /// storing nothing, as the server refuses a grant made outside Dravr's own app; a revoke still
+    /// passes, as it does there.
+    func refuseConsents() {
+        answers.withLock { $0.refusesConsents = true }
+    }
+
+    /// The coach sharing, as `GET` and `PUT …/coach-sharing` answer it.
+    func sharing() -> Data {
+        let answered = answers.withLock { $0.sharing }
+        var body = Recorded.object("coach-sharing")
+        body["consent"] = answered ?? true
+        body["assistant_notice_due"] = answered == nil
+        return Recorded.encode(body)
+    }
+
+    /// The coach consents, as `GET` and `PUT …/coach-consents` answer them.
+    func consents() -> Data {
+        let current = answers.withLock { $0 }
+        let shares = current.sharing ?? true
+        var body = Recorded.object("coach-consents")
+        if let assistant = current.assistantRead {
+            body["assistant_read"] = assistant
+            body["assistant_read_at"] = Self.stamp(assistant)
+        }
+        body["missed_session_check"] = current.missedSessionCheck ?? true
+        body["missed_session_check_at"] = Self.stamp(current.missedSessionCheck)
+        body["missed_session_notice_due"] = shares && current.missedSessionCheck == nil
+        body["routine_detection"] = current.routineDetection ?? false
+        body["routine_detection_at"] = Self.stamp(current.routineDetection)
+        body["routine_detection_notice_due"] = shares && current.routineDetection == nil
+        return Recorded.encode(body)
+    }
+
+    /// Stores a `PUT …/coach-sharing`; a body with no `consent` is refused, as the server's JSON
+    /// extractor refuses it.
+    func answerSharing(_ request: ServedRequest) -> ServedResponse {
+        guard let consent = request.json["consent"] as? Bool else {
+            return .json(422, Data("{}".utf8))
+        }
+        answers.withLock { $0.sharing = consent }
+        return .json(200, sharing())
+    }
+
+    /// Stores a `PUT …/coach-consents`; a consent the body leaves out stays as it stands.
+    func answerConsents(_ request: ServedRequest) -> ServedResponse {
+        let body = request.json
+        let grants = ["assistant_read", "missed_session_check", "routine_detection"].contains {
+            body[$0] as? Bool == true
+        }
+        let refused = answers.withLock { stored in
+            guard !(stored.refusesConsents && grants) else {
+                return true
+            }
+            if let assistant = body["assistant_read"] as? Bool {
+                stored.assistantRead = assistant
+            }
+            if let missed = body["missed_session_check"] as? Bool {
+                stored.missedSessionCheck = missed
+            }
+            if let routine = body["routine_detection"] as? Bool {
+                stored.routineDetection = routine
+            }
+            return false
+        }
+        if refused {
+            return .json(403, Self.refusal)
+        }
+        return .json(200, consents())
+    }
+
+    /// An answer's stamp as the document carries it: `null` while there is none.
+    private static func stamp(_ answer: Bool?) -> Any {
+        if answer == nil {
+            return NSNull()
+        }
+        return answeredAt
     }
 }

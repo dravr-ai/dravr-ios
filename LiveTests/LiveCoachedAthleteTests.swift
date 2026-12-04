@@ -1,5 +1,5 @@
 // ABOUTME: A coached athlete's Settings on a real server: the coach row from /api/groups/mine, the data sources from /api/providers.
-// ABOUTME: And nothing the server does not back: the React Native app's "hallucinated elements" guards, held on the native list.
+// ABOUTME: Nothing the server does not back, and an answer about the coach the server stores and then owes no notice for.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -43,15 +43,80 @@ final class LiveCoachedAthleteTests: XCTestCase {
             row.tap()
             XCTAssertTrue(
                 app.navigationBars[group].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
-            XCTAssertTrue(
-                app.staticTexts["What your human coach can do"].waitForExistence(timeout: LiveTiming.step),
-                "The coach screen does not say what the coach can do.")
-            XCTAssertTrue(
-                app.element(containing: "\(coach) sees your training, your plan and your messages here.").exists,
-                "The coach screen does not say what \(coach) sees.")
+            // The notices the member has not answered yet lead the screen, so the rows below them
+            // may be drawn only once scrolled to.
+            let sees = app.element(containing: "\(coach) sees your training, your plan and your messages here.")
+            app.scroll(app.topList, to: sees)
+            XCTAssertTrue(sees.exists, "The coach screen does not say what \(coach) sees.")
+            let permissions = app.staticTexts["What your human coach can do"]
+            app.scroll(app.topList, to: permissions)
+            XCTAssertTrue(permissions.exists, "The coach screen does not say what the coach can do.")
             app.navigationBars[group].buttons.firstMatch.tap()
             app.endLiveTest()
         }
+    }
+
+    /// The missed-session check answered on the coach's screen is the app's real write
+    /// (`PUT …/coach-consents` with `missed_session_check` alone), and the server stores it: the
+    /// check stays on, the answer is stamped, and the notice is no longer due. The answer re-grants
+    /// what the seeded member already has, so a run changes nothing but the stamp. A member who
+    /// answered in an earlier run of the same stack has no notice left; the switch then sends the
+    /// same write twice, off and on, ending where it began. Whatever the run's outcome, the check is
+    /// put back on through the API afterwards, so a run that fails between the two flips does not
+    /// leave the stack's member with the check off for the next run.
+    func testTheMissedSessionAnswerIsStoredAndEndsItsNotice() async throws {
+        let account = try LiveAccount.of(.coached)
+        let server = try await liveSession()
+        let mine = try await server.get("/api/groups/mine")
+        let groups = (mine.json as? [String: Any])?["groups"] as? [[String: Any]] ?? []
+        let coached = try XCTUnwrap(
+            groups.first { $0["role"] as? String == "member" && $0["coach_display_name"] is String },
+            "The server holds no coached group for \(account.email), so no answer can be given.")
+        let coach = try XCTUnwrap(coached["coach_display_name"] as? String)
+        let group = try XCTUnwrap(coached["name"] as? String)
+        let consentsPath = "/api/groups/\(try XCTUnwrap(coached["id"] as? String))/members/me/coach-consents"
+        addTeardownBlock {
+            let restored = try await server.put(consentsPath, json: ["missed_session_check": true])
+            XCTAssertEqual(restored.status, 200, "The missed-session check could not be put back on after the run.")
+        }
+        let read = try await server.get(consentsPath)
+        let before = try XCTUnwrap(read.json as? [String: Any])
+        XCTAssertEqual(
+            before["missed_session_check_supported"] as? Bool, true, "The seeded relationship offers no check.")
+        XCTAssertEqual(before["missed_session_check"] as? Bool, true, "The seeded member's check is not on.")
+        let due = try XCTUnwrap(before["missed_session_notice_due"] as? Bool, "The consents carry no notice flag.")
+
+        await MainActor.run {
+            let app = XCUIApplication.live()
+            app.launchSignedOut()
+            app.signIn(as: account)
+            app.buttons["Profile and settings"].tap()
+            let row = app.buttons["\(coach) · your coach, \(group)"]
+            XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "Settings does not list \(coach).")
+            row.tap()
+            XCTAssertTrue(
+                app.navigationBars[group].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
+            if due {
+                app.answerMissedSessionNotice()
+            } else {
+                let check = "Tell \(coach) when planned sessions are missed"
+                app.flipCheck(check, to: "0")
+                app.flipCheck(check, to: "1")
+            }
+            // Confirmed under the notices left, or under the switch: scrolled to either way.
+            let confirmed = app.element(containing: "Sharing updated")
+            _ = confirmed.waitForExistence(timeout: LiveTiming.step)
+            app.scroll(app.topList, to: confirmed)
+            XCTAssertTrue(confirmed.exists, "The stored answer is not confirmed: \(app.debugDescription)")
+            app.navigationBars[group].buttons.firstMatch.tap()
+            app.endLiveTest()
+        }
+
+        let reread = try await server.get(consentsPath)
+        let after = try XCTUnwrap(reread.json as? [String: Any])
+        XCTAssertEqual(after["missed_session_check"] as? Bool, true, "The check is not on after the answer.")
+        XCTAssertEqual(after["missed_session_notice_due"] as? Bool, false, "The server still owes the notice.")
+        XCTAssertTrue(after["missed_session_check_at"] is String, "The server did not stamp the answer.")
     }
 
     /// Settings shows the rows the server backs and none of the ones the React Native app once
@@ -133,4 +198,41 @@ private struct ProviderRow {
     let name: String
     let description: String
     let connected: Bool
+}
+
+/// The coach screen's steps the missed-session test takes, on the app under test.
+extension XCUIApplication {
+    /// Taps the notice's Keep on and waits for the notice to go.
+    @MainActor
+    func answerMissedSessionNotice() {
+        let notice = element(labelled: "Missed planned sessions")
+        XCTAssertTrue(
+            notice.waitForExistence(timeout: LiveTiming.step),
+            "The server owes the notice and the screen does not show it: \(debugDescription)")
+        let keepOn = buttons["Keep on"]
+        scroll(topList, to: keepOn)
+        keepOn.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: notice)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [gone], timeout: LiveTiming.step), .completed,
+            "Keep on did not close the notice: \(debugDescription)")
+    }
+
+    /// Flips the switch whose label starts with `label` and waits until it shows `value` and takes
+    /// a tap again. The switch shows the value asked for as soon as it is tapped, and stays
+    /// disabled until the server stored it and the relationship was read again; only then is the
+    /// value the server's, and the next flip lands on an enabled switch.
+    @MainActor
+    func flipCheck(_ label: String, to value: String) {
+        let check = switches.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        scroll(topList, to: check)
+        XCTAssertTrue(check.isEnabled, "\(label) cannot be flipped: \(debugDescription)")
+        // The switch is drawn at the row's trailing edge; a tap on the row's middle lands on its words.
+        check.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        let held = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@ AND enabled == true", value), object: check)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [held], timeout: LiveTiming.step), .completed,
+            "\(label) did not hold \(value) with its write ended: \(debugDescription)")
+    }
 }

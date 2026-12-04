@@ -9,6 +9,16 @@ public import Foundation
 extension L10n.HumanCoach {
     /// The strings under `MissedSessionCheck`.
     public enum MissedSessionCheck {
+        /// When none of the sessions planned on consecutive planned days has a matching activity, {{coach}}’s To handle
+        /// and morning brief say so, with the counts. Dravr only compares what was planned with what was recorded; it
+        /// never guesses why. Turn this off and Dravr stops checking: {{coach}} only sees that missed sessions weren’t
+        /// checked for one of their athletes, never why.
+        ///
+        /// Catalogue key `humanCoach.missedSessionCheck.hint`.
+        public static func hint(coach: String) -> LocalizedStringResource {
+            L10n.text("humanCoach.missedSessionCheck.hint", "\(coach)")
+        }
+
         /// Tell {{coach}} when planned sessions are missed
         ///
         /// Catalogue key `humanCoach.missedSessionCheck.label`.

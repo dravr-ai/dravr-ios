@@ -8,8 +8,9 @@ import XCTest
 
 final class SettingsUITests: XCTestCase {
     /// Settings shows the account, the coach the server names from `/api/groups/mine`, the
-    /// language hint and nothing the server does not back. The coach's screen reads who sees what
-    /// and the coach's permissions as switches the athlete cannot flip here, and the read log.
+    /// language hint and nothing the server does not back. The coach's screen reads who sees what,
+    /// the coach's permissions as switches (those the web's Sharing writes can be flipped), and the
+    /// read log.
     /// Data sources lists the connected source apart from the others; a source whose card says a
     /// consent is required opens its terms first and holds Continue until they are accepted, and
     /// Intervals.icu opens its sheet.
@@ -96,21 +97,33 @@ final class SettingsUITests: XCTestCase {
 
     // MARK: - Steps
 
-    /// The coach's screen: who sees what, the coach's permissions held still, and the read log.
+    /// The coach's screen: who sees what, the coach's permissions, and the read log. The switches
+    /// the web's Group info → Sharing writes can be flipped; wellness and health records are held
+    /// still. The notices the member has not answered lead it, so each row is scrolled to.
     @MainActor
     private func readCoachRelationship(_ app: XCUIApplication, _ athlete: ScriptedAthlete) {
         XCTAssertTrue(
-            app.element("\(ScriptedAthlete.coachName) sees your training, your plan and your messages here.")
-                .waitForExistence(timeout: UITestTimeout.step),
-            "The coach's screen does not say what the coach sees: \(app.debugDescription)")
+            app.element("Your coach's AI tools").waitForExistence(timeout: UITestTimeout.step),
+            "The coach's screen did not load: \(app.debugDescription)")
+        let sees = app.element("\(ScriptedAthlete.coachName) sees your training, your plan and your messages here.")
+        app.scroll(app.topList, to: sees)
+        XCTAssertTrue(sees.exists, "The coach's screen does not say what the coach sees: \(app.debugDescription)")
+        let heading = app.element("What your human coach can do")
+        app.scroll(app.topList, to: heading)
         let permissions = app.switches
-        XCTAssertTrue(
-            app.element("What your human coach can do").exists, "The coach's permissions have no heading.")
+        XCTAssertTrue(heading.exists, "The coach's permissions have no heading.")
         XCTAssertGreaterThan(permissions.count, 0, "The coach's permissions are not listed.")
-        for index in 0..<permissions.count {
-            XCTAssertFalse(
-                permissions.element(boundBy: index).isEnabled,
-                "A permission can be flipped from Settings: \(permissions.element(boundBy: index).label)")
+        let coach = ScriptedAthlete.coachName
+        let written = [
+            "Share my training with my coach", "Let the AI tools \(coach) connects to Dravr",
+            "Tell \(coach) when planned sessions are missed", "Tell \(coach) when a break is unusual for you",
+        ]
+        // A switch carries its row's label; the system's own switch inside it has none.
+        for permission in permissions.allElementsBoundByIndex where !permission.label.isEmpty {
+            let writes = written.contains { permission.label.hasPrefix($0) }
+            XCTAssertEqual(
+                permission.isEnabled, writes,
+                "\(permission.label) is \(writes ? "held still, though the web's Sharing writes it" : "writable")")
         }
         XCTAssertTrue(
             permissions.allElementsBoundByIndex.contains { $0.value as? String == "1" }

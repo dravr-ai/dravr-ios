@@ -9,6 +9,36 @@ public import Foundation
 extension L10n {
     /// The strings under `HumanCoach`.
     public enum HumanCoach {
+        /// Share my training with my coach
+        ///
+        /// Catalogue key `humanCoach.shareTraining`.
+        public static var shareTraining: LocalizedStringResource {
+            L10n.text("humanCoach.shareTraining")
+        }
+
+        /// Your coach sees your training, your plan and your messages in this group's chat. AI tools your coach
+        /// connects to Dravr, such as Claude, can read your training and your plan too. Turning this off stops both.
+        /// Applies to this group only.
+        ///
+        /// Catalogue key `humanCoach.shareTrainingHint`.
+        public static var shareTrainingHint: LocalizedStringResource {
+            L10n.text("humanCoach.shareTrainingHint")
+        }
+
+        /// Your coach no longer sees your training, your plan or your messages in this group.
+        ///
+        /// Catalogue key `humanCoach.sharingOffNotice`.
+        public static var sharingOffNotice: LocalizedStringResource {
+            L10n.text("humanCoach.sharingOffNotice")
+        }
+
+        /// Your coach sees your training in this group again.
+        ///
+        /// Catalogue key `humanCoach.sharingOnNotice`.
+        public static var sharingOnNotice: LocalizedStringResource {
+            L10n.text("humanCoach.sharingOnNotice")
+        }
+
         /// coach
         ///
         /// Catalogue key `humanCoach.threadByline`.

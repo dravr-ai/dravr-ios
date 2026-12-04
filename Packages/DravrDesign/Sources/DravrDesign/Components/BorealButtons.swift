@@ -22,6 +22,9 @@ public struct BorealPillButtonStyle: ButtonStyle {
         case tonal
         /// The action that keeps things as they are: a neutral outline.
         case neutral
+        /// The action that ends something the person granted: a neutral outline in the error ink,
+        /// as the web words its `text-error` buttons. It asks no more attention than `.neutral`.
+        case destructive
     }
 
     private let kind: Kind
@@ -57,7 +60,7 @@ private struct PillButtonBody: View {
     var body: some View {
         configuration.label
             .borealText(.subheadline)
-            .fontWeight(kind == .neutral ? BorealTokens.Weight.normal : BorealTokens.Weight.semibold)
+            .fontWeight(isOutlineOnly ? BorealTokens.Weight.normal : BorealTokens.Weight.semibold)
             .multilineTextAlignment(.center)
             .foregroundStyle(ink.opacity(weight))
             .padding(.vertical, BorealTokens.Spacing.small)
@@ -81,6 +84,11 @@ private struct PillButtonBody: View {
             .contentShape(outline)
     }
 
+    /// A pill that keeps things as they are, or ends a grant, is set in the regular weight.
+    private var isOutlineOnly: Bool {
+        kind == .neutral || kind == .destructive
+    }
+
     private var outline: RoundedRectangle {
         RoundedRectangle(cornerRadius: ComponentMetrics.chromeRadius, style: .continuous)
     }
@@ -90,6 +98,7 @@ private struct PillButtonBody: View {
         case .filled: BorealTokens.Colors.onPrimary
         case .tonal: BorealTokens.Colors.primary
         case .neutral: BorealTokens.Colors.onSurface
+        case .destructive: BorealTokens.Colors.error
         }
     }
 

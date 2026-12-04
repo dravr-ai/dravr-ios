@@ -33,7 +33,8 @@ public struct CoachedGroup: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// The caller's own coach sharing in a group (`GET /api/groups/{id}/members/me/coach-sharing`).
+/// The caller's own coach sharing in a group (`GET /api/groups/{id}/members/me/coach-sharing`, and
+/// the answer of its `PUT`).
 public struct CoachSharing: Decodable, Equatable, Sendable {
     /// Whether the group's human coach sees the person's training, plan and messages in the
     /// group's chat. Joining grants it.
@@ -59,7 +60,7 @@ public struct CoachConsent: Equatable, Sendable {
 }
 
 /// What the person lets their group's human coach do
-/// (`GET /api/groups/{id}/members/me/coach-consents`).
+/// (`GET /api/groups/{id}/members/me/coach-consents`, and the answer of its `PUT`).
 public struct CoachConsents: Decodable, Equatable, Sendable {
     /// The coach puts workouts on the person's coaching-platform calendar.
     public let calendarWrite: CoachConsent
@@ -73,6 +74,8 @@ public struct CoachConsents: Decodable, Equatable, Sendable {
     public let assistantRead: CoachConsent
     /// The coach is told when planned sessions on consecutive days have no matching activity.
     public let missedSessionCheck: CoachConsent
+    /// Whether the person is still to be told, once, that ``missedSessionCheck`` is on.
+    public let missedSessionNoticeDue: Bool
     /// The coach is told when the person's current break is unusual for them.
     public let routineDetection: CoachConsent
     /// Whether the person is still to be asked, once, for ``routineDetection``.
@@ -97,6 +100,7 @@ public struct CoachConsents: Decodable, Equatable, Sendable {
         case missedSessionCheck = "missed_session_check"
         case missedSessionCheckAt = "missed_session_check_at"
         case missedSessionCheckSupported = "missed_session_check_supported"
+        case missedSessionNoticeDue = "missed_session_notice_due"
         case routineDetection = "routine_detection"
         case routineDetectionAt = "routine_detection_at"
         case routineDetectionSupported = "routine_detection_supported"
@@ -122,6 +126,7 @@ public struct CoachConsents: Decodable, Equatable, Sendable {
         wellnessNoticeDue = try container.decode(Bool.self, forKey: .wellnessNoticeDue)
         assistantRead = try consent(.assistantRead, .assistantReadAt, .assistantReadSupported)
         missedSessionCheck = try consent(.missedSessionCheck, .missedSessionCheckAt, .missedSessionCheckSupported)
+        missedSessionNoticeDue = try container.decode(Bool.self, forKey: .missedSessionNoticeDue)
         routineDetection = try consent(.routineDetection, .routineDetectionAt, .routineDetectionSupported)
         routineDetectionNoticeDue = try container.decode(Bool.self, forKey: .routineDetectionNoticeDue)
         sensitiveRecordsRead = try consent(

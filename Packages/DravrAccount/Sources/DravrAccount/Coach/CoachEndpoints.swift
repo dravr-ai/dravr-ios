@@ -1,4 +1,4 @@
-// ABOUTME: The read routes of the athlete's coach relationship: the group's coach, sharing, consents, the read log.
+// ABOUTME: The routes of the athlete's coach relationship: the coach, sharing, consents, read log, and two writes.
 // ABOUTME: Paths follow dravr-platform `crates/pierre-routes-groups/src/groups.rs`, `coach_reads.rs`, `delegated_connections.rs`.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -6,10 +6,12 @@
 
 public import DravrAPI
 
-/// The read side of the person's relationship with a group's human coach.
+/// The person's relationship with a group's human coach: its reads, and the writes that answer
+/// the one-time notices about it.
 ///
-/// ``memberGroups()`` lists the groups the person belongs to; every other read takes one of
-/// their ids.
+/// ``memberGroups()`` lists the groups the person belongs to; every other route takes one of
+/// their ids. Both writes are first-party: the session's bearer token makes the server serve them
+/// as Dravr's own app, the only place a grant and a notice's answer are taken from.
 public struct CoachEndpoints: Sendable {
     private enum Path {
         static let groups = "/api/groups/"
@@ -64,6 +66,31 @@ public struct CoachEndpoints: Sendable {
         return try await Wire.read(CoachConsents.self, APIRequest(.get, path), admission: .activeOnly, through: session)
     }
 
+    /// Starts or stops sharing the person's training with the group's coach
+    /// (`PUT /api/groups/{id}/members/me/coach-sharing`) and returns the sharing as stored. From
+    /// Dravr's app, either answer also answers the notice of the coach's AI tools.
+    ///
+    /// - Throws: ``AccountError``.
+    public func setCoachSharing(_ consent: Bool, in groupID: String) async throws(AccountError) -> CoachSharing {
+        let path = try Route.path(Path.groups, groupID, Path.coachSharing)
+        let request = APIRequest(.put, path, body: try Wire.body(CoachSharingBody(consent: consent)))
+        return try await Wire.read(CoachSharing.self, request, admission: .activeOnly, through: session)
+    }
+
+    /// Sends the person's answer for one thing their coach may do
+    /// (`PUT /api/groups/{id}/members/me/coach-consents`) and returns the consents as stored. The
+    /// server stamps every answer, one that keeps the value as it stands included, which clears
+    /// that consent's notice.
+    ///
+    /// - Throws: ``AccountError``.
+    public func setCoachConsent(_ answer: CoachConsentAnswer, in groupID: String) async throws(AccountError)
+        -> CoachConsents
+    {
+        let path = try Route.path(Path.groups, groupID, Path.coachConsents)
+        let request = APIRequest(.put, path, body: try Wire.body(CoachConsentsBody(answer)))
+        return try await Wire.read(CoachConsents.self, request, admission: .activeOnly, through: session)
+    }
+
     /// Reads the person's own record of the coach's reads, newest first.
     ///
     /// - Parameters:
@@ -84,5 +111,44 @@ public struct CoachEndpoints: Sendable {
     public func heldInvite() async throws(AccountError) -> HeldInvite {
         try await Wire.read(
             HeldInvite.self, APIRequest(.get, Path.heldInvite), admission: .anyStanding, through: session)
+    }
+}
+
+/// One answer the person gives about what their coach may do, as a switch or a notice's buttons
+/// send it.
+public enum CoachConsentAnswer: Equatable, Sendable {
+    /// Let the AI tools the coach connects to Dravr include the person in the group overview
+    /// (`true`), or stop them (`false`).
+    case assistantRead(Bool)
+    /// Keep the missed-session check on (`true`) or turn it off (`false`).
+    case missedSessionCheck(Bool)
+    /// Turn routine detection on (`true`) or leave it off (`false`, "Not now").
+    case routineDetection(Bool)
+}
+
+/// The body of `PUT /api/groups/{id}/members/me/coach-sharing`.
+private struct CoachSharingBody: Encodable, Sendable {
+    let consent: Bool
+}
+
+/// The body of `PUT /api/groups/{id}/members/me/coach-consents`: the one consent answered. A
+/// consent left out stays as it stands, so the other keys are never sent.
+private struct CoachConsentsBody: Encodable, Sendable {
+    var assistantRead: Bool?
+    var missedSessionCheck: Bool?
+    var routineDetection: Bool?
+
+    init(_ answer: CoachConsentAnswer) {
+        switch answer {
+        case .assistantRead(let granted): assistantRead = granted
+        case .missedSessionCheck(let keepOn): missedSessionCheck = keepOn
+        case .routineDetection(let turnOn): routineDetection = turnOn
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case assistantRead = "assistant_read"
+        case missedSessionCheck = "missed_session_check"
+        case routineDetection = "routine_detection"
     }
 }
