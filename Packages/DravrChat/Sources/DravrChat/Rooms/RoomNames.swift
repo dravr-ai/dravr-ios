@@ -32,6 +32,23 @@ public enum ThreadAgent {
     }
 }
 
+extension ThreadAgent {
+    /// The title a reply is headed with: the agent that answered it when its row says so, else the
+    /// thread's agent.
+    ///
+    /// An `@mention` hands one turn to another agent than the thread's, and the server stores who
+    /// answered on that row and serves its title in the reader's locale.
+    ///
+    /// - Parameters:
+    ///   - answeredByTitle: the row's `answered_by_title`.
+    ///   - threadTitle: the thread's agent, from ``title(groupAgentTitle:conversationAgentTitle:)``.
+    /// - Returns: `answeredByTitle` unless it is absent or empty.
+    public static func reply(answeredByTitle: String?, threadTitle: String) -> String {
+        guard let answeredByTitle, !answeredByTitle.isEmpty else { return threadTitle }
+        return answeredByTitle
+    }
+}
+
 /// The initials a room's avatar shows.
 public enum RoomInitials {
     /// The initials of `name`: the first letter of its first word and of its last word, so

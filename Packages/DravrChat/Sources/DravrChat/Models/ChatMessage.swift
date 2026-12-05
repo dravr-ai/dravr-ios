@@ -138,6 +138,13 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
     public let createdAt: Date
     /// On a reply: whether its turn was blocked or called a tool that writes. `nil` when unknown.
     public let turnAttemptedWrite: Bool?
+    /// On a reply: the id of the agent that answered it. An `@mention` hands one turn to another
+    /// agent than the thread's, so this can differ from the thread's agent. `nil` for a row from
+    /// before the field and for a row no agent spoke.
+    public let answeredBy: String?
+    /// ``answeredBy``'s title in the reader's locale, resolved when the row is served. `nil` with the
+    /// id, and when the agent can no longer be read.
+    public let answeredByTitle: String?
 
     /// Creates a row. The server's rows are decoded; the thread builds the rows it shows from
     /// the room and the one it shows while a message is being sent.
@@ -154,7 +161,9 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         channelType: String? = nil,
         quote: RoomQuote? = nil,
         checkIn: CheckInCard? = nil,
-        turnAttemptedWrite: Bool? = nil
+        turnAttemptedWrite: Bool? = nil,
+        answeredBy: String? = nil,
+        answeredByTitle: String? = nil
     ) {
         self.id = id
         self.role = role
@@ -169,6 +178,8 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         self.quote = quote
         self.checkIn = checkIn
         self.turnAttemptedWrite = turnAttemptedWrite
+        self.answeredBy = answeredBy
+        self.answeredByTitle = answeredByTitle
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -185,6 +196,8 @@ public struct ChatMessage: Decodable, Equatable, Identifiable, Sendable {
         case checkIn = "check_in"
         case createdAt = "created_at"
         case turnAttemptedWrite = "turn_attempted_write"
+        case answeredBy = "answered_by"
+        case answeredByTitle = "answered_by_title"
     }
 }
 

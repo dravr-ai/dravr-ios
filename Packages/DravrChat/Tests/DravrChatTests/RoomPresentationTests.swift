@@ -133,6 +133,24 @@ struct RoomNamesTests {
         #expect(ThreadAgent.title(groupAgentTitle: nil, conversationAgentTitle: nil) == nil)
     }
 
+    @Test("a reply is headed with the agent its row names, else the thread's")
+    func replyAgent() throws {
+        #expect(ThreadAgent.reply(answeredByTitle: "Recovery Coach", threadTitle: "Tempo Coach") == "Recovery Coach")
+        #expect(ThreadAgent.reply(answeredByTitle: nil, threadTitle: "Tempo Coach") == "Tempo Coach")
+        #expect(ThreadAgent.reply(answeredByTitle: "", threadTitle: "Tempo Coach") == "Tempo Coach")
+    }
+
+    @Test("a stored reply decodes the agent that answered it, and a row without the field decodes nil")
+    func answeredByWire() throws {
+        let decoder = WireCoding.makeDecoder()
+        let mentioned = Data(
+            #"{"id":"m1","role":"assistant","content":"Ok","created_at":"2026-12-05T12:00:00Z","answered_by":"agent-1","answered_by_title":"Recovery Coach"}"#
+                .utf8)
+        let legacy = Data(#"{"id":"m2","role":"assistant","content":"Ok","created_at":"2026-12-05T12:00:00Z"}"#.utf8)
+        #expect(try decoder.decode(ChatMessage.self, from: mentioned).answeredByTitle == "Recovery Coach")
+        #expect(try decoder.decode(ChatMessage.self, from: legacy).answeredByTitle == nil)
+    }
+
     @Test(
         "initials are the first letters of the first and the last word",
         arguments: [

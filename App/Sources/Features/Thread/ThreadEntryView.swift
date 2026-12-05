@@ -40,18 +40,23 @@ struct ThreadEntryView: View {
             }
         case .agent:
             AgentMessage(
-                prose, name: agentName, role: agentRole,
+                prose, name: replyAgent, role: agentRole,
                 time: time, showsByline: entry.startsRun
             ) {
                 ReplyCardsView(cards: cards, postback: postback)
             }
         case .room(let voice):
             RoomUtterance(
-                row: entry.row, voice: voice, agentName: agentName, prose: prose, time: time,
+                row: entry.row, voice: voice, agentName: replyAgent, prose: prose, time: time,
                 startsRun: entry.startsRun, cards: cards, postback: postback)
         case .platform:
             SystemNote(lines: [message.content], symbol: "info.circle")
         }
+    }
+
+    /// The agent heading this reply: the one its row names, else the thread's.
+    private var replyAgent: String {
+        ThreadAgent.reply(answeredByTitle: entry.row.message.answeredByTitle, threadTitle: agentName)
     }
 
     /// The agent's words, Markdown read as the reply's prose with what its cards draw left out.
