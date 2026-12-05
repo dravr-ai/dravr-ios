@@ -30,23 +30,24 @@ struct RouteBlockTests {
         return try #require(String(bytes: data, encoding: .utf8))
     }
 
-    @Test("a recorded ride keeps its track, its extent, its series and its climbs, as the engine resolved them")
-    func recordedRide() throws {
+    @Test("a recorded run keeps its track, its extent, its series and its climbs, as the block carries them")
+    func recordedRun() throws {
         let scene = try route(.routeLoop)
-        #expect(scene.coordinates.count == 60)
-        #expect(scene.coordinates.first == RouteCoordinate(latitude: 45.505, longitude: -73.571))
+        #expect(scene.coordinates.count == 195)
+        #expect(scene.coordinates.first == RouteCoordinate(latitude: 45.51506, longitude: -73.58712))
         #expect(
             scene.bounds
-                == RouteBounds(minLatitude: 45.496, maxLatitude: 45.514, minLongitude: -73.601, maxLongitude: -73.571))
-        #expect(scene.elevationMeters?.count == 60)
-        #expect(scene.distancesMeters?.count == 60)
+                == RouteBounds(
+                    minLatitude: 45.49878, maxLatitude: 45.51512, minLongitude: -73.5961, maxLongitude: -73.58306))
+        #expect(scene.elevationMeters?.count == 195)
+        #expect(scene.distancesMeters?.count == 195)
         #expect(scene.title == "Tour du Mont-Royal")
         #expect(scene.sourceTool == "get_activity_route")
         #expect(!scene.isProposed)
-        #expect(scene.climbs.map(\.startIndex) == [0, 44])
-        #expect(scene.climbs.map(\.endIndex) == [20, 50])
+        #expect(scene.climbs.map(\.startIndex) == [0, 90])
+        #expect(scene.climbs.map(\.endIndex) == [63, 137])
         #expect(scene.climbs.map(\.grade) == [.category("4"), nil])
-        #expect(scene.climbs.map(\.averageGradient) == [6.4, 3.1])
+        #expect(scene.climbs.map(\.averageGradient) == [7.0, 4.3])
     }
 
     @Test("a proposed route has no altitude and no climbs, and says it is the coach's")
@@ -95,7 +96,7 @@ struct RouteBlockTests {
     func misaligned() throws {
         let json = try loop { object in
             object["elevation_meters"] = [1.0, 2.0]
-            let past: [String: Any] = ["start_index": 5, "end_index": 99, "avg_gradient": 4.0]
+            let past: [String: Any] = ["start_index": 5, "end_index": 999, "avg_gradient": 4.0]
             let single: [String: Any] = ["start_index": 30, "end_index": 30, "avg_gradient": 1.0]
             object["climbs"] = (object["climbs"] as? [[String: Any]] ?? []) + [past, single]
         }
@@ -104,7 +105,7 @@ struct RouteBlockTests {
             return
         }
         #expect(scene.elevationMeters == nil)
-        #expect(scene.distancesMeters?.count == 60)
+        #expect(scene.distancesMeters?.count == 195)
         #expect(scene.climbs.count == 3)
         #expect(scene.drawnClimbs.count == 2)
     }
@@ -118,11 +119,11 @@ struct RouteBlockTests {
         #expect(imperial.distance?.hasSuffix("mi") == true)
         #expect(metric.elevationLow?.hasSuffix("m") == true)
         #expect(imperial.elevationLow?.hasSuffix("ft") == true)
-        #expect(metric.elevationLow?.filter { !$0.isWhitespace } == "30m")
-        #expect(metric.elevationHigh?.filter { !$0.isWhitespace } == "200m")
+        #expect(metric.elevationLow?.filter { !$0.isWhitespace } == "76m")
+        #expect(metric.elevationHigh?.filter { !$0.isWhitespace } == "229m")
         #expect(metric.climbs.map(\.grade) == [.category("4"), nil])
-        #expect(metric.climbs.map(\.gradient).first?.hasPrefix("6,4") == true)
-        #expect(imperial.climbs.map(\.gradient).first?.hasPrefix("6.4") == true)
+        #expect(metric.climbs.map(\.gradient).first?.hasPrefix("7,0") == true)
+        #expect(imperial.climbs.map(\.gradient).first?.hasPrefix("7.0") == true)
     }
 
     @Test("a route with no altitude and no distances has no figures to print")

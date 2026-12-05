@@ -71,8 +71,10 @@ enum Fixture: String {
     case longLabels = "photograveur.long-labels.json"
     /// A table of three sessions with a missing cell, as photograveur v0.9.3 resolves it.
     case sessionTable = "photograveur.session-table.json"
-    /// A recorded ride around Mont-Royal with its altitude, its distances and two climbs (one
-    /// graded, one below the threshold), as photograveur v0.9.3 resolves it: one `RenderBlock`.
+    /// A run around Mont-Royal with its altitude, its distances and two climbs (one graded, one
+    /// below the threshold), in the shape photograveur v0.9.3 resolves: one `RenderBlock`. The track
+    /// follows OpenStreetMap paths (© OpenStreetMap contributors, ODbL) with Open-Meteo terrain
+    /// elevation; its bounds and climbs are worked out from that track the way the engine reads them.
     case routeLoop = "photograveur.route-loop.json"
     /// A route the coach proposes, an out-and-back with distances and no altitude and no climbs, as
     /// photograveur v0.9.3 resolves it.
