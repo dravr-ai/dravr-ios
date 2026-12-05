@@ -91,6 +91,17 @@ public struct SourceRow: Equatable, Identifiable, Sendable {
         }
     }
 
+    /// The row a chat reconnect link for the provider `slug` opens in the app: the card the slug
+    /// names (``ConnectPlan/card(forSlug:in:)``) while it asks something of the person. `nil` when
+    /// the app has no such card or the card asks nothing, and the link opens the server's own page.
+    public static func reconnecting(slug: String, in cards: [ProviderCard]) -> Self? {
+        guard let card = ConnectPlan.card(forSlug: slug, in: cards) else {
+            return nil
+        }
+        let row = Self(card)
+        return row.action == nil ? nil : row
+    }
+
     /// The step behind the row's button. Only a card that asks something of the person has one:
     /// one to connect, one to reconnect, one whose sync waits on its notice.
     private static func action(for card: ProviderCard, status: CardStatus) -> SourceAction? {

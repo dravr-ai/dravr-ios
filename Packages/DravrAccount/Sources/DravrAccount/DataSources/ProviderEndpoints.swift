@@ -1,4 +1,4 @@
-// ABOUTME: The data-source routes a native client can use: the cards, authorization start, key link, hand-over, consents.
+// ABOUTME: The data-source routes a native client can use: cards, authorization start, key link, sign-ins, consents.
 // ABOUTME: Paths and bodies follow dravr-platform `crates/pierre-routes-auth/src/lib.rs` and its handlers.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -23,6 +23,58 @@ private struct BrowserSignInBody: Encodable {
         case cookies
         case noticeAccepted = "tos_consent"
         case consents
+    }
+}
+
+/// `POST /api/providers/sciotte/login`. The password is encoded into the one request and never kept.
+private struct CredentialSignInBody: Encodable {
+    let identifier: String
+    let password: String
+    let method: String
+    let target: String
+    let noticeAccepted: Bool
+    let consents: [String]
+    let attemptID: String
+
+    enum CodingKeys: String, CodingKey {
+        case identifier = "email"
+        case password
+        case method
+        case target
+        case noticeAccepted = "tos_consent"
+        case consents
+        case attemptID = "attempt_id"
+    }
+}
+
+/// `POST /api/providers/sciotte/select-2fa`.
+private struct TwoFactorChoiceBody: Encodable {
+    let optionID: String
+    let attemptID: String
+
+    enum CodingKeys: String, CodingKey {
+        case optionID = "option_id"
+        case attemptID = "attempt_id"
+    }
+}
+
+/// `POST /api/providers/sciotte/submit-otp`. The code is sent once and never kept.
+private struct CodeBody: Encodable {
+    let code: String
+    let attemptID: String
+
+    enum CodingKeys: String, CodingKey {
+        case code
+        case attemptID = "attempt_id"
+    }
+}
+
+/// `POST /api/providers/sciotte/cancel`.
+private struct CancelBody: Encodable {
+    let attemptID: String
+
+    enum CodingKeys: String, CodingKey {
+        case attemptID = "attempt_id"
     }
 }
 
@@ -74,9 +126,12 @@ public struct AIConsentState: Decodable, Equatable, Sendable {
 /// | TrainingPeaks, COROS | the account sign-in only |
 /// | Intervals.icu | ``linkIntervals(athleteID:apiKey:)``, or its authorization when the card offers it |
 ///
-/// The account sign-in available here is the one the person runs in the app's own web view:
+/// The account sign-in runs in two ways, in this order. The credentials first: the server signs
+/// in at the provider with them (``signIn(target:credentials:consents:attemptID:)``) and its
+/// answer may ask for a second factor (``selectTwoFactor(optionID:attemptID:)``,
+/// ``submitCode(_:attemptID:)``). Then the provider's own page in the app's web view:
 /// ``browserSignIns()`` says where, ``handOverBrowserSignIn(target:cookies:consents:)`` hands the
-/// session to the server.
+/// session it opened to the server.
 public struct ProviderEndpoints: Sendable {
     private enum Path {
         static let cards = "/api/providers"
@@ -86,6 +141,10 @@ public struct ProviderEndpoints: Sendable {
         static let intervalsLink = "/api/providers/intervals_icu/link-credentials"
         static let intervalsDisconnect = "/api/providers/intervals_icu/disconnect"
         static let browserSignIn = "/api/providers/browser-signin"
+        static let credentialSignIn = "/api/providers/sciotte/login"
+        static let twoFactorChoice = "/api/providers/sciotte/select-2fa"
+        static let code = "/api/providers/sciotte/submit-otp"
+        static let cancelSignIn = "/api/providers/sciotte/cancel"
         static let consentPrefix = "/api/providers/"
         static let aiConsentSuffix = "/ai-consent"
         static let transferConsentSuffix = "/transfer-consent"
@@ -98,6 +157,14 @@ public struct ProviderEndpoints: Sendable {
         static let consents = "consents"
         static let yes = "true"
     }
+
+    /// The sign-in method the credential sign-in uses: the provider's own email-and-password form.
+    private static let providerFormMethod = "email"
+
+    /// How long a credential sign-in step may wait for its answer: the server holds it while the
+    /// sign-in service works at the provider, a phone approval included, and the web client waits
+    /// as long (`timeout: 1_200_000` in dravr-platform `packages/api-client/src/domains/oauth.ts`).
+    static let signInStepTimeout: Duration = .seconds(1_200)
 
     /// The card whose disconnect has a route of its own: it also withdraws the authorization at
     /// Intervals.icu and deletes a pasted key.
@@ -193,6 +260,68 @@ public struct ProviderEndpoints: Sendable {
         let path = try Route.path(Path.browserSignIn + "/", target.rawValue)
         return try await Wire.read(
             AccountSignInStep.self, APIRequest(.post, path, body: body), admission: .anyStanding, through: session)
+    }
+
+    /// Signs in at the provider with the person's credentials (`POST /api/providers/sciotte/login`).
+    /// The server answers with the session stored, or with the next step the provider asks for.
+    ///
+    /// - Parameters:
+    ///   - target: the provider.
+    ///   - credentials: what the person typed; sent in this one request and kept nowhere.
+    ///   - consents: the provider's notice and the offered consents the person ticked.
+    ///   - attemptID: names this sign-in, so each later step and a cancel reach it.
+    /// - Returns: the server's answer: connected, or the step the provider asks for next.
+    /// - Throws: ``AccountError``. A refusal's `reason` says why: `sign_in_unavailable` and
+    ///   `login_challenge` move on by themselves (``ConnectPlan/signInFallsBackToOAuth(reason:)``),
+    ///   `login_flow_expired` asks for a new sign-in. The step waits up to twenty minutes for its
+    ///   answer; a request that gives up first leaves the attempt to ``cancelSignIn(attemptID:)``.
+    public func signIn(
+        target: AccountSignInTarget,
+        credentials: AccountCredentials,
+        consents: ConnectConsents,
+        attemptID: String
+    ) async throws(AccountError) -> AccountSignInStep {
+        let body = try Wire.body(
+            CredentialSignInBody(
+                identifier: credentials.identifier, password: credentials.password,
+                method: Self.providerFormMethod, target: target.rawValue, noticeAccepted: consents.noticeAccepted,
+                consents: consents.offered.map(\.rawValue).sorted(), attemptID: attemptID))
+        return try await Wire.read(
+            AccountSignInStep.self,
+            APIRequest(.post, Path.credentialSignIn, body: body, timeout: Self.signInStepTimeout),
+            admission: .anyStanding, through: session)
+    }
+
+    /// Answers the provider's second-factor choice (`POST /api/providers/sciotte/select-2fa`), or
+    /// asks again whether a number match moved on (the `poll` option).
+    ///
+    /// - Throws: ``AccountError``, as ``signIn(target:credentials:consents:attemptID:)``.
+    public func selectTwoFactor(optionID: String, attemptID: String) async throws(AccountError) -> AccountSignInStep {
+        let body = try Wire.body(TwoFactorChoiceBody(optionID: optionID, attemptID: attemptID))
+        return try await Wire.read(
+            AccountSignInStep.self,
+            APIRequest(.post, Path.twoFactorChoice, body: body, timeout: Self.signInStepTimeout),
+            admission: .anyStanding, through: session)
+    }
+
+    /// Sends the code the provider asked for (`POST /api/providers/sciotte/submit-otp`).
+    ///
+    /// - Throws: ``AccountError``, as ``signIn(target:credentials:consents:attemptID:)``.
+    public func submitCode(_ code: String, attemptID: String) async throws(AccountError) -> AccountSignInStep {
+        let body = try Wire.body(CodeBody(code: code, attemptID: attemptID))
+        return try await Wire.read(
+            AccountSignInStep.self, APIRequest(.post, Path.code, body: body, timeout: Self.signInStepTimeout),
+            admission: .anyStanding, through: session)
+    }
+
+    /// Asks the server to stop the sign-in `attemptID` names (`POST /api/providers/sciotte/cancel`):
+    /// a closed sheet's request does not reach the sign-in service on its own.
+    ///
+    /// - Throws: ``AccountError``.
+    public func cancelSignIn(attemptID: String) async throws(AccountError) {
+        let body = try Wire.body(CancelBody(attemptID: attemptID))
+        try await Wire.perform(
+            APIRequest(.post, Path.cancelSignIn, body: body), admission: .anyStanding, through: session)
     }
 
     /// Reads the consent to AI use of `key`: a provider card's key, or a consent class

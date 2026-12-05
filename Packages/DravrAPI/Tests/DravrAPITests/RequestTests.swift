@@ -117,6 +117,15 @@ struct RequestWireTests {
         #expect(received.query == "limit=50&before=a%2Bb%20c")
     }
 
+    @Test("a request that asks to wait longer is sent with its own timeout; any other keeps the minute")
+    func timeout() async throws {
+        let server = StubServer { _ in .json(200, "{}") }
+        let client = try server.client()
+        _ = try await client.send(APIRequest(.post, "/long", timeout: .seconds(1_200)), accessToken: "t")
+        _ = try await client.send(APIRequest(.get, "/short"), accessToken: "t")
+        #expect(server.requests.map(\.timeout) == [1_200, URLSessionTransport.idleTimeout])
+    }
+
     @Test("a path that does not start with a slash is refused before anything is sent")
     func relativePath() async throws {
         let server = StubServer { _ in .json(200, "{}") }

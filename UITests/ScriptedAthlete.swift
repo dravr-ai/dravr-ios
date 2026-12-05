@@ -82,6 +82,19 @@ final class ScriptedAthlete: Sendable {
         var syncFailed = false
         /// Whether the app opened the athlete's room in the coached group.
         var filedRoom = false
+        /// Where the Strava card stands.
+        var strava = StravaCard.connected
+    }
+
+    /// Where the athlete's Strava card stands.
+    enum StravaCard: Sendable {
+        /// Connected and healthy, as recorded.
+        case connected
+        /// Its connection died: the card asks for a reconnect, an authorization seat is free, and
+        /// the sign-in service is down, so the sign-in cannot complete.
+        case needsReconnect
+        /// The authorization the reconnect fell back to went through.
+        case reauthorized
     }
 
     private let state: Mutex<State>
@@ -120,6 +133,21 @@ final class ScriptedAthlete: Sendable {
     /// Makes the authorize route show the hosted sign-in page instead of signing the person in.
     func showHostedPage(_ shown: Bool) {
         state.withLock { $0.hostedPage = shown }
+    }
+
+    /// Makes the Strava card ask for a reconnect while the sign-in service is down.
+    func breakStrava() {
+        state.withLock { $0.strava = .needsReconnect }
+    }
+
+    /// Where the Strava card stands now.
+    var stravaCard: StravaCard {
+        state.withLock { $0.strava }
+    }
+
+    /// Records that Strava's authorization went through.
+    func reauthorizeStrava() {
+        state.withLock { $0.strava = .reauthorized }
     }
 
     /// Changes how the plan reads answer from the next read on.

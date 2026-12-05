@@ -16,11 +16,15 @@ check_in.pause.
 common.back
 common.cancel
 common.close
+common.email
+common.emailOrUsername
 common.loading
+common.password
 common.retry
 common.save
 common.search
 common.settings
+common.username
 
 # Failures: generic, quota and access.
 errors.dailyMessageLimitReached
@@ -45,6 +49,7 @@ account.signOutHint
 app.checking
 app.pendingApprovalTitle
 app.signingInTo
+auth.loginFailed
 auth.logoutSuccess
 shell.accountSuspendedBody
 shell.accountSuspendedTitle
@@ -222,6 +227,11 @@ providers.transferConsent.label
 providers.transferConsent.title
 providers.transferConsent.withdrawn
 providers.whoopNotice.
+app.continueWithProvider
+app.signInOnProviderPage
+app.verificationFailed
+hosted.common.signInChallenged
+hosted.common.signInExpired
 shell.connectBannerAction
 shell.connectBannerBody
 shell.connectBannerTitle
@@ -240,19 +250,36 @@ shell.intervalsKeyReplacesAuthorization
 shell.intervalsLinkFailed
 shell.intervalsShowApiKey
 shell.intervalsVerifying
+shell.corosEmail
+shell.garminEmail
+shell.sciotteCheckPhone
 shell.sciotteChooseVerification
 shell.sciotteCodeRejected
 shell.sciotteConnectedDataReady
+shell.sciotteCorosAccount
+shell.sciotteEncrypted
 shell.sciotteEnterCodeFrom
+shell.sciotteGarminAccount
+shell.sciotteLogIn
 shell.sciotteLoginFailed
+shell.sciotteStravaAccount
 shell.sciotteTakeoverEnded
 shell.sciotteTakeoverPrompt
 shell.sciotteTakeoverViewAria
 shell.sciotteTapMatchingNumber
+shell.sciotteTapNumber
+shell.sciotteTapYes
+shell.sciotteTrainingPeaksAccount
 shell.sciotteTurnedDownAdvice
+shell.sciotteTurnedDownReason
+shell.sciotteUseAnotherMethod
 shell.sciotteVerificationCode
+shell.sciotteVerificationFailed
+shell.sciotteVerificationRequired
 shell.sciotteVerify
 shell.sciotteWaitingForTap
+shell.stravaEmail
+shell.trainingpeaksUsername
 
 # Settings: account, profile, appearance, language, check-ins, the morning brief, notifications, help and legal, account deletion.
 about.helpCenter

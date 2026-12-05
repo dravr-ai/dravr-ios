@@ -1,5 +1,5 @@
 // ABOUTME: When a provider sign-in in the app's web view has landed signed in, and which of its cookies make the session.
-// ABOUTME: The rule of dravr-platform `packages/ui-logic/src/browserSignin.ts`, which the web extension shares.
+// ABOUTME: This file's own rule; the web extension keeps its copy: isSignedIn, hostUnder in extensions/dravr-signin/signin.js.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai

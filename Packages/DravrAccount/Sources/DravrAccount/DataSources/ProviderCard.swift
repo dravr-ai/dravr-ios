@@ -33,8 +33,6 @@ public struct ProviderCard: Decodable, Equatable, Identifiable, Sendable {
     public let recommendedBackend: RecommendedBackend?
     /// The authorization seats left, for a seat-limited provider.
     public let seatsLeft: Int?
-    /// The admin's order of the ways a card with an account sign-in connects.
-    public let connectOrder: ConnectOrder?
     /// Whether the provider's notice must be accepted before connecting.
     public let consentRequired: Bool
     /// Whether no authorization app can serve this account. For Intervals.icu it only means that
@@ -68,7 +66,6 @@ public struct ProviderCard: Decodable, Equatable, Identifiable, Sendable {
         case capabilities
         case recommendedBackend = "recommended_backend"
         case seatsLeft = "seats_left"
-        case connectOrder = "connect_order"
         case consentRequired = "consent_required"
         case ownAppRequired = "own_app_required"
         case oauthCallbackURL = "oauth_callback_url"
@@ -170,25 +167,6 @@ public struct RecommendedBackend: RawRepresentable, Hashable, Codable, Sendable 
     public static let oauth = Self(rawValue: "oauth")
     /// The provider's account sign-in.
     public static let mirror = Self(rawValue: "mirror")
-}
-
-/// The admin's order of the ways a card with an account sign-in connects.
-public struct ConnectOrder: RawRepresentable, Hashable, Codable, Sendable {
-    /// The order as the server spells it.
-    public let rawValue: String
-
-    /// Creates a value from its wire spelling.
-    public init(rawValue: String) {
-        self.rawValue = rawValue
-    }
-
-    /// The browser extension, then the credentials, then the authorization. The extension is
-    /// web-only, so on a phone this starts with the sign-in in the app's own web view.
-    public static let extensionFirst = Self(rawValue: "extension_first")
-    /// The credentials first.
-    public static let signInFirst = Self(rawValue: "sign_in_first")
-    /// The authorization first while a seat is free.
-    public static let oauthFirst = Self(rawValue: "oauth_first")
 }
 
 /// The kind of account a provider connection signed in with.

@@ -51,3 +51,13 @@ public enum AccountError: Error, Equatable, Sendable {
         self == .api(.transport(.cancelled))
     }
 }
+
+extension APIError {
+    /// The `details.reason` of a server refusal.
+    var serverReason: String? {
+        guard case .server(let refusal) = self else {
+            return nil
+        }
+        return refusal.reason
+    }
+}

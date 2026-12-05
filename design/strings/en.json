@@ -44,10 +44,14 @@
   },
   "app": {
     "checking": "Checking…",
+    "continueWithProvider": "Continue with {{provider}}",
     "pendingApprovalTitle": "Account Pending Approval",
-    "signingInTo": "Signing in to {{provider}}…"
+    "signInOnProviderPage": "Sign in on {{provider}}'s page",
+    "signingInTo": "Signing in to {{provider}}…",
+    "verificationFailed": "Verification failed"
   },
   "auth": {
+    "loginFailed": "Sign-in failed",
     "logoutSuccess": "You are signed out of Dravr."
   },
   "chat": {
@@ -175,11 +179,15 @@
     "back": "Back",
     "cancel": "Cancel",
     "close": "Close",
+    "email": "Email",
+    "emailOrUsername": "Email or username",
     "loading": "Loading...",
+    "password": "Password",
     "retry": "Retry",
     "save": "Save",
     "search": "Search",
-    "settings": "Settings"
+    "settings": "Settings",
+    "username": "Username"
   },
   "companion": {
     "channels": {
@@ -535,6 +543,12 @@
       "phaseWeek": "{{phase}} · week {{week}}"
     }
   },
+  "hosted": {
+    "common": {
+      "signInChallenged": "{0} asked for an extra security check we can't complete automatically right now. Please try again in a little while.",
+      "signInExpired": "This sign-in is no longer active. Please start the sign-in again."
+    }
+  },
   "humanCoach": {
     "assistantNotice": {
       "body": "While you share your training with {{coach}}, AI tools {{coach}} connects to Dravr, such as Claude, can read your training and your plan by name. The company that runs each tool receives what it reads and may process it outside Québec. You can keep sharing, or stop: stopping ends both your coach's and their tools' access.",
@@ -806,6 +820,8 @@
     "connectBannerAction": "Connect",
     "connectBannerBody": "Your agent needs your activity data to give real guidance instead of generic advice.",
     "connectBannerTitle": "Connect a fitness provider",
+    "corosEmail": "COROS email",
+    "garminEmail": "Garmin email or username",
     "intervalsApiKeyLabel": "API Key",
     "intervalsApiKeyPlaceholder": "API key",
     "intervalsAthleteId": "Athlete ID",
@@ -821,19 +837,34 @@
     "intervalsLinkFailed": "Could not link Intervals.icu. Check your API key and try again.",
     "intervalsShowApiKey": "Show API key",
     "intervalsVerifying": "Verifying…",
+    "sciotteCheckPhone": "Check your phone",
     "sciotteChooseVerification": "Choose how to verify your identity",
     "sciotteCodeRejected": "That code wasn't accepted. Check it and enter it again.",
     "sciotteConnectedDataReady": "Your {{provider}} data is now available",
+    "sciotteCorosAccount": "COROS Account",
+    "sciotteEncrypted": "Your credentials are encrypted at rest and used only to fetch your activity data.",
     "sciotteEnterCodeFrom": "Enter the 6-digit code {{provider}} sent you",
+    "sciotteGarminAccount": "Garmin Account",
+    "sciotteLogIn": "Log In",
     "sciotteLoginFailed": "Login Failed",
+    "sciotteStravaAccount": "Strava Account",
     "sciotteTakeoverEnded": "The {{provider}} sign-in window closed. Try connecting again.",
     "sciotteTakeoverPrompt": "{{provider}} wants to check you're not a robot. Complete the check below, then press Sign In.",
     "sciotteTakeoverViewAria": "{{provider}} sign-in page",
     "sciotteTapMatchingNumber": "Tap the matching number on your phone",
+    "sciotteTapNumber": "Tap this number on your phone",
+    "sciotteTapYes": "Tap Yes on the notification",
+    "sciotteTrainingPeaksAccount": "TrainingPeaks Account",
     "sciotteTurnedDownAdvice": "Check what you typed, then try again.",
+    "sciotteTurnedDownReason": "{{provider}} turned the sign-in down: “{{reason}}”",
+    "sciotteUseAnotherMethod": "Use another method",
     "sciotteVerificationCode": "Verification code",
+    "sciotteVerificationFailed": "That code did not work. Sign in again to get a new code.",
+    "sciotteVerificationRequired": "Verification Required",
     "sciotteVerify": "Verify",
-    "sciotteWaitingForTap": "Waiting for you to tap..."
+    "sciotteWaitingForTap": "Waiting for you to tap...",
+    "stravaEmail": "Strava email",
+    "trainingpeaksUsername": "TrainingPeaks username"
   },
   "usage": {
     "burst": {

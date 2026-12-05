@@ -52,7 +52,8 @@ public final class DataSourcesModel {
     /// Why the web authentication sheet failed, when it did. Cleared when the next one opens.
     public private(set) var sheetFailure: WebAuthenticationError?
 
-    private let endpoints: ProviderEndpoints
+    /// The routes; an ``AccountSignInModel`` this model's screen opens signs in through them too.
+    let endpoints: ProviderEndpoints
 
     /// Creates the model over the signed-in session.
     public init(session: SessionManager) {
@@ -144,13 +145,15 @@ public final class DataSourcesModel {
     }
 
     /// Hands the server the session the person opened in the app's web view, then reads the
-    /// cards again when it connected. Returns the server's answer, or `nil` when the request
-    /// failed; ``action`` then says why.
+    /// cards again when it connected. Returns the server's answer, or `nil` when another write is
+    /// in flight and nothing was sent.
+    ///
+    /// - Throws: ``AccountError``, the request's own failure, which ``action`` records too.
     public func handOverBrowserSignIn(
         target: AccountSignInTarget,
         cookies: [BrowserSignInCookie],
         consents: ConnectConsents = ConnectConsents()
-    ) async -> AccountSignInStep? {
+    ) async throws(AccountError) -> AccountSignInStep? {
         guard action.begin() else {
             return nil
         }
@@ -163,7 +166,7 @@ public final class DataSourcesModel {
             return step
         } catch {
             action.fail(error)
-            return nil
+            throw error
         }
     }
 

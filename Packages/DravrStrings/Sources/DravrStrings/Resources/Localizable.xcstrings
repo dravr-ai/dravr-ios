@@ -1297,6 +1297,42 @@
         }
       }
     },
+    "app.continueWithProvider": {
+      "comment": "Generated from the catalogue key app.continueWithProvider; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar con %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer avec %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar com %1$@"
+          }
+        }
+      }
+    },
     "app.pendingApprovalTitle": {
       "comment": "Generated from the catalogue key app.pendingApprovalTitle; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -1333,6 +1369,42 @@
         }
       }
     },
+    "app.signInOnProviderPage": {
+      "comment": "Generated from the catalogue key app.signInOnProviderPage; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite von %1$@ anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in on %1$@'s page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión en la página de %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter sur la page de %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar na página de %1$@"
+          }
+        }
+      }
+    },
     "app.signingInTo": {
       "comment": "Generated from the catalogue key app.signingInTo; edit it in dravr-contremaitre. %1$@ is provider.",
       "extractionState": "manual",
@@ -1365,6 +1437,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "A iniciar sessão em %1$@…"
+          }
+        }
+      }
+    },
+    "app.verificationFailed": {
+      "comment": "Generated from the catalogue key app.verificationFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigung fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de verificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la vérification"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha na verificação"
+          }
+        }
+      }
+    },
+    "auth.loginFailed": {
+      "comment": "Generated from the catalogue key auth.loginFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a échoué"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível entrar"
           }
         }
       }
@@ -5185,6 +5329,78 @@
         }
       }
     },
+    "common.email": {
+      "comment": "Generated from the catalogue key common.email; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail-Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo electrónico"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse e-mail"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endereço de e-mail"
+          }
+        }
+      }
+    },
+    "common.emailOrUsername": {
+      "comment": "Generated from the catalogue key common.emailOrUsername; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail-Adresse oder Benutzername"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email or username"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo electrónico o nombre de usuario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse e-mail ou nom d'utilisateur"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endereço de e-mail ou nome de utilizador"
+          }
+        }
+      }
+    },
     "common.loading": {
       "comment": "Generated from the catalogue key common.loading; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -5217,6 +5433,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "A carregar…"
+          }
+        }
+      }
+    },
+    "common.password": {
+      "comment": "Generated from the catalogue key common.password; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palavra-passe"
           }
         }
       }
@@ -5361,6 +5613,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Definições"
+          }
+        }
+      }
+    },
+    "common.username": {
+      "comment": "Generated from the catalogue key common.username; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzername"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de usuario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom d'utilisateur"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome de utilizador"
           }
         }
       }
@@ -15337,6 +15625,78 @@
         }
       }
     },
+    "hosted.common.signInChallenged": {
+      "comment": "Generated from the catalogue key hosted.common.signInChallenged; edit it in dravr-contremaitre. %1$@ is 0.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat eine zusätzliche Sicherheitsprüfung verlangt, die wir gerade nicht automatisch abschließen können. Versuche es bitte etwas später erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ asked for an extra security check we can't complete automatically right now. Please try again in a little while."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha pedido una comprobación de seguridad adicional que ahora mismo no podemos completar automáticamente. Inténtalo de nuevo dentro de un rato."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a demandé une vérification de sécurité supplémentaire qu’on ne peut pas faire automatiquement pour le moment. Réessaie un peu plus tard."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pediu uma verificação de segurança adicional que de momento não conseguimos concluir automaticamente. Tenta de novo daqui a pouco."
+          }
+        }
+      }
+    },
+    "hosted.common.signInExpired": {
+      "comment": "Generated from the catalogue key hosted.common.signInExpired; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung ist nicht mehr aktiv. Starte die Anmeldung bitte erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in is no longer active. Please start the sign-in again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión ya no está activo. Empieza de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion n’est plus active. Recommence la connexion."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão já não está ativo. Começa de novo."
+          }
+        }
+      }
+    },
     "humanCoach.assistantNotice.body": {
       "comment": "Generated from the catalogue key humanCoach.assistantNotice.body; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -22285,6 +22645,78 @@
         }
       }
     },
+    "shell.corosEmail": {
+      "comment": "Generated from the catalogue key shell.corosEmail; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS-E-Mail"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo de COROS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail COROS"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail COROS"
+          }
+        }
+      }
+    },
+    "shell.garminEmail": {
+      "comment": "Generated from the catalogue key shell.garminEmail; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin-E-Mail oder Benutzername"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin email or username"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo o usuario de Garmin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail ou nom d'utilisateur Garmin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail ou nome de utilizador Garmin"
+          }
+        }
+      }
+    },
     "shell.intervalsApiKeyLabel": {
       "comment": "Generated from the catalogue key shell.intervalsApiKeyLabel; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -22825,6 +23257,42 @@
         }
       }
     },
+    "shell.sciotteCheckPhone": {
+      "comment": "Generated from the catalogue key shell.sciotteCheckPhone; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh auf dein Handy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira tu teléfono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarde ton téléphone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vê o teu telemóvel"
+          }
+        }
+      }
+    },
     "shell.sciotteChooseVerification": {
       "comment": "Generated from the catalogue key shell.sciotteChooseVerification; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -22933,6 +23401,78 @@
         }
       }
     },
+    "shell.sciotteCorosAccount": {
+      "comment": "Generated from the catalogue key shell.sciotteCorosAccount; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS-Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de COROS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte COROS"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta COROS"
+          }
+        }
+      }
+    },
+    "shell.sciotteEncrypted": {
+      "comment": "Generated from the catalogue key shell.sciotteEncrypted; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zugangsdaten werden verschlüsselt gespeichert und nur zum Abrufen deiner Aktivitätsdaten verwendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your credentials are encrypted at rest and used only to fetch your activity data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus credenciales se cifran en reposo y solo se usan para obtener tus datos de actividad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes identifiants sont chiffrés au repos et servent uniquement à récupérer tes données d’activité."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As tuas credenciais são cifradas em repouso e servem apenas para obter os teus dados de atividade."
+          }
+        }
+      }
+    },
     "shell.sciotteEnterCodeFrom": {
       "comment": "Generated from the catalogue key shell.sciotteEnterCodeFrom; edit it in dravr-contremaitre. %1$@ is provider.",
       "extractionState": "manual",
@@ -22969,6 +23509,78 @@
         }
       }
     },
+    "shell.sciotteGarminAccount": {
+      "comment": "Generated from the catalogue key shell.sciotteGarminAccount; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin-Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de Garmin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte Garmin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta Garmin"
+          }
+        }
+      }
+    },
+    "shell.sciotteLogIn": {
+      "comment": "Generated from the catalogue key shell.sciotteLogIn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log In"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar"
+          }
+        }
+      }
+    },
     "shell.sciotteLoginFailed": {
       "comment": "Generated from the catalogue key shell.sciotteLoginFailed; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -23001,6 +23613,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível entrar"
+          }
+        }
+      }
+    },
+    "shell.sciotteStravaAccount": {
+      "comment": "Generated from the catalogue key shell.sciotteStravaAccount; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava-Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de Strava"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte Strava"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta Strava"
           }
         }
       }
@@ -23149,6 +23797,114 @@
         }
       }
     },
+    "shell.sciotteTapNumber": {
+      "comment": "Generated from the catalogue key shell.sciotteTapNumber; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe diese Zahl auf deinem Handy an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap this number on your phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca este número en tu teléfono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuie sur ce numéro sur ton téléphone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca neste número no teu telemóvel"
+          }
+        }
+      }
+    },
+    "shell.sciotteTapYes": {
+      "comment": "Generated from the catalogue key shell.sciotteTapYes; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe in der Benachrichtigung auf Ja"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Yes on the notification"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca Sí en la notificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuie sur Oui dans la notification"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca em Sim na notificação"
+          }
+        }
+      }
+    },
+    "shell.sciotteTrainingPeaksAccount": {
+      "comment": "Generated from the catalogue key shell.sciotteTrainingPeaksAccount; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks-Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de TrainingPeaks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte TrainingPeaks"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta TrainingPeaks"
+          }
+        }
+      }
+    },
     "shell.sciotteTurnedDownAdvice": {
       "comment": "Generated from the catalogue key shell.sciotteTurnedDownAdvice; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -23185,6 +23941,78 @@
         }
       }
     },
+    "shell.sciotteTurnedDownReason": {
+      "comment": "Generated from the catalogue key shell.sciotteTurnedDownReason; edit it in dravr-contremaitre. %1$@ is provider. %2$@ is reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat die Anmeldung abgelehnt: „%2$@“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ turned the sign-in down: “%2$@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rechazó el inicio de sesión: «%2$@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a refusé la connexion : « %2$@ »"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ recusou o início de sessão: «%2$@»"
+          }
+        }
+      }
+    },
+    "shell.sciotteUseAnotherMethod": {
+      "comment": "Generated from the catalogue key shell.sciotteUseAnotherMethod; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Methode verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use another method"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar otro método"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser une autre méthode"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar outro método"
+          }
+        }
+      }
+    },
     "shell.sciotteVerificationCode": {
       "comment": "Generated from the catalogue key shell.sciotteVerificationCode; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -23217,6 +24045,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Código de verificação"
+          }
+        }
+      }
+    },
+    "shell.sciotteVerificationFailed": {
+      "comment": "Generated from the catalogue key shell.sciotteVerificationFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Code hat nicht funktioniert. Melde dich erneut an, um einen neuen Code zu erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That code did not work. Sign in again to get a new code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese código no ha funcionado. Vuelve a iniciar sesión para recibir un código nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code n'a pas fonctionné. Reconnecte-toi pour recevoir un nouveau code."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse código não funcionou. Inicia sessão de novo para receberes um código novo."
+          }
+        }
+      }
+    },
+    "shell.sciotteVerificationRequired": {
+      "comment": "Generated from the catalogue key shell.sciotteVerificationRequired; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigung erforderlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification Required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta verificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification requise"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificação necessária"
           }
         }
       }
@@ -23289,6 +24189,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "À espera que toques..."
+          }
+        }
+      }
+    },
+    "shell.stravaEmail": {
+      "comment": "Generated from the catalogue key shell.stravaEmail; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava-E-Mail"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo de Strava"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail Strava"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail Strava"
+          }
+        }
+      }
+    },
+    "shell.trainingpeaksUsername": {
+      "comment": "Generated from the catalogue key shell.trainingpeaksUsername; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks-Benutzername"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks username"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario de TrainingPeaks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom d'utilisateur TrainingPeaks"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome de utilizador TrainingPeaks"
           }
         }
       }

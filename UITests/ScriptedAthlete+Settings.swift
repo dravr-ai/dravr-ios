@@ -1,4 +1,4 @@
-// ABOUTME: The scripted athlete's settings routes: profile facts, data sources, the coach relationship and deletion.
+// ABOUTME: The scripted athlete's settings routes: profile facts, data sources and their connect, coach and deletion.
 // ABOUTME: Bodies are a live server's recordings; a notice's answer clears it, a wrong deletion password is refused.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -36,7 +36,7 @@ extension ScriptedAthlete {
         case ("GET", "/api/me/check-in"):
             return .json(200, Recorded.data("check-in"))
         case ("GET", "/api/providers"):
-            return .json(200, Recorded.data("providers-athlete"))
+            return .json(200, providers())
         case ("GET", "/api/user/account-deletion"):
             var preview = Recorded.object("athlete.account-deletion-preview")
             preview["email"] = Self.email
@@ -44,8 +44,65 @@ extension ScriptedAthlete {
         case ("POST", "/api/user/account-deletion"):
             return deletion(request)
         default:
-            return coach(request)
+            return connect(request) ?? coach(request)
         }
+    }
+
+    /// The page Strava's authorization opens in the app's web authentication sheet, on this server.
+    static let stravaAuthorizePath = "/scripted/strava-authorize"
+
+    /// The routes a Strava reconnect reaches while the sign-in service is down: the credential
+    /// sign-in is refused as one that could not complete, the provider's page cannot be found, and
+    /// the authorization goes through. The refusals are the API's envelope with the `reason` the
+    /// platform's sign-in routes write (`crates/pierre-routes-auth/src/sciotte.rs`).
+    private func connect(_ request: ServedRequest) -> ServedResponse? {
+        switch (request.method, request.path) {
+        case ("POST", "/api/providers/sciotte/login"):
+            return .json(400, Self.refusal(code: "InvalidInput", reason: "sign_in_unavailable"))
+        case ("GET", "/api/providers/browser-signin"):
+            return .json(503, Self.refusal(code: "ResourceUnavailable", reason: nil))
+        case ("GET", "/api/oauth/mobile/init/strava"):
+            let start: [String: Any] = [
+                "authorization_url": issuer + Self.stravaAuthorizePath, "provider": "strava", "state": "scripted-state",
+            ]
+            return .json(200, Recorded.encode(start))
+        case ("GET", Self.stravaAuthorizePath):
+            reauthorizeStrava()
+            return .redirect("dravr://oauth-callback?provider=strava&success=true")
+        default:
+            return nil
+        }
+    }
+
+    /// The recorded cards, the Strava one as ``stravaCard`` says: a dead connection asks for a
+    /// reconnect with three authorization seats free.
+    private func providers() -> Data {
+        guard stravaCard == .needsReconnect else {
+            return Recorded.data("providers-athlete")
+        }
+        var document = Recorded.object("providers-athlete")
+        let cards = (document["providers"] as? [[String: Any]] ?? []).map { card -> [String: Any] in
+            guard card["provider"] as? String == "sciotte" else {
+                return card
+            }
+            var dead = card
+            dead["needs_reauth"] = true
+            dead["seats_left"] = 3
+            return dead
+        }
+        document["providers"] = cards
+        return Recorded.encode(document)
+    }
+
+    /// A refusal in the API's envelope, with `details.reason` when there is one.
+    private static func refusal(code: String, reason: String?) -> Data {
+        var body: [String: Any] = [
+            "code": code, "message": "The sign-in service is unavailable", "timestamp": "2026-12-04T15:00:00Z",
+        ]
+        if let reason {
+            body["details"] = ["reason": reason]
+        }
+        return Recorded.encode(body)
     }
 
     /// The member's groups and the coach relationship of the one with a human coach.

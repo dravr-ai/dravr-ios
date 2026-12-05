@@ -37,6 +37,14 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
         groupID != nil
     }
 
+    /// Whether the thread is the caller's own: their personal thread, which no other member reads
+    /// and which is about no one else. A control under a reply there that acts on an account (a
+    /// reconnect) acts on the caller's; in a group room or a coach's thread about an athlete the
+    /// reply may be about someone else's account, so such a control opens the server's link.
+    public var isCallersOwn: Bool {
+        isPersonal && !isRoom
+    }
+
     /// Creates an address from its parts.
     public init(
         conversationID: String, groupID: String?, title: String, agentTitle: String?, isPersonal: Bool,

@@ -48,6 +48,16 @@ receive the `SessionManager` and call `send(_:)` or `open(_:)`.
 Two error envelopes exist and the body decides which one is read, not the path:
 `{code, message, details, request_id, timestamp}` (the API) and `{error, error_description}`
 (`/oauth/token`).
+`APIError(status:body:)` reads an error body that arrived outside a response (a provider sign-in's
+robot check ends with the step's answer in a message of its page) exactly as a response is read.
+
+## How long a request waits
+
+A request may stay idle for a minute (`URLSessionTransport.idleTimeout`) and take five in all
+(`resourceTimeout`). A route the server holds open longer sets `APIRequest.timeout`: the request
+waits that long for its answer, through a second session whose whole-request limit is
+`extendedResourceTimeout` (twenty minutes, the provider sign-in's steps), since a session's total
+limit cannot be raised per request.
 
 ## What is never stored or logged
 

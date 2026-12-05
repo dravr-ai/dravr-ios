@@ -90,6 +90,10 @@ public struct APIRequest: Equatable, Sendable {
     /// `304 Not Modified` while that answer is current, and ``APIClient/send(_:accessToken:)``
     /// returns it as a response with status 304 and no body instead of throwing.
     public var ifNoneMatch: String?
+    /// How long the request may wait for its answer, for a route the server holds open past the
+    /// transport's limits (``URLSessionTransport/idleTimeout``); `nil` keeps those limits. The
+    /// transport serves at most ``URLSessionTransport/extendedResourceTimeout``.
+    public var timeout: Duration?
 
     /// Creates a request.
     public init(
@@ -98,7 +102,8 @@ public struct APIRequest: Equatable, Sendable {
         query: [FormField] = [],
         body: RequestBody = .none,
         accept: AcceptedContent = .json,
-        ifNoneMatch: String? = nil
+        ifNoneMatch: String? = nil,
+        timeout: Duration? = nil
     ) {
         self.method = method
         self.path = path
@@ -106,6 +111,7 @@ public struct APIRequest: Equatable, Sendable {
         self.body = body
         self.accept = accept
         self.ifNoneMatch = ifNoneMatch
+        self.timeout = timeout
     }
 }
 
@@ -171,6 +177,9 @@ enum RequestBuilder {
         if let ifNoneMatch = request.ifNoneMatch {
             urlRequest.setValue(ifNoneMatch, forHTTPHeaderField: HTTPHeader.ifNoneMatch)
         }
+        if let timeout = request.timeout {
+            urlRequest.timeoutInterval = seconds(timeout)
+        }
         if let accessToken {
             urlRequest.setValue(HTTPHeader.bearerPrefix + accessToken, forHTTPHeaderField: HTTPHeader.authorization)
         }
@@ -186,6 +195,14 @@ enum RequestBuilder {
         }
         return urlRequest
     }
+
+    /// `duration` in seconds, as `URLRequest` takes a timeout.
+    private static func seconds(_ duration: Duration) -> TimeInterval {
+        let (seconds, attoseconds) = duration.components
+        return TimeInterval(seconds) + TimeInterval(attoseconds) / attosecondsPerSecond
+    }
+
+    private static let attosecondsPerSecond: TimeInterval = 1e18
 
     /// Joins `request`'s path and query to `baseURL`, keeping any path prefix the base carries.
     static func url(for request: APIRequest, baseURL: URL) -> URL? {

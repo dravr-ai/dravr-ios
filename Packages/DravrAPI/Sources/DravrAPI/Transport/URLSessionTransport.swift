@@ -18,8 +18,15 @@ public struct URLSessionTransport: HTTPTransport {
     public static let idleTimeout: TimeInterval = 60
     /// How long one request may take in total. A coaching reply can run for minutes.
     public static let resourceTimeout: TimeInterval = 300
+    /// How long one request that asks to wait past ``idleTimeout`` (``APIRequest/timeout``) may take
+    /// in total: a provider sign-in the server runs holds its answer for up to twenty minutes, as
+    /// the web client waits for it.
+    public static let extendedResourceTimeout: TimeInterval = 1_200
 
     private let session: URLSession
+    /// The session of a request that waits past ``idleTimeout``. A session's whole-request limit
+    /// cannot be raised per request, so such a request goes through a session of its own.
+    private let extendedSession: URLSession
 
     /// Creates a transport.
     ///
@@ -27,10 +34,14 @@ public struct URLSessionTransport: HTTPTransport {
     ///   loaders. Empty in the app; the tests install one that answers from memory.
     public init(protocolClasses: [AnyClass] = []) {
         let configuration = Self.makeConfiguration()
+        let extended = Self.makeConfiguration()
+        extended.timeoutIntervalForResource = Self.extendedResourceTimeout
         if !protocolClasses.isEmpty {
             configuration.protocolClasses = protocolClasses + (configuration.protocolClasses ?? [])
+            extended.protocolClasses = protocolClasses + (extended.protocolClasses ?? [])
         }
         self.session = URLSession(configuration: configuration, delegate: RedirectRefuser(), delegateQueue: nil)
+        self.extendedSession = URLSession(configuration: extended, delegate: RedirectRefuser(), delegateQueue: nil)
     }
 
     /// The session configuration every transport uses: ephemeral, and with every store switched
@@ -52,7 +63,7 @@ public struct URLSessionTransport: HTTPTransport {
     /// Sends `request` and returns the whole response body.
     public func data(for request: URLRequest) async throws(TransportError) -> (Data, HTTPURLResponse) {
         do {
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await session(for: request).data(for: request)
             guard let http = response as? HTTPURLResponse else {
                 throw TransportError.invalidResponse
             }
@@ -68,7 +79,7 @@ public struct URLSessionTransport: HTTPTransport {
     public func bytes(for request: URLRequest) async throws(TransportError) -> (URLSession.AsyncBytes, HTTPURLResponse)
     {
         do {
-            let (bytes, response) = try await session.bytes(for: request)
+            let (bytes, response) = try await session(for: request).bytes(for: request)
             guard let http = response as? HTTPURLResponse else {
                 throw TransportError.invalidResponse
             }
@@ -78,6 +89,12 @@ public struct URLSessionTransport: HTTPTransport {
         } catch {
             throw TransportError(error)
         }
+    }
+
+    /// The session that serves `request`: the extended one when it asks to wait past the idle limit.
+    /// A request's own `timeoutInterval` is the idle limit `URLSession` applies to it.
+    private func session(for request: URLRequest) -> URLSession {
+        request.timeoutInterval > Self.idleTimeout ? extendedSession : session
     }
 }
 

@@ -44,7 +44,6 @@ struct DataSourcesTests {
         #expect(strava.connectionType == .oauth)
         #expect(strava.recommendedBackend == .mirror)
         #expect(strava.seatsLeft == 0)
-        #expect(strava.connectOrder == .extensionFirst)
         #expect(strava.history.archiveSource == "strava_archive")
         let trainingPeaks = try card("sciotte_trainingpeaks", in: model)
         #expect(trainingPeaks.accountRole == .coach)
@@ -201,7 +200,9 @@ struct DataSourcesTests {
             name: "SESSIONID", value: "v", domain: ".garmin.com", path: "/", secure: true, httpOnly: true,
             expires: nil)
         let consents = ConnectConsents(noticeAccepted: true, offered: [.garminWorkoutTransfer, .garminAI])
-        #expect(await model.handOverBrowserSignIn(target: .garmin, cookies: [cookie], consents: consents) == nil)
+        await #expect(throws: AccountError.self) {
+            try await model.handOverBrowserSignIn(target: .garmin, cookies: [cookie], consents: consents)
+        }
         let body = try #require(harness.server.requests.first?.jsonBody)
         #expect(body["tos_consent"] as? Bool == true)
         #expect(body["consents"] as? [String] == ["garmin", "garmin_workout_transfer"])
@@ -210,6 +211,22 @@ struct DataSourcesTests {
         #expect(sent["secure"] as? Bool == true)
         #expect(sent["domain"] as? String == ".garmin.com")
         #expect(model.action.error?.apiError?.status == 500)
+    }
+
+    @Test("the browser sign-in catalogue decodes its providers beside the extension's store listings")
+    func browserSignInCatalogue() async throws {
+        let route = "GET /api/providers/browser-signin"
+        let harness = try AccountHarness(routes: [route: try .capture(200, .browserSignIn)])
+        let model = DataSourcesModel(session: harness.session)
+        await model.loadBrowserSignIns()
+        #expect(model.browserSignIns.error == nil)
+        let garmin = try #require(model.browserSignIns.value?.first)
+        #expect(model.browserSignIns.value?.count == 1)
+        #expect(garmin.provider == "garmin")
+        #expect(garmin.loginURL == "https://sso.garmin.com/portal/sso/en-US/sign-in")
+        #expect(garmin.successPatterns == ["/app", "/modern"])
+        #expect(garmin.cookieDomain == "garmin.com")
+        #expect(harness.server.routes == [route])
     }
 
     @Test("a consent change gives with PUT, withdraws with DELETE, and reads the cards again")

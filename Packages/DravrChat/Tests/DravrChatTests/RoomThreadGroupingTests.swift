@@ -1,5 +1,5 @@
 // ABOUTME: The room-row ids, the read marker, corrections and run grouping of a group thread.
-// ABOUTME: Case for case with the roomEntryIdOf, readMarkerRowId, correction and isSameMessageGroup tests of the web client.
+// ABOUTME: These tests alone pin readMarkerRowId; roomEntryIdOf, corrections and runs follow the web client's.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai

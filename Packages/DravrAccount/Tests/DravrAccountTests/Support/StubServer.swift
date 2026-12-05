@@ -16,6 +16,8 @@ struct RecordedRequest: Sendable {
     let query: [String: String]
     let headers: [String: String]
     let body: Data
+    /// How long the request may stay idle, as the transport sent it.
+    let timeout: TimeInterval
 
     /// `METHOD /path`, the key the handlers answer on.
     var route: String {
@@ -95,7 +97,8 @@ final class StubURLProtocol: URLProtocol {
         }
         let recorded = RecordedRequest(
             method: request.httpMethod ?? "GET", path: url.path(), query: query,
-            headers: request.allHTTPHeaderFields ?? [:], body: Self.body(of: request))
+            headers: request.allHTTPHeaderFields ?? [:], body: Self.body(of: request),
+            timeout: request.timeoutInterval)
         let answer = handler(recorded)
         guard
             let response = HTTPURLResponse(

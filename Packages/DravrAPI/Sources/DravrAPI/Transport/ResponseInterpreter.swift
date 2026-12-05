@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
-import Foundation
+public import Foundation
 
 /// The API envelope, `crates/pierre-core/src/errors/mod.rs` (`ErrorResponse`).
 private struct ServerEnvelope: Decodable {
@@ -53,10 +53,14 @@ enum ResponseInterpreter {
 
     /// The error an unsuccessful `response` with `body` stands for.
     static func failure(response: HTTPURLResponse, body: Data) -> APIError {
-        let status = response.statusCode
-        let headerRequestID = requestID(of: response)
-        let headerRetryAfter = retryAfter(
-            header: response.value(forHTTPHeaderField: HTTPHeader.retryAfter), status: status)
+        failure(
+            status: response.statusCode, body: body, headerRequestID: requestID(of: response),
+            headerRetryAfter: retryAfter(
+                header: response.value(forHTTPHeaderField: HTTPHeader.retryAfter), status: response.statusCode))
+    }
+
+    /// The error an unsuccessful `status` with `body` stands for, with what the headers said.
+    static func failure(status: Int, body: Data, headerRequestID: String?, headerRetryAfter: Duration?) -> APIError {
         let decoder = WireCoding.makeDecoder()
 
         // Each envelope is tried in turn; a body that is neither is a proxy's page, which the
@@ -105,5 +109,14 @@ enum ResponseInterpreter {
             return nil
         }
         return .seconds(seconds)
+    }
+}
+
+extension APIError {
+    /// The error an unsuccessful `status` and its `body` stand for when they arrive other than as
+    /// an HTTP response: a provider sign-in's robot check ends with the sign-in step's answer
+    /// carried in a message of its page. Read exactly as a response with no headers is read.
+    public init(status: Int, body: Data) {
+        self = ResponseInterpreter.failure(status: status, body: body, headerRequestID: nil, headerRetryAfter: nil)
     }
 }

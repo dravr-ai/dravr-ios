@@ -14,7 +14,6 @@
       ],
       "recommended_backend": "mirror",
       "seats_left": 0,
-      "connect_order": "extension_first",
       "consent_required": false,
       "own_app_required": false,
       "history": {
@@ -38,7 +37,6 @@
       ],
       "recommended_backend": "mirror",
       "seats_left": 1000,
-      "connect_order": "extension_first",
       "consent_required": false,
       "own_app_required": false,
       "ai_consent": false,
@@ -60,7 +58,6 @@
         "activities",
         "planned_workouts"
       ],
-      "connect_order": "extension_first",
       "consent_required": false,
       "own_app_required": false,
       "history": {
@@ -81,7 +78,6 @@
         "recovery",
         "health"
       ],
-      "connect_order": "extension_first",
       "consent_required": false,
       "own_app_required": false,
       "history": {

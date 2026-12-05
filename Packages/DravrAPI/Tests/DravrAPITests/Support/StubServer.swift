@@ -16,6 +16,8 @@ struct RecordedRequest: Sendable {
     let query: String?
     let headers: [String: String]
     let body: Data
+    /// How long the request may stay idle, as the transport sent it.
+    let timeout: TimeInterval
 
     /// The body as text.
     var bodyText: String {
@@ -112,7 +114,8 @@ final class StubURLProtocol: URLProtocol {
             path: url.path,
             query: url.query(percentEncoded: true),
             headers: request.allHTTPHeaderFields ?? [:],
-            body: Self.body(of: request)
+            body: Self.body(of: request),
+            timeout: request.timeoutInterval
         )
         switch handler(recorded) {
         case .failure(let code):

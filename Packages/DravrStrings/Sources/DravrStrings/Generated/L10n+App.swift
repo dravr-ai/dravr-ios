@@ -16,6 +16,13 @@ extension L10n {
             L10n.text("app.checking")
         }
 
+        /// Continue with {{provider}}
+        ///
+        /// Catalogue key `app.continueWithProvider`.
+        public static func continueWithProvider(provider: String) -> LocalizedStringResource {
+            L10n.text("app.continueWithProvider", "\(provider)")
+        }
+
         /// Account Pending Approval
         ///
         /// Catalogue key `app.pendingApprovalTitle`.
@@ -23,11 +30,25 @@ extension L10n {
             L10n.text("app.pendingApprovalTitle")
         }
 
+        /// Sign in on {{provider}}'s page
+        ///
+        /// Catalogue key `app.signInOnProviderPage`.
+        public static func signInOnProviderPage(provider: String) -> LocalizedStringResource {
+            L10n.text("app.signInOnProviderPage", "\(provider)")
+        }
+
         /// Signing in to {{provider}}…
         ///
         /// Catalogue key `app.signingInTo`.
         public static func signingInTo(provider: String) -> LocalizedStringResource {
             L10n.text("app.signingInTo", "\(provider)")
+        }
+
+        /// Verification failed
+        ///
+        /// Catalogue key `app.verificationFailed`.
+        public static var verificationFailed: LocalizedStringResource {
+            L10n.text("app.verificationFailed")
         }
     }
 }

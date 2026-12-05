@@ -30,11 +30,32 @@ extension L10n {
             L10n.text("common.close")
         }
 
+        /// Email
+        ///
+        /// Catalogue key `common.email`.
+        public static var email: LocalizedStringResource {
+            L10n.text("common.email")
+        }
+
+        /// Email or username
+        ///
+        /// Catalogue key `common.emailOrUsername`.
+        public static var emailOrUsername: LocalizedStringResource {
+            L10n.text("common.emailOrUsername")
+        }
+
         /// Loading...
         ///
         /// Catalogue key `common.loading`.
         public static var loading: LocalizedStringResource {
             L10n.text("common.loading")
+        }
+
+        /// Password
+        ///
+        /// Catalogue key `common.password`.
+        public static var password: LocalizedStringResource {
+            L10n.text("common.password")
         }
 
         /// Retry
@@ -65,6 +86,13 @@ extension L10n {
             L10n.text("common.settings")
         }
 
+        /// Username
+        ///
+        /// Catalogue key `common.username`.
+        public static var username: LocalizedStringResource {
+            L10n.text("common.username")
+        }
+
         /// The string the full catalogue key `key` under `common` names, or `nil` for a key
         /// this build does not carry: for a key the server sends.
         public static func named(_ key: String) -> LocalizedStringResource? {
@@ -72,11 +100,15 @@ extension L10n {
                 "common.back": Self.back,
                 "common.cancel": Self.cancel,
                 "common.close": Self.close,
+                "common.email": Self.email,
+                "common.emailOrUsername": Self.emailOrUsername,
                 "common.loading": Self.loading,
+                "common.password": Self.password,
                 "common.retry": Self.retry,
                 "common.save": Self.save,
                 "common.search": Self.search,
                 "common.settings": Self.settings,
+                "common.username": Self.username,
             ][key]
         }
     }

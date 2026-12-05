@@ -67,6 +67,21 @@ struct ErrorEnvelopeTests {
                         requestID: "r-9", retryAfter: nil)))
     }
 
+    @Test("an error body that arrived outside a response reads as the same response would")
+    func bodyOutsideResponse() throws {
+        let body = #"{"code":"InvalidInput","message":"refused","details":{"reason":"login_flow_expired"}}"#
+        let error = APIError(status: 400, body: Data(body.utf8))
+        guard case .server(let server) = error else {
+            Issue.record("expected the API envelope, got \(error)")
+            return
+        }
+        #expect(server.status == 400)
+        #expect(server.code == .invalidInput)
+        #expect(server.reason == "login_flow_expired")
+        #expect(server.requestID == nil)
+        #expect(APIError(status: 502, body: Data()) == .unexpectedStatus(status: 502, requestID: nil, retryAfter: nil))
+    }
+
     @Test("decodes the OAuth envelope without a description")
     func oauthEnvelopeBare() async throws {
         let error = try await failure(status: 401, body: #"{"error":"invalid_client"}"#, path: "/oauth/token")

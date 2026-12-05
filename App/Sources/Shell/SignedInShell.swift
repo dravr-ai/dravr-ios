@@ -1,5 +1,5 @@
 // ABOUTME: The signed-in app: home is the one thread, or the list of threads when there are several, Today one tap away.
-// ABOUTME: Holds home, Today, plan and check-in stores; settings open from the avatar, Today from the strip and plan button.
+// ABOUTME: Holds home, Today, plan and check-in stores; opens settings, Today, the check-in and a reply's reconnect.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -13,15 +13,24 @@ import DravrStrings
 import SwiftUI
 
 /// What the shell presents over home.
-enum ShellSheet: String, Identifiable {
+enum ShellSheet: Identifiable {
     /// Profile and settings, behind the avatar.
     case settings
     /// Today and the week, behind the strip and the plan button.
     case today
     /// The check-in, behind a notification action, a link or « Modifier » on its card.
     case checkIn
+    /// The data sources, running the connect of the card a reply's reconnect card names.
+    case reconnect(cardKey: String)
 
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .settings: "settings"
+        case .today: "today"
+        case .checkIn: "checkIn"
+        case .reconnect(let cardKey): "reconnect-" + cardKey
+        }
+    }
 }
 
 /// The shell. It follows the design's adaptive rule: one thread is the root itself, with no
@@ -39,6 +48,7 @@ struct SignedInShell: View {
     /// The threads pushed over home: one opened from the list, or the one a turn moved the person to.
     @State private var path: [ThreadAddress] = []
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     init(app: AppModel, user: UserInfo) {
         self.app = app
@@ -65,6 +75,7 @@ struct SignedInShell: View {
         .onAppear { app.showCheckIn(checkIn) }
         .onDisappear { app.showCheckIn(nil) }
         .environment(\.editCheckIn, EditCheckInAction { sheet = .checkIn })
+        .environment(\.readerReconnect, ReconnectAction { prompt in Task { await reconnect(prompt) } })
         .task { await home.load() }
         .task { await today.load() }
         .task(id: today.timeZone) { await today.followDayChange() }
@@ -105,6 +116,8 @@ struct SignedInShell: View {
                 TodaySheet(today: today, plan: plan)
             case .checkIn:
                 CheckInSheet(store: checkIn, recipients: recipients, cards: sources.cards.value ?? []) { sheet = nil }
+            case .reconnect(let cardKey):
+                ReconnectSheet(app: app, cardKey: cardKey) { sheet = nil }
             }
         }
     }
@@ -147,6 +160,18 @@ struct SignedInShell: View {
             } else {
                 path = [address]
             }
+        }
+    }
+
+    /// Opens a reply's reconnect in the app, in the order Settings runs a connect, when the freshly
+    /// read cards know the provider and the card asks for it; the link the server sent otherwise,
+    /// whose hosted page runs the connect for a provider this build does not know.
+    private func reconnect(_ prompt: ReconnectPrompt) async {
+        await sources.load()
+        if let row = SourceRow.reconnecting(slug: prompt.provider, in: sources.cards.value ?? []) {
+            sheet = .reconnect(cardKey: row.id)
+        } else if let url = URL(string: prompt.url) {
+            openURL(url)
         }
     }
 

@@ -83,6 +83,12 @@ public struct TwoFactorOption: Decodable, Equatable, Sendable {
     public let id: String
     /// The provider's own label for it.
     public let label: String
+
+    /// Creates an option. The server's answer carries these; a preview builds one to draw.
+    public init(id: String, label: String) {
+        self.id = id
+        self.label = label
+    }
 }
 
 /// What an account sign-in step answered.

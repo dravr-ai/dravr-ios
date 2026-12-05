@@ -1,5 +1,5 @@
 // ABOUTME: The data sources in Settings: every provider card with its status, and the connects and disconnects a phone runs.
-// ABOUTME: A connect opens its notice and consents first when the card owes them, then the provider's page or form.
+// ABOUTME: A connect opens its notice and consents first when the card owes them, then the provider's sign-in or form.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -49,10 +49,17 @@ struct DataSourcesScreen: View {
     @State private var sheet: ConnectSheet?
     @State private var notice: Notice?
     @State private var disconnecting: SourceRow?
+    /// Whether the connect the screen was opened for has started, so it starts once.
+    @State private var openedRequested = false
+    /// The card whose connect starts as soon as the cards are read: a chat reconnect link's.
+    private let requested: String?
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
-    init(app: AppModel) {
+    /// Creates the screen; `connecting`, a card key, starts that card's connect once the cards are
+    /// read, as its own button would.
+    init(app: AppModel, connecting: String? = nil) {
         _model = State(initialValue: app.makeDataSourcesModel())
+        requested = connecting
     }
 
     var body: some View {
@@ -88,7 +95,10 @@ struct DataSourcesScreen: View {
         .settingsForm()
         .navigationTitle(Text(L10n.Companion.Sources.settingsRow))
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.load() }
+        .task {
+            await model.load()
+            startRequestedConnect()
+        }
         .refreshable { await model.load() }
         .environment(\.isEnabled, !model.action.isSaving)
         .sheet(item: $sheet, content: sheetContent)
@@ -143,11 +153,19 @@ struct DataSourcesScreen: View {
             }
         case .signIn(let row, let target, let consents):
             ProviderSignInSheet(
-                model: model, target: target, provider: row.card.displayName, consents: consents
+                model: model, target: target, card: row.card, provider: row.card.displayName, consents: consents
             ) { result in
                 sheet = nil
-                if result == .connected {
+                switch result {
+                case .connected:
                     show(L10n.Shell.sciotteConnectedDataReady(provider: row.card.displayName), tone: .success)
+                case .closed:
+                    // A robot check answered on the provider's page can have connected it there.
+                    Task { await model.load() }
+                case .authorize(let provider):
+                    let blocked = ConnectConsents(
+                        noticeAccepted: consents.noticeAccepted, offered: consents.offered, signInBlocked: true)
+                    Task { await authorize(provider, consents: blocked, row: row) }
                 }
             }
         }
@@ -203,7 +221,13 @@ struct DataSourcesScreen: View {
                 ?? tombstone.deletedAt ?? ""
             show(L10n.Providers.connectTombstoned(provider: name, date: date), tone: .warning)
         case .returned(.refused):
-            show(L10n.Companion.Sources.connectFailed(provider: name), tone: .error)
+            // A refused Strava authorization opens Strava's sign-in, unless it followed that
+            // sign-in failing; any other goes back to its card, which offers it again.
+            if let target = ConnectPlan.credentialFallbackOnRefusal(provider: provider, after: consents) {
+                sheet = .signIn(row, target, consents)
+            } else {
+                show(L10n.Companion.Sources.connectFailed(provider: name), tone: .error)
+            }
         case .planChanged:
             show(L10n.Companion.Sources.planChanged(provider: name), tone: .warning)
         case .failed:
@@ -211,6 +235,20 @@ struct DataSourcesScreen: View {
             show(model.action.error.map { SettingsWording.failure($0, otherwise: fallback) } ?? fallback, tone: .error)
         case .returned(.unreported), .cancelled, .busy:
             break
+        }
+    }
+
+    /// Starts the connect of the card the screen was opened for, once, as its button would.
+    private func startRequestedConnect() {
+        guard !openedRequested, let requested, let cards = model.cards.value,
+            let card = cards.first(where: { $0.provider == requested })
+        else {
+            return
+        }
+        openedRequested = true
+        let row = SourceRow(card)
+        if let action = row.action {
+            perform(.act(action), on: row)
         }
     }
 

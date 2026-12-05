@@ -1,5 +1,5 @@
 // ABOUTME: Draws the cards under an agent's reply with DravrDesign: choices, a reconnect, claims, a list, charts, a route, a plan.
-// ABOUTME: A choice that posts back sends its value as the next message; one that links, and a reconnect, open the URL.
+// ABOUTME: A choice that posts back sends its value as the next message; one that links opens it; a reconnect connects.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -9,12 +9,43 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
+/// What a reconnect card does when tapped: in the caller's own thread, the signed-in shell's
+/// connect in the app, in the order Settings runs it, when it knows the provider; the link
+/// otherwise, and anywhere a reply may be about someone else's account.
+struct ReconnectAction {
+    private let run: ((ReconnectPrompt) -> Void)?
+
+    /// Creates the action; with no `run`, as outside the signed-in shell, the card opens its link.
+    init(_ run: ((ReconnectPrompt) -> Void)? = nil) {
+        self.run = run
+    }
+
+    /// Runs the reconnect of `prompt`. Returns `false` when no shell runs one.
+    func callAsFunction(_ prompt: ReconnectPrompt) -> Bool {
+        guard let run else {
+            return false
+        }
+        run(prompt)
+        return true
+    }
+}
+
+extension EnvironmentValues {
+    /// The reconnect a reply's reconnect card runs: the link, unless the thread on screen is the
+    /// caller's own and passes its cards ``readerReconnect``.
+    @Entry var reconnect = ReconnectAction()
+    /// The signed-in shell's reconnect of the caller's own account, which only a thread that is the
+    /// caller's own (``ThreadAddress/isCallersOwn``) hands its cards as ``reconnect``.
+    @Entry var readerReconnect = ReconnectAction()
+}
+
 /// The cards of one reply, in the server's order.
 struct ReplyCardsView: View {
     let cards: [ReplyBlock]
     /// Sends a control's postback as the person's next message, showing its label in the meantime.
     let postback: (_ value: String, _ label: String) -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(\.reconnect) private var reconnect
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -32,14 +63,7 @@ struct ReplyCardsView: View {
         case .actions(let actions):
             ReplyChoices(title: actions.title, choices: choices(actions))
         case .reconnect(let prompt):
-            let words = ReconnectWords(prompt)
-            ReconnectCard(
-                before: words.before,
-                actionLabel: String(localized: L10n.Companion.Sources.reconnect(provider: prompt.displayName)),
-                after: words.after
-            ) {
-                open(prompt.url)
-            }
+            reconnectCard(prompt)
         case .verdicts(let chips):
             ClaimChips(
                 chips.map {
@@ -64,6 +88,20 @@ struct ReplyCardsView: View {
         case .prose, .notice, .unsupported:
             // Not cards: `ReplyLayout.isCard` keeps them out of the list this view is given.
             EmptyView()
+        }
+    }
+
+    /// A reconnect: the shell's connect in the app when it runs one, the server's link otherwise.
+    private func reconnectCard(_ prompt: ReconnectPrompt) -> some View {
+        let words = ReconnectWords(prompt)
+        return ReconnectCard(
+            before: words.before,
+            actionLabel: String(localized: L10n.Companion.Sources.reconnect(provider: prompt.displayName)),
+            after: words.after
+        ) {
+            if !reconnect(prompt) {
+                open(prompt.url)
+            }
         }
     }
 

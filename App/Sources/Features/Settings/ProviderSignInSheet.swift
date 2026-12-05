@@ -1,5 +1,5 @@
-// ABOUTME: A provider's own sign-in page in the app's web view; once it lands signed in, its session goes to the server.
-// ABOUTME: The web view keeps no data on the device, and the session's cookies are sent once and never logged or stored.
+// ABOUTME: A provider's account sign-in: the credentials first, then the provider's own page in the app's web view.
+// ABOUTME: The web view keeps no data on the device; a password, a code and the cookies are sent once and never kept.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -11,56 +11,48 @@ import SwiftUI
 import WebKit
 
 /// How a provider sign-in ended, for the screen that opened it.
-enum ProviderSignInResult {
+enum ProviderSignInResult: Equatable {
     /// The server stored the session and the cards were read again.
     case connected
     /// The person closed the sheet.
     case closed
+    /// The sign-in could not go through and the card's authorization follows: the screen starts it
+    /// for `provider`, the name the authorization route takes, marked as following a failed sign-in.
+    case authorize(provider: String)
 }
 
-/// The provider sign-in sheet.
+/// The provider sign-in sheet. It opens on the credentials; what follows is
+/// ``AccountSignInModel``'s decision, which this sheet draws. A robot check runs on the platform's
+/// `/sign-in-check` page in the same web view, which tells the sheet how it ended
+/// (``SignInCheckBridge``).
 struct ProviderSignInSheet: View {
-    let model: DataSourcesModel
-    let target: AccountSignInTarget
     let provider: String
-    let consents: ConnectConsents
     let finish: (ProviderSignInResult) -> Void
 
-    /// Where the sign-in stands.
-    private enum Phase: Equatable {
-        /// The catalogue of sign-in pages is being read.
-        case preparing
-        /// The provider's page is on screen.
-        case signingIn
-        /// The provider stopped at a robot check, which its page now shows.
-        case takeover
-        /// The session is being handed to the server.
-        case handingOver
-        /// The sign-in did not go through: what happened, and what the person can do.
-        case failed(String, advice: String?)
-    }
-
-    @State private var phase = Phase.preparing
+    @State private var signIn: AccountSignInModel
     @State private var page: WebPage
     /// The web view's store: in memory only, so nothing of the provider's session outlives the sheet.
     @State private var store: WKWebsiteDataStore
-    @State private var entry: BrowserSignIn?
     /// Counts the landings handed over; each one starts a hand-over the sheet cancels when it closes.
     @State private var landings = 0
+    /// What the robot check's page posts as it ends.
+    @State private var checkBridge: SignInCheckBridge
 
     init(
-        model: DataSourcesModel, target: AccountSignInTarget, provider: String, consents: ConnectConsents,
-        finish: @escaping (ProviderSignInResult) -> Void
+        model: DataSourcesModel, target: AccountSignInTarget, card: ProviderCard?, provider: String,
+        consents: ConnectConsents, finish: @escaping (ProviderSignInResult) -> Void
     ) {
-        self.model = model
-        self.target = target
         self.provider = provider
-        self.consents = consents
         self.finish = finish
+        _signIn = State(
+            initialValue: AccountSignInModel(sources: model, target: target, card: card, consents: consents))
         let store = WKWebsiteDataStore.nonPersistent()
+        let bridge = SignInCheckBridge()
         var configuration = WebPage.Configuration()
         configuration.websiteDataStore = store
+        configuration.userContentController = bridge.contentController()
         _store = State(initialValue: store)
+        _checkBridge = State(initialValue: bridge)
         _page = State(initialValue: WebPage(configuration: configuration))
     }
 
@@ -68,7 +60,7 @@ struct ProviderSignInSheet: View {
         NavigationStack {
             content
                 .background(BorealTokens.Colors.surface)
-                .navigationTitle(Text(L10n.Shell.sciotteTakeoverViewAria(provider: provider)))
+                .navigationTitle(Text(title))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -78,48 +70,82 @@ struct ProviderSignInSheet: View {
                 .safeAreaBar(edge: .top) { banner }
         }
         .tint(BorealTokens.Colors.primary)
-        .task { await prepare() }
+        .task(id: signIn.phase) { await follow(signIn.phase) }
         .onChange(of: page.url) { _, url in
-            guard let url, let entry, phase == .signingIn || phase == .takeover, entry.landed(at: url) else {
-                return
+            if let url, signIn.landed(at: url) {
+                landings += 1
             }
-            // Set before the hand-over runs, so a second landing in the same redirect chain
-            // finds the session already on its way and sends nothing.
-            phase = .handingOver
-            landings += 1
         }
         .task(id: landings) {
-            guard landings > 0, let entry else {
+            guard landings > 0 else {
                 return
             }
-            await handOver(entry)
+            await signIn.handOver(await store.httpCookieStore.allCookies())
+        }
+        .task {
+            for await message in checkBridge.messages {
+                await signIn.takeoverEnded(message.body, from: message.origin)
+            }
+        }
+        // However the sheet goes (its close button, a swipe, the end of the sign-in), the attempt
+        // still running on the server is stopped.
+        .onDisappear {
+            Task { await signIn.close() }
         }
     }
 
     @ViewBuilder private var content: some View {
-        switch phase {
-        case .preparing:
-            LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
-        case .signingIn, .takeover, .handingOver:
+        switch signIn.phase {
+        case .credentials:
+            AccountCredentialsForm(target: signIn.target) { credentials in
+                Task { await signIn.signIn(credentials) }
+            }
+        case .twoFactorChoice(let options):
+            TwoFactorChoiceForm(options: options) { option in
+                Task { await signIn.choose(option) }
+            }
+        case .code(let rejected):
+            SignInCodeForm(provider: provider, rejected: rejected) { code in
+                Task { await signIn.submit(code: code) }
+            }
+        case .approval:
+            PhonePromptView(number: nil, useAnotherMethod: nil, anotherMethodAsked: false)
+        case .numberMatch(let number):
+            PhonePromptView(
+                number: number, useAnotherMethod: { signIn.useAnotherMethod() },
+                anotherMethodAsked: signIn.anotherMethodAsked)
+        case .providerPage, .takeover, .handingOver:
             WebView(page)
                 .overlay {
-                    if phase == .handingOver {
+                    if signIn.phase == .handingOver {
                         LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
                             .background(BorealTokens.Colors.surface)
                     }
                 }
-        case .failed(let sentence, let advice):
-            ContentState(.failure, symbol: "person.crop.circle.badge.exclamationmark", title: sentence, message: advice)
-            {
-                Button(String(localized: L10n.Common.retry)) {
-                    Task { await prepare() }
-                }
-            }
+        case .signingIn, .verifying, .connected, .authorize:
+            LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
+        case .failed(let failure):
+            SignInFailureView(
+                failure: failure, provider: provider,
+                openProviderPage: { Task { await signIn.openProviderPage() } },
+                authorize: { signIn.continueWithAuthorization() },
+                retry: { signIn.retry() })
+        }
+    }
+
+    /// The connect's title, as the web's sign-in names it; the provider's page and its robot check
+    /// are named as the page they show.
+    private var title: LocalizedStringResource {
+        switch signIn.phase {
+        case .providerPage, .takeover, .handingOver:
+            L10n.Shell.sciotteTakeoverViewAria(provider: provider)
+        default:
+            L10n.Companion.Sources.connectProvider(provider: provider)
         }
     }
 
     @ViewBuilder private var banner: some View {
-        if phase == .takeover {
+        if case .takeover = signIn.phase {
             Text(L10n.Shell.sciotteTakeoverPrompt(provider: provider))
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurface)
@@ -129,47 +155,26 @@ struct ProviderSignInSheet: View {
         }
     }
 
-    /// Finds where this provider is signed in to, and opens its page.
-    private func prepare() async {
-        phase = .preparing
-        if model.browserSignIns.value == nil {
-            await model.loadBrowserSignIns()
-        }
-        guard let found = model.browserSignIns.value?.first(where: { $0.provider == target.rawValue }),
-            let login = URL(string: found.loginURL)
-        else {
-            phase = .failed(String(localized: L10n.Companion.Sources.connectFailed(provider: provider)), advice: nil)
-            return
-        }
-        entry = found
-        phase = .signingIn
-        // The navigation events are not read: the landing is recognised from the page's address.
-        _ = page.load(URLRequest(url: login))
-    }
-
-    /// Hands the session the page opened to the server, and follows its answer.
-    private func handOver(_ entry: BrowserSignIn) async {
-        let cookies = entry.sessionCookies(from: await store.httpCookieStore.allCookies())
-        let step = await model.handOverBrowserSignIn(target: target, cookies: cookies, consents: consents)
-        guard !Task.isCancelled else {
-            return
-        }
-        switch step {
-        case .connected:
-            finish(.connected)
-        case .takeoverRequired(_, let takeover):
-            guard let url = URL(string: takeover) else {
-                phase = .failed(String(localized: L10n.Shell.sciotteTakeoverEnded(provider: provider)), advice: nil)
+    /// Does what a phase asks of the sheet itself: load a page in the web view, ask a number match
+    /// again, or end the sheet.
+    private func follow(_ phase: AccountSignInPhase) async {
+        switch phase {
+        case .providerPage(let entry):
+            guard let login = URL(string: entry.loginURL) else {
                 return
             }
-            phase = .takeover
+            // The navigation events are not read: the landing is recognised from the page's address.
+            _ = page.load(URLRequest(url: login))
+        case .takeover(let url):
             _ = page.load(URLRequest(url: url))
-        case .failed:
-            phase = .failed(
-                String(localized: L10n.Shell.sciotteLoginFailed),
-                advice: String(localized: L10n.Shell.sciotteTurnedDownAdvice))
-        case .twoFactorChoice, .codeRequired, .numberMatch, nil:
-            phase = .failed(String(localized: L10n.Companion.Sources.connectFailed(provider: provider)), advice: nil)
+        case .numberMatch:
+            await signIn.followNumberMatch()
+        case .connected:
+            finish(.connected)
+        case .authorize(let target):
+            finish(.authorize(provider: target.rawValue))
+        case .credentials, .signingIn, .twoFactorChoice, .approval, .code, .verifying, .handingOver, .failed:
+            break
         }
     }
 }

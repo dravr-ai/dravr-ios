@@ -44,10 +44,14 @@
   },
   "app": {
     "checking": "Wird geprüft…",
+    "continueWithProvider": "Weiter mit {{provider}}",
     "pendingApprovalTitle": "Konto wartet auf Freigabe",
-    "signingInTo": "Anmeldung bei {{provider}}…"
+    "signInOnProviderPage": "Auf der Seite von {{provider}} anmelden",
+    "signingInTo": "Anmeldung bei {{provider}}…",
+    "verificationFailed": "Bestätigung fehlgeschlagen"
   },
   "auth": {
+    "loginFailed": "Anmeldung fehlgeschlagen",
     "logoutSuccess": "Du bist von Dravr abgemeldet."
   },
   "chat": {
@@ -175,11 +179,15 @@
     "back": "Zurück",
     "cancel": "Abbrechen",
     "close": "Schließen",
+    "email": "E-Mail-Adresse",
+    "emailOrUsername": "E-Mail-Adresse oder Benutzername",
     "loading": "Wird geladen…",
+    "password": "Passwort",
     "retry": "Erneut versuchen",
     "save": "Speichern",
     "search": "Suchen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "username": "Benutzername"
   },
   "companion": {
     "channels": {
@@ -535,6 +543,12 @@
       "phaseWeek": "{{phase}} · Woche {{week}}"
     }
   },
+  "hosted": {
+    "common": {
+      "signInChallenged": "{0} hat eine zusätzliche Sicherheitsprüfung verlangt, die wir gerade nicht automatisch abschließen können. Versuche es bitte etwas später erneut.",
+      "signInExpired": "Diese Anmeldung ist nicht mehr aktiv. Starte die Anmeldung bitte erneut."
+    }
+  },
   "humanCoach": {
     "assistantNotice": {
       "body": "Solange du dein Training mit {{coach}} teilst, können KI-Tools, die {{coach}} mit Dravr verbindet, etwa Claude, dein Training und deinen Plan unter deinem Namen lesen. Das Unternehmen, das das jeweilige Tool betreibt, erhält, was es liest, und kann es außerhalb von Québec verarbeiten. Du kannst weiter teilen oder aufhören: Wenn du aufhörst, verlieren dein Coach und dessen Tools den Zugriff.",
@@ -806,6 +820,8 @@
     "connectBannerAction": "Verbinden",
     "connectBannerBody": "Dein Agent braucht deine Aktivitätsdaten, um dich wirklich zu führen statt dir allgemeine Tipps zu geben.",
     "connectBannerTitle": "Verbinde einen Fitness-Dienst",
+    "corosEmail": "COROS-E-Mail",
+    "garminEmail": "Garmin-E-Mail oder Benutzername",
     "intervalsApiKeyLabel": "API-Schlüssel",
     "intervalsApiKeyPlaceholder": "API-Schlüssel",
     "intervalsAthleteId": "Athleten-ID",
@@ -821,19 +837,34 @@
     "intervalsLinkFailed": "Intervals.icu konnte nicht verbunden werden. Prüfe deinen API-Schlüssel und versuche es erneut.",
     "intervalsShowApiKey": "API-Schlüssel anzeigen",
     "intervalsVerifying": "Wird überprüft…",
+    "sciotteCheckPhone": "Sieh auf dein Handy",
     "sciotteChooseVerification": "Wähle, wie du deine Identität bestätigst",
     "sciotteCodeRejected": "Dieser Code wurde nicht akzeptiert. Prüfe ihn und gib ihn erneut ein.",
     "sciotteConnectedDataReady": "Deine {{provider}}-Daten sind jetzt verfügbar",
+    "sciotteCorosAccount": "COROS-Konto",
+    "sciotteEncrypted": "Deine Zugangsdaten werden verschlüsselt gespeichert und nur zum Abrufen deiner Aktivitätsdaten verwendet.",
     "sciotteEnterCodeFrom": "Gib den 6-stelligen Code ein, den {{provider}} dir geschickt hat",
+    "sciotteGarminAccount": "Garmin-Konto",
+    "sciotteLogIn": "Anmelden",
     "sciotteLoginFailed": "Anmeldung fehlgeschlagen",
+    "sciotteStravaAccount": "Strava-Konto",
     "sciotteTakeoverEnded": "Das {{provider}}-Anmeldefenster wurde geschlossen. Versuche erneut, dich zu verbinden.",
     "sciotteTakeoverPrompt": "{{provider}} möchte prüfen, dass du kein Roboter bist. Schließe die Prüfung unten ab und tippe dann auf Anmelden.",
     "sciotteTakeoverViewAria": "{{provider}}-Anmeldeseite",
     "sciotteTapMatchingNumber": "Tippe auf deinem Handy die passende Zahl an",
+    "sciotteTapNumber": "Tippe diese Zahl auf deinem Handy an",
+    "sciotteTapYes": "Tippe in der Benachrichtigung auf Ja",
+    "sciotteTrainingPeaksAccount": "TrainingPeaks-Konto",
     "sciotteTurnedDownAdvice": "Prüfe deine Eingabe und versuche es erneut.",
+    "sciotteTurnedDownReason": "{{provider}} hat die Anmeldung abgelehnt: „{{reason}}“",
+    "sciotteUseAnotherMethod": "Andere Methode verwenden",
     "sciotteVerificationCode": "Bestätigungscode",
+    "sciotteVerificationFailed": "Dieser Code hat nicht funktioniert. Melde dich erneut an, um einen neuen Code zu erhalten.",
+    "sciotteVerificationRequired": "Bestätigung erforderlich",
     "sciotteVerify": "Bestätigen",
-    "sciotteWaitingForTap": "Warte auf deine Bestätigung..."
+    "sciotteWaitingForTap": "Warte auf deine Bestätigung...",
+    "stravaEmail": "Strava-E-Mail",
+    "trainingpeaksUsername": "TrainingPeaks-Benutzername"
   },
   "usage": {
     "burst": {

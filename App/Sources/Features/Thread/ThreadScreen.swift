@@ -37,6 +37,7 @@ struct ThreadScreen<Strip: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.readerReconnect) private var readerReconnect
 
     var body: some View {
         content
@@ -145,6 +146,9 @@ struct ThreadScreen<Strip: View>: View {
                     isAtBottom: $isAtBottom,
                     postback: postback
                 )
+                // A reconnect connects the caller's account only in their own thread; in a room or
+                // a coach's thread about an athlete it may name someone else's, and opens its link.
+                .environment(\.reconnect, address.isCallersOwn ? readerReconnect : ReconnectAction())
                 .safeAreaInset(edge: .top) {
                     if let error = store.refreshError {
                         RefreshFailureBar(error: error) {

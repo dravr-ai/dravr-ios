@@ -13,6 +13,8 @@ import Synchronization
 /// Source: the capture run against dravr-platform main 60314d9fd on 2026-11-28; each file is the
 /// body of the route its name says, copied unchanged. `providers` is alice's `GET /api/providers`,
 /// `providers-athlete` the seeded coached athlete's, whose TrainingPeaks card is not connected.
+/// The provider captures no longer carry `connect_order`, which the server stopped sending on a
+/// card; every other key is as captured.
 /// `session-active` is `GET /api/auth/session`
 /// for the seeded `alice@acme.com`; `token-response-pending` is the sign-in answer for the seeded
 /// pending account; `session-pending-403` is that account's `GET /api/auth/session`, and
@@ -53,6 +55,11 @@ import Synchronization
 /// `services/coach_digest.rs`, with the canvas's athletes: no seeded account has a proposal
 /// waiting on its coach. The live wire contract (`LiveTests/WireContractCoachTests.swift`) holds
 /// the scripted coach's digest, decision and roster bodies to the server's.
+///
+/// `browser-signin` is `GET /api/providers/browser-signin` in the shape
+/// `crates/pierre-routes-auth/src/browser_signin.rs` serializes it: the sign-in service's catalogue
+/// flattened beside `extension_store_urls`. Its Garmin entry and store URLs are the literals the
+/// platform's `browser_signin_test.rs` pins.
 enum Fixture: String {
     case providers
     case providersAthlete = "providers-athlete"
@@ -87,6 +94,7 @@ enum Fixture: String {
     case coachDecisionNotCoached = "coach-decision-not-coached"
     case coachDecisionConflict = "coach-decision-conflict"
     case coachUnread = "coach-unread"
+    case browserSignIn = "browser-signin"
 
     /// The captured body.
     func data() throws -> Data {

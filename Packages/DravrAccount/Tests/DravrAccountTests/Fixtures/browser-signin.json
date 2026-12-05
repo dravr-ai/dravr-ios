@@ -1,0 +1,15 @@
+{
+  "providers": [
+    {
+      "provider": "garmin",
+      "login_url": "https://sso.garmin.com/portal/sso/en-US/sign-in",
+      "success_patterns": ["/app", "/modern"],
+      "cookie_domain": "garmin.com"
+    }
+  ],
+  "extension_store_urls": {
+    "chrome": "https://chromewebstore.google.com/detail/lojodaiaekobcgimklegldlgdijncofm",
+    "firefox": "https://addons.mozilla.org/firefox/addon/dravr-sign-in/",
+    "edge": "https://chromewebstore.google.com/detail/lojodaiaekobcgimklegldlgdijncofm"
+  }
+}

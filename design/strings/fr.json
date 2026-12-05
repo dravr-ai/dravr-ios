@@ -44,10 +44,14 @@
   },
   "app": {
     "checking": "Vérification…",
+    "continueWithProvider": "Continuer avec {{provider}}",
     "pendingApprovalTitle": "Compte en attente d'approbation",
-    "signingInTo": "Connexion à {{provider}}…"
+    "signInOnProviderPage": "Se connecter sur la page de {{provider}}",
+    "signingInTo": "Connexion à {{provider}}…",
+    "verificationFailed": "Échec de la vérification"
   },
   "auth": {
+    "loginFailed": "La connexion a échoué",
     "logoutSuccess": "Tu es déconnecté de Dravr."
   },
   "chat": {
@@ -175,11 +179,15 @@
     "back": "Retour",
     "cancel": "Annuler",
     "close": "Fermer",
+    "email": "Adresse e-mail",
+    "emailOrUsername": "Adresse e-mail ou nom d'utilisateur",
     "loading": "Chargement…",
+    "password": "Mot de passe",
     "retry": "Réessayer",
     "save": "Enregistrer",
     "search": "Rechercher",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "username": "Nom d'utilisateur"
   },
   "companion": {
     "channels": {
@@ -535,6 +543,12 @@
       "phaseWeek": "{{phase}} · semaine {{week}}"
     }
   },
+  "hosted": {
+    "common": {
+      "signInChallenged": "{0} a demandé une vérification de sécurité supplémentaire qu’on ne peut pas faire automatiquement pour le moment. Réessaie un peu plus tard.",
+      "signInExpired": "Cette connexion n’est plus active. Recommence la connexion."
+    }
+  },
   "humanCoach": {
     "assistantNotice": {
       "body": "Tant que tu partages ton entraînement avec {{coach}}, les outils d’IA que {{coach}} connecte à Dravr, comme Claude, peuvent lire nominativement ton entraînement et ton plan. L’entreprise qui exploite chaque outil reçoit ce qu’il lit et peut le traiter à l’extérieur du Québec. Tu peux continuer à partager, ou arrêter : arrêter met fin à l’accès de ton coach comme à celui de ses outils.",
@@ -806,6 +820,8 @@
     "connectBannerAction": "Connecter",
     "connectBannerBody": "Ton agent a besoin de tes données d’activité pour te guider vraiment, au lieu de te donner des conseils génériques.",
     "connectBannerTitle": "Connecte un service de fitness",
+    "corosEmail": "E-mail COROS",
+    "garminEmail": "E-mail ou nom d'utilisateur Garmin",
     "intervalsApiKeyLabel": "Clé API",
     "intervalsApiKeyPlaceholder": "Clé API",
     "intervalsAthleteId": "Identifiant athlète",
@@ -821,19 +837,34 @@
     "intervalsLinkFailed": "Impossible de relier Intervals.icu. Vérifie ta clé API et réessaie.",
     "intervalsShowApiKey": "Afficher la clé API",
     "intervalsVerifying": "Vérification…",
+    "sciotteCheckPhone": "Regarde ton téléphone",
     "sciotteChooseVerification": "Choisis comment vérifier ton identité",
     "sciotteCodeRejected": "Ce code n'a pas été accepté. Vérifie-le et saisis-le à nouveau.",
     "sciotteConnectedDataReady": "Tes données {{provider}} sont maintenant disponibles",
+    "sciotteCorosAccount": "Compte COROS",
+    "sciotteEncrypted": "Tes identifiants sont chiffrés au repos et servent uniquement à récupérer tes données d’activité.",
     "sciotteEnterCodeFrom": "Saisis le code à 6 chiffres que {{provider}} t'a envoyé",
+    "sciotteGarminAccount": "Compte Garmin",
+    "sciotteLogIn": "Se connecter",
     "sciotteLoginFailed": "La connexion a échoué",
+    "sciotteStravaAccount": "Compte Strava",
     "sciotteTakeoverEnded": "La fenêtre de connexion {{provider}} s'est fermée. Réessaie de te connecter.",
     "sciotteTakeoverPrompt": "{{provider}} veut vérifier que tu n'es pas un robot. Complète la vérification ci-dessous, puis appuie sur Se connecter.",
     "sciotteTakeoverViewAria": "Page de connexion {{provider}}",
     "sciotteTapMatchingNumber": "Appuie sur le numéro correspondant sur ton téléphone",
+    "sciotteTapNumber": "Appuie sur ce numéro sur ton téléphone",
+    "sciotteTapYes": "Appuie sur Oui dans la notification",
+    "sciotteTrainingPeaksAccount": "Compte TrainingPeaks",
     "sciotteTurnedDownAdvice": "Vérifie ce que tu as saisi, puis réessaie.",
+    "sciotteTurnedDownReason": "{{provider}} a refusé la connexion : « {{reason}} »",
+    "sciotteUseAnotherMethod": "Utiliser une autre méthode",
     "sciotteVerificationCode": "Code de vérification",
+    "sciotteVerificationFailed": "Ce code n'a pas fonctionné. Reconnecte-toi pour recevoir un nouveau code.",
+    "sciotteVerificationRequired": "Vérification requise",
     "sciotteVerify": "Vérifier",
-    "sciotteWaitingForTap": "En attente de ton appui..."
+    "sciotteWaitingForTap": "En attente de ton appui...",
+    "stravaEmail": "E-mail Strava",
+    "trainingpeaksUsername": "Nom d'utilisateur TrainingPeaks"
   },
   "usage": {
     "burst": {
