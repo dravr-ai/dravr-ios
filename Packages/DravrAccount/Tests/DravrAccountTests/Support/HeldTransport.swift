@@ -71,7 +71,7 @@ struct HeldTransport: HTTPTransport {
 }
 
 /// Counts the requests to the held route, across the tasks that send them.
-private final class ArrivalCounter: Sendable {
+final class ArrivalCounter: Sendable {
     private let count = Mutex(0)
 
     /// Records one more arrival and returns its number, from 1.

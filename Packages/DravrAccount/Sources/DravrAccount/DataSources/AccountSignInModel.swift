@@ -40,7 +40,6 @@ public final class AccountSignInModel {
     private let sources: DataSourcesModel
     private let consents: ConnectConsents
     private let authorization: AccountSignInTarget?
-    private let clock: any Clock<Duration>
     private let makeAttemptID: @Sendable () -> String
     /// The attempt the steps of this sign-in name, while one is live.
     private var attemptID: String?
@@ -52,6 +51,8 @@ public final class AccountSignInModel {
     private var running: Task<Void, Never>?
     /// Whether the sheet closed, so the refusal of a step its cancel stopped is not shown.
     private var closed = false
+    /// The window in which a step that waits on the phone and lost its answer is looked for again.
+    private let resume: PhoneWaitResume
 
     /// Creates a sign-in.
     ///
@@ -61,8 +62,8 @@ public final class AccountSignInModel {
     ///   - card: the card being connected, which says whether an authorization follows a failure;
     ///     `nil` when the screen has none.
     ///   - consents: what the person agreed to before the sign-in.
-    ///   - clock: what measures the wait between two number-match polls; `ContinuousClock()` in
-    ///     the app.
+    ///   - clock: what measures the wait between two looks at a step that waits on the phone, and
+    ///     the window a lost answer is looked for in; `ContinuousClock()` in the app.
     ///   - makeAttemptID: names a sign-in attempt: 8 to 64 letters, digits or hyphens.
     public init(
         sources: DataSourcesModel,
@@ -76,7 +77,7 @@ public final class AccountSignInModel {
         self.target = target
         self.consents = consents
         self.authorization = card.flatMap(ConnectPlan.oauthFallbackTarget(for:))
-        self.clock = clock
+        self.resume = PhoneWaitResume(clock: clock)
         self.makeAttemptID = makeAttemptID
     }
 
@@ -90,20 +91,30 @@ public final class AccountSignInModel {
         let attempt = makeAttemptID()
         attemptID = attempt
         phase = .signingIn
-        await run(.credentials) { [sources, target, consents] () async throws(AccountError) -> AccountSignInStep in
-            try await sources.endpoints.signIn(
-                target: target, credentials: credentials, consents: consents, attemptID: attempt)
+        await run { [self, sources, target, consents] in
+            await perform(.credentials) { () async throws(AccountError) -> AccountSignInStep in
+                try await sources.endpoints.signIn(
+                    target: target, credentials: credentials, consents: consents, attemptID: attempt)
+            }
         }
     }
 
-    /// Answers the provider's second-factor choice with `option`.
+    /// Answers the provider's second-factor choice with `option`. An approval on the phone is
+    /// held by the server until the person answers; when its answer is lost on the way, the
+    /// approval stays on screen and the sign-in looks again until it moves on.
     public func choose(_ option: TwoFactorOption) async {
         guard let attempt = attemptID else {
             return
         }
-        phase = option.id == SignInServiceTerms.Option.phoneApproval ? .approval : .verifying
-        await run(.verification) { [sources] () async throws(AccountError) -> AccountSignInStep in
-            try await sources.endpoints.selectTwoFactor(optionID: option.id, attemptID: attempt)
+        let approval = option.id == SignInServiceTerms.Option.phoneApproval
+        phase = approval ? .approval : .verifying
+        await run { [self, sources] in
+            await perform(.verification, waitsOnPhone: approval) { () async throws(AccountError) -> AccountSignInStep in
+                try await sources.endpoints.selectTwoFactor(optionID: option.id, attemptID: attempt)
+            }
+            if approval, resume.isLooking {
+                await followPhoneWait(.approval)
+            }
         }
     }
 
@@ -114,43 +125,29 @@ public final class AccountSignInModel {
             return
         }
         phase = .verifying
-        await run(.code) { [sources] () async throws(AccountError) -> AccountSignInStep in
-            try await sources.endpoints.submitCode(code, attemptID: attempt)
+        await run { [self, sources] in
+            await perform(.code) { () async throws(AccountError) -> AccountSignInStep in
+                try await sources.endpoints.submitCode(code, attemptID: attempt)
+            }
         }
     }
 
     /// Asks the server whether a number match moved on: at once, then every two seconds while the
     /// number shows, until the sign-in moves on or the calling task is cancelled. A poll holds the
     /// sign-in while it looks, so the other method ``useAnotherMethod()`` asks for is sent in a
-    /// poll's place, never beside one.
+    /// poll's place, never beside one. A poll whose answer was lost keeps the number on screen and
+    /// is sent again, for ``SignInServiceTerms/resumeWindow`` from the first loss.
     public func followNumberMatch() async {
-        var first = true
-        while case .numberMatch = phase, let attempt = attemptID {
-            // Another method asked for during the last poll is sent at once, not after a wait.
-            if !first, !anotherMethodAsked {
-                do {
-                    try await clock.sleep(for: SignInServiceTerms.numberMatchRepoll)
-                } catch {
-                    return
-                }
-            }
-            first = false
-            guard case .numberMatch = phase else {
-                return
-            }
-            let option = anotherMethodAsked ? SignInServiceTerms.Option.anotherWay : SignInServiceTerms.Option.poll
-            anotherMethodAsked = false
-            await perform(.verification) { [sources] () async throws(AccountError) -> AccountSignInStep in
-                try await sources.endpoints.selectTwoFactor(optionID: option, attemptID: attempt)
-            }
-            // A poll that moved the sign-in off the number leaves nothing to ask for: a request
-            // made during it must not leave the next number match the moment it shows.
-            if !isMatchingNumber {
-                anotherMethodAsked = false
-            }
-            guard !Task.isCancelled else {
-                return
-            }
+        await followPhoneWait(.numberMatch)
+    }
+
+    /// The person came back to the app, from the provider's prompt on their phone most often:
+    /// on a number match or an approval, the pause before the next look ends, or is skipped when
+    /// a look is on its way, so the sign-in looks again at once. A request on its way is left to
+    /// answer.
+    public func returnedToForeground() {
+        if PhoneWait.numberMatch.holds(phase) || PhoneWait.approval.holds(phase) {
+            resume.wake()
         }
     }
 
@@ -163,10 +160,41 @@ public final class AccountSignInModel {
 
     /// Whether a number match is on screen.
     private var isMatchingNumber: Bool {
-        if case .numberMatch = phase {
-            return true
+        PhoneWait.numberMatch.holds(phase)
+    }
+
+    /// Looks at the step `wait` stands for until the sign-in leaves it or the calling task is
+    /// cancelled: a number match at once, an approval after the pause, and each later look after
+    /// the pause. The other method asked for during a poll that answered goes at once in the
+    /// next poll's place; after a lost answer it waits the pause, since that step may still hold
+    /// the sign-in.
+    private func followPhoneWait(_ wait: PhoneWait) async {
+        var pauseFirst = wait == .approval
+        while wait.holds(phase), let attempt = attemptID {
+            if pauseFirst, !anotherMethodAsked || resume.isLooking {
+                guard await resume.waitBeforeLooking() else {
+                    return
+                }
+            }
+            pauseFirst = true
+            guard wait.holds(phase) else {
+                return
+            }
+            let option = anotherMethodAsked ? SignInServiceTerms.Option.anotherWay : SignInServiceTerms.Option.poll
+            anotherMethodAsked = false
+            await perform(.verification, waitsOnPhone: option == SignInServiceTerms.Option.poll) {
+                [sources] () async throws(AccountError) -> AccountSignInStep in
+                try await sources.endpoints.selectTwoFactor(optionID: option, attemptID: attempt)
+            }
+            // A poll that moved the sign-in off the number leaves nothing to ask for: a request
+            // made during it must not leave the next number match the moment it shows.
+            if !isMatchingNumber {
+                anotherMethodAsked = false
+            }
+            guard !Task.isCancelled else {
+                return
+            }
         }
-        return false
     }
 
     // MARK: - The provider's page
@@ -280,6 +308,7 @@ public final class AccountSignInModel {
     public func retry() {
         attemptID = nil
         anotherMethodAsked = false
+        resume.answered()
         phase = .credentials
     }
 
@@ -299,12 +328,10 @@ public final class AccountSignInModel {
 
     // MARK: - Following the server
 
-    /// Runs one credential step as a task that closing the sheet cancels.
-    private func run(
-        _ step: AccountSignInFailure.Step,
-        _ send: @escaping @MainActor @Sendable () async throws(AccountError) -> AccountSignInStep
-    ) async {
-        let task = Task { await self.perform(step, send) }
+    /// Runs one credential step, and the looks that follow its lost answer, as a task that
+    /// closing the sheet cancels.
+    private func run(_ body: @escaping @MainActor @Sendable () async -> Void) async {
+        let task = Task { await body() }
         running = task
         await task.value
         if running == task {
@@ -312,9 +339,12 @@ public final class AccountSignInModel {
         }
     }
 
-    /// Sends one step and follows its answer or its refusal.
+    /// Sends one step and follows its answer or its refusal. A step that `waitsOnPhone` and lost
+    /// its answer within the resume window changes nothing: the screen stays, and the caller
+    /// looks again.
     private func perform(
         _ step: AccountSignInFailure.Step,
+        waitsOnPhone: Bool = false,
         _ send: @MainActor () async throws(AccountError) -> AccountSignInStep
     ) async {
         let answer: AccountSignInStep
@@ -324,9 +354,14 @@ public final class AccountSignInModel {
             guard !Task.isCancelled, !error.isCancellation else {
                 return
             }
+            if waitsOnPhone, SignInServiceTerms.answerLost(error), resume.lost() {
+                return
+            }
+            resume.answered()
             await refused(error, during: step)
             return
         }
+        resume.answered()
         guard !Task.isCancelled else {
             return
         }

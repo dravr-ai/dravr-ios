@@ -48,6 +48,11 @@ final class ImmediateClock: Clock, Sendable {
         state.withLock { $0.waits }
     }
 
+    /// Moves time on by `duration` without a sleep, as a request that took that long would.
+    func advance(by duration: Duration) {
+        state.withLock { $0.now = $0.now.advanced(by: duration) }
+    }
+
     func sleep(until deadline: Instant, tolerance: Duration?) async throws {
         try Task.checkCancellation()
         state.withLock { state in

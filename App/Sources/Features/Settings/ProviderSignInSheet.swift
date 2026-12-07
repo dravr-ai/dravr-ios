@@ -37,6 +37,8 @@ struct ProviderSignInSheet: View {
     @State private var landings = 0
     /// What the robot check's page posts as it ends.
     @State private var checkBridge: SignInCheckBridge
+    /// Whether the app is in front: back from the provider's prompt, the sign-in looks at once.
+    @Environment(\.scenePhase) private var scenePhase
 
     init(
         model: DataSourcesModel, target: AccountSignInTarget, card: ProviderCard?, provider: String,
@@ -74,6 +76,11 @@ struct ProviderSignInSheet: View {
         .onChange(of: page.url) { _, url in
             if let url, signIn.landed(at: url) {
                 landings += 1
+            }
+        }
+        .onChange(of: scenePhase) { _, scene in
+            if scene == .active {
+                signIn.returnedToForeground()
             }
         }
         .task(id: landings) {
