@@ -42,6 +42,8 @@ final class ScriptedPierre: Sendable {
     static let conversationID = "c0a80000-0000-4000-8000-0000000000c1"
     /// The agent's name, the thread's title and the name the composer prompt carries.
     static let agentName = "Ultra-Trail Agent"
+    /// The thread's agent id, as the conversation and the replies it answered name it.
+    static let agentID = "c0a80000-0000-4000-8000-0000000000b1"
     /// The thread a rotating turn moves the person to, and its title.
     static let rotatedConversationID = "c0a80000-0000-4000-8000-0000000000c2"
     static let rotatedTitle = "Fresh start"
@@ -81,17 +83,34 @@ final class ScriptedPierre: Sendable {
         /// Whether the model turn that wrote the row called a tool that writes; `nil` for a row no
         /// model turn wrote, which the server sends without it.
         var turnAttemptedWrite: Bool?
+        /// The agent that answered, as the server files it on every reply a model turn wrote;
+        /// `nil` for any other row, which the server sends without `answered_by` or its title.
+        var answeredBy: ScriptedPierre.AnsweringAgent?
 
         var json: [String: Any?] {
-            [
+            var row: [String: Any?] = [
                 "id": id, "role": role, "content": content, "token_count": nil, "channel_type": channelType,
                 "scene_blocks": sceneBlocks, "created_at": ScriptedPierre.timestamp(createdAt),
                 "finish_reason": finishReason ?? (role == "assistant" ? "stop" : nil),
                 "actions": actionLabels.isEmpty ? nil : ScriptedPierre.actions(actionLabels),
                 "turn_attempted_write": turnAttemptedWrite,
             ]
+            if let answeredBy {
+                row["answered_by"] = answeredBy.id
+                row["answered_by_title"] = answeredBy.title
+            }
+            return row
         }
     }
+
+    /// An agent that answers a turn, by its id and its title in the reader's locale.
+    struct AnsweringAgent: Sendable {
+        let id: String
+        let title: String
+    }
+
+    /// The thread's own agent, which answers every scripted model turn.
+    static let threadAgent = AnsweringAgent(id: agentID, title: agentName)
 
     private struct State {
         var rows: [Row]
@@ -125,7 +144,8 @@ final class ScriptedPierre: Sendable {
                 Row(id: "history-q\(index)", role: "user", content: "Question \(index)", createdAt: asked),
                 Row(
                     id: "history-a\(index)", role: "assistant", content: "Answer \(index).",
-                    createdAt: asked.addingTimeInterval(rowSpacing), turnAttemptedWrite: false),
+                    createdAt: asked.addingTimeInterval(rowSpacing), turnAttemptedWrite: false,
+                    answeredBy: threadAgent),
             ]
         }
     }
@@ -269,7 +289,7 @@ final class ScriptedPierre: Sendable {
         let asked = Row(id: "turn-q\(serial)", role: "user", content: question, createdAt: now, finishReason: finish)
         let answered = Row(
             id: "turn-a\(serial)", role: "assistant", content: reply, createdAt: now, finishReason: finish,
-            turnAttemptedWrite: command ? nil : false)
+            turnAttemptedWrite: command ? nil : false, answeredBy: command ? nil : Self.threadAgent)
         state.withLock { $0.rows += [asked, answered] }
         return [
             "turn_id": "turn-\(serial)", "user_message": asked.json,

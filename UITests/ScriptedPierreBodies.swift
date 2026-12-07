@@ -21,7 +21,7 @@ extension ScriptedPierre {
     static var conversation: [String: Any?] {
         [
             "id": conversationID, "title": agentName, "model": "scripted", "message_count": 0, "total_tokens": 0,
-            "agent_id": "c0a80000-0000-4000-8000-0000000000b1", "agent_handle": nil, "agent_title": agentName,
+            "agent_id": agentID, "agent_handle": nil, "agent_title": agentName,
             "group_id": nil, "group_name": nil, "channel_type": "mobile", "archived_at": nil, "personal": true,
             "plan_thread": false, "subject_user_id": nil, "subject_group_id": nil, "subject_display_name": nil,
             "unread_count": 0,
