@@ -655,6 +655,12 @@
     "quietUntil": "Silêncio até",
     "title": "Notificações"
   },
+  "oauth": {
+    "consent": {
+      "privacyPolicy": "Política de privacidade",
+      "terms": "Termos"
+    }
+  },
   "plan": {
     "card": {
       "alsoRacing": "Também no calendário",

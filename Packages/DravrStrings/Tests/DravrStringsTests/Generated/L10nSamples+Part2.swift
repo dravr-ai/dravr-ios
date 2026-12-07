@@ -155,6 +155,8 @@ extension L10nSamples {
         L10n.NotifPrefs.quietHoursAndLimit,
         L10n.NotifPrefs.quietUntil,
         L10n.NotifPrefs.title,
+        L10n.Oauth.Consent.privacyPolicy,
+        L10n.Oauth.Consent.terms,
         L10n.Plan.Card.alsoRacing,
         L10n.Plan.Card.approach,
         L10n.Plan.Card.Evidence.sheetTitle,

@@ -47,6 +47,40 @@ final class SettingsUITests: XCTestCase {
         readDataSources(app, athlete)
     }
 
+    /// Settings links the privacy policy and the terms under Legal documents, each row carrying
+    /// its page on dravr.ai, and a row opens its page outside the app, in Safari.
+    @MainActor
+    func testSettingsLinksThePrivacyPolicyAndTheTerms() throws {
+        let athlete = try serveAthlete()
+        let app = openSettings(athlete)
+        defer {
+            app.closeSheet(timeout: UITestTimeout.step)
+            app.signOut(timeout: UITestTimeout.step)
+        }
+
+        let heading = app.element("Legal documents")
+        app.scroll(app.topList, to: heading)
+        XCTAssertTrue(heading.exists, "Settings has no legal documents section: \(app.debugDescription)")
+        let pages = ["Privacy policy": "dravr.ai/privacy", "Terms": "dravr.ai/terms"]
+        for (title, address) in pages.sorted(by: { $0.key < $1.key }) {
+            let row = app.links.matching(NSPredicate(format: "label == %@", title)).firstMatch
+            app.scroll(app.topList, to: row)
+            XCTAssertTrue(row.exists, "Settings does not link \"\(title)\": \(app.debugDescription)")
+            XCTAssertEqual(row.value as? String, address, "\"\(title)\" does not open \(address).")
+        }
+
+        let privacy = app.links.matching(NSPredicate(format: "label == 'Privacy policy'")).firstMatch
+        privacy.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(
+            safari.wait(for: .runningForeground, timeout: UITestTimeout.launch),
+            "The privacy policy did not open in Safari.")
+        app.activate()
+        XCTAssertTrue(
+            app.navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step),
+            "Settings is not where the privacy policy left it.")
+    }
+
     /// Deleting the account asks for the email and the password; a password the server refuses
     /// is said under the form, and the deletion that goes through ends on the signed-out screen
     /// with the receipt the server issued.

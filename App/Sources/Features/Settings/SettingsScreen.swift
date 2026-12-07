@@ -1,4 +1,4 @@
-// ABOUTME: Profile and settings, behind the avatar: the profile, data sources, what Dravr sends first, the coach, the account.
+// ABOUTME: Profile and settings, behind the avatar: the profile, data sources, what Dravr sends first, the coach, the legal documents, the account.
 // ABOUTME: A system form in a sheet; each row pushes its own screen, and signing out asks once before it ends the session.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -72,6 +72,7 @@ private struct SettingsList: View {
                 routinesSection
                 coachSection
                 languageSection
+                LegalSection()
                 accountSection
             }
             .settingsForm()

@@ -655,6 +655,12 @@
     "quietUntil": "Quiet until",
     "title": "Notifications"
   },
+  "oauth": {
+    "consent": {
+      "privacyPolicy": "Privacy policy",
+      "terms": "Terms"
+    }
+  },
   "plan": {
     "card": {
       "alsoRacing": "Also racing",

@@ -286,6 +286,8 @@ about.helpCenter
 about.legalDocuments
 accountDeletion.
 notifPrefs.
+oauth.consent.privacyPolicy
+oauth.consent.terms
 profile.displayName
 profile.displayNamePlaceholder
 routines.settings.about.morningBrief

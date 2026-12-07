@@ -91,11 +91,10 @@ targets:
         # The Dravr mark, the same 1024 px artwork the React Native app ships; the asset compiler
         # derives every size from the single universal image.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     dependencies:
       # A target links a package only once its code calls it: the session and sign-in (DravrAPI),
       # the copy (DravrStrings), the standing gate (DravrAccount), home and the thread (DravrChat)
@@ -123,7 +122,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.widgets
         INFOPLIST_FILE: Widgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: Widgets/DravrWidgets.entitlements
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
     dependencies:
       # A bundle that draws with the tokens and the bundled faces links them itself: an extension
       # inherits no resource from the app. DravrFoundation is the log a refused face is reported to.
@@ -140,7 +139,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.notification-service
         INFOPLIST_FILE: NotificationService/Info.plist
         CODE_SIGN_ENTITLEMENTS: NotificationService/DravrNotificationService.entitlements
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
 
   DravrNotificationContent:
     type: app-extension
@@ -152,7 +151,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: ai.dravr.app.notification-content
         INFOPLIST_FILE: NotificationContent/Info.plist
         CODE_SIGN_ENTITLEMENTS: NotificationContent/DravrNotificationContent.entitlements
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
     dependencies:
       # The type rules only: this extension shows the server's text in system faces.
       - package: DravrDesign
@@ -249,7 +248,7 @@ targets:
         TEST_TARGET_NAME: Dravr
         # XCTestCase is nonisolated; each UI test method opts into the main actor itself.
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
     dependencies:
       - target: Dravr
 
@@ -302,7 +301,7 @@ targets:
         TEST_TARGET_NAME: Dravr
         # XCTestCase is nonisolated; each UI test method opts into the main actor itself.
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
     dependencies:
       - target: Dravr
 
