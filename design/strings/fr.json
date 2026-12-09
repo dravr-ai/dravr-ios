@@ -301,6 +301,15 @@
       "notInApp": "Ce n'est pas disponible dans l'app. Ouvre Dravr sur le web pour t'en servir.",
       "rateLimited": "Trop de demandes d'un coup. Réessaie dans un instant."
     },
+    "notification": {
+      "checkIn": {
+        "notSent": "Ta réponse n'a pas été envoyée : ton iPhone n'a pas été déverrouillé depuis son redémarrage. Ouvre Dravr pour l'envoyer."
+      },
+      "coachDecision": {
+        "keep": "Garder",
+        "validate": "Valider"
+      }
+    },
     "plan": {
       "evidence": {
         "acute_only": "Données à court terme seulement",
@@ -547,6 +556,11 @@
     "common": {
       "signInChallenged": "{0} a demandé une vérification de sécurité supplémentaire qu’on ne peut pas faire automatiquement pour le moment. Réessaie un peu plus tard.",
       "signInExpired": "Cette connexion n’est plus active. Recommence la connexion."
+    },
+    "legalAccept": {
+      "label": "J'accepte les {0} et la {1}, et je confirme avoir 16 ans ou plus.",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions d'utilisation"
     }
   },
   "humanCoach": {
@@ -629,15 +643,26 @@
       "sharing": "{{coach}} voit ton entraînement, ton plan et tes messages ici."
     }
   },
+  "legal": {
+    "acceptButton": "Accepter et continuer",
+    "acceptBy": "Les Conditions d'utilisation et la Politique de confidentialité mises à jour entrent en vigueur le {{date}}. Acceptez-les pour continuer à utiliser Dravr après cette date.",
+    "acceptFailed": "Votre accord n'a pas pu être enregistré. Réessayez.",
+    "acceptRequired": "Cochez la case pour continuer.",
+    "gateIntro": "Pour utiliser Dravr, lisez ses Conditions d'utilisation et sa Politique de confidentialité, puis acceptez-les.",
+    "gateTitle": "Avant de continuer",
+    "gateUpdatedIntro": "Les Conditions d'utilisation ou la Politique de confidentialité de Dravr ont changé. Lisez-les et acceptez-les pour continuer à utiliser Dravr."
+  },
   "notifPrefs": {
     "blurbAchievement": "Records personnels, séries et étapes clés.",
     "blurbCoach": "Les messages de ton agent et de ton coach humain : les relances sur tes engagements et les plans publiés pour toi.",
+    "blurbProductUpdates": "Un avis quand on publie ce qui a changé dans Dravr.",
     "blurbRecovery": "Alertes de sommeil, HRV et niveau de forme depuis tes appareils connectés.",
     "blurbSystem": "Avis concernant le compte, les connexions et le service.",
     "blurbTraining": "Entraînements prévus, rappels de séance et variations de la charge d’entraînement.",
     "catAchievement": "Réussites",
     "catAll": "Tout",
     "catCoach": "Coaching",
+    "catProductUpdates": "Nouveautés",
     "catRecovery": "Récupération",
     "catSystem": "Système",
     "catTraining": "Entraînement",

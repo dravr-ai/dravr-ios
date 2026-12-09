@@ -301,6 +301,15 @@
       "notInApp": "Das ist in der App nicht verfügbar. Öffne Dravr im Web, um es zu nutzen.",
       "rateLimited": "Zu viele Anfragen auf einmal. Versuche es gleich noch einmal."
     },
+    "notification": {
+      "checkIn": {
+        "notSent": "Deine Antwort wurde nicht gesendet, weil dein iPhone seit dem Neustart nicht entsperrt wurde. Öffne Dravr, um sie zu senden."
+      },
+      "coachDecision": {
+        "keep": "Behalten",
+        "validate": "Übernehmen"
+      }
+    },
     "plan": {
       "evidence": {
         "acute_only": "Nur Kurzzeitdaten",
@@ -547,6 +556,11 @@
     "common": {
       "signInChallenged": "{0} hat eine zusätzliche Sicherheitsprüfung verlangt, die wir gerade nicht automatisch abschließen können. Versuche es bitte etwas später erneut.",
       "signInExpired": "Diese Anmeldung ist nicht mehr aktiv. Starte die Anmeldung bitte erneut."
+    },
+    "legalAccept": {
+      "label": "Ich stimme den {0} und der {1} zu und bestätige, dass ich mindestens 16 Jahre alt bin.",
+      "privacy": "Datenschutzerklärung",
+      "terms": "Nutzungsbedingungen"
     }
   },
   "humanCoach": {
@@ -629,15 +643,26 @@
       "sharing": "{{coach}} sieht hier dein Training, deinen Plan und deine Nachrichten."
     }
   },
+  "legal": {
+    "acceptButton": "Zustimmen und fortfahren",
+    "acceptBy": "Die aktualisierten Nutzungsbedingungen und die Datenschutzerklärung gelten ab dem {{date}}. Akzeptiere sie, um Dravr danach weiter zu nutzen.",
+    "acceptFailed": "Deine Zustimmung konnte nicht gespeichert werden. Versuche es erneut.",
+    "acceptRequired": "Setze das Häkchen, um fortzufahren.",
+    "gateIntro": "Um Dravr zu nutzen, lies die Nutzungsbedingungen und die Datenschutzerklärung und stimme ihnen zu.",
+    "gateTitle": "Bevor du fortfährst",
+    "gateUpdatedIntro": "Die Nutzungsbedingungen oder die Datenschutzerklärung von Dravr haben sich geändert. Lies sie und stimme zu, um Dravr weiter zu nutzen."
+  },
   "notifPrefs": {
     "blurbAchievement": "Persönliche Bestleistungen, Serien und Meilensteine.",
     "blurbCoach": "Nachrichten von deinem Agenten und deinem menschlichen Coach: Nachfragen zu deinen Vorsätzen und die für dich veröffentlichten Pläne.",
+    "blurbProductUpdates": "Ein Hinweis, wenn wir veröffentlichen, was sich in Dravr geändert hat.",
     "blurbRecovery": "Hinweise zu Schlaf, HRV und Bereitschaft von deinen verbundenen Geräten.",
     "blurbSystem": "Hinweise zu Konto, Verbindungen und Dienst.",
     "blurbTraining": "Geplante Einheiten, Trainingserinnerungen und Änderungen der Trainingsbelastung.",
     "catAchievement": "Erfolge",
     "catAll": "Alle",
     "catCoach": "Coaching",
+    "catProductUpdates": "Neuigkeiten",
     "catRecovery": "Erholung",
     "catSystem": "System",
     "catTraining": "Training",

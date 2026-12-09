@@ -40,7 +40,7 @@ receive the `SessionManager` and call `send(_:)` or `open(_:)`.
 |---|---|
 | 401 | Exchanges the refresh token once (one exchange shared by every request that failed together), retries the request once. A second 401, or a refresh refused with `400 invalid_grant`, ends the session |
 | `400 access_denied` on refresh | Ends the session with `SignOutReason.accountSuspended`: the server has already spent the token |
-| 403 | Never ends the session. `AccountPending` / `AccountSuspended` change `AuthState`'s standing; every 403 is thrown with a typed `APIError.refusal` |
+| 403 | Never ends the session. `AccountPending` / `AccountSuspended` / `LegalAcceptanceRequired` change `AuthState`'s standing; every 403 is thrown with a typed `APIError.refusal` |
 | 429, 503 | Session kept; `APIError.retryAfter` carries the wait |
 | 5xx, no network, timeout | Session kept; the error is thrown |
 | The Keychain cannot be read | `AuthState.signedOut(.storageUnavailable)`, nothing deleted. The store is read again on the next `restore()`, `send(_:)`, `open(_:)` or `renew()`, so the session returns once the device has been unlocked |

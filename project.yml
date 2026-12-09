@@ -282,6 +282,7 @@ targets:
       - path: UITests/ScriptedAthlete.swift
       - path: UITests/ScriptedAthlete+Bodies.swift
       - path: UITests/ScriptedAthlete+CheckIn.swift
+      - path: UITests/ScriptedAthlete+Legal.swift
       - path: UITests/ScriptedAthlete+Plan.swift
       - path: UITests/ScriptedAthlete+Settings.swift
       - path: UITests/ScriptedAthlete+Today.swift

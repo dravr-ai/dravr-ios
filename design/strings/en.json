@@ -301,6 +301,15 @@
       "notInApp": "This isn't available in the app. Open Dravr on the web to use it.",
       "rateLimited": "Too many requests at once. Try again in a moment."
     },
+    "notification": {
+      "checkIn": {
+        "notSent": "Your answer wasn't sent: your iPhone hasn't been unlocked since it restarted. Open Dravr to send it."
+      },
+      "coachDecision": {
+        "keep": "Keep",
+        "validate": "Approve"
+      }
+    },
     "plan": {
       "evidence": {
         "acute_only": "Short-term data only",
@@ -547,6 +556,11 @@
     "common": {
       "signInChallenged": "{0} asked for an extra security check we can't complete automatically right now. Please try again in a little while.",
       "signInExpired": "This sign-in is no longer active. Please start the sign-in again."
+    },
+    "legalAccept": {
+      "label": "I agree to the {0} and the {1}, and I confirm I am 16 or older.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms"
     }
   },
   "humanCoach": {
@@ -629,15 +643,26 @@
       "sharing": "{{coach}} sees your training, your plan and your messages here."
     }
   },
+  "legal": {
+    "acceptButton": "Agree and continue",
+    "acceptBy": "The updated Terms and Privacy Policy take effect on {{date}}. Accept them to keep using Dravr after that date.",
+    "acceptFailed": "Your agreement could not be saved. Try again.",
+    "acceptRequired": "Tick the box to continue.",
+    "gateIntro": "To use Dravr, read its Terms and Privacy Policy and agree to them.",
+    "gateTitle": "Before you continue",
+    "gateUpdatedIntro": "Dravr's Terms or Privacy Policy have changed. Read them and agree to keep using Dravr."
+  },
   "notifPrefs": {
     "blurbAchievement": "Personal bests, streaks and milestones.",
     "blurbCoach": "Messages from your agent and your human coach: commitment check-ins, and the plans published for you.",
+    "blurbProductUpdates": "A notice when we publish what changed in Dravr.",
     "blurbRecovery": "Sleep, HRV and readiness alerts from your connected devices.",
     "blurbSystem": "Account, connection and service notices.",
     "blurbTraining": "Planned sessions, workout reminders and training-load changes.",
     "catAchievement": "Achievements",
     "catAll": "All",
     "catCoach": "Coaching",
+    "catProductUpdates": "What's new",
     "catRecovery": "Recovery",
     "catSystem": "System",
     "catTraining": "Training",

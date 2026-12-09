@@ -326,3 +326,17 @@ settings.languageSyncFailed
 settings.notifications
 settings.selectCheckIn
 settings.themeSyncFailed
+
+# The legal gate and the notice before new Terms and Privacy versions block: the required box
+# (the hosted page's sentence, whose links are positional slots the app fills), its two links and
+# the screen's words.
+hosted.legalAccept.label
+hosted.legalAccept.privacy
+hosted.legalAccept.terms
+legal.acceptBy
+legal.acceptButton
+legal.acceptFailed
+legal.acceptRequired
+legal.gateIntro
+legal.gateTitle
+legal.gateUpdatedIntro

@@ -218,6 +218,8 @@ public struct ServerErrorCode: RawRepresentable, Hashable, Codable, Sendable {
     public static let accountPending = Self(rawValue: "AccountPending")
     /// 403: the account is suspended.
     public static let accountSuspended = Self(rawValue: "AccountSuspended")
+    /// 403: the account must accept the current Terms and Privacy Policy first.
+    public static let legalAcceptanceRequired = Self(rawValue: "LegalAcceptanceRequired")
     /// 403: the data is not served to this kind of client.
     public static let unavailableOverTransport = Self(rawValue: "UnavailableOverTransport")
     /// 429: too many requests.
@@ -280,6 +282,8 @@ public enum AccessRefusal: Equatable, Sendable {
     case accountPending
     /// The account is suspended.
     case accountSuspended
+    /// The account must accept the current Terms and Privacy Policy, then everything answers.
+    case legalAcceptanceRequired
     /// The account may not do this, and signing in again would not change that.
     case permissionDenied
     /// No provider is connected.
@@ -300,6 +304,7 @@ public enum AccessRefusal: Equatable, Sendable {
             switch code {
             case .accountPending: .accountPending
             case .accountSuspended: .accountSuspended
+            case .legalAcceptanceRequired: .legalAcceptanceRequired
             case .permissionDenied: .permissionDenied
             case .noProviderConnected: .noProviderConnected
             case .providerAuthRequired: .providerAuthRequired

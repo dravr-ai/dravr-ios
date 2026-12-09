@@ -8821,6 +8821,114 @@
         }
       }
     },
+    "companion.notification.checkIn.notSent": {
+      "comment": "Generated from the catalogue key companion.notification.checkIn.notSent; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Antwort wurde nicht gesendet, weil dein iPhone seit dem Neustart nicht entsperrt wurde. Öffne Dravr, um sie zu senden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer wasn't sent: your iPhone hasn't been unlocked since it restarted. Open Dravr to send it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu respuesta no se envió: tu iPhone no se ha desbloqueado desde que se reinició. Abre Dravr para enviarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta réponse n'a pas été envoyée : ton iPhone n'a pas été déverrouillé depuis son redémarrage. Ouvre Dravr pour l'envoyer."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tua resposta não foi enviada: o teu iPhone não foi desbloqueado desde que reiniciou. Abre o Dravr para a enviar."
+          }
+        }
+      }
+    },
+    "companion.notification.coachDecision.keep": {
+      "comment": "Generated from the catalogue key companion.notification.coachDecision.keep; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter"
+          }
+        }
+      }
+    },
+    "companion.notification.coachDecision.validate": {
+      "comment": "Generated from the catalogue key companion.notification.coachDecision.validate; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valider"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validar"
+          }
+        }
+      }
+    },
     "companion.plan.evidence.acute_only": {
       "comment": "Generated from the catalogue key companion.plan.evidence.acute_only; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -15697,6 +15805,114 @@
         }
       }
     },
+    "hosted.legalAccept.label": {
+      "comment": "Generated from the catalogue key hosted.legalAccept.label; edit it in dravr-contremaitre. %1$@ is 0. %2$@ is 1.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich stimme den %1$@ und der %2$@ zu und bestätige, dass ich mindestens 16 Jahre alt bin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree to the %1$@ and the %2$@, and I confirm I am 16 or older."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepto los %1$@ y la %2$@, y confirmo que tengo 16 años o más."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'accepte les %1$@ et la %2$@, et je confirme avoir 16 ans ou plus."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceito os %1$@ e a %2$@ e confirmo que tenho 16 anos ou mais."
+          }
+        }
+      }
+    },
+    "hosted.legalAccept.privacy": {
+      "comment": "Generated from the catalogue key hosted.legalAccept.privacy; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de Privacidade"
+          }
+        }
+      }
+    },
+    "hosted.legalAccept.terms": {
+      "comment": "Generated from the catalogue key hosted.legalAccept.terms; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d'utilisation"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termos"
+          }
+        }
+      }
+    },
     "humanCoach.assistantNotice.body": {
       "comment": "Generated from the catalogue key humanCoach.assistantNotice.body; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -17569,6 +17785,258 @@
         }
       }
     },
+    "legal.acceptButton": {
+      "comment": "Generated from the catalogue key legal.acceptButton; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustimmen und fortfahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agree and continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar y continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepter et continuer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceitar e continuar"
+          }
+        }
+      }
+    },
+    "legal.acceptBy": {
+      "comment": "Generated from the catalogue key legal.acceptBy; edit it in dravr-contremaitre. %1$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die aktualisierten Nutzungsbedingungen und die Datenschutzerklärung gelten ab dem %1$@. Akzeptiere sie, um Dravr danach weiter zu nutzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The updated Terms and Privacy Policy take effect on %1$@. Accept them to keep using Dravr after that date."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los Términos y la Política de privacidad actualizados entran en vigor el %1$@. Acéptalos para seguir usando Dravr después de esa fecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Conditions d'utilisation et la Politique de confidentialité mises à jour entrent en vigueur le %1$@. Acceptez-les pour continuer à utiliser Dravr après cette date."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Termos e a Política de Privacidade atualizados entram em vigor a %1$@. Aceite-os para continuar a usar o Dravr depois dessa data."
+          }
+        }
+      }
+    },
+    "legal.acceptFailed": {
+      "comment": "Generated from the catalogue key legal.acceptFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zustimmung konnte nicht gespeichert werden. Versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your agreement could not be saved. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu aceptación. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre accord n'a pas pu être enregistré. Réessayez."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar a sua aceitação. Tente novamente."
+          }
+        }
+      }
+    },
+    "legal.acceptRequired": {
+      "comment": "Generated from the catalogue key legal.acceptRequired; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setze das Häkchen, um fortzufahren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick the box to continue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca la casilla para continuar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cochez la case pour continuer."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque a caixa para continuar."
+          }
+        }
+      }
+    },
+    "legal.gateIntro": {
+      "comment": "Generated from the catalogue key legal.gateIntro; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Dravr zu nutzen, lies die Nutzungsbedingungen und die Datenschutzerklärung und stimme ihnen zu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To use Dravr, read its Terms and Privacy Policy and agree to them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para usar Dravr, lee sus Términos y su Política de privacidad y acéptalos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour utiliser Dravr, lisez ses Conditions d'utilisation et sa Politique de confidentialité, puis acceptez-les."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para usar o Dravr, leia os Termos e a Política de Privacidade e aceite-os."
+          }
+        }
+      }
+    },
+    "legal.gateTitle": {
+      "comment": "Generated from the catalogue key legal.gateTitle; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bevor du fortfährst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de continuer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de continuar"
+          }
+        }
+      }
+    },
+    "legal.gateUpdatedIntro": {
+      "comment": "Generated from the catalogue key legal.gateUpdatedIntro; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nutzungsbedingungen oder die Datenschutzerklärung von Dravr haben sich geändert. Lies sie und stimme zu, um Dravr weiter zu nutzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr's Terms or Privacy Policy have changed. Read them and agree to keep using Dravr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los Términos o la Política de privacidad de Dravr han cambiado. Léelos y acéptalos para seguir usando Dravr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Conditions d'utilisation ou la Politique de confidentialité de Dravr ont changé. Lisez-les et acceptez-les pour continuer à utiliser Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Termos ou a Política de Privacidade do Dravr mudaram. Leia-os e aceite-os para continuar a usar o Dravr."
+          }
+        }
+      }
+    },
     "notifPrefs.blurbAchievement": {
       "comment": "Generated from the catalogue key notifPrefs.blurbAchievement; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -17637,6 +18105,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "As mensagens do teu agente e do teu treinador humano: os seguimentos dos teus compromissos e os planos publicados para ti."
+          }
+        }
+      }
+    },
+    "notifPrefs.blurbProductUpdates": {
+      "comment": "Generated from the catalogue key notifPrefs.blurbProductUpdates; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Hinweis, wenn wir veröffentlichen, was sich in Dravr geändert hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A notice when we publish what changed in Dravr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso cuando publicamos lo que ha cambiado en Dravr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avis quand on publie ce qui a changé dans Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um aviso quando publicamos o que mudou no Dravr."
           }
         }
       }
@@ -17853,6 +18357,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coaching"
+          }
+        }
+      }
+    },
+    "notifPrefs.catProductUpdates": {
+      "comment": "Generated from the catalogue key notifPrefs.catProductUpdates; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuigkeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's new"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novidades"
           }
         }
       }

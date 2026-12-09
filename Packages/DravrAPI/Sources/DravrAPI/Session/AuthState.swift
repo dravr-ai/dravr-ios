@@ -1,5 +1,5 @@
 // ABOUTME: The authentication state the app renders: restoring, signed out with a reason, or signed in.
-// ABOUTME: A signed-in account also has a standing, because a pending or suspended account keeps its session.
+// ABOUTME: A signed-in account also has a standing, because a pending, suspended or legally blocked account keeps its session.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -41,8 +41,9 @@ public enum SignOutReason: Equatable, Sendable {
 
 /// Whether a signed-in account may use the product.
 ///
-/// A 403 never signs anyone out. `AccountPending` and `AccountSuspended` change the standing
-/// instead, and the app shows the waiting or the suspended screen over a session that is kept.
+/// A 403 never signs anyone out. `AccountPending`, `AccountSuspended` and
+/// `LegalAcceptanceRequired` change the standing instead, and the app shows the waiting, the
+/// suspended or the accept screen over a session that is kept.
 public enum AccountStanding: Equatable, Sendable {
     /// In good standing.
     case active
@@ -50,13 +51,55 @@ public enum AccountStanding: Equatable, Sendable {
     case pending
     /// Suspended.
     case suspended
+    /// Refused until the account accepts the current Terms and Privacy Policy: every call answers
+    /// `403 LegalAcceptanceRequired`. The requirement is what the accept screen shows; `nil` when
+    /// neither the refusal nor the stored user said what it is, and reading the session learns it.
+    case legalAcceptanceRequired(LegalRequirement?)
 
-    init(_ status: UserStatus) {
-        self =
-            switch status {
-            case .pending: .pending
-            case .suspended: .suspended
-            default: .active
+    /// The standing `user` says it has: its status first, then whether its legal status refuses it.
+    init(_ user: UserInfo) {
+        switch user.userStatus {
+        case .pending:
+            self = .pending
+        case .suspended:
+            self = .suspended
+        default:
+            if let legal = user.legal, legal.isBlocking {
+                self = .legalAcceptanceRequired(legal.required)
+            } else {
+                self = .active
             }
+        }
+    }
+
+    /// The standing after the session adopted `user`, which was `previous`.
+    ///
+    /// A user read from a server that does not send `legal` says nothing about it, so a legal
+    /// refusal met earlier stands until a read says the account settled it.
+    init(adopting user: UserInfo, previous: Self) {
+        let read = Self(user)
+        if read == .active, user.legal == nil, case .legalAcceptanceRequired = previous {
+            self = previous
+        } else {
+            self = read
+        }
+    }
+
+    /// The standing a refusal of a call says the account has, when it says one; `user` supplies
+    /// the requirement when a legal refusal does not carry it.
+    public init?(refusal error: APIError, user: UserInfo?) {
+        guard case .server(let server) = error else {
+            return nil
+        }
+        switch server.refusal {
+        case .accountPending:
+            self = .pending
+        case .accountSuspended:
+            self = .suspended
+        case .legalAcceptanceRequired:
+            self = .legalAcceptanceRequired(server.legalRequirement ?? user?.legal?.required)
+        default:
+            return nil
+        }
     }
 }

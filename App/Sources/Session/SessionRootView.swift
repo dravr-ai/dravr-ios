@@ -1,4 +1,4 @@
-// ABOUTME: Shows the screen the session's state opens: the wordmark, sign-in, the waiting or suspended screen, or the shell.
+// ABOUTME: Shows the screen the session's state opens: the wordmark, sign-in, the waiting, suspended or accept screen, or the shell.
 // ABOUTME: Restores the session at launch and checks it again whenever the app returns to the foreground.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -60,10 +60,15 @@ struct SessionRootView: View {
                     }
                 }
             }
+        case .legal(let user, let required):
+            LegalGateScreen(user: user, required: required, acceptance: app.makeLegalAcceptance()) {
+                Task { await app.session.signOut() }
+            }
         case .active(let user):
             // A new identity is a new shell: the stores of the account that left go with it.
             AccountShell(app: app, user: user)
                 .id(user.userID)
+                .legalNotice(for: user, app: app)
         }
     }
 }

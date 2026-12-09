@@ -1,4 +1,4 @@
-// ABOUTME: Which screen the app shows for a session state: launch, sign-in, the waiting or suspended screen, or the product.
+// ABOUTME: Which screen the app shows for a session state: launch, sign-in, the waiting, suspended or accept screen, or the product.
 // ABOUTME: Also reads a failed sign-in as the one thing a person can do about it; the screens word both.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -18,13 +18,14 @@ public import DravrAPI
 /// case .signIn(let reason): SignInView(reason: reason)
 /// case .pending(let user): PendingView(user: user)
 /// case .suspended(let user): SuspendedView(user: user)
+/// case .legal(let user, let required): LegalGateScreen(user: user, required: required)
 /// case .active(let user): SignedInShell(user: user)
 /// }
 /// ```
 ///
-/// A pending or suspended account keeps its session (a 403 never ends one), so its screen offers
-/// to sign out. A suspension the server announced by refusing the refresh has already ended the
-/// session: that screen has no user and offers to sign in instead.
+/// A pending, suspended or legally blocked account keeps its session (a 403 never ends one), so
+/// its screen offers to sign out. A suspension the server announced by refusing the refresh has
+/// already ended the session: that screen has no user and offers to sign in instead.
 public enum AccountGate: Equatable, Sendable {
     /// The stored session has not been read yet.
     case restoring
@@ -36,6 +37,11 @@ public enum AccountGate: Equatable, Sendable {
     case pending(UserInfo)
     /// Suspended. `nil` when the suspension ended the session.
     case suspended(UserInfo?)
+    /// Signed in, and refused until the account accepts the current Terms and Privacy Policy:
+    /// the accept screen, with the requirement it shows (`nil` until a session read says it).
+    /// An acceptance owed during a notice period does not land here; the product stays open and
+    /// offers it (``LegalNotice``).
+    case legal(UserInfo, LegalRequirement?)
     /// Signed in and in good standing: the product.
     case active(UserInfo)
 
@@ -54,6 +60,8 @@ public enum AccountGate: Equatable, Sendable {
             self = .pending(user)
         case .signedIn(let user, .suspended):
             self = .suspended(user)
+        case .signedIn(let user, .legalAcceptanceRequired(let required)):
+            self = .legal(user, required)
         }
     }
 }

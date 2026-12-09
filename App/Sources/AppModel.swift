@@ -44,6 +44,7 @@ final class AppModel {
     let networkPath: any NetworkPathWatching
 
     private let manager: SessionManager
+    private let uiLocale: String?
     private let chat: any ChatService
     private let plans: any PlanReading
     private let drafts: any PlanDrafting
@@ -68,11 +69,14 @@ final class AppModel {
     ///   - notifications: the system's notification center.
     ///   - networkPath: the device's network path.
     ///   - version: the version Settings shows.
+    ///   - uiLocale: the language the app is displayed in, which an acceptance of the Terms records.
     init(
         session: SessionModel, manager: SessionManager, chat: any ChatService, plans: any PlanReading,
         drafts: any PlanDrafting, checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
-        notifications: any NotificationCentering, networkPath: any NetworkPathWatching, version: String
+        notifications: any NotificationCentering, networkPath: any NetworkPathWatching, version: String,
+        uiLocale: String?
     ) {
+        self.uiLocale = uiLocale
         self.session = session
         self.manager = manager
         self.chat = chat
@@ -104,7 +108,8 @@ final class AppModel {
             checkIn: LiveCheckInService(session: manager),
             checkInStorage: FileCheckInOutboxStorage(url: checkInOutboxURL),
             notifications: SystemNotificationCenter(), networkPath: NWPathMonitorWatcher(),
-            version: bundle.object(forInfoDictionaryKey: versionKey) as? String ?? "")
+            version: bundle.object(forInfoDictionaryKey: versionKey) as? String ?? "",
+            uiLocale: locale.uiLocale)
     }
 
     /// The file the answer that has not reached the server is kept in.
@@ -234,6 +239,11 @@ final class AppModel {
     /// The "check again" of the waiting screen.
     func makeStandingCheck() -> StandingCheckModel {
         StandingCheckModel(session: manager)
+    }
+
+    /// The box and the write of the Terms and Privacy Policy accept screen.
+    func makeLegalAcceptance() -> LegalAcceptanceModel {
+        LegalAcceptanceModel(session: manager, locale: uiLocale)
     }
 
     /// The account's onboarding facts and the writes that change its profile, for Settings.

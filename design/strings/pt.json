@@ -301,6 +301,15 @@
       "notInApp": "Isto não está disponível na app. Abre o Dravr na web para o usar.",
       "rateLimited": "Demasiados pedidos de uma vez. Tenta daqui a pouco."
     },
+    "notification": {
+      "checkIn": {
+        "notSent": "A tua resposta não foi enviada: o teu iPhone não foi desbloqueado desde que reiniciou. Abre o Dravr para a enviar."
+      },
+      "coachDecision": {
+        "keep": "Manter",
+        "validate": "Validar"
+      }
+    },
     "plan": {
       "evidence": {
         "acute_only": "Apenas dados de curto prazo",
@@ -547,6 +556,11 @@
     "common": {
       "signInChallenged": "{0} pediu uma verificação de segurança adicional que de momento não conseguimos concluir automaticamente. Tenta de novo daqui a pouco.",
       "signInExpired": "Este início de sessão já não está ativo. Começa de novo."
+    },
+    "legalAccept": {
+      "label": "Aceito os {0} e a {1} e confirmo que tenho 16 anos ou mais.",
+      "privacy": "Política de Privacidade",
+      "terms": "Termos"
     }
   },
   "humanCoach": {
@@ -629,15 +643,26 @@
       "sharing": "{{coach}} vê aqui o teu treino, o teu plano e as tuas mensagens."
     }
   },
+  "legal": {
+    "acceptButton": "Aceitar e continuar",
+    "acceptBy": "Os Termos e a Política de Privacidade atualizados entram em vigor a {{date}}. Aceite-os para continuar a usar o Dravr depois dessa data.",
+    "acceptFailed": "Não foi possível guardar a sua aceitação. Tente novamente.",
+    "acceptRequired": "Marque a caixa para continuar.",
+    "gateIntro": "Para usar o Dravr, leia os Termos e a Política de Privacidade e aceite-os.",
+    "gateTitle": "Antes de continuar",
+    "gateUpdatedIntro": "Os Termos ou a Política de Privacidade do Dravr mudaram. Leia-os e aceite-os para continuar a usar o Dravr."
+  },
   "notifPrefs": {
     "blurbAchievement": "Recordes pessoais, sequências e marcos.",
     "blurbCoach": "As mensagens do teu agente e do teu treinador humano: os seguimentos dos teus compromissos e os planos publicados para ti.",
+    "blurbProductUpdates": "Um aviso quando publicamos o que mudou no Dravr.",
     "blurbRecovery": "Alertas de sono, HRV e prontidão dos teus dispositivos ligados.",
     "blurbSystem": "Avisos sobre a conta, as ligações e o serviço.",
     "blurbTraining": "Sessões planeadas, lembretes de treino e alterações na carga de treino.",
     "catAchievement": "Conquistas",
     "catAll": "Todas",
     "catCoach": "Coaching",
+    "catProductUpdates": "Novidades",
     "catRecovery": "Recuperação",
     "catSystem": "Sistema",
     "catTraining": "Treino",

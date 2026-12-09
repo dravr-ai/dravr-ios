@@ -37,6 +37,11 @@ public final class SessionModel {
     public private(set) var signInError: SignInError?
     /// Whether a sign-in is under way, to disable the button that started it.
     public private(set) var isSigningIn = false
+    /// How many session checks have started: the launch's, then one per return to the
+    /// foreground. A prompt the person dismissed comes back at the next one, which an unchanged
+    /// ``state`` cannot announce. Counted when a check starts, so a prompt closed while one is in
+    /// flight stays closed when it ends.
+    public private(set) var sessionChecks = 0
 
     private let session: SessionManager
     private let configuration: AppConfiguration
@@ -71,7 +76,7 @@ public final class SessionModel {
         let session = session
         let states = await session.states()
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { await session.restore() }
+            group.addTask { await self.checkSession() }
             for await next in states {
                 state = next
             }
@@ -80,6 +85,11 @@ public final class SessionModel {
 
     /// Checks the session with the server again. Call it when the app returns to the foreground.
     public func refresh() async {
+        await checkSession()
+    }
+
+    private func checkSession() async {
+        sessionChecks += 1
         state = await session.restore()
     }
 

@@ -23,8 +23,9 @@ import OSLog
 /// - **401**: the access token was not accepted. The refresh token is exchanged once, shared by
 ///   every request that failed at the same time, and the request is retried once. A second 401,
 ///   or a refresh the server refuses (`400 invalid_grant`), ends the session.
-/// - **403**: never ends the session. `AccountPending` and `AccountSuspended` change the
-///   standing of ``state``; every 403 is thrown with its typed ``APIError/refusal``.
+/// - **403**: never ends the session. `AccountPending`, `AccountSuspended` and
+///   `LegalAcceptanceRequired` change the standing of ``state``; every 403 is thrown with its
+///   typed ``APIError/refusal``.
 /// - **5xx, 429, no network**: the session is kept and the error is thrown.
 ///
 /// Refresh tokens are single-use, and presenting one twice revokes the whole family. That is why
@@ -32,19 +33,19 @@ import OSLog
 /// request is released.
 public actor SessionManager {
     /// How a refresh ended.
-    private enum RefreshOutcome: Sendable {
+    enum RefreshOutcome: Sendable {
         case refreshed(accessToken: String)
         case signedOut
         case failed(APIError)
     }
 
-    private let endpoints: AuthEndpoints
+    let endpoints: AuthEndpoints
     private let client: APIClient
     private let store: SessionStore
     private let exchange: CodeExchange
 
-    private var session: StoredSession?
-    private var standing = AccountStanding.active
+    var session: StoredSession?
+    var standing = AccountStanding.active
     /// Whether the store has been read, or a sign-in or sign-out has replaced what it held.
     private var loaded = false
     /// Whether the last read of the store failed. The store is then read again on the next call:
@@ -53,10 +54,10 @@ public actor SessionManager {
     private var lastSignOut: SignOutReason?
     /// The one refresh in flight. An unstructured task on purpose: it must run to its end, and
     /// store the successor token, even when the request that started it is cancelled.
-    private var refreshTask: Task<RefreshOutcome, Never>?
+    var refreshTask: Task<RefreshOutcome, Never>?
     /// Bumped whenever the session ends, so a refresh that was in flight at that moment does not
     /// bring the session back.
-    private var epoch = 0
+    var epoch = 0
     private var observers: [Int: AsyncStream<AuthState>.Continuation] = [:]
     private var nextObserverID = 0
 
@@ -286,64 +287,8 @@ public actor SessionManager {
 
     /// Records what a 403 says about the account. The session is never touched.
     private func noteRefusal(_ error: APIError) {
-        switch error.refusal {
-        case .accountPending: setStanding(.pending)
-        case .accountSuspended: setStanding(.suspended)
-        default: break
-        }
-    }
-
-    // MARK: - Refresh
-
-    private func refreshOnce() async -> RefreshOutcome {
-        if let refreshTask {
-            return await refreshTask.value
-        }
-        let task = Task { await self.performRefresh() }
-        refreshTask = task
-        return await task.value
-    }
-
-    private func performRefresh() async -> RefreshOutcome {
-        defer { refreshTask = nil }
-        guard let current = session else {
-            return .signedOut
-        }
-        guard let refreshToken = current.refreshToken else {
-            endSession(.sessionExpired)
-            return .signedOut
-        }
-        let startedEpoch = epoch
-        do {
-            let response = try await endpoints.refresh(refreshToken: refreshToken)
-            guard startedEpoch == epoch else {
-                return .signedOut
-            }
-            adopt(
-                StoredSession(
-                    accessToken: response.accessToken,
-                    refreshToken: response.refreshToken ?? refreshToken,
-                    user: response.user ?? current.user))
-            return .refreshed(accessToken: response.accessToken)
-        } catch {
-            guard startedEpoch == epoch else {
-                return .signedOut
-            }
-            guard case .oauth(let refusal) = error, refusal.status == HTTPStatus.badRequest else {
-                return .failed(error)
-            }
-            switch refusal.code {
-            case .invalidGrant:
-                endSession(.sessionExpired)
-                return .signedOut
-            case .accessDenied:
-                // The server spends the presented token before it checks the account, so a
-                // suspended account is left with no token to try again with.
-                endSession(.accountSuspended)
-                return .signedOut
-            default:
-                return .failed(error)
-            }
+        if let refused = AccountStanding(refusal: error, user: session?.user) {
+            setStanding(refused)
         }
     }
 
@@ -351,7 +296,7 @@ public actor SessionManager {
 
     /// Reads the stored session, once. A read that fails is not the answer: nothing is marked as
     /// loaded, so the next call reads again and the session comes back when the store does.
-    private func loadIfNeeded() {
+    func loadIfNeeded() {
         guard !loaded else {
             return
         }
@@ -359,7 +304,7 @@ public actor SessionManager {
         do {
             session = try store.load()
             if let session {
-                standing = AccountStanding(session.user.userStatus)
+                standing = AccountStanding(session.user)
             }
             loaded = true
             storeUnreadable = false
@@ -376,10 +321,15 @@ public actor SessionManager {
     }
 
     /// Makes `adopted` the session, in memory and in the Keychain, and publishes the change.
-    private func adopt(_ adopted: StoredSession) {
+    ///
+    /// `readUser` is `false` when the answer carried no user and `adopted` holds the one already
+    /// stored, which says nothing new about the standing: it is kept as it was.
+    func adopt(_ adopted: StoredSession, readUser: Bool = true) {
         markLoaded()
         session = adopted
-        standing = AccountStanding(adopted.user.userStatus)
+        if readUser {
+            standing = AccountStanding(adopting: adopted.user, previous: standing)
+        }
         do {
             try store.save(adopted)
         } catch {
@@ -398,7 +348,7 @@ public actor SessionManager {
         publish()
     }
 
-    private func endSession(_ reason: SignOutReason) {
+    func endSession(_ reason: SignOutReason) {
         markLoaded()
         epoch += 1
         session = nil

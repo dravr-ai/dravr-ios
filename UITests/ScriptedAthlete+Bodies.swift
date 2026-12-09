@@ -52,7 +52,7 @@ extension ScriptedAthlete {
         var body = Recorded.object("token-response-pending")
         body["access_token"] = Self.accessToken
         body["refresh_token"] = Self.refreshToken
-        body["user"] = Self.user(status: standing == .pending ? "pending" : "active")
+        body["user"] = Self.user(for: standing)
         return body
     }
 

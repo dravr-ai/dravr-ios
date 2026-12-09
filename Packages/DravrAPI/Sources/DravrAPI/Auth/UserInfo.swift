@@ -46,6 +46,10 @@ public struct UserInfo: Codable, Equatable, Sendable {
     public let analyticsConsent: Bool
     /// Whether the person has answered the analytics question at all.
     public let analyticsConsentAnswered: Bool
+    /// What the account must accept, what it accepted and whether it owes an acceptance. Omitted
+    /// by servers that predate it and when the server could not read it; settable so an
+    /// acceptance's answer updates the stored user without a second read.
+    public internal(set) var legal: LegalStatus?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -65,6 +69,7 @@ public struct UserInfo: Codable, Equatable, Sendable {
         case managesRoster = "manages_roster"
         case analyticsConsent = "analytics_consent"
         case analyticsConsentAnswered = "analytics_consent_answered"
+        case legal
     }
 }
 

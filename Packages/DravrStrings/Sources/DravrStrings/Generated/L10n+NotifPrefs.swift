@@ -23,6 +23,13 @@ extension L10n {
             L10n.text("notifPrefs.blurbCoach")
         }
 
+        /// A notice when we publish what changed in Dravr.
+        ///
+        /// Catalogue key `notifPrefs.blurbProductUpdates`.
+        public static var blurbProductUpdates: LocalizedStringResource {
+            L10n.text("notifPrefs.blurbProductUpdates")
+        }
+
         /// Sleep, HRV and readiness alerts from your connected devices.
         ///
         /// Catalogue key `notifPrefs.blurbRecovery`.
@@ -63,6 +70,13 @@ extension L10n {
         /// Catalogue key `notifPrefs.catCoach`.
         public static var catCoach: LocalizedStringResource {
             L10n.text("notifPrefs.catCoach")
+        }
+
+        /// What's new
+        ///
+        /// Catalogue key `notifPrefs.catProductUpdates`.
+        public static var catProductUpdates: LocalizedStringResource {
+            L10n.text("notifPrefs.catProductUpdates")
         }
 
         /// Recovery

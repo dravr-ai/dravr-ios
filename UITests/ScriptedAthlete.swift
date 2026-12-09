@@ -23,6 +23,9 @@ final class ScriptedAthlete: Sendable {
         case pending
         /// Suspended: every API route answers 403 `AccountSuspended`.
         case suspended
+        /// Owes a first acceptance of the Terms and Privacy Policy: the user says so, every other
+        /// API route answers 403 `LegalAcceptanceRequired`, and an acceptance makes it active.
+        case legalOutstanding
     }
 
     /// How `GET /api/chat/conversations` answers.
@@ -206,6 +209,9 @@ final class ScriptedAthlete: Sendable {
         if let session = session(request, current) {
             return session
         }
+        if let acceptance = legalAcceptance(request) {
+            return acceptance
+        }
         if let refusal = refusal(request, current) {
             return refusal
         }
@@ -260,9 +266,9 @@ final class ScriptedAthlete: Sendable {
             return .json(403, Recorded.data("session-pending-403"))
         case .suspended:
             return .json(403, Self.suspendedBody)
-        case .active:
+        case .active, .legalOutstanding:
             var body = Recorded.object("session-active")
-            body["user"] = Self.user(status: "active")
+            body["user"] = Self.user(for: current.standing)
             body["access_token"] = Self.accessToken
             return .json(200, Recorded.encode(body))
         }
@@ -281,6 +287,7 @@ final class ScriptedAthlete: Sendable {
         case .active: return nil
         case .pending: return .json(401, Recorded.data("rooms-list-pending-401"))
         case .suspended: return .json(403, Self.suspendedBody)
+        case .legalOutstanding: return .json(403, Self.legalRefusalBody)
         }
     }
 

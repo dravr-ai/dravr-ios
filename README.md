@@ -5,8 +5,9 @@ extension, a notification service extension, a notification content extension an
 It is a fresh code track; nothing is ported from the React Native app.
 
 This repository holds the scaffold, the layers under the screens and the app's spine: every target
-builds; the app restores the session, signs in on the server's hosted page, shows the waiting and
-suspended screens of an account that may not use the product yet, and opens the signed-in shell.
+builds; the app restores the session, signs in on the server's hosted page, shows the waiting,
+suspended and Terms-and-Privacy accept screens of an account that may not use the product yet, and
+opens the signed-in shell.
 The shell follows the design's thread-first rule: a person in one thread lands in it, a person in
 several lands on the list of threads; profile and settings open from the avatar, Today from the
 strip above the composer and the plan button. The gate and CI are in place. Screens are built on top
@@ -16,8 +17,8 @@ of it, one local Swift package per layer.
 
 | Piece | Where | What it does |
 |---|---|---|
-| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
-| Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting or suspended screen, or the shell. Restores at launch, checks again when the app returns to the foreground |
+| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`, `LegalAcceptanceModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
+| Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting, suspended or legal accept screen, or the shell. Restores at launch, checks again when the app returns to the foreground. During a notice period for new Terms or Privacy versions (`user.legal` outstanding, not `blocking`) the shell stays usable under a dismissible accept prompt that comes back at the next session check |
 | Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore`, `TodayStore`, `PlanStore` and `CheckInStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings, Today and the check-in as sheets |
 | Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayStripButton` and `TodaySheet`, `SettingsScreen` |
 
@@ -70,7 +71,7 @@ package per layer.
 | `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
-| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan and its fallbacks, authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), account deletion | `DravrAPI` | the app |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan and its fallbacks, authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), the Terms and Privacy Policy acceptance and its notice-period prompt (`LegalAcceptanceModel`, `LegalNotice`), account deletion | `DravrAPI` | the app |
 | `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, the room it opens in every group the person is a member of and holds no room row in (`POST /api/chat/groups/{id}/room`, the groups from `GET /api/groups/mine`), whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), the observable `PlanStore`, and a coach's draft of an athlete's plan: the subject-plan read, publish and date revert of the coach's thread about them (`PlanDrafting`, `PlanDraftClient`), the dates it changes (`SubjectPlan`), the private lane's card model and its words (`PlanDraftModel`, `PlanDraftWords`) ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
@@ -247,16 +248,18 @@ tier. Two routers script it:
 - `UITests/ScriptedSignIn.swift`: the sign-in routes `ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` share (the
   authorize redirect, the token, the session read, sign-out). `ScriptedAthlete` keeps its own, which
   scripts the hosted page, a refused refresh and an ended session.
-- `UITests/ScriptedAthlete.swift` (with `+Bodies`, `+Settings` and `+Plan`), for the athlete flows: one athlete
+- `UITests/ScriptedAthlete.swift` (with `+Bodies`, `+Settings`, `+Plan` and `+Legal`), for the athlete flows: one athlete
   a test steers while the app runs. It answers with bodies recorded from a live server
   (`UITests/Recorded.swift` reads them): package fixtures the UI test bundle carries as resources
   (`project.yml` lists them) and the captures in `UITests/Recorded/` that no package test needs
   (`athlete.account-deletion-preview.json`, `deletion-password-incorrect.json`, `coach.group.json`,
   `athlete.group-now.json`, and `hosted-sign-in.html`, the hosted page with its prefilled values
-  emptied). Only names, ids, dates, unread counts and row order are chosen. Two bodies follow the
+  emptied). Only names, ids, dates, unread counts and row order are chosen. Some bodies follow the
   server's source instead of a capture, because no capture holds them: the 403 `AccountSuspended`
-  (the pending capture's envelope with the code and message of `crates/pierre-core/src/errors/mod.rs`)
-  and a correction entry of a group transcript (`crates/pierre-server/src/routes/chat/group_transcript.rs`).
+  (the pending capture's envelope with the code and message of `crates/pierre-core/src/errors/mod.rs`),
+  a correction entry of a group transcript (`crates/pierre-server/src/routes/chat/group_transcript.rs`),
+  and the legal acceptance (`+Legal`): the user's `legal` status, the 403 `LegalAcceptanceRequired`
+  and the answer of `POST /api/user/legal-acceptance` (`crates/pierre-core/src/models/legal_acceptance.rs`).
   The test can change the account's standing, end its session, show the hosted page, make home's
   list answer 503 or drop the connection, break the plan body, turn the account's day, and kill the
   Strava connection while the sign-in service is down (`breakStrava`: the recorded Strava card asks
@@ -279,6 +282,7 @@ tier. Two routers script it:
 | | `testAnEndedSessionAsksToSignInAgain` | A session the server ends (401 `AuthInvalid`, refresh 400 `invalid_grant`) is found on the return to the app: "Sign in again" with the reason, after the refresh token was tried; signing in again opens home |
 | | `testPendingAccountChecksAgainAndOpensOnceActive` | A pending account waits on its screen; Check again asks the server, says "Still waiting", and opens home once the account is approved |
 | | `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut` | An account suspended mid-session (403 `AccountSuspended`) loses the thread to the suspended screen, whose action signs out |
+| `LegalUITests` | `testOutstandingAccountAcceptsTheTermsAndLandsHome` | An account owing its first Terms and Privacy acceptance (`user.legal` blocking, every other route 403 `LegalAcceptanceRequired`) lands on the accept gate with sign-out reachable; the button waits for the box; accepting posts the shown versions, `age_16_plus` and `surface: ios`, and home opens on the same session |
 | `RoomsUITests` | `testRoomsListOpensARoomAndClearsItsUnread` | Several threads in the server's order with their unread counts and last message; search narrows the list and says when nothing matches; a group room shows members under their names and the coach's correction under its heading; opening it moves the read marker, and back on the list its badge is gone with no failure reported |
 | | `testAMembersRoomTheListLacksIsOpenedAndListed` | A member of a coached group whose list holds no row for it has their room opened on home's first read (`POST /api/chat/groups/{id}/room`), once, and the list read again lists it beside the personal thread; a refresh opens nothing more |
 | | `testFailedReadsOfferRetryAndRecover` | A first read the server refuses says so with Retry; a refresh that reaches no server and one the server refuses each show the bar, worded for its cause, over the rows already read; Retry clears it |
@@ -582,7 +586,7 @@ app does not have, with the carnet issue that brings it when one exists.
 
 Native tests with no pitoune counterpart: scripted `SessionUITests.testAnEndedSessionAsksToSignInAgain`,
 `testPendingAccountChecksAgainAndOpensOnceActive`, `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut`,
-`RoomsUITests.testFailedReadsOfferRetryAndRecover`, `ThreadUITests.testReadingBackHoldsPositionAndOffersTheWayDown`,
+`LegalUITests.testOutstandingAccountAcceptsTheTermsAndLandsHome`, `RoomsUITests.testFailedReadsOfferRetryAndRecover`, `ThreadUITests.testReadingBackHoldsPositionAndOffersTheWayDown`,
 `testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the nine contract tests of `WireContractTests`.
 
 Left out: pitoune's fixtures as data. Their bodies are web shapes from before the TurnEnvelope work;
