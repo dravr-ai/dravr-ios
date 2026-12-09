@@ -32,8 +32,10 @@ jobs:
     # UI tests; three main runs that day hit a 60-minute ceiling inside tier 8). Tier 8 may also run
     # each of its two test runs a second time after a test runner that failed to start
     # (scripts/ci/lib.sh, simulator_infrastructure_failure), and a failed first attempt has taken up
-    # to 15 minutes before xcodebuild gives up.
-    timeout-minutes: 90
+    # to 15 minutes before xcodebuild gives up. Green main runs took 65 to 84 minutes in the week to
+    # 2026-12-08, and on 2026-12-09 two main runs and a branch run hit a 90-minute ceiling inside
+    # tier 8 with every package test passed and the UI tests still running.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
