@@ -178,13 +178,16 @@ permission and shows no position of the device: the track comes from the server,
 `com.apple.developer.devicecheck.appattest-environment`, both set to `development`. App Attest is
 what lets a device prove to the server that a sign-in comes from this app; without the entitlement
 `DCAppAttestService` reports no support and the sign-in sends no evidence. A Debug simulator build
-is ad-hoc signed, which gives the app its simulated entitlements (the Keychain works); nothing is
-signed for a device, so App Attest and push take effect only once distribution signing exists (see
-"What is not here"), and the Simulator never attests.
+is ad-hoc signed, which gives the app its simulated entitlements (the Keychain works), and the
+Simulator never attests. The file stays at `development` because distribution signing rewrites
+both values: the App Store profile allows `production`, and a TestFlight build carries
+`aps-environment` and the App Attest environment as `production` (see "Publishing to TestFlight").
+The server accepts an App Attest key from either environment and records which one it was.
 
 ## Building and testing
 
-Nothing is signed for a device. A Debug simulator build is ad-hoc signed by the project
+No build below is signed for a device; a TestFlight build is, by its own procedure (see
+"Publishing to TestFlight"). A Debug simulator build is ad-hoc signed by the project
 (`CODE_SIGN_IDENTITY = "-"`, "Sign to Run Locally", no certificate or profile), so the app has its
 entitlements and the Keychain answers: a session survives a relaunch, as on a phone. The gate and
 CI pass `CODE_SIGNING_ALLOWED=NO`, as do the commands below; leave it off to run the app on a
@@ -682,16 +685,68 @@ selected explicitly, on pushes to `main`, `feature/**` and `claude/**`. `.github
 runs the live suite with a model against dravr-platform nightly and on demand (see "The live
 suite").
 
+### Publishing to TestFlight
+
+A TestFlight build is uploaded by hand from a Mac whose Xcode is signed in to the Apple team
+`RGDD7MLAK7` (Xcode, Settings, Accounts) with an account that can use the team's cloud-managed
+distribution certificate (the Account Holder, an Admin, or a user granted that access). Nothing
+else is installed: with `-allowProvisioningUpdates`, Xcode registers the App IDs and the App Group
+and fetches the profiles itself. The app's App Store Connect record (app id `6803245011`) also holds the retired React Native
+app's `1.0.0` builds.
+
+Upload only a commit the gate passed. The version is `MARKETING_VERSION` in `project.yml`; raise it
+for each release. `CURRENT_PROJECT_VERSION` stays at `1`: the export's
+`manageAppVersionAndBuildNumber` gives the uploaded build the next number App Store Connect has not
+seen for that version, in the app, its extensions and the watch app alike.
+
+```bash
+xcodegen generate
+xcodebuild archive -project Dravr.xcodeproj -scheme Dravr -configuration Release \
+    -destination 'generic/platform=iOS' \
+    -archivePath .derived/archives/Dravr.xcarchive -derivedDataPath .derived/xcode \
+    -allowProvisioningUpdates
+
+cat > .derived/ExportOptions.plist <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>method</key><string>app-store-connect</string>
+    <key>destination</key><string>upload</string>
+    <key>teamID</key><string>RGDD7MLAK7</string>
+    <key>signingStyle</key><string>automatic</string>
+    <key>manageAppVersionAndBuildNumber</key><true/>
+    <key>uploadSymbols</key><true/>
+</dict>
+</plist>
+EOF
+
+# Signs for distribution and uploads; it ends with "Upload succeeded" and "EXPORT SUCCEEDED"
+xcodebuild -exportArchive -archivePath .derived/archives/Dravr.xcarchive \
+    -exportOptionsPlist .derived/ExportOptions.plist -exportPath .derived/export \
+    -allowProvisioningUpdates
+```
+
+With `<string>export</string>` in place of `upload`, the same command writes
+`.derived/export/Dravr.ipa` and uploads nothing, which is how to read what a TestFlight build is
+signed with (`codesign -d --entitlements - --xml` on its `Payload/Dravr.app`).
+
+App Store Connect processes the build in about half an hour and mails the account. The build then
+goes to an internal testing group under TestFlight; an external group needs Beta App Review. No
+export compliance question is asked: `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption` is `NO` in
+`project.yml`, since the app's only encryption is exempt: the system's HTTPS, and the hashing
+sign-in does for PKCE and App Attest (`DravrAPI`, CryptoKit). A TestFlight build is a Release build, so
+its testers sign in to `https://app.dravr.ai`.
+
 ## What is not here
 
-- **Signing and TestFlight.** No certificate, provisioning profile or App Store Connect API key
-  exists on developer machines or in CI. Distribution is blocked on the Apple team's App Store
-  Connect key (carnet#1647), so there is no archive, signing or upload lane.
+- **An upload from CI.** A TestFlight build is uploaded by hand (see "Publishing to TestFlight"):
+  CI holds no App Store Connect API key, signs nothing and uploads nothing.
 - **Most product features.** The screens past the shell's entry views (the thread's header sheet), check-ins, push registration, widgets with
   server data and the watch experience are built by later work against the server.
 - **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
   notification with inline Valider / Garder (canvas D4): the digest push carries no actions and there
-  is no APNs lane (carnet#1857, carnet#1647); Aujourd'hui shows the same decisions in the app.
+  is no APNs lane (carnet#1857); Aujourd'hui shows the same decisions in the app.
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered
@@ -726,6 +781,7 @@ suite").
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
 | `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
 | `BLOCKED: no iPhone simulator can run the tests` | The lines above it list the runtimes and devices `xcrun simctl list -j` reported. Install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
+| `BLOCKED: test-packages failed`, and its log says `Unable to find a destination matching the provided destination specifier` with `iOS Simulator 17.4 doesn't match Dravr.app's iOS Simulator 26.0 deployment target` | The only installed iOS runtime is older than the deployment target, and the gate picked a phone on it anyway (`Simulator: … on iOS 17.4` in its output). Install an iOS 27 simulator runtime from Xcode, Settings, Components |
 | A thread UI test fails with `The app under test talks to 127.0.0.1:8081` | The UI tests were built without `DRAVR_API_BASE_URL` on a test port. Pass one, as under "UI tests and the scripted server" |
 | A thread UI test fails with `notListening(… Address already in use)` | Something else holds the UI tests' port for the whole start timeout. Pick another port; the gate picks a free one itself |
 | `BLOCKED: no free loopback port for the UI tests` | Every port in the hundred the gate tried has a listener. `lsof -nP -iTCP -sTCP:LISTEN` names them |

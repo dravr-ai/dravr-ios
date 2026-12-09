@@ -26,8 +26,8 @@ These are decisions, not suggestions. Change one only when ChefFamille says so.
 | Apple team | `RGDD7MLAK7` |
 | URL scheme | `dravr` |
 | Servers | Debug builds: `http://127.0.0.1:8081` (a local Pierre server). Release builds: `https://app.dravr.ai` |
-| Signing | No certificate or profile on developer Macs or in CI. A Debug simulator build is ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`, Sign to Run Locally, set in `project.yml`), so the Keychain works and a session survives a relaunch. The gate and CI pass `CODE_SIGNING_ALLOWED=NO`; Release is unchanged |
-| Distribution | Blocked on the Apple team's App Store Connect key (carnet#1647). There is no TestFlight lane |
+| Signing | No certificate or profile in the repository or in CI. A Debug simulator build is ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`, Sign to Run Locally, set in `project.yml`), so the Keychain works and a session survives a relaunch. The gate and CI pass `CODE_SIGNING_ALLOWED=NO`. A Release archive is signed by Xcode's automatic signing with the Apple team's account, on a Mac whose Xcode is signed in to it |
+| Distribution | TestFlight, uploaded by hand from such a Mac with `xcodebuild` (README, "Publishing to TestFlight"). CI holds no App Store Connect API key and uploads nothing |
 | Hooks | `.build` submodule (`dravr-ai/dravr-build-config`), `core.hooksPath=.build/hooks` |
 | Local gate | `scripts/ci/pre-push-validate.sh`, the same script CI runs |
 
