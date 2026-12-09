@@ -27,10 +27,20 @@ private struct ServerEnvelope: Decodable {
 private struct OAuthEnvelope: Decodable {
     let error: OAuthErrorCode
     let errorDescription: String?
+    let reason: OAuthDenialReason?
 
     enum CodingKeys: String, CodingKey {
         case error
         case errorDescription = "error_description"
+        case reason
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        error = try container.decode(OAuthErrorCode.self, forKey: .error)
+        errorDescription = try container.decodeIfPresent(String.self, forKey: .errorDescription)
+        // A reason that is not a string says nothing the app can act on; the refusal still reads.
+        reason = try? container.decodeIfPresent(OAuthDenialReason.self, forKey: .reason)
     }
 }
 
@@ -86,6 +96,7 @@ enum ResponseInterpreter {
                     status: status,
                     code: envelope.error,
                     description: envelope.errorDescription,
+                    reason: envelope.reason,
                     requestID: headerRequestID,
                     retryAfter: headerRetryAfter
                 ))

@@ -260,10 +260,14 @@ tier. Two routers script it:
   emptied). Only names, ids, dates, unread counts and row order are chosen. Some bodies follow the
   server's source instead of a capture, because no capture holds them: the 403 `AccountSuspended`
   (the pending capture's envelope with the code and message of `crates/pierre-core/src/errors/mod.rs`),
+  the refresh refused `access_denied` with its `reason` (`crates/pierre-routes-auth/src/token_errors.rs`:
+  `account_suspended` for a suspended account, whose refresh token stays good, and `permission_denied`
+  once `denyGrant()` is called),
   a correction entry of a group transcript (`crates/pierre-server/src/routes/chat/group_transcript.rs`),
   and the legal acceptance (`+Legal`): the user's `legal` status, the 403 `LegalAcceptanceRequired`
   and the answer of `POST /api/user/legal-acceptance` (`crates/pierre-core/src/models/legal_acceptance.rs`).
-  The test can change the account's standing, end its session, show the hosted page, make home's
+  The test can change the account's standing, end its session, let its access token lapse until a
+  refresh renews it (`lapseAccessToken()`), deny it the refresh grant, show the hosted page, make home's
   list answer 503 or drop the connection, break the plan body, turn the account's day, and kill the
   Strava connection while the sign-in service is down (`breakStrava`: the recorded Strava card asks
   for a reconnect with seats free, the credential sign-in is refused `sign_in_unavailable` and the
@@ -285,6 +289,8 @@ tier. Two routers script it:
 | | `testAnEndedSessionAsksToSignInAgain` | A session the server ends (401 `AuthInvalid`, refresh 400 `invalid_grant`) is found on the return to the app: "Sign in again" with the reason, after the refresh token was tried; signing in again opens home |
 | | `testPendingAccountChecksAgainAndOpensOnceActive` | A pending account waits on its screen; Check again asks the server, says "Still waiting", and opens home once the account is approved |
 | | `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut` | An account suspended mid-session (403 `AccountSuspended`) loses the thread to the suspended screen, whose action signs out |
+| | `testSuspensionMetByARefreshResumesOnceLifted` | A suspension met by a refresh (400 `access_denied`, `account_suspended`) shows the suspended screen over the kept session; once lifted, the same refresh token resumes home with no new sign-in |
+| | `testDeniedGrantSignsOutAndSaysWhy` | A refresh refused `access_denied`, `permission_denied`, signs out to the sign-in screen, which says the account has no permission |
 | `LegalUITests` | `testOutstandingAccountAcceptsTheTermsAndLandsHome` | An account owing its first Terms and Privacy acceptance (`user.legal` blocking, every other route 403 `LegalAcceptanceRequired`) lands on the accept gate with sign-out reachable; the button waits for the box; accepting posts the shown versions, `age_16_plus` and `surface: ios`, and home opens on the same session |
 | `RoomsUITests` | `testRoomsListOpensARoomAndClearsItsUnread` | Several threads in the server's order with their unread counts and last message; search narrows the list and says when nothing matches; a group room shows members under their names and the coach's correction under its heading; opening it moves the read marker, and back on the list its badge is gone with no failure reported |
 | | `testAMembersRoomTheListLacksIsOpenedAndListed` | A member of a coached group whose list holds no row for it has their room opened on home's first read (`POST /api/chat/groups/{id}/room`), once, and the list read again lists it beside the personal thread; a refresh opens nothing more |
@@ -593,6 +599,7 @@ app does not have, with the carnet issue that brings it when one exists.
 
 Native tests with no pitoune counterpart: scripted `SessionUITests.testAnEndedSessionAsksToSignInAgain`,
 `testPendingAccountChecksAgainAndOpensOnceActive`, `testSuspendedAccountShowsTheSuspendedScreenAndSignsOut`,
+`testSuspensionMetByARefreshResumesOnceLifted`, `testDeniedGrantSignsOutAndSaysWhy`,
 `LegalUITests.testOutstandingAccountAcceptsTheTermsAndLandsHome`, `RoomsUITests.testFailedReadsOfferRetryAndRecover`, `ThreadUITests.testReadingBackHoldsPositionAndOffersTheWayDown`,
 `testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown`, and the nine contract tests of `WireContractTests`.
 

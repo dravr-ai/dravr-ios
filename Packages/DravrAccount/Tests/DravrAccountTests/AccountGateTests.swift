@@ -23,14 +23,9 @@ struct AccountGateTests {
 
     @Test(
         "a signed-out state opens sign-in with the reason the session ended",
-        arguments: [SignOutReason?.none, .userInitiated, .sessionExpired, .storageUnavailable])
+        arguments: [SignOutReason?.none, .userInitiated, .sessionExpired, .accessDenied, .storageUnavailable])
     func signedOut(reason: SignOutReason?) {
         #expect(AccountGate(.signedOut(reason)) == .signIn(reason))
-    }
-
-    @Test("a refresh refused for suspension opens the suspended screen with no session")
-    func suspendedBySignOut() {
-        #expect(AccountGate(.signedOut(.accountSuspended)) == .suspended(nil))
     }
 
     @Test("each standing of a signed-in account opens its own screen, keeping the user")

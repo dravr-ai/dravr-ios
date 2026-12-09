@@ -15,8 +15,8 @@ public import Observation
 ///
 /// - while pending or suspended, `GET /api/auth/session` answers `403` and never says when the
 ///   account became active, so the check renews the tokens instead: the refresh answer carries
-///   the user with its current status, and a suspended account's refresh is refused, which ends
-///   the session as suspended;
+///   the user with its current status. A refresh refused for a suspended or pending account
+///   keeps the session and sets that standing, which answers the check as well;
 /// - while active, it restores the session, which reads the user again.
 ///
 /// ```swift
@@ -53,7 +53,13 @@ public final class StandingCheckModel {
             try await session.renew()
             checking.succeed()
         } catch {
-            checking.fail(.api(error))
+            // A renewal refused for the account's standing is the server's answer: the session
+            // has taken that standing on.
+            if AccountStanding(refusal: error, user: nil) != nil {
+                checking.succeed()
+            } else {
+                checking.fail(.api(error))
+            }
         }
         return await session.state
     }

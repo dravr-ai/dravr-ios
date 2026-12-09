@@ -106,6 +106,8 @@ final class ScriptedAthlete: Sendable {
     let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID)
     /// The coach relationship's one-time notices and the answers given to them.
     let coachNotices = ScriptedCoachNotices()
+    /// The session's token lifetime: a lapsed access token, a refused refresh.
+    let tokenLifetime = ScriptedTokens()
 
     /// Creates the account; `issuer` is the base URL the app was built against.
     init(standing: Standing = .active, home: HomeAnswer = .personalThread, issuer: String) {
@@ -243,22 +245,33 @@ final class ScriptedAthlete: Sendable {
         }
     }
 
-    /// A code redeemed, or a refresh token renewed; a refresh after the session ended is refused.
+    /// A code redeemed, or a refresh token renewed. A refresh after the session ended is refused,
+    /// and so is one for a suspended account or one denied the grant, naming why; the suspended
+    /// account's refresh token stays good, as the server keeps it.
     private func token(_ request: ServedRequest, _ current: State) -> ServedResponse {
         let refreshing = request.text.contains("grant_type=refresh_token")
-        if refreshing, current.sessionEnded {
-            return .json(400, Data(Self.invalidGrant.utf8))
-        }
-        if !refreshing {
+        if refreshing {
+            if current.sessionEnded {
+                return .json(400, Data(Self.invalidGrant.utf8))
+            }
+            if let refusal = tokenLifetime.refusal {
+                return .json(400, refusal)
+            }
+            if current.standing == .suspended {
+                return .json(400, ScriptedTokens.accessDenied(reason: "account_suspended"))
+            }
+            tokenLifetime.renewed()
+        } else {
             // A new sign-in is a new session, whatever became of the one before.
             state.withLock { $0.sessionEnded = false }
+            tokenLifetime.signedIn()
         }
         return .json(200, Recorded.encode(tokens(current.standing)))
     }
 
     /// The session read, as the account's standing answers it.
     private func sessionRead(_ current: State) -> ServedResponse {
-        if current.sessionEnded {
+        if current.sessionEnded || tokenLifetime.accessLapsed {
             return .json(401, Recorded.data("rooms-list-pending-401"))
         }
         switch current.standing {
@@ -280,7 +293,7 @@ final class ScriptedAthlete: Sendable {
         guard request.path.hasPrefix("/api/") else {
             return nil
         }
-        if current.sessionEnded {
+        if current.sessionEnded || tokenLifetime.accessLapsed {
             return .json(401, Recorded.data("rooms-list-pending-401"))
         }
         switch current.standing {

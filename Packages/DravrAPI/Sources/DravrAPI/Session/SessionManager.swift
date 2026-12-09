@@ -22,7 +22,9 @@ import OSLog
 ///
 /// - **401**: the access token was not accepted. The refresh token is exchanged once, shared by
 ///   every request that failed at the same time, and the request is retried once. A second 401,
-///   or a refresh the server refuses (`400 invalid_grant`), ends the session.
+///   a refresh the server refuses (`400 invalid_grant`), or one denied the grant itself
+///   (`400 access_denied`, reason `permission_denied`), ends the session. A refresh refused for a
+///   suspended or pending account keeps the session and changes its standing.
 /// - **403**: never ends the session. `AccountPending`, `AccountSuspended` and
 ///   `LegalAcceptanceRequired` change the standing of ``state``; every 403 is thrown with its
 ///   typed ``APIError/refusal``.
@@ -176,7 +178,10 @@ public actor SessionManager {
     /// current status, while `GET /api/auth/session` answers 403 until the account is active.
     ///
     /// - Throws: ``APIError/signedOut`` when the session ended; the refresh's own error when the
-    ///   server could not be reached or failed, in which case the session is kept.
+    ///   server could not be reached or failed, in which case the session is kept. A refresh
+    ///   refused `access_denied` for a suspended or pending account throws that refusal after
+    ///   setting the standing, and one naming a reason this build does not know throws it with
+    ///   nothing changed; the session is kept in both.
     public func renew() async throws(APIError) {
         loadIfNeeded()
         guard session != nil else {
@@ -225,7 +230,7 @@ public actor SessionManager {
         await signOut(reason: .accountDeleted(receipt))
     }
 
-    private func signOut(reason: SignOutReason) async {
+    func signOut(reason: SignOutReason) async {
         loadIfNeeded()
         let refreshToken = session?.refreshToken
         endSession(reason)
@@ -340,7 +345,7 @@ public actor SessionManager {
         publish()
     }
 
-    private func setStanding(_ updated: AccountStanding) {
+    func setStanding(_ updated: AccountStanding) {
         guard session != nil, standing != updated else {
             return
         }

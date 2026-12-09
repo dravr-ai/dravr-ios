@@ -147,6 +147,102 @@ final class SessionUITests: XCTestCase {
         XCTAssertEqual(athlete.count("POST /api/auth/logout"), 1, "The server was not asked to end the session.")
     }
 
+    /// A suspension met by a refresh keeps the sign-in: the suspended screen shows over the kept
+    /// session, and once the suspension is lifted the same refresh token resumes it with no new
+    /// sign-in.
+    @MainActor
+    func testSuspensionMetByARefreshResumesOnceLifted() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+        let signIns = codeCount(athlete)
+
+        athlete.setStanding(.suspended)
+        athlete.tokenLifetime.lapseAccessToken()
+        let refreshes = refreshCount(athlete)
+        app.leaveAndReturn()
+        XCTAssertTrue(
+            app.element("Account suspended").waitForExistence(timeout: UITestTimeout.step),
+            "A refresh refused for suspension did not show the suspended screen: \(app.debugDescription)")
+        XCTAssertGreaterThan(refreshCount(athlete), refreshes, "The lapsed token was never renewed.")
+        XCTAssertTrue(app.buttons["Sign Out"].exists, "The suspended screen does not keep the session.")
+
+        athlete.setStanding(.active)
+        app.leaveAndReturn()
+        XCTAssertTrue(
+            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            "A lifted suspension did not resume the session: \(app.debugDescription)")
+        XCTAssertEqual(codeCount(athlete), signIns, "Resuming asked for a new sign-in.")
+        app.signOut(timeout: UITestTimeout.step)
+    }
+
+    /// An account denied the refresh grant itself is signed out, and the sign-in screen says why.
+    @MainActor
+    func testDeniedGrantSignsOutAndSaysWhy() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+
+        athlete.tokenLifetime.denyGrant()
+        athlete.tokenLifetime.lapseAccessToken()
+        app.leaveAndReturn()
+        XCTAssertTrue(
+            app.buttons["Sign in"].waitForExistence(timeout: UITestTimeout.step),
+            "A denied grant kept the session: \(app.debugDescription)")
+        XCTAssertTrue(
+            app.element(containing: "You don't have permission to do that.").exists,
+            "The sign-in screen does not say why the session ended.")
+    }
+
+    /// A refresh refused with a reason this build does not know, or with none, keeps the session:
+    /// no sign-in screen, no standing screen, and the next refresh the server accepts resumes it
+    /// with no new sign-in.
+    @MainActor
+    func testUnknownRefusalKeepsTheSession() throws {
+        let athlete = try serveAthlete()
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+        let signIns = codeCount(athlete)
+
+        for reason in ["account_frozen", nil] as [String?] {
+            let refreshes = refreshCount(athlete)
+            athlete.tokenLifetime.refuseRefresh(reason: reason)
+            athlete.tokenLifetime.lapseAccessToken()
+            app.leaveAndReturn()
+            waitUntil("The lapsed token was never renewed (reason \(reason ?? "none")).") {
+                self.refreshCount(athlete) > refreshes
+            }
+            // The refresh reached the server; give the app the time to act on its refusal.
+            XCTAssertFalse(
+                app.buttons["Sign in"].waitForExistence(timeout: Self.refusalSettle),
+                "A refusal with reason \(reason ?? "none") signed out.")
+            XCTAssertTrue(
+                app.composer.exists, "A refusal with reason \(reason ?? "none") left home: \(app.debugDescription)")
+            XCTAssertFalse(app.element("Account suspended").exists, "An unknown refusal read as a suspension.")
+            XCTAssertFalse(app.element("Account Pending Approval").exists, "An unknown refusal read as pending.")
+            XCTAssertEqual(athlete.count("POST /api/auth/logout"), 0, "The kept session was revoked.")
+        }
+
+        athlete.tokenLifetime.allowRefresh()
+        let refreshes = refreshCount(athlete)
+        app.leaveAndReturn()
+        waitUntil("The session never renewed once the server accepted it.") {
+            self.refreshCount(athlete) > refreshes
+        }
+        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.step), "The session did not resume.")
+        XCTAssertEqual(codeCount(athlete), signIns, "Resuming asked for a new sign-in.")
+        app.signOut(timeout: UITestTimeout.step)
+    }
+
+    /// How long a refused refresh is given to change the screen before the test reads it unchanged.
+    private static let refusalSettle: TimeInterval = 3
+
     /// The token requests that refreshed the session, by their grant.
     private func refreshCount(_ athlete: ScriptedAthlete) -> Int {
         athlete.bodies(of: "POST", "/oauth/token").filter {

@@ -59,8 +59,11 @@ final class ScriptedBackend: Sendable {
             status, #"{"code":"\#(code)","message":"m","timestamp":"2026-11-27T17:15:02Z"}"#, headers: headers)
     }
 
-    static func oauthError(_ status: Int, _ code: String) -> StubResponse {
-        .json(status, #"{"error":"\#(code)","error_description":"d"}"#)
+    static func oauthError(_ status: Int, _ code: String, reason: String? = nil) -> StubResponse {
+        guard let reason else {
+            return .json(status, #"{"error":"\#(code)","error_description":"d"}"#)
+        }
+        return .json(status, #"{"error":"\#(code)","error_description":"d","reason":"\#(reason)"}"#)
     }
 
     /// The handler to give a `StubServer`.

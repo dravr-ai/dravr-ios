@@ -131,6 +131,29 @@ struct CheckInOutboxTests {
         #expect(storage.pending != nil)
     }
 
+    @Test("a refresh refused in front of the send keeps the answer for when the session is renewed")
+    func tokenRefusal() async throws {
+        let service = ScriptedCheckInService()
+        let storage = MemoryOutboxStorage()
+        service.queueSend(
+            .failure(.oauth(OAuthError(status: 400, code: .accessDenied, reason: .accountSuspended))))
+
+        #expect(await outbox(service, storage).submit(try .tap(.fatigue), editing: nil, userID: athlete) == .queued)
+        #expect(storage.pending != nil)
+    }
+
+    @Test(
+        "a 403 for the account's standing keeps the answer, as a refused refresh does",
+        arguments: [ServerErrorCode.accountSuspended, .accountPending, .legalAcceptanceRequired])
+    func standingRefusal(code: ServerErrorCode) async throws {
+        let service = ScriptedCheckInService()
+        let storage = MemoryOutboxStorage()
+        service.queueSend(.failure(.server(ServerError(status: 403, code: code, message: "m"))))
+
+        #expect(await outbox(service, storage).submit(try .tap(.fatigue), editing: nil, userID: athlete) == .queued)
+        #expect(storage.pending != nil)
+    }
+
     @Test("another account's leftover is dropped, never sent as this athlete's")
     func otherAccount() async throws {
         let service = ScriptedCheckInService()

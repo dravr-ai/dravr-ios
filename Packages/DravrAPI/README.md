@@ -39,14 +39,14 @@ receive the `SessionManager` and call `send(_:)` or `open(_:)`.
 | Answer | What the client does |
 |---|---|
 | 401 | Exchanges the refresh token once (one exchange shared by every request that failed together), retries the request once. A second 401, or a refresh refused with `400 invalid_grant`, ends the session |
-| `400 access_denied` on refresh | Ends the session with `SignOutReason.accountSuspended`: the server has already spent the token |
+| `400 access_denied` on refresh | By its `reason`: `account_suspended` / `account_pending` keep the session and its stored tokens and set the standing (the server keeps the refresh token, so it exchanges again once the account is active); `permission_denied` ends the session with `SignOutReason.accessDenied`; an unknown or absent reason keeps the session and throws the refusal |
 | 403 | Never ends the session. `AccountPending` / `AccountSuspended` / `LegalAcceptanceRequired` change `AuthState`'s standing; every 403 is thrown with a typed `APIError.refusal` |
 | 429, 503 | Session kept; `APIError.retryAfter` carries the wait |
 | 5xx, no network, timeout | Session kept; the error is thrown |
 | The Keychain cannot be read | `AuthState.signedOut(.storageUnavailable)`, nothing deleted. The store is read again on the next `restore()`, `send(_:)`, `open(_:)` or `renew()`, so the session returns once the device has been unlocked |
 
 Two error envelopes exist and the body decides which one is read, not the path:
-`{code, message, details, request_id, timestamp}` (the API) and `{error, error_description}`
+`{code, message, details, request_id, timestamp}` (the API) and `{error, error_description, reason}`
 (`/oauth/token`).
 `APIError(status:body:)` reads an error body that arrived outside a response (a provider sign-in's
 robot check ends with the step's answer in a message of its page) exactly as a response is read.

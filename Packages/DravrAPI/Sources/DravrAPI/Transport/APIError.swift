@@ -157,7 +157,7 @@ public struct ServerError: Equatable, Sendable {
     }
 }
 
-/// A refusal in the OAuth envelope of `/oauth/token`: `{error, error_description}`.
+/// A refusal in the OAuth envelope of `/oauth/token`: `{error, error_description, reason}`.
 public struct OAuthError: Equatable, Sendable {
     /// The HTTP status.
     public let status: Int
@@ -165,6 +165,8 @@ public struct OAuthError: Equatable, Sendable {
     public let code: OAuthErrorCode
     /// The server's English description.
     public let description: String?
+    /// The account state an `access_denied` refused; `nil` on every other error.
+    public let reason: OAuthDenialReason?
     /// The server's id for the request.
     public let requestID: String?
     /// How long to wait before trying again, on a 429 or a 503.
@@ -176,12 +178,14 @@ public struct OAuthError: Equatable, Sendable {
         status: Int,
         code: OAuthErrorCode,
         description: String? = nil,
+        reason: OAuthDenialReason? = nil,
         requestID: String? = nil,
         retryAfter: Duration? = nil
     ) {
         self.status = status
         self.code = code
         self.description = description
+        self.reason = reason
         self.requestID = requestID
         self.retryAfter = retryAfter
     }
@@ -268,12 +272,34 @@ public struct OAuthErrorCode: RawRepresentable, Hashable, Codable, Sendable {
     public static let invalidGrant = Self(rawValue: "invalid_grant")
     /// As a 400: device evidence was refused. As a 401: the client id is not a first-party app.
     public static let invalidClient = Self(rawValue: "invalid_client")
-    /// The account may not sign in (suspended).
+    /// The account is refused; ``OAuthError/reason`` says why.
     public static let accessDenied = Self(rawValue: "access_denied")
     /// The grant type is not served.
     public static let unsupportedGrantType = Self(rawValue: "unsupported_grant_type")
     /// The server failed; the session it was asked about is still good.
     public static let serverError = Self(rawValue: "server_error")
+}
+
+/// The `reason` of an `access_denied` token refusal: the account state the server refused.
+///
+/// Open-ended on purpose: the server may name a state this build has never heard of, and the
+/// refusal must still decode.
+public struct OAuthDenialReason: RawRepresentable, Hashable, Codable, Sendable {
+    /// The reason as the server spells it.
+    public let rawValue: String
+
+    /// Creates a reason from its wire spelling.
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// The account is suspended. The refresh token is kept and exchanges again once the
+    /// suspension is lifted.
+    public static let accountSuspended = Self(rawValue: "account_suspended")
+    /// The account waits for an admin's approval.
+    public static let accountPending = Self(rawValue: "account_pending")
+    /// The account is not permitted this grant: no standing the app can show or wait out.
+    public static let permissionDenied = Self(rawValue: "permission_denied")
 }
 
 /// What a 403 means. None of these signs the person out.

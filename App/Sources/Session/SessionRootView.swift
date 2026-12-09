@@ -50,15 +50,9 @@ struct SessionRootView: View {
             PendingScreen(check: app.makeStandingCheck()) {
                 Task { await app.session.signOut() }
             }
-        case .suspended(let user):
-            SuspendedView(isSignedIn: user != nil) {
-                Task {
-                    if user == nil {
-                        await app.session.signIn(presenting: SystemWebAuthentication(webAuthenticationSession))
-                    } else {
-                        await app.session.signOut()
-                    }
-                }
+        case .suspended:
+            SuspendedView {
+                Task { await app.session.signOut() }
             }
         case .legal(let user, let required):
             LegalGateScreen(user: user, required: required, acceptance: app.makeLegalAcceptance()) {

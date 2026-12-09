@@ -82,6 +82,28 @@ struct ErrorEnvelopeTests {
         #expect(APIError(status: 502, body: Data()) == .unexpectedStatus(status: 502, requestID: nil, retryAfter: nil))
     }
 
+    @Test(
+        "decodes the reason an access_denied names, any spelling, and none when it is absent or not a string",
+        arguments: [
+            (#","reason":"account_suspended""#, OAuthDenialReason?.some(.accountSuspended)),
+            (#","reason":"account_pending""#, .accountPending),
+            (#","reason":"permission_denied""#, .permissionDenied),
+            (#","reason":"legal_acceptance_required""#, OAuthDenialReason(rawValue: "legal_acceptance_required")),
+            ("", nil),
+            (#","reason":null"#, nil),
+            (#","reason":7"#, nil),
+        ])
+    func oauthDenialReason(member: String, reason: OAuthDenialReason?) async throws {
+        let body = #"{"error":"access_denied","error_description":"refused"\#(member)}"#
+        let error = try await failure(status: 400, body: body, path: "/oauth/token")
+        guard case .oauth(let oauth) = error else {
+            Issue.record("expected the OAuth envelope, got \(error)")
+            return
+        }
+        #expect(oauth.code == .accessDenied)
+        #expect(oauth.reason == reason)
+    }
+
     @Test("decodes the OAuth envelope without a description")
     func oauthEnvelopeBare() async throws {
         let error = try await failure(status: 401, body: #"{"error":"invalid_client"}"#, path: "/oauth/token")

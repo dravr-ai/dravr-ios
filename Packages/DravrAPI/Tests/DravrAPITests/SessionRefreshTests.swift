@@ -108,16 +108,6 @@ struct SessionRefreshTests {
         #expect(harness.server.requests(to: anyRoute.path).count == 1)
     }
 
-    @Test("a refresh refused for a suspended account (400 access_denied) signs out and says why")
-    func suspendedOnRefresh() async throws {
-        let harness = try lapsed()
-        harness.backend.update { $0.refreshAnswers = [ScriptedBackend.oauthError(400, "access_denied")] }
-        await #expect(throws: APIError.signedOut) {
-            try await harness.session.send(anyRoute)
-        }
-        #expect(await harness.session.state == .signedOut(.accountSuspended))
-    }
-
     @Test("a 401 with no refresh token stored signs out without calling the token endpoint")
     func noRefreshToken() async throws {
         let harness = try lapsed()

@@ -30,8 +30,9 @@ public enum AccountError: Error, Equatable, Sendable {
     }
 
     /// The account standing that stopped the call, whichever side stopped it: this layer before
-    /// sending, or the server's `403 AccountPending` / `AccountSuspended` /
-    /// `LegalAcceptanceRequired`. `nil` for any other failure.
+    /// sending, the server's `403 AccountPending` / `AccountSuspended` /
+    /// `LegalAcceptanceRequired`, or a refresh refused `access_denied` naming a suspended or
+    /// pending account. `nil` for any other failure.
     public var standing: AccountStanding? {
         switch self {
         case .notSent(let standing):

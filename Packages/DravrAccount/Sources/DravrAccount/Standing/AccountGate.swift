@@ -9,7 +9,7 @@ public import DravrAPI
 /// The screen the app's root shows.
 ///
 /// The session's state alone decides it, so every path that changes the session (a launch, a
-/// sign-in, a 403 deep in a feature, a refresh refused because the account was suspended) lands
+/// sign-in, a 403 deep in a feature, a refresh refused because the account is suspended) lands
 /// on the right screen without the feature that met it knowing about screens:
 ///
 /// ```swift
@@ -17,15 +17,14 @@ public import DravrAPI
 /// case .restoring: WordmarkView()
 /// case .signIn(let reason): SignInView(reason: reason)
 /// case .pending(let user): PendingView(user: user)
-/// case .suspended(let user): SuspendedView(user: user)
+/// case .suspended: SuspendedView { signOut() }
 /// case .legal(let user, let required): LegalGateScreen(user: user, required: required)
 /// case .active(let user): SignedInShell(user: user)
 /// }
 /// ```
 ///
-/// A pending, suspended or legally blocked account keeps its session (a 403 never ends one), so
-/// its screen offers to sign out. A suspension the server announced by refusing the refresh has
-/// already ended the session: that screen has no user and offers to sign in instead.
+/// A pending, suspended or legally blocked account keeps its session (neither a 403 nor a refresh
+/// refused for that standing ends one), so its screen offers to sign out.
 public enum AccountGate: Equatable, Sendable {
     /// The stored session has not been read yet.
     case restoring
@@ -35,8 +34,8 @@ public enum AccountGate: Equatable, Sendable {
     /// Signed in, waiting for email confirmation or an admin's review. Chat, plan and every other
     /// active-only route must not be called: the server answers them 401, which ends the session.
     case pending(UserInfo)
-    /// Suspended. `nil` when the suspension ended the session.
-    case suspended(UserInfo?)
+    /// Signed in and suspended. Lifting the suspension resumes the session with no new sign-in.
+    case suspended(UserInfo)
     /// Signed in, and refused until the account accepts the current Terms and Privacy Policy:
     /// the accept screen, with the requirement it shows (`nil` until a session read says it).
     /// An acceptance owed during a notice period does not land here; the product stays open and
@@ -50,8 +49,6 @@ public enum AccountGate: Equatable, Sendable {
         switch state {
         case .restoring:
             self = .restoring
-        case .signedOut(.accountSuspended):
-            self = .suspended(nil)
         case .signedOut(let reason):
             self = .signIn(reason)
         case .signedIn(let user, .active):

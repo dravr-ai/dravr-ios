@@ -289,6 +289,7 @@ targets:
       - path: UITests/ScriptedAthlete+Plan.swift
       - path: UITests/ScriptedAthlete+Settings.swift
       - path: UITests/ScriptedAthlete+Today.swift
+      - path: UITests/ScriptedTokens.swift
       - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.training-plan.json
         buildPhase: resources
       - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/groups-mine.json

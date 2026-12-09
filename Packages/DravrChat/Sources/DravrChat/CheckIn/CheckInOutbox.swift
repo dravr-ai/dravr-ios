@@ -12,8 +12,9 @@ public import Foundation
 public enum CheckInOutcome: Equatable, Sendable {
     /// The server holds the answer; its card is in the thread.
     case delivered(StoredCheckIn)
-    /// It has not reached the server and will be sent again: offline, the server unavailable, or
-    /// no session at the moment.
+    /// It has not reached the server and will be sent again: offline, the server unavailable, no
+    /// session at the moment, or an account waiting on its standing (pending, suspended, or terms
+    /// to accept).
     case queued
     /// The day already has an answer the athlete can no longer change, so the one that waited was
     /// dropped and nothing was sent.
@@ -166,8 +167,18 @@ public actor CheckInOutbox {
         switch error {
         case .transport, .signedOut:
             return .queued
+        // The refresh in front of the call refused the account: the answer was never sent, and a
+        // session kept through the refusal sends it once the account may again.
+        case .oauth(let refusal) where refusal.code == .accessDenied:
+            return .queued
         default:
             break
+        }
+        // A 403 for the account's standing (pending, suspended, or terms to accept) keeps the
+        // session as a refused refresh does: the answer waits for the account, and the shell
+        // that mounts once the account is active again sends it.
+        if AccountStanding(refusal: error, user: nil) != nil {
+            return .queued
         }
         guard let status = error.status else {
             return .rejected(error)

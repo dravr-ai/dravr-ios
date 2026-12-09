@@ -72,22 +72,21 @@ struct PendingView: View {
     }
 }
 
-/// A suspended account. With its session kept it offers to sign out; when the suspension ended
-/// the session it offers to sign in, with another account or once the suspension is lifted.
+/// A suspended account, its session kept: it offers to sign out. Once the suspension is lifted,
+/// the session check the app runs on returning to the foreground resumes it.
 struct SuspendedView: View {
-    let isSignedIn: Bool
-    let action: () -> Void
+    let signOut: () -> Void
 
     var body: some View {
         StandingLayout(
             symbol: "nosign", title: L10n.Shell.accountSuspendedTitle, message: L10n.Shell.accountSuspendedBody,
             failure: nil
         ) {
-            Button(action: action) {
-                Text(isSignedIn ? L10n.Account.signOut : L10n.Companion.Session.signIn)
+            Button(action: signOut) {
+                Text(L10n.Account.signOut)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(BorealPillButtonStyle(isSignedIn ? .neutral : .filled))
+            .buttonStyle(BorealPillButtonStyle(.neutral))
         }
     }
 }
@@ -150,10 +149,6 @@ private struct StandingLayout<Actions: View>: View {
     PendingView(isChecking: false, hasChecked: false, failure: .transport(.offline), checkAgain: {}, signOut: {})
 }
 
-#Preview("Suspended, signed in") {
-    SuspendedView(isSignedIn: true) {}
-}
-
-#Preview("Suspended, session ended") {
-    SuspendedView(isSignedIn: false) {}
+#Preview("Suspended") {
+    SuspendedView {}
 }

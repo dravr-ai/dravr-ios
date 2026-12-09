@@ -124,12 +124,28 @@ struct StandingTests {
     }
 
     @Test(
+        "a renewal refused for the account's standing answers the check and sets that standing",
+        arguments: [("account_suspended", AccountStanding.suspended), ("account_pending", .pending)])
+    func refusedRecheck(reason: String, expected: AccountStanding) async throws {
+        let body = #"{"error":"access_denied","error_description":"refused","reason":"\#(reason)"}"#
+        let refusal = StubResponse(status: 400, body: Data(body.utf8))
+        let harness = try await AccountHarness.restored(
+            user: .tokenResponsePending, routes: [Self.tokenRoute: refusal])
+        let model = StandingCheckModel(session: harness.session)
+        await model.recheck()
+        #expect(model.checking.error == nil)
+        #expect(await standing(of: harness.session) == expected)
+    }
+
+    @Test(
         "an error names the standing that stopped the call, from either side",
         arguments: [
             (AccountError.notSent(.suspended), AccountStanding?.some(.suspended)),
             (.api(.server(ServerError(status: 403, code: .accountPending, message: "m"))), .pending),
             (.api(.server(ServerError(status: 403, code: .accountSuspended, message: "m"))), .suspended),
             (.api(.server(ServerError(status: 403, code: .permissionDenied, message: "m"))), nil),
+            (.api(.oauth(OAuthError(status: 400, code: .accessDenied, reason: .accountSuspended))), .suspended),
+            (.api(.oauth(OAuthError(status: 400, code: .accessDenied, reason: .permissionDenied))), nil),
             (.api(.transport(.offline)), nil),
         ])
     func errorStanding(error: AccountError, standing: AccountStanding?) {

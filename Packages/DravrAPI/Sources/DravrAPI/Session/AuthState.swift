@@ -29,8 +29,9 @@ public enum SignOutReason: Equatable, Sendable {
     /// The server no longer accepts the session: the refresh token expired, was revoked or was
     /// replayed, or a renewed token was refused again.
     case sessionExpired
-    /// The server refused to renew the session because the account is suspended.
-    case accountSuspended
+    /// The server refused to renew the session because this account is not permitted the app's
+    /// grant (`access_denied`, reason `permission_denied`), a refusal with no standing to wait out.
+    case accessDenied
     /// The person deleted their account on this device. The server erased it and ended every
     /// session; `receipt` is the deletion's record, shown once for the person to quote.
     case accountDeleted(DeletionReceipt)
@@ -85,19 +86,31 @@ public enum AccountStanding: Equatable, Sendable {
         }
     }
 
-    /// The standing a refusal of a call says the account has, when it says one; `user` supplies
+    /// The standing a refusal says the account has, when it says one: a 403 of a call, or a
+    /// refresh refused with `access_denied` naming a suspended or pending account. `user` supplies
     /// the requirement when a legal refusal does not carry it.
     public init?(refusal error: APIError, user: UserInfo?) {
-        guard case .server(let server) = error else {
-            return nil
-        }
-        switch server.refusal {
-        case .accountPending:
-            self = .pending
-        case .accountSuspended:
-            self = .suspended
-        case .legalAcceptanceRequired:
-            self = .legalAcceptanceRequired(server.legalRequirement ?? user?.legal?.required)
+        switch error {
+        case .server(let server):
+            switch server.refusal {
+            case .accountPending:
+                self = .pending
+            case .accountSuspended:
+                self = .suspended
+            case .legalAcceptanceRequired:
+                self = .legalAcceptanceRequired(server.legalRequirement ?? user?.legal?.required)
+            default:
+                return nil
+            }
+        case .oauth(let token) where token.code == .accessDenied:
+            switch token.reason {
+            case .accountPending?:
+                self = .pending
+            case .accountSuspended?:
+                self = .suspended
+            default:
+                return nil
+            }
         default:
             return nil
         }

@@ -89,8 +89,8 @@ struct SignInView: View {
         case .sessionExpired: return L10n.Errors.unauthorized
         case .storageUnavailable: return L10n.Companion.Session.storageUnavailable
         case .accountDeleted: return L10n.Companion.Deletion.doneBody
-        // A suspension opens the suspended screen, never this one.
-        case .accountSuspended, nil: return nil
+        case .accessDenied: return L10n.Errors.forbidden
+        case nil: return nil
         }
     }
 }
