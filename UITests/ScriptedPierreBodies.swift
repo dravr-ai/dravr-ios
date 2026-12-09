@@ -14,7 +14,7 @@ extension ScriptedPierre {
             "user_status": "active", "tenant_id": "c0a80000-0000-4000-8000-0000000000e1", "email_verified": true,
             "activation": "active", "created_at": "2026-11-01T08:00:00Z", "locale": "en",
             "coaching_persona": "casual", "manages_roster": false, "analytics_consent": false,
-            "analytics_consent_answered": true,
+            "analytics_consent_answered": true, "legal": ScriptedLegal.status(outstanding: false),
         ]
     }
 

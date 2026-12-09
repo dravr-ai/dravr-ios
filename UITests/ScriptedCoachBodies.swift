@@ -51,6 +51,7 @@ extension ScriptedCoach {
             "tenant_id": "c0a80000-0000-4000-8000-00000000c0e1", "email_verified": true, "activation": "active",
             "created_at": "2026-11-01T08:00:00Z", "locale": "en", "coaching_persona": "casual",
             "manages_roster": true, "analytics_consent": false, "analytics_consent_answered": true,
+            "legal": ScriptedLegal.status(outstanding: false),
         ]
     }
 

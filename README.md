@@ -372,7 +372,11 @@ What it does, in order:
 
 The accounts are the platform's seed constants, read from the worktree at run time (the setup
 script's `user create` lines, `MOBILE_TEST_PASSWORD` and `DEMO_USER_PASSWORD`), never written here.
-`DRAVR_LIVE_<ROLE>_EMAIL` and `_PASSWORD` replace one:
+`DRAVR_LIVE_<ROLE>_EMAIL` and `_PASSWORD` replace one (`scripts/e2e/live-accounts.sh`). Before the
+build, `live.sh` signs each account named that way in with the platform's
+`scripts/auth/first-party-sign-in.sh`, reads its session and signs it out: one that owes the Terms
+of Service and Privacy Policy stops the run, named with its role (the seeds accept them when the
+setup script creates them):
 
 | Role | Default account | Why that one |
 |---|---|---|
@@ -726,6 +730,9 @@ suite").
 | A thread UI test fails with `notListening(… Address already in use)` | Something else holds the UI tests' port for the whole start timeout. Pick another port; the gate picks a free one itself |
 | `BLOCKED: no free loopback port for the UI tests` | Every port in the hundred the gate tried has a listener. `lsof -nP -iTCP -sTCP:LISTEN` names them |
 | `BLOCKED: boot-simulator failed` | `xcrun simctl bootstatus` could not boot the chosen simulator. Its log, `.derived/logs/boot-simulator.log`, names the reason; `xcrun simctl shutdown all`, then run the gate again |
+| `live: BLOCKED: the <ROLE> account <email> (DRAVR_LIVE_<ROLE>_EMAIL) owes the Terms of Service and Privacy Policy` | The account `live.sh` was given for that role has not accepted the versions in force, so its sign-in stops on the server's accept page. Sign in as it in the app and accept them. For a fixture account, record the acceptance as the seeds do from the platform worktree, restating what the account already has, since `--force` rewrites it whole: `pierre-cli user create --email <email> --password <its password> --name <its name> --role <its role> --locale <its locale> --accept-terms --force` |
+| `live: BLOCKED: the <ROLE> account <email> (DRAVR_LIVE_<ROLE>_EMAIL) did not sign in: …` | The hosted sign-in refused the account `live.sh` was given for that role; the rest of the line is the platform's reason. Usually a wrong `DRAVR_LIVE_<ROLE>_PASSWORD` or an account the stack does not have; a `429` means too many refused passwords, so wait before retrying |
+| `live: BLOCKED: the session read of the <ROLE> account <email> failed` or `… carries no user.legal.outstanding` | The account signed in but `GET /api/auth/session` refused it or answered without `user.legal`. The stack's log (`.derived/live/logs/platform/`) names the refusal; a platform ref older than the Terms acceptance has no `legal` and cannot run with a caller's account |
 | `FAIL generated tokens: …` | `Packages/DravrDesign`'s catalog or `BorealTokens.swift` is not what the generator writes from `design/tokens`, or the lockfile does not match the vendored file. Never edit either side by hand: regenerate, or re-pin (see "Generators"). `scripts/ci/check-generated-tokens.sh --self-test` shows every defect the check catches |
 | `Generated strings: …` | The same for `Packages/DravrStrings` and `design/strings`. `the generator failed` with a digest in the log means a vendored locale was edited after it was pinned: vendor again from the catalogue |
 | `… is not in Dravr.app/…, so that bundle draws without it` | The app, the widget or the watch app lost its `DravrDesign` dependency in `project.yml` |

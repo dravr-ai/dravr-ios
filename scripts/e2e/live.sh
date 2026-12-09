@@ -30,7 +30,9 @@
 #                           then `gh auth token`; the runtime keeps no stored login of its own)
 #   DRAVR_LIVE_<ROLE>_EMAIL / _PASSWORD
 #                           an account per role (ATHLETE, COACHED, MEMBER, ROOMS, NOTICE); by default the
-#                           platform's own seed constants, read from the worktree at run time
+#                           platform's own seed constants, read from the worktree at run time. An
+#                           account named here is signed in before the build, and the run stops
+#                           when it owes the Terms of Service and Privacy Policy
 #   LIVE_SIMULATOR          a simulator UDID (default one made for the run from the gate's choice, and
 #                           deleted after it, so another checkout's tests never share it)
 #
@@ -43,6 +45,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 # shellcheck source=scripts/ci/lib.sh
 . "$ROOT/scripts/ci/lib.sh"
+# shellcheck source=scripts/e2e/live-accounts.sh
+. "$ROOT/scripts/e2e/live-accounts.sh"
 
 LIVE="$ROOT/.derived/live"
 LOGS="$LIVE/logs"
@@ -112,26 +116,6 @@ pick_port() {
     port=$(free_loopback_port "$FIRST_PORT") || die "no free port from $FIRST_PORT."
     [ "$port" -le "$LAST_PORT" ] && [ "$port" -ne "$PIERRE_PORT" ] || die "every port of $FIRST_PORT-$LAST_PORT is taken."
     printf '%s\n' "$port"
-}
-
-# The value assigned to `name` in a seeded command line of the platform's setup script, or in a
-# Rust constant: the platform's own public seed constants, read where the platform keeps them.
-seed_password() {
-    case "$1" in
-        planathlete@pierre.dev | plancoach@pierre.dev)
-            sed -n "s/.*user create --email $1 --password \([^ ]*\) .*/\1/p" \
-                "$WORKTREE/bin/setup-db-with-seeds-and-oauth-and-start-servers.sh" | head -n 1
-            ;;
-        mobiletest@pierre.dev)
-            sed -n 's/^MOBILE_TEST_PASSWORD="\([^"]*\)"$/\1/p' \
-                "$WORKTREE/bin/setup-db-with-seeds-and-oauth-and-start-servers.sh" | head -n 1
-            ;;
-        coach-home-*@pierre.dev)
-            sed -n 's/.*const DEMO_USER_PASSWORD: &str = "\([^"]*\)";.*/\1/p' \
-                "$WORKTREE/crates/pierre-seeders/src/demo_data.rs" | head -n 1
-            ;;
-        *) return 1 ;;
-    esac
 }
 
 # The checked-out prompts of the dravr-contremaitre revision the platform pins, which cargo has
@@ -348,18 +332,6 @@ stack_down() {
     say "stack stopped and worktree removed"
 }
 
-# The account a role signs in with: the caller's DRAVR_LIVE_<ROLE>_EMAIL/_PASSWORD, else the seed.
-account() {
-    local role="$1" default_email="$2" email_var password_var email password
-    email_var="DRAVR_LIVE_${role}_EMAIL"
-    password_var="DRAVR_LIVE_${role}_PASSWORD"
-    email="${!email_var:-$default_email}"
-    password="${!password_var:-}"
-    [ -n "$password" ] || password=$(seed_password "$email") || true
-    [ -n "$password" ] || die "no password for $email: set $password_var."
-    export "TEST_RUNNER_${email_var}=$email" "TEST_RUNNER_${password_var}=$password"
-}
-
 # xcresult counts: passed and total, which must show a passed run of at least one test.
 counts() {
     local bundle="$1" summary
@@ -397,7 +369,7 @@ delete_own_simulator() {
 }
 
 stack_test() {
-    local port model udid picked url run status=0 result passed total failed all_passed=0 all_total=0
+    local port model udid picked url run role status=0 result passed total failed all_passed=0 all_total=0
     [ -f "$STATE" ] || die "no stack is up. Run: scripts/e2e/live.sh up"
     port=$(sed -n 's/^LIVE_PORT=//p' "$STATE")
     model=$(sed -n 's/^LIVE_MODEL=//p' "$STATE")
@@ -408,6 +380,9 @@ stack_test() {
     account MEMBER coach-home-01@pierre.dev
     account ROOMS plancoach@pierre.dev
     account NOTICE mobiletest@pierre.dev
+    for role in ATHLETE COACHED MEMBER ROOMS NOTICE; do
+        require_accepted_terms "$role" "$url"
+    done
     export TEST_RUNNER_DRAVR_LIVE_MODEL="$model"
     if [ -n "${LIVE_SIMULATOR:-}" ]; then
         udid="$LIVE_SIMULATOR"

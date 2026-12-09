@@ -126,6 +126,7 @@ final class ScriptedAccount: Sendable {
             "email_verified": true, "activation": "active", "created_at": "2026-11-01T08:00:00+00:00",
             "locale": "en", "coaching_persona": "casual", "manages_roster": false,
             "analytics_consent": false, "analytics_consent_answered": true,
+            "legal": ScriptedLegal.status(outstanding: false),
         ]
     }
 

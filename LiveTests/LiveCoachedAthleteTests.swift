@@ -134,13 +134,20 @@ final class LiveCoachedAthleteTests: XCTestCase {
             XCTAssertTrue(
                 app.element(labelled: "Signed in as \(account.email)").waitForExistence(timeout: LiveTiming.step),
                 "Settings does not say who is signed in.")
+            // A Form builds only the rows on screen, so each row is scrolled to before it is read,
+            // and the rows no server backs are looked for on each screen those stops show.
+            let unbackedRows = [
+                "Apple Health", "Export Data", "Push Notifications", "Email Updates", "127", "89", "12",
+            ]
             for row in ["Data sources", "Notifications", "Check-ins", "Language", "Delete account", "Sign Out"] {
-                XCTAssertTrue(app.element(containing: row).exists, "Settings has no \(row) row.")
-            }
-            for unbacked in ["Apple Health", "Export Data", "Push Notifications", "Email Updates", "127", "89", "12"] {
-                XCTAssertFalse(
-                    app.element(labelled: unbacked).exists,
-                    "Settings shows \"\(unbacked)\", which no server read backs.")
+                let element = app.element(containing: row)
+                app.scroll(app.topList, to: element)
+                XCTAssertTrue(element.exists, "Settings has no \(row) row.")
+                for unbacked in unbackedRows {
+                    XCTAssertFalse(
+                        app.element(labelled: unbacked).exists,
+                        "Settings shows \"\(unbacked)\", which no server read backs.")
+                }
             }
             app.endLiveTest()
         }

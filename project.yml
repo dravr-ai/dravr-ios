@@ -276,6 +276,7 @@ targets:
       - path: UITests/ScriptedCoachRoster.swift
       - path: UITests/SignOut.swift
       - path: UITests/ScriptedSignIn.swift
+      - path: UITests/ScriptedLegal.swift
       - path: UITests/Scrolling.swift
       # The scripted athlete, whose member groups, room opening and list the wire contract holds
       # to a live member (LiveTests/WireContractRoomsTests.swift), with the bodies those routes serve.
