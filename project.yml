@@ -37,7 +37,9 @@ settings:
     # gate and CI pass CODE_SIGNING_ALLOWED=NO; a Debug simulator build is ad-hoc signed (below).
     DEVELOPMENT_TEAM: RGDD7MLAK7
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 0.1.0
+    # The App Store Connect record already holds the retired React Native app's 1.0.0 builds, so
+    # this app's versions start above them.
+    MARKETING_VERSION: 1.1.0
     CURRENT_PROJECT_VERSION: 1
     # Info.plist: Xcode generates the standard keys; each target's Info.plist adds only its own.
     GENERATE_INFOPLIST_FILE: YES
