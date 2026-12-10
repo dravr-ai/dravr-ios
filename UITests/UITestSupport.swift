@@ -13,10 +13,13 @@ enum UITestTimeout {
     /// One step on screen after a tap or a server change.
     static let step: TimeInterval = 15
     /// A notification from its sending to its banner on screen, a push the relay hands to
-    /// `xcrun simctl push` or a notice the app posts, and the system's permission prompt after
-    /// the tap that asked: a loaded CI simulator can take several steps for either. The relay's own
-    /// limit, `PUSH_RELAY_LIMIT` in scripts/ci/lib.sh, stays under it.
+    /// `xcrun simctl push` or a notice the app posts: a loaded CI simulator can take several steps.
+    /// The relay's own limit, `PUSH_RELAY_LIMIT` in scripts/ci/lib.sh, stays under it.
     static let push: TimeInterval = 60
+    /// The system's notification prompt, from the tap that asked to its showing: on a CI simulator
+    /// the first ask after the app is installed can reach SpringBoard minutes after the tap (77 s,
+    /// and over 120 s, in the system log a failed run's result bundle carries).
+    static let permission: TimeInterval = 300
 }
 
 extension XCTestCase {
@@ -99,5 +102,20 @@ extension XCUIElement {
     func waitUntilHittable(timeout: TimeInterval = UITestTimeout.step) -> Bool {
         let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: self)
         return XCTWaiter.wait(for: [hittable], timeout: timeout) == .completed
+    }
+}
+
+extension XCUIApplication {
+    /// Goes back from the Settings screen `screen` to Settings and closes it, waiting for each.
+    @MainActor
+    func closeSettings(from screen: String) {
+        let back = navigationBars[screen].buttons["BackButton"]
+        XCTAssertTrue(back.waitUntilHittable(), "\(screen) offers no way back: \(debugDescription)")
+        back.tap()
+        let close = navigationBars["Settings"].buttons["Close"]
+        XCTAssertTrue(close.waitUntilHittable(), "Settings offer no close: \(debugDescription)")
+        close.tap()
+        XCTAssertTrue(
+            navigationBars["Settings"].waitForNonExistence(timeout: UITestTimeout.step), "Settings stayed open.")
     }
 }

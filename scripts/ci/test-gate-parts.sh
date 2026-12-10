@@ -226,8 +226,9 @@ expect_passed_count refused "results: a summary with no counts is refused" '{"re
 expect_passed_count refused "results: output that is not JSON is refused" "xcresulttool: error"
 
 # The push relay: with a stand-in simctl, a payload it takes is renamed .sent, one it refuses leaves
-# .failed with its words, one it hangs on, deaf to TERM, is killed at the limit and leaves .failed
-# saying so, each is logged, and the relay stops by itself once the gate that started it is gone.
+# .failed with its words once the limit has passed, one it refuses once goes on the next try, one it
+# hangs on, deaf to TERM, is killed at the limit and leaves .failed saying so, each is logged, and
+# the relay stops by itself once the gate that started it is gone.
 relay_dir="$WORK/relay"
 relay_bin="$WORK/relay-bin"
 mkdir -p "$relay_dir" "$relay_bin"
@@ -241,6 +242,8 @@ cat > "$relay_bin/simctl" << 'STANDIN'
 # A stand-in for `simctl push <udid> <bundle> <file>`: refuses a payload that says so, and hangs on
 # one that says so, deaf to TERM (an ignored signal stays ignored across exec), so only KILL ends it.
 if grep -q refuse "$4"; then echo "simctl refused it"; exit 1; fi
+# Refuses a payload that says "once" the first time only, as a simulator not yet ready does.
+if grep -q once "$4" && [ ! -e "$4.refused" ]; then : > "$4.refused"; echo "not ready"; exit 211; fi
 if grep -q hang "$4"; then trap '' TERM; exec sleep 30; fi
 STANDIN
 chmod +x "$relay_bin/xcrun" "$relay_bin/simctl"
@@ -248,12 +251,14 @@ sleep 600 &
 relay_gate=$!
 echo '{"ok":true}' > "$relay_dir/taken.apns"
 echo '{"refuse":true}' > "$relay_dir/refused.apns"
+echo '{"once":true}' > "$relay_dir/retried.apns"
 # hung sorts before taken, so taken.sent shows that the relay went on past a push that hung.
 echo '{"hang":true}' > "$relay_dir/hung.apns"
-PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" "$WORK/relay.log" 1 &
+PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" "$WORK/relay.log" 3 &
 relay_pid=$!
-for _ in $(seq 1 50); do
-    [ -f "$relay_dir/taken.sent" ] && [ -f "$relay_dir/refused.failed" ] && [ -f "$relay_dir/hung.failed" ] && break
+for _ in $(seq 1 200); do
+    [ -f "$relay_dir/taken.sent" ] && [ -f "$relay_dir/refused.failed" ] && [ -f "$relay_dir/hung.failed" ] \
+        && [ -f "$relay_dir/retried.sent" ] && break
     sleep 0.1
 done
 CASES=$((CASES + 1))
@@ -264,9 +269,17 @@ else
     FAILURES=$((FAILURES + 1))
 fi
 CASES=$((CASES + 1))
-if grep -q "did not return within 1 s" "$relay_dir/hung.failed" 2> /dev/null && [ ! -e "$relay_dir/hung.apns" ] \
+if [ -f "$relay_dir/retried.sent" ] && grep -q "retried: refused (exit 211), sending again: not ready" "$WORK/relay.log" \
+    && grep -q "retried: sent" "$WORK/relay.log"; then
+    echo "ok   relay: a push simctl refuses is sent again until it goes, and each refusal is logged"
+else
+    echo "FAIL relay: wanted retried.sent after one logged refusal, found: $(ls "$relay_dir" | tr '\n' ' ') / $(cat "$WORK/relay.log" 2> /dev/null)"
+    FAILURES=$((FAILURES + 1))
+fi
+CASES=$((CASES + 1))
+if grep -q "did not return within 3 s" "$relay_dir/hung.failed" 2> /dev/null && [ ! -e "$relay_dir/hung.apns" ] \
     && grep -q "taken: sent" "$WORK/relay.log" && grep -q "refused: refused (exit 1)" "$WORK/relay.log" \
-    && grep -q "hung: killed after 1 s" "$WORK/relay.log"; then
+    && grep -q "hung: killed after 3 s" "$WORK/relay.log"; then
     echo "ok   relay: a push simctl hangs on is killed at the limit and fails saying so, and each is logged"
 else
     echo "FAIL relay: wanted hung.failed naming the limit and a log line per push, found: $(ls "$relay_dir" | tr '\n' ' ') / $(cat "$WORK/relay.log" 2> /dev/null)"

@@ -46,8 +46,8 @@ final class PushUITests: XCTestCase {
         daily.tap()
         waitUntil("The cadence never reached the server.") { athlete.checkIn.routine?.cadence == "daily" }
         NotificationPermission.allow()
-        app.closeSheet(timeout: UITestTimeout.step)
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.step), "Settings did not close.")
+        app.closeSettings(from: "Check-ins")
+        XCTAssertTrue(app.composer.waitUntilHittable(), "Settings did not close: \(app.debugDescription)")
         return app
     }
 

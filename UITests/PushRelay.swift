@@ -29,8 +29,18 @@ struct PushRelay {
     }
 
     /// Pushes `payload` (an APNs body: `aps` and `dravr`) to the app, and waits until simctl
-    /// delivered it.
+    /// delivered it. A push that did not go fails the test with the reason before it is thrown:
+    /// XCTest has reported an error thrown from here as `CancellationError()`, which says nothing.
     func push(_ payload: [String: Any], timeout: TimeInterval) throws {
+        do {
+            try deliver(payload, timeout: timeout)
+        } catch {
+            XCTFail("The push did not reach the simulator: \(error)")
+            throw error
+        }
+    }
+
+    private func deliver(_ payload: [String: Any], timeout: TimeInterval) throws {
         let id = UUID().uuidString
         let data = try JSONSerialization.data(withJSONObject: payload)
         // Written whole under a name the relay ignores, then renamed: the relay never reads half a file.

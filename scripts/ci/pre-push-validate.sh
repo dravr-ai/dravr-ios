@@ -327,7 +327,12 @@ if gate_part_runs "$GATE_PART" checks ui; then
     # whole device. Every other UI test runs in light, the share of them this part runs
     # (ui_test_selection, lib.sh). The run sets dark before each attempt (a retry reboots the
     # simulator) and sets light again after it.
-    ui_tests() { simulator_test "${UI_SELECTION[@]}" -resultBundlePath "$1"; }
+    # The app is removed before the UI tests, so the system's notification prompt is due in every
+    # run and the first test that turns a check-in on meets it (UITests/NotificationPermission.swift).
+    ui_tests() {
+        xcrun simctl uninstall "$SIMULATOR" ai.dravr.app || return 1
+        simulator_test "${UI_SELECTION[@]}" -resultBundlePath "$1"
+    }
     dark_ui_tests() {
         local status=0
         xcrun simctl ui "$SIMULATOR" appearance dark || return 1
