@@ -618,7 +618,7 @@ One script, run locally before a push and by CI on every push:
 | Tier | What it checks |
 |---|---|
 | 0 | Toolchain: Swift 6.4 or later, the tools, the `.build` submodule |
-| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice, the tier 8 retry decision and its run-and-retry with stand-ins for xcodebuild and simctl (`test-simulator-retry.sh`), and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
+| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice, the gate's parts (`test-gate-parts.sh`: the tiers and UI tests each part runs, the simulator a UDID names, the result counts a run must report), the tier 8 retry decision and its run-and-retry with stand-ins for xcodebuild and simctl (`test-simulator-retry.sh`), and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
 | 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`), over every directory that holds a Swift file |
 | 3 | `swift-format lint --strict` and `swiftlint lint --strict` over the same list of files, all of them linted |
 | 4 | `xcodegen generate` |
@@ -626,6 +626,9 @@ One script, run locally before a push and by CI on every push:
 | 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite, its chat turn test included, is compiled and not run |
 | 7 | Simulator builds of all five targets (Debug), the app in Release, the live suite (`DravrLive`, built for testing and never run), the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
 | 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the session and its standing, the rooms list, Settings, the thread, Today, the coach shell, and the appearance pass, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`), and `AppearanceUITests` last with the simulator set to dark (`.derived/test-ui-dark.xcresult`, set back to light after). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
+
+Run with `DRAVR_GATE_PART=<part>`, the script runs only that part's tiers and writes no marker; CI
+runs the parts on runners of their own (see "CI"). `all`, like no part, runs every tier and writes it.
 
 The gate never sets `DRAVR_LIVE_BASE_URL` for a test run, so it runs no test against a server. Run
 it with the variable unset: with it set, tier 6 runs the live suite as well and fails without a
@@ -688,9 +691,19 @@ Commit `design/strings` and `Packages/DravrStrings` together. To ship one more k
 ### CI
 
 `.github/workflows/ci.yml` runs the same script on GitHub's `xcode-27` macOS runner with Xcode 27.2
-selected explicitly, on pushes to `main`, `feature/**` and `claude/**`. `.github/workflows/live.yml`
-runs the live suite with a model against dravr-platform nightly and on demand (see "The live
-suite").
+selected explicitly, on pushes to `main`, `feature/**` and `claude/**`. It runs the gate in four
+parts at once, each on its own runner, selected by `DRAVR_GATE_PART` (`GATE_PARTS` in
+`scripts/ci/lib.sh`): `checks` (tiers 0 to 7, then the package tests on the simulator) and `ui-1` to
+`ui-3` (the UI tests split three ways by class, each after tiers 0 and 4). A run takes as long as
+its longest part, about 40 to 55 minutes when every part has a runner at once. `UI_SHARD_1` and `UI_SHARD_2` name
+the classes of the first two UI parts, balanced by their durations; `ui-3` runs every class neither
+list names and the dark pass, so a new UI test class always runs, and a list naming a class no file
+declares, or a class named twice, fails the selection. The check `Gate (lint, build, test)` is green
+only when every part passed. A part run writes no marker and withdraws an earlier one; locally, run
+the gate whole.
+
+`.github/workflows/live.yml` runs the live suite with a model against dravr-platform nightly and on
+demand (see "The live suite").
 
 ### Publishing to TestFlight
 
@@ -787,8 +800,10 @@ its testers sign in to `https://app.dravr.ai`.
 | `BLOCKED: swiftlint linted N of M Swift files` | SwiftLint skipped a file, usually an `excluded` path in `.swiftlint.yml` that matches source. Narrow the exclusion |
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |
 | `BLOCKED: a lint or format rule is switched off inline` | Remove the `swiftlint:` or `swift-format-ignore` directive and fix the code |
-| `BLOCKED: no iPhone simulator can run the tests` | The lines above it list the runtimes and devices `xcrun simctl list -j` reported. Install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
+| `BLOCKED: no simulator can run the tests` | The `ERROR:` line above it says why. With `DRAVR_GATE_SIMULATOR` set, that UDID is not an available simulator: `xcrun simctl list devices` lists them. Unset, the lines above list the runtimes and devices `xcrun simctl list -j` reported: install an iOS simulator runtime from Xcode, Settings, Components, or create an iPhone on the installed one |
 | `BLOCKED: test-packages failed`, and its log says `Unable to find a destination matching the provided destination specifier` with `iOS Simulator 17.4 doesn't match Dravr.app's iOS Simulator 26.0 deployment target` | The only installed iOS runtime is older than the deployment target, and the gate picked a phone on it anyway (`Simulator: … on iOS 17.4` in its output). Install an iOS 27 simulator runtime from Xcode, Settings, Components |
+| `BLOCKED: DRAVR_GATE_PART=… is not a part of the gate` | Name one of `GATE_PARTS` in `scripts/ci/lib.sh`, or unset it to run the gate whole |
+| `BLOCKED: the UI tests of part … could not be selected` | The `ERROR:` line above it names the class. A class named in two of `UI_SHARD_1`, `UI_SHARD_2` and `DARK_UI_TESTS` (`scripts/ci/lib.sh`): keep it in one. A listed class declared as an `XCTestCase` in no file of `UITests/`, usually a renamed or deleted test class: update the list |
 | A thread UI test fails with `The app under test talks to 127.0.0.1:8081` | The UI tests were built without `DRAVR_API_BASE_URL` on a test port. Pass one, as under "UI tests and the scripted server" |
 | A thread UI test fails with `notListening(… Address already in use)` | Something else holds the UI tests' port for the whole start timeout. Pick another port; the gate picks a free one itself |
 | `BLOCKED: no free loopback port for the UI tests` | Every port in the hundred the gate tried has a listener. `lsof -nP -iTCP -sTCP:LISTEN` names them |

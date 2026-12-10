@@ -1,5 +1,5 @@
-# ABOUTME: CI for the Dravr native app: one macOS job that runs the same gate developers run locally.
-# ABOUTME: Lint, project generation, unsigned simulator builds of every target, and the tests.
+# ABOUTME: CI for the Dravr native app: the gate developers run locally, its parts on macOS runners at once.
+# ABOUTME: Lint, project generation, unsigned simulator builds of every target, and the tests; one check sums them.
 #
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
@@ -25,17 +25,37 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  gate:
-    name: Gate (lint, build, test)
+  part:
+    # The gate's parts (scripts/ci/lib.sh, GATE_PARTS), each on a runner of its own, so a run takes
+    # as long as its longest part rather than the sum of them, most of which is the UI tests. The
+    # four parts of one run fit the account's concurrent macOS runner limit, so a run alone on the
+    # account waits for no runner. Every part checks the toolchain and generates the project.
+    name: ${{ matrix.name }}
     runs-on: xcode-27
-    # About an hour on a green run since the UI tests grew (2026-11-30: 58 minutes, 29 of them the
-    # UI tests; three main runs that day hit a 60-minute ceiling inside tier 8). Tier 8 may also run
-    # each of its two test runs a second time after a test runner that failed to start
-    # (scripts/ci/lib.sh, simulator_infrastructure_failure), and a failed first attempt has taken up
-    # to 15 minutes before xcodebuild gives up. Green main runs took 65 to 84 minutes in the week to
-    # 2026-12-08, and on 2026-12-09 two main runs and a branch run hit a 90-minute ceiling inside
-    # tier 8 with every package test passed and the UI tests still running.
-    timeout-minutes: 120
+    # A UI part runs for about 40 to 55 minutes, its own build and boot included. Tier 8 may run a
+    # test run a second time after a test runner that failed to start (scripts/ci/lib.sh,
+    # simulator_infrastructure_failure), and a failed first attempt can take 15 minutes, so the
+    # ceiling leaves room for each test run of a part to run twice: ui-3 has two (light, then dark).
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      # Every part reports its own verdict, so a rerun of the failed jobs reruns only the red part.
+      fail-fast: false
+      matrix:
+        include:
+          - part: checks
+            name: "Checks, builds and package tests"
+            timeout: 90
+          - part: ui-1
+            name: "UI tests (1 of 3)"
+            timeout: 90
+          - part: ui-2
+            name: "UI tests (2 of 3)"
+            timeout: 90
+          - part: ui-3
+            name: "UI tests (3 of 3, dark pass)"
+            timeout: 120
+    env:
+      DRAVR_GATE_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,19 +74,37 @@ jobs:
       - name: Install XcodeGen, SwiftLint and ripgrep
         run: brew install xcodegen swiftlint ripgrep
 
-      - name: Run the gate
+      - name: Run the gate's part
         run: scripts/ci/pre-push-validate.sh
 
-      # Also after a green run whose package or UI tests needed their one retry, so the first
-      # attempt's failure can be read.
+      # Also after a part cancelled at its time limit, and after a green run whose package or UI
+      # tests needed their one retry, so the first attempt's failure can be read.
       - name: Upload logs and test results
-        if: failure() || hashFiles('.derived/test-*-attempt-1.xcresult/Info.plist') != ''
+        if: failure() || cancelled() || hashFiles('.derived/test-*-attempt-1.xcresult/Info.plist') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: gate-logs
+          name: gate-logs-${{ matrix.part }}
           path: |
             .derived/logs
             .derived/test-*.xcresult
           if-no-files-found: ignore
           # .derived is a dot directory, which upload-artifact leaves out unless told otherwise.
           include-hidden-files: true
+
+  gate:
+    # The one check a commit's verdict reads: green only when every part passed. It always runs, so
+    # a part that failed, was cancelled or never ran makes it red; a job condition that skipped it
+    # would leave a skipped check, which a reader of required checks counts as passing.
+    # A branch run a newer push cancelled therefore reads red, which the newer run's verdict replaces.
+    name: Gate (lint, build, test)
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part of the gate passed
+        env:
+          PARTS: ${{ needs.part.result }}
+        run: |
+          echo "The gate's parts: $PARTS"
+          [ "$PARTS" = success ] || { echo "::error::A part of the gate did not pass ($PARTS)."; exit 1; }

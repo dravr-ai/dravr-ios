@@ -241,64 +241,6 @@ expect_decision moved "marker: a commit made during the run is refused, clean tr
 expect_decision moved "marker: committing the dirty files during the run is refused" "$repo" "$first" "$dirty"
 expect_decision error "marker: a directory that is not a repository is an error" "$WORK/absent" "$first" ""
 
-# The simulator choice. The first listing is the hosted runner's shape, which broke a choice that
-# read the version out of the key: a runtime whose identifier carries a model suffix after it.
-PHONE='{"udid": "PHONE", "isAvailable": true, "deviceTypeIdentifier": "type.phone", "name": "iPhone 18 Pro"}'
-TABLET='{"udid": "TABLET", "isAvailable": true, "deviceTypeIdentifier": "type.tablet", "name": "iPhone-sized iPad"}'
-expect_simulator PHONE "simulator: a runtime key with a non-numeric suffix is chosen by its version field" \
-    "$(simctl_listing "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19 27.2)"
-expect_simulator PHONE "simulator: the newest iOS runtime wins, 26.10 over 26.9" \
-    "$(simctl_listing "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-26-10 26.10)"
-expect_simulator RENAMED "simulator: a renamed iPhone is chosen by its device type, after the iPad listed first" \
-    "$(simctl_listing "$TABLET, $(printf '%s' "$PHONE" | sed 's/"PHONE"/"RENAMED"/; s/"iPhone 18 Pro"/"Test device"/')")"
-expect_simulator FIRST-BY-NAME "simulator: of two iPhones of one device type, the first by name is chosen, whatever the listing order" \
-    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone B"/'), $(printf '%s' "$PHONE" | sed 's/"PHONE"/"FIRST-BY-NAME"/; s/"iPhone 18 Pro"/"iPhone A"/')")"
-expect_simulator FIRST-BY-TYPE "simulator: the device type identifier orders iPhones before the name does" \
-    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone A"/'), $(printf '%s' "$PHONE" | sed 's/"PHONE"/"FIRST-BY-TYPE"/; s/"type.phone"/"type.a-phone"/; s/"iPhone 18 Pro"/"iPhone Z"/')" |
-        sed 's/^  "devicetypes": \[$/&{"productFamily": "iPhone", "identifier": "type.a-phone", "name": "iPhone Z"},/')"
-SAME_VERSION=com.apple.CoreSimulator.SimRuntime.iOS-26-9-iPhone19-4
-expect_simulator OLDER-PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed first" \
-    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone Z"/')" "$SAME_VERSION" 26.9)"
-expect_simulator PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed last" \
-    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone 10"/')" "$SAME_VERSION" 26.9)"
-expect_simulator OLDER-PHONE "simulator: iPhones listed under a key that is not the newest runtime's identifier are not that runtime's" \
-    "$(simctl_listing "$PHONE" | sed 's/^    "com.apple.CoreSimulator.SimRuntime.iOS-27-2": \[/    "com.apple.CoreSimulator.SimRuntime.iOS-27-2-other": [/')"
-expect_simulator OLDER-PHONE "simulator: a newest runtime with no iPhone falls to the next one that has one" \
-    "$(simctl_listing "$TABLET")"
-expect_simulator OLDER-PHONE "simulator: an unavailable iPhone is not chosen" \
-    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"isAvailable": true/"isAvailable": false/')")"
-expect_simulator none "simulator: no iPhone on any iOS runtime is refused, whatever a watch is named" \
-    "$(simctl_listing "$TABLET" | sed 's/"type.phone", "name": "iPhone 18 Pro"}$/"type.tablet", "name": "iPad Air"}/')"
-expect_simulator none "simulator: a listing with no runtime is refused" '{"devices": {}, "devicetypes": [], "runtimes": []}'
-expect_simulator none "simulator: an empty listing is refused" ""
-expect_simulator none "simulator: output that is not JSON is refused" "xcrun: error: unable to find utility"
-
-# The UI tests' port: a port something listens on is passed over, and 8081 is never chosen.
-CASES=$((CASES + 1))
-held=$(free_loopback_port 47000)
-python3 -c "import socket, time; s = socket.socket(); s.bind(('127.0.0.1', $held)); s.listen(); time.sleep(30)" &
-holder=$!
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-    lsof -nP -iTCP:"$held" -sTCP:LISTEN > /dev/null 2>&1 && break
-    sleep 0.2
-done
-chosen=$(free_loopback_port "$held")
-kill "$holder" 2> /dev/null || true
-wait "$holder" 2> /dev/null || true
-if [ -n "$chosen" ] && [ "$chosen" -gt "$held" ]; then
-    echo "ok   port: a port with a listener is passed over ($held held, $chosen chosen)"
-else
-    echo "FAIL port: a port with a listener is passed over ($held held, '$chosen' chosen)"
-    FAILURES=$((FAILURES + 1))
-fi
-CASES=$((CASES + 1))
-if [ "$(free_loopback_port 8081)" != 8081 ]; then
-    echo "ok   port: the local Pierre server's 8081 is never chosen"
-else
-    echo "FAIL port: the local Pierre server's 8081 was chosen"
-    FAILURES=$((FAILURES + 1))
-fi
-
 # A model chain's copilot_sdk tier is found wherever it stands, under this script's `pipefail`: the
 # dev chain has tiers after it, which once read as "no copilot_sdk tier" and left the token out.
 expect_chain() {
@@ -322,6 +264,8 @@ expect_chain no "gemini=gemini-flash-lite-latest,claude_code=sonnet"
 expect_chain no "copilot=claude-opus-4.6"
 expect_chain no ""
 
+# shellcheck source=scripts/ci/test-gate-parts.sh
+. "$SCRIPT_DIR/test-gate-parts.sh" # The simulator choice and port, the gate's parts, the result counts.
 # The tier 8 retry: its decision and its orchestration, with stand-ins for xcodebuild and simctl.
 # shellcheck source=scripts/ci/test-simulator-retry.sh
 . "$SCRIPT_DIR/test-simulator-retry.sh"

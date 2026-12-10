@@ -462,12 +462,14 @@ swift test --package-path Packages/<Name> --scratch-path .derived/spm/<Name> --d
 scripts/ci/pre-push-validate.sh
 ```
 
-It is the one local gate and exactly what CI runs: the header, size and suppression checks (after
-their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict mode,
-`xcodegen generate`, the generators' tests and both drift checks, `swift test` for every package,
-unsigned simulator builds of every target, and the simulator tests. One list of Swift files (every file git knows that is not ignored) drives
-the checks, the formatter and SwiftLint, and the gate fails unless SwiftLint linted all of them and
-`registre.toml` scans every directory that holds one.
+It is the one local gate and exactly what CI runs, which splits it into parts on runners of their
+own (`DRAVR_GATE_PART`, README "CI"; run it whole locally): the header, size and suppression checks
+(after their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict
+mode, `xcodegen generate`, the generators' tests and both drift checks, `swift test` for every
+package, unsigned simulator builds of every target, and the simulator tests. One list of Swift files
+(every file git knows that is not ignored) drives the checks, the formatter and SwiftLint, and the
+gate fails unless SwiftLint linted all of them and `registre.toml` scans every directory that holds
+one.
 
 The gate records `HEAD` and the working tree state when it starts. It writes
 `.git/validation-passed` only when the tree was clean then, `HEAD` has not moved and the tree is

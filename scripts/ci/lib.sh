@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
-# ABOUTME: Shared helpers for the CI checks and the live suite: the files a check covers, the marker, a chain's tiers.
+# ABOUTME: Shared helpers for the CI checks and the live suite: covered files, the marker, the gate's parts, a chain's tiers.
 # ABOUTME: Sourced, never executed; every helper fails closed when it cannot answer.
 
 # Prints every Swift file of the repository at $1, tracked or not yet tracked, one per line.
@@ -257,4 +257,126 @@ run_simulator_tests() {
     "$boot" || return 1
     "$run" "$bundle" > "$log" 2>&1 || return 1
     SIMULATOR_RETRY_REASON="$reason"
+}
+
+# gate_simulator [UDID]: reads `xcrun simctl list -j` on stdin and prints the simulator the tests
+# run on as `udid<TAB>name<TAB>runtime`: the available one UDID names, or else iphone_simulator's
+# pick. A UDID lets several gates on one Mac run apart; on one device, one run's app install and
+# sign-in sheets land in another's. Fails, with the reason on stderr, when there is none.
+gate_simulator() {
+    local udid="${1:-}" picked
+    [ -n "$udid" ] || {
+        iphone_simulator
+        return
+    }
+    picked=$(jq -r --arg udid "$udid" '
+        .devices | to_entries[] | .key as $runtime | .value[]
+        | select(.udid == $udid and .isAvailable == true) | [.udid, .name, $runtime] | @tsv') || picked=""
+    [ -n "$picked" ] || {
+        echo "ERROR: DRAVR_GATE_SIMULATOR=$udid is not an available simulator." >&2
+        return 1
+    }
+    printf '%s\n' "$picked"
+}
+
+# passed_test_count <name>: reads an xcresult test summary on stdin and prints how many tests
+# passed, which is every test of the run. Fails, with the reason on stderr, when the summary holds
+# no counts, the run did not pass, ran no test, or passed fewer tests than it ran.
+passed_test_count() {
+    local name="$1" summary result total passed skipped
+    summary=$(cat)
+    result=$(printf '%s' "$summary" | jq -r '.result')
+    total=$(printf '%s' "$summary" | jq -r '.totalTestCount')
+    passed=$(printf '%s' "$summary" | jq -r '.passedTests')
+    skipped=$(printf '%s' "$summary" | jq -r '.skippedTests')
+    case "$total$passed$skipped" in
+        *[!0-9]* | "")
+            echo "ERROR: the $name test summary holds no test counts: $summary" >&2
+            return 1
+            ;;
+    esac
+    [ "$result" = "Passed" ] || { echo "ERROR: $name simulator tests did not pass (result: $result)." >&2; return 1; }
+    [ "$total" -gt 0 ] || { echo "ERROR: the $name simulator run ran no test, so nothing was verified." >&2; return 1; }
+    [ "$passed" -eq "$total" ] || {
+        echo "ERROR: only $passed of $total $name simulator tests passed ($skipped skipped)." >&2
+        return 1
+    }
+    printf '%s\n' "$passed"
+}
+
+# The parts of the gate (GATE_PARTS) and how the UI tests are split between the parts that run them.
+# Run whole, the gate is every part in one process, and only a whole run writes the marker. CI runs
+# each part on its own runner at once, so the run takes as long as its longest part instead of
+# their sum. The UI tests are most of a whole run, so they are split three ways.
+#   checks    tiers 0 to 7 (the checks, lint, the generators, the host tests and the builds), then
+#             the package test bundles on the simulator (tier 8): together still shorter than a UI
+#             part, and one runner fewer, which keeps every part within the account's concurrent
+#             macOS runner limit
+#   ui-1..3   the UI tests (tier 8), split three ways by class
+# UI_SHARD_1 and UI_SHARD_2 name the classes ui-1 and ui-2 run, balanced by their durations; ui-3
+# runs every other class, the appearance suite's dark pass included, so a class named in no list
+# still runs. DARK_UI_TESTS runs in its own pass with the simulator set to dark (pre-push-validate.sh).
+GATE_PARTS="all checks ui-1 ui-2 ui-3"
+UI_SHARD_1="CoachUITests CheckInUITests SettingsUITests"
+UI_SHARD_2="CoachDraftUITests ThreadUITests CoachSharingUITests RoomsUITests LegalUITests LaunchUITests"
+DARK_UI_TESTS=AppearanceUITests
+
+# gate_part_known <part>: whether <part> is one of GATE_PARTS, compared whole, so a value naming two
+# parts or a part with spaces around it is refused rather than run as a part that runs nothing.
+gate_part_known() {
+    local known
+    for known in $GATE_PARTS; do
+        [ "$known" = "$1" ] && return 0
+    done
+    return 1
+}
+
+# gate_part_runs <part> <piece>...: whether a gate run of <part> runs any of the pieces, each a part
+# name or `ui` for any of the UI parts. A whole run (`all`) runs every piece.
+gate_part_runs() {
+    local part="$1" piece
+    shift
+    [ "$part" = all ] && return 0
+    for piece in "$@"; do
+        case "$piece:$part" in
+            "$part:$part" | ui:ui-[0-9]*) return 0 ;;
+        esac
+    done
+    return 1
+}
+
+# ui_test_selection <part> <UI test directory> <UI test target>: prints, one per line, the
+# xcodebuild arguments that select the light UI tests a gate run of <part> runs: every class but
+# DARK_UI_TESTS for `all`, the classes of its list for ui-1 and ui-2, and every class neither list
+# names for ui-3. Fails, with the reason on stderr, for any other part, when a class a list names
+# is declared as an XCTestCase in no file of the directory (a renamed class would otherwise leave
+# its list and run where nobody balanced it, and a helper class would select no test), and when a
+# class is named twice (it would run twice, or the dark suite in light).
+ui_test_selection() {
+    local part="$1" dir="$2" target="$3" class repeated
+    repeated=$(printf '%s\n' $UI_SHARD_1 $UI_SHARD_2 $DARK_UI_TESTS | sort | uniq -d | tr '\n' ' ')
+    [ -z "$repeated" ] || {
+        echo "ERROR: UI test classes named twice in UI_SHARD_1, UI_SHARD_2 and DARK_UI_TESTS (scripts/ci/lib.sh): $repeated" >&2
+        return 1
+    }
+    for class in $UI_SHARD_1 $UI_SHARD_2 $DARK_UI_TESTS; do
+        grep -rqE "^[[:space:]]*(@[A-Za-z]+[[:space:]]+)*(final[[:space:]]+)?class[[:space:]]+${class}[[:space:]]*:[[:space:]]*XCTestCase([^A-Za-z0-9_]|$)" \
+            "$dir" 2> /dev/null || {
+            echo "ERROR: the UI test class $class (scripts/ci/lib.sh) is declared in no file of $dir" >&2
+            return 1
+        }
+    done
+    case "$part" in
+        all) printf '%s\n' "-only-testing:$target" "-skip-testing:$target/$DARK_UI_TESTS" ;;
+        ui-1) for class in $UI_SHARD_1; do printf '%s\n' "-only-testing:$target/$class"; done ;;
+        ui-2) for class in $UI_SHARD_2; do printf '%s\n' "-only-testing:$target/$class"; done ;;
+        ui-3)
+            printf '%s\n' "-only-testing:$target"
+            for class in $UI_SHARD_1 $UI_SHARD_2 $DARK_UI_TESTS; do printf '%s\n' "-skip-testing:$target/$class"; done
+            ;;
+        *)
+            echo "ERROR: '$part' is not a part of the gate that runs UI tests" >&2
+            return 1
+            ;;
+    esac
 }

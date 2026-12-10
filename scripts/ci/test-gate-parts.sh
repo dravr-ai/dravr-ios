@@ -1,0 +1,226 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 dravr.ai
+# ABOUTME: Self-test cases of the gate's parts and simulator: its choice, its port, the tiers and UI tests a part runs.
+# ABOUTME: Sourced by test-checks.sh, which owns WORK, CASES, FAILURES, simctl_listing and PHONE; never run alone.
+
+# The simulator choice. The first listing is the hosted runner's shape, which broke a choice that
+# read the version out of the key: a runtime whose identifier carries a model suffix after it.
+PHONE='{"udid": "PHONE", "isAvailable": true, "deviceTypeIdentifier": "type.phone", "name": "iPhone 18 Pro"}'
+TABLET='{"udid": "TABLET", "isAvailable": true, "deviceTypeIdentifier": "type.tablet", "name": "iPhone-sized iPad"}'
+expect_simulator PHONE "simulator: a runtime key with a non-numeric suffix is chosen by its version field" \
+    "$(simctl_listing "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19 27.2)"
+expect_simulator PHONE "simulator: the newest iOS runtime wins, 26.10 over 26.9" \
+    "$(simctl_listing "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-26-10 26.10)"
+expect_simulator RENAMED "simulator: a renamed iPhone is chosen by its device type, after the iPad listed first" \
+    "$(simctl_listing "$TABLET, $(printf '%s' "$PHONE" | sed 's/"PHONE"/"RENAMED"/; s/"iPhone 18 Pro"/"Test device"/')")"
+expect_simulator FIRST-BY-NAME "simulator: of two iPhones of one device type, the first by name is chosen, whatever the listing order" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone B"/'), $(printf '%s' "$PHONE" | sed 's/"PHONE"/"FIRST-BY-NAME"/; s/"iPhone 18 Pro"/"iPhone A"/')")"
+expect_simulator FIRST-BY-TYPE "simulator: the device type identifier orders iPhones before the name does" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone A"/'), $(printf '%s' "$PHONE" | sed 's/"PHONE"/"FIRST-BY-TYPE"/; s/"type.phone"/"type.a-phone"/; s/"iPhone 18 Pro"/"iPhone Z"/')" |
+        sed 's/^  "devicetypes": \[$/&{"productFamily": "iPhone", "identifier": "type.a-phone", "name": "iPhone Z"},/')"
+SAME_VERSION=com.apple.CoreSimulator.SimRuntime.iOS-26-9-iPhone19-4
+expect_simulator OLDER-PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed first" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone Z"/')" "$SAME_VERSION" 26.9)"
+expect_simulator PHONE "simulator: of two runtimes of one version, the first iPhone by name wins when its runtime is listed last" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"iPhone 18 Pro"/"iPhone 10"/')" "$SAME_VERSION" 26.9)"
+expect_simulator OLDER-PHONE "simulator: iPhones listed under a key that is not the newest runtime's identifier are not that runtime's" \
+    "$(simctl_listing "$PHONE" | sed 's/^    "com.apple.CoreSimulator.SimRuntime.iOS-27-2": \[/    "com.apple.CoreSimulator.SimRuntime.iOS-27-2-other": [/')"
+expect_simulator OLDER-PHONE "simulator: a newest runtime with no iPhone falls to the next one that has one" \
+    "$(simctl_listing "$TABLET")"
+expect_simulator OLDER-PHONE "simulator: an unavailable iPhone is not chosen" \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"isAvailable": true/"isAvailable": false/')")"
+expect_simulator none "simulator: no iPhone on any iOS runtime is refused, whatever a watch is named" \
+    "$(simctl_listing "$TABLET" | sed 's/"type.phone", "name": "iPhone 18 Pro"}$/"type.tablet", "name": "iPad Air"}/')"
+expect_simulator none "simulator: a listing with no runtime is refused" '{"devices": {}, "devicetypes": [], "runtimes": []}'
+expect_simulator none "simulator: an empty listing is refused" ""
+expect_simulator none "simulator: output that is not JSON is refused" "xcrun: error: unable to find utility"
+
+# The UI tests' port: a port something listens on is passed over, and 8081 is never chosen.
+CASES=$((CASES + 1))
+held=$(free_loopback_port 47000)
+python3 -c "import socket, time; s = socket.socket(); s.bind(('127.0.0.1', $held)); s.listen(); time.sleep(30)" &
+holder=$!
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    lsof -nP -iTCP:"$held" -sTCP:LISTEN > /dev/null 2>&1 && break
+    sleep 0.2
+done
+chosen=$(free_loopback_port "$held")
+kill "$holder" 2> /dev/null || true
+wait "$holder" 2> /dev/null || true
+if [ -n "$chosen" ] && [ "$chosen" -gt "$held" ]; then
+    echo "ok   port: a port with a listener is passed over ($held held, $chosen chosen)"
+else
+    echo "FAIL port: a port with a listener is passed over ($held held, '$chosen' chosen)"
+    FAILURES=$((FAILURES + 1))
+fi
+CASES=$((CASES + 1))
+if [ "$(free_loopback_port 8081)" != 8081 ]; then
+    echo "ok   port: the local Pierre server's 8081 is never chosen"
+else
+    echo "FAIL port: the local Pierre server's 8081 was chosen"
+    FAILURES=$((FAILURES + 1))
+fi
+
+# The parts of the gate. CI runs each on a runner of its own, so a UI test class that no part
+# selects would never run: the last UI part runs every class the others do not name, and a list
+# that names a class no file declares is refused. The fixture declares the real lists' classes
+# and one class that no list names.
+expect_selection() {
+    local want="$1" description="$2" part="$3" dir="$4" got status=0
+    CASES=$((CASES + 1))
+    got=$(ui_test_selection "$part" "$dir" T 2> "$WORK/out.txt" | tr '\n' ' ') || status=$?
+    [ "$status" -eq 0 ] || got="refused$([ -s "$WORK/out.txt" ] || echo ' silently')"
+    if [ "$got" = "$want" ]; then
+        echo "ok   $description"
+    else
+        echo "FAIL $description (wanted '$want', got '$got'):"
+        sed 's/^/     /' "$WORK/out.txt"
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+ui_dir="$WORK/ui-tests"
+mkdir -p "$ui_dir"
+for class in $UI_SHARD_1 $UI_SHARD_2 $DARK_UI_TESTS UnlistedUITests; do
+    printf 'final class %s: XCTestCase {}\n' "$class" > "$ui_dir/$class.swift"
+done
+expected_ui_3="-only-testing:T"
+for class in $UI_SHARD_1 $UI_SHARD_2 $DARK_UI_TESTS; do
+    expected_ui_3="$expected_ui_3 -skip-testing:T/$class"
+done
+expect_selection "-only-testing:T -skip-testing:T/$DARK_UI_TESTS " \
+    "parts: a whole run selects every UI test but the dark pass" all "$ui_dir"
+expect_selection "$(for class in $UI_SHARD_1; do printf -- '-only-testing:T/%s ' "$class"; done)" \
+    "parts: ui-1 selects the classes of its list" ui-1 "$ui_dir"
+expect_selection "$(for class in $UI_SHARD_2; do printf -- '-only-testing:T/%s ' "$class"; done)" \
+    "parts: ui-2 selects the classes of its list" ui-2 "$ui_dir"
+expect_selection "$expected_ui_3 " \
+    "parts: ui-3 runs every class the other lists leave, a class in no list included" ui-3 "$ui_dir"
+expect_selection refused "parts: a part that runs no UI test selects none" checks "$ui_dir"
+# Every UI part the gate offers must select tests, or CI would start a runner that refuses its part.
+for part in $GATE_PARTS; do
+    case "$part" in
+        all | checks) ;;
+        *)
+            CASES=$((CASES + 1))
+            if ui_test_selection "$part" "$ui_dir" T > /dev/null 2> "$WORK/out.txt"; then
+                echo "ok   parts: $part, a part GATE_PARTS names, selects its UI tests"
+            else
+                echo "FAIL parts: $part is in GATE_PARTS and selects no UI test:"
+                sed 's/^/     /' "$WORK/out.txt"
+                FAILURES=$((FAILURES + 1))
+            fi
+            ;;
+    esac
+done
+expect_selection refused "parts: an unknown part is refused" ui-4 "$ui_dir"
+# A part is named whole: a value naming two parts would match none of the tiers and pass having run
+# almost nothing.
+for value in checks ui-3 all "checks ui-1" "all checks" " checks" ui ""; do
+    CASES=$((CASES + 1))
+    case "$value" in
+        checks | ui-3 | all) want=known ;;
+        *) want=refused ;;
+    esac
+    got=refused
+    gate_part_known "$value" && got=known
+    if [ "$got" = "$want" ]; then
+        echo "ok   parts: '$value' is $want"
+    else
+        echo "FAIL parts: '$value' is $got, wanted $want"
+        FAILURES=$((FAILURES + 1))
+    fi
+done
+rm "$ui_dir/${UI_SHARD_2##* }.swift"
+expect_selection refused "parts: a listed class that no file declares is refused" ui-1 "$ui_dir"
+printf 'final class %sHelper: XCTestCase {}\n' "${UI_SHARD_2##* }" > "$ui_dir/Helper.swift"
+expect_selection refused "parts: a class whose name only starts with the listed one does not count" ui-1 "$ui_dir"
+printf '// the class %s: once declared here\n' "${UI_SHARD_2##* }" > "$ui_dir/Comment.swift"
+expect_selection refused "parts: a listed class named only in a comment does not count" ui-1 "$ui_dir"
+printf 'final class %s: Sendable {}\n' "${UI_SHARD_2##* }" > "$ui_dir/${UI_SHARD_2##* }.swift"
+expect_selection refused "parts: a listed class that is not an XCTestCase does not count" ui-1 "$ui_dir"
+printf 'final class %s: XCTestCase {}\n' "${UI_SHARD_2##* }" > "$ui_dir/${UI_SHARD_2##* }.swift"
+expect_selection "$(for class in $UI_SHARD_1; do printf -- '-only-testing:T/%s ' "$class"; done)" \
+    "parts: the class declared again is selected again" ui-1 "$ui_dir"
+saved_shard_1="$UI_SHARD_1"
+UI_SHARD_1="$UI_SHARD_1 ${UI_SHARD_2%% *}"
+expect_selection refused "parts: a class named in two lists is refused" ui-1 "$ui_dir"
+UI_SHARD_1="$saved_shard_1 $DARK_UI_TESTS"
+expect_selection refused "parts: the dark suite named in a light list is refused" ui-3 "$ui_dir"
+UI_SHARD_1="$saved_shard_1"
+
+# expect_part_runs <yes|no> <part> <piece>...
+expect_part_runs() {
+    local want="$1" part="$2" got=no
+    shift 2
+    CASES=$((CASES + 1))
+    gate_part_runs "$part" "$@" && got=yes
+    if [ "$got" = "$want" ]; then
+        echo "ok   parts: $part runs $* ($want)"
+    else
+        echo "FAIL parts: $part runs $* (wanted $want, got $got)"
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+expect_part_runs yes all checks
+expect_part_runs yes all ui-3
+expect_part_runs yes checks checks
+expect_part_runs no checks ui
+expect_part_runs yes checks checks ui
+expect_part_runs no ui-1 checks
+expect_part_runs yes ui-2 ui
+expect_part_runs no ui-2 ui-3
+expect_part_runs yes ui-3 ui-3
+
+# The simulator a part runs on: the one DRAVR_GATE_SIMULATOR names when it is available, else the
+# choice above.
+# expect_gate_simulator <udid|none> <description> <DRAVR_GATE_SIMULATOR> <simctl JSON>
+expect_gate_simulator() {
+    local want="$1" description="$2" udid="$3" listing="$4" got
+    CASES=$((CASES + 1))
+    if got=$(printf '%s' "$listing" | gate_simulator "$udid" 2> "$WORK/out.txt"); then
+        got=${got%%$'\t'*}
+    else
+        got="none$([ -s "$WORK/out.txt" ] || echo ' silently')"
+    fi
+    if [ "$got" = "$want" ]; then
+        echo "ok   $description"
+    else
+        echo "FAIL $description (wanted '$want', got '$got')"
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+expect_gate_simulator PHONE "simulator: with no UDID named, the choice above picks" "" "$(simctl_listing "$PHONE")"
+expect_gate_simulator OLDER-PHONE "simulator: a named UDID wins over the newest runtime's iPhone" OLDER-PHONE \
+    "$(simctl_listing "$PHONE")"
+expect_gate_simulator none "simulator: a named UDID that is not listed is refused" ABSENT "$(simctl_listing "$PHONE")"
+expect_gate_simulator none "simulator: a named UDID that is unavailable is refused" PHONE \
+    "$(simctl_listing "$(printf '%s' "$PHONE" | sed 's/"isAvailable": true/"isAvailable": false/')")"
+
+# What a test run's result bundle must report for its tests to count.
+# expect_passed_count <count|refused> <description> <xcresult summary JSON>
+expect_passed_count() {
+    local want="$1" description="$2" summary="$3" got
+    CASES=$((CASES + 1))
+    if got=$(printf '%s' "$summary" | passed_test_count run 2> "$WORK/out.txt"); then
+        :
+    else
+        got="refused$([ -s "$WORK/out.txt" ] || echo ' silently')"
+    fi
+    if [ "$got" = "$want" ]; then
+        echo "ok   $description"
+    else
+        echo "FAIL $description (wanted '$want', got '$got')"
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+expect_passed_count 12 "results: a passed run counts its tests" \
+    '{"result": "Passed", "totalTestCount": 12, "passedTests": 12, "skippedTests": 0}'
+expect_passed_count refused "results: a failed run is refused" \
+    '{"result": "Failed", "totalTestCount": 12, "passedTests": 11, "skippedTests": 0}'
+expect_passed_count refused "results: a run of no test is refused" \
+    '{"result": "Passed", "totalTestCount": 0, "passedTests": 0, "skippedTests": 0}'
+expect_passed_count refused "results: a passed run with a skipped test is refused" \
+    '{"result": "Passed", "totalTestCount": 12, "passedTests": 11, "skippedTests": 1}'
+expect_passed_count refused "results: a summary with no counts is refused" '{"result": "Passed"}'
+expect_passed_count refused "results: output that is not JSON is refused" "xcresulttool: error"
