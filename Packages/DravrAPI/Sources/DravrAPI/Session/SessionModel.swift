@@ -37,6 +37,10 @@ public final class SessionModel {
     public private(set) var signInError: SignInError?
     /// Whether a sign-in is under way, to disable the button that started it.
     public private(set) var isSigningIn = false
+    /// Whether a sign-out is under way. Its `beforeSignOut` waits on the network, so the root shows
+    /// the wordmark until it ends rather than an account that looks signed in, and a second
+    /// sign-out asked meanwhile does nothing.
+    public private(set) var isSigningOut = false
     /// How many session checks have started: the launch's, then one per return to the
     /// foreground. A prompt the person dismissed comes back at the next one, which an unchanged
     /// ``state`` cannot announce. Counted when a check starts, so a prompt closed while one is in
@@ -47,6 +51,7 @@ public final class SessionModel {
     private let configuration: AppConfiguration
     private let locale: ClientLocale
     private let random: any RandomBytesGenerating
+    private let beforeSignOut: @Sendable () async -> Void
 
     /// Creates the model.
     ///
@@ -55,16 +60,20 @@ public final class SessionModel {
     ///   - configuration: the server the app talks to, where the hosted sign-in page lives.
     ///   - locale: the language the hosted page is asked to speak.
     ///   - random: the source of the PKCE verifier and `state`.
+    ///   - beforeSignOut: what a sign-out does first, while the session still holds its token: the
+    ///     app stops the pushes to this install. The sign-out goes on whatever it does.
     public init(
         session: SessionManager,
         configuration: AppConfiguration,
         locale: ClientLocale,
-        random: any RandomBytesGenerating = SystemRandomBytes()
+        random: any RandomBytesGenerating = SystemRandomBytes(),
+        beforeSignOut: @escaping @Sendable () async -> Void = {}
     ) {
         self.session = session
         self.configuration = configuration
         self.locale = locale
         self.random = random
+        self.beforeSignOut = beforeSignOut
     }
 
     /// Restores the stored session, then mirrors every change of the session into ``state``
@@ -121,8 +130,15 @@ public final class SessionModel {
         state = try await session.signIn(code: code, request: request)
     }
 
-    /// Signs out on this device and revokes the session on the server.
+    /// Signs out on this device and revokes the session on the server, after ``init``'s
+    /// `beforeSignOut`.
     public func signOut() async {
+        guard !isSigningOut else {
+            return
+        }
+        isSigningOut = true
+        defer { isSigningOut = false }
+        await beforeSignOut()
         await session.signOut()
         state = await session.state
     }

@@ -179,7 +179,8 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
 **Privacy manifest**
 
 - `App/Resources/PrivacyInfo.xcprivacy` declares what the app collects and which required-reason
-  APIs it calls: the email address and the user id sign-in collects, and no required-reason API.
+  APIs it calls: the email address and the user id sign-in collects, the device id push
+  registration sends, and no required-reason API.
 - The first use of a required-reason API (`UserDefaults`, including `UserDefaults(suiteName:)` for
   the App Group, file timestamps, system boot time, disk space, the active keyboard list) adds its
   `NSPrivacyAccessedAPITypes` entry with an approved reason **in the same change**. So does any new
@@ -217,10 +218,10 @@ UITests/                 end-to-end UI tests (XCTest) against the scripted serve
 LiveTests/               the live suite and the wire contract, against a real Pierre (scripts/e2e/live.sh)
 Packages/
   DravrFoundation/       build configuration resolution, logging entry points
-  DravrAPI/              HTTP transport, hosted sign-in, session, SSE (on DravrFoundation)
+  DravrAPI/              HTTP transport, hosted sign-in, session, SSE, push routing (on DravrFoundation)
   DravrDesign/           generated Boreal tokens, bundled fonts, type rules, components, the scene renderer (no dependency)
   DravrStrings/          generated String Catalog and L10n accessors (no dependency)
-  DravrAccount/          profile, data sources, coach relationship, settings, standing, deletion (on DravrAPI)
+  DravrAccount/          profile, data sources, coach relationship, settings, standing, deletion, APNs device (on DravrAPI, DravrFoundation)
   DravrChat/             thread models, chat routes, turn events, reply blocks and scenes, room thread, ThreadStore, HomeStore, the check-in outbox and store and its notification actions (on DravrAPI, DravrDesign, DravrPlan)
   DravrPlan/             the athlete's plan and calendar reads, their words, PlanStore (on DravrAPI, DravrFoundation, DravrStrings)
 Tools/                   TokenGenerator and StringsGenerator: host-only packages, never linked

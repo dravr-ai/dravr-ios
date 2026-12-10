@@ -199,6 +199,8 @@ private struct StubConfiguration: ConfigurationSource {
         switch key {
         case .environment: "deployed"
         case .apiBaseURL: baseURL
+        // The server's configuration only: the push identity is the app's.
+        case .apnsEnvironment, .bundleIdentifier: nil
         }
     }
 }

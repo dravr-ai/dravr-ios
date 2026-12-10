@@ -224,3 +224,48 @@ expect_passed_count refused "results: a passed run with a skipped test is refuse
     '{"result": "Passed", "totalTestCount": 12, "passedTests": 11, "skippedTests": 1}'
 expect_passed_count refused "results: a summary with no counts is refused" '{"result": "Passed"}'
 expect_passed_count refused "results: output that is not JSON is refused" "xcresulttool: error"
+
+# The push relay: with a stand-in xcrun, a payload simctl takes is renamed .sent, one it refuses
+# leaves .failed with its words, and the relay stops by itself once the gate that started it is gone.
+relay_dir="$WORK/relay"
+relay_bin="$WORK/relay-bin"
+mkdir -p "$relay_dir" "$relay_bin"
+cat > "$relay_bin/xcrun" << 'STANDIN'
+#!/bin/bash
+# A stand-in for `xcrun simctl push <udid> <bundle> <file>`: refuses a payload that says so.
+if grep -q refuse "$5"; then echo "simctl refused it"; exit 1; fi
+STANDIN
+chmod +x "$relay_bin/xcrun"
+sleep 600 &
+relay_gate=$!
+echo '{"ok":true}' > "$relay_dir/taken.apns"
+echo '{"refuse":true}' > "$relay_dir/refused.apns"
+PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" &
+relay_pid=$!
+for _ in $(seq 1 50); do
+    [ -f "$relay_dir/taken.sent" ] && [ -f "$relay_dir/refused.failed" ] && break
+    sleep 0.1
+done
+CASES=$((CASES + 1))
+if [ -f "$relay_dir/taken.sent" ] && [ ! -e "$relay_dir/taken.apns" ] && grep -q "simctl refused it" "$relay_dir/refused.failed" 2> /dev/null && [ ! -e "$relay_dir/refused.apns" ]; then
+    echo "ok   relay: a delivered payload is .sent, a refused one leaves .failed with simctl's words"
+else
+    echo "FAIL relay: wanted taken.sent and refused.failed, found: $(ls "$relay_dir" | tr '\n' ' ')"
+    FAILURES=$((FAILURES + 1))
+fi
+kill "$relay_gate" 2> /dev/null || true
+wait "$relay_gate" 2> /dev/null || true # A killed sleep exits non-zero.
+relay_stopped=no
+for _ in $(seq 1 50); do
+    kill -0 "$relay_pid" 2> /dev/null || { relay_stopped=yes; break; }
+    sleep 0.1
+done
+CASES=$((CASES + 1))
+if [ "$relay_stopped" = yes ]; then
+    echo "ok   relay: it stops by itself once the gate that started it has exited"
+else
+    echo "FAIL relay: still running after its gate exited"
+    kill "$relay_pid" 2> /dev/null
+    FAILURES=$((FAILURES + 1))
+fi
+wait "$relay_pid" 2> /dev/null || true

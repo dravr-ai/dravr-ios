@@ -1,4 +1,4 @@
-// ABOUTME: The scripted athlete's check-in routes: the day's state, the answer and its change, and the hour.
+// ABOUTME: The scripted athlete's check-in routes: the day's state, the answer and its change, a past day, the hour.
 // ABOUTME: Bodies are written field for field as dravr-platform's check_in_answers.rs and check_in.rs write them; WireContractTests compares them to a live server.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -100,6 +100,9 @@ final class ScriptedCheckIn: Sendable {
                 return .drop
             }
             state.answers.append(request.text)
+            if let stale = Self.stale(request.json) {
+                return stale
+            }
             guard state.stored == nil else {
                 return .json(409, Self.encode(Self.envelope("ResourceAlreadyExists", "already answered")))
             }
@@ -115,6 +118,9 @@ final class ScriptedCheckIn: Sendable {
                 return .drop
             }
             state.answers.append(request.text)
+            if let stale = Self.stale(request.json) {
+                return stale
+            }
             guard let stored = state.stored else {
                 return .json(404, Self.encode(Self.envelope("ResourceNotFound", "no such answer")))
             }
@@ -151,6 +157,17 @@ final class ScriptedCheckIn: Sendable {
         ]
         record["detail"] = answer["detail"]
         return record
+    }
+
+    /// The refusal of an answer whose `for_date` is not the athlete's today, as `refuse_stale`
+    /// writes it: nothing is stored. `nil` when the body names no day, or today.
+    private static func stale(_ answer: [String: Any]) -> ServedResponse? {
+        guard let forDate = answer["for_date"] as? String, forDate != day else {
+            return nil
+        }
+        var body = envelope("ResourceLocked", "This check-in was for \(forDate); today's is \(day)")
+        body["details"] = ["reason": "stale_check_in", "for_date": forDate, "today": day]
+        return .json(409, encode(body))
     }
 
     private static func encode(_ object: Any) -> Data {

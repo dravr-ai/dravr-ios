@@ -5,7 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 public import DravrAPI
-import DravrPlan
+public import DravrPlan
 public import Foundation
 
 /// How a try at sending the pending answer ended.
@@ -19,8 +19,9 @@ public enum CheckInOutcome: Equatable, Sendable {
     /// The day already has an answer the athlete can no longer change, so the one that waited was
     /// dropped and nothing was sent.
     case settled(StoredCheckIn)
-    /// The answer waited past midnight. The server files an answer under the day it arrives, so
-    /// sending it would have answered the new day with the old day's words; it was dropped.
+    /// The answer waited past midnight, or its push asked about a day that is no longer the
+    /// athlete's today (the server's `409 stale_check_in`). Sending it would have answered the new
+    /// day with the old day's words; it was dropped.
     case expired
     /// The server refused the answer, and sending it again would not change that.
     case rejected(APIError)
@@ -31,7 +32,8 @@ public enum CheckInOutcome: Equatable, Sendable {
 /// A lock-screen action answers while the phone may be offline, so an answer is written to
 /// storage before it is sent and only forgotten once the server holds it. The server takes one
 /// answer a day and changes it for fifteen minutes, so at most one answer waits: a newer tap
-/// replaces it, and goes as a change when the earlier one was already given. A route that carries
+/// replaces it, and goes as a change when the earlier one was already given; a tap about an earlier
+/// day than the waiting answer's is dropped as `.expired` instead (``submit(_:editing:userID:forDate:)``). A route that carries
 /// no date files an answer under the athlete's day at receipt, so an answer that waited until the
 /// next day is dropped, never sent as that day's.
 ///
@@ -75,17 +77,68 @@ public actor CheckInOutbox {
     ///   - editing: The id of the stored answer it changes; `nil` for the day's first. A waiting
     ///     answer keeps its own, so a replacement of a queued first answer is still a first one.
     ///   - userID: The signed-in athlete.
+    ///   - forDate: The day the answer is for, when a push named it; `nil` answers today.
     /// - Returns: How the try ended; `.queued` when the answer waits for the next one.
-    public func submit(_ answer: CheckInAnswer, editing: String?, userID: String) async -> CheckInOutcome {
+    public func submit(
+        _ answer: CheckInAnswer, editing: String?, userID: String, forDate: CivilDate? = nil
+    ) async -> CheckInOutcome {
         await load()
         let target: String?
         if let waiting = held, waiting.userID == userID {
-            target = waiting.editing
+            switch await replacement(of: waiting, forDate: forDate, editing: editing) {
+            case .changes(let id): target = id
+            case .dropped: return .expired
+            }
         } else {
             target = editing
         }
-        await keep(PendingCheckIn(userID: userID, answer: answer, editing: target, queuedAt: now()))
+        await keep(
+            PendingCheckIn(userID: userID, answer: answer, editing: target, queuedAt: now(), forDate: forDate))
         return await flush(userID: userID) ?? .queued
+    }
+
+    /// What a new tap about `forDate` does while `waiting` is still on its way.
+    ///
+    /// A tap about the waiting answer's day replaces it and keeps the id it changes. A tap about a
+    /// later day replaces an answer whose day is over, so it changes what the caller says that day
+    /// holds (`editing`), never the earlier day's answer. A tap about an earlier day is dropped,
+    /// since replacing would lose the later day's answer: two days a push named are the server's
+    /// and compare as they are, but a day read off the device's clock is in the device's zone, so
+    /// when one of them is, the server's own day settles it, and only when it cannot be read is the
+    /// tap dropped.
+    private func replacement(
+        of waiting: PendingCheckIn, forDate: CivilDate?, editing: String?
+    ) async -> Replacement {
+        let tapDay = forDate ?? deviceDay(now())
+        let waitingDay = waiting.forDate ?? deviceDay(waiting.queuedAt)
+        if tapDay == waitingDay {
+            return .changes(waiting.editing)
+        }
+        if tapDay > waitingDay {
+            return .changes(editing)
+        }
+        // A day the server cannot tell now (offline, as a waiting answer usually means) is not
+        // known to be today, so the tap is dropped rather than risk losing the later day's answer.
+        guard forDate == nil || waiting.forDate == nil, let today = try? await service.today().date,
+            (forDate ?? today) == today
+        else {
+            return .dropped
+        }
+        // The device's clock put the two days apart, but the tap is about the server's today.
+        return .changes(waiting.forDate.map { $0 == today ? waiting.editing : editing } ?? waiting.editing)
+    }
+
+    /// What a tap does to the answer still on its way.
+    private enum Replacement {
+        /// It replaces the waiting answer, changing the stored answer with this id (`nil`: none).
+        case changes(String?)
+        /// It is about a day that is over, and is dropped.
+        case dropped
+    }
+
+    /// The device's day `instant` falls on.
+    private func deviceDay(_ instant: Date) -> CivilDate {
+        CivilDate(calendar.startOfDay(for: instant), in: calendar.timeZone)
     }
 
     /// Tries to send the waiting answer of `userID`; `nil` when none waits or a try is under way.
@@ -117,7 +170,8 @@ public actor CheckInOutbox {
                 // answer now, so the newer one is a change of it.
                 await keep(
                     PendingCheckIn(
-                        userID: newer.userID, answer: newer.answer, editing: stored.id, queuedAt: newer.queuedAt))
+                        userID: newer.userID, answer: newer.answer, editing: stored.id, queuedAt: newer.queuedAt,
+                        forDate: newer.forDate))
             }
         }
         return last
@@ -129,9 +183,9 @@ public actor CheckInOutbox {
         }
         do {
             if let id = record.editing {
-                return .delivered(try await service.change(id, to: record.answer))
+                return .delivered(try await service.change(id, to: record.answer, forDate: record.forDate))
             }
-            return .delivered(try await service.answer(record.answer))
+            return .delivered(try await service.answer(record.answer, forDate: record.forDate))
         } catch {
             return await outcome(of: error, sending: record, reconciling: true)
         }
@@ -183,6 +237,10 @@ public actor CheckInOutbox {
         guard let status = error.status else {
             return .rejected(error)
         }
+        if case .server(let refusal) = error, refusal.reason == CheckInStaleness.reason {
+            // The day the push asked about is over: no reconciliation makes it today's answer.
+            return .expired
+        }
         if status == HTTPConflict.conflict || (status == HTTPConflict.notFound && record.editing != nil) {
             return reconciling ? await reconcile(record) : .queued
         }
@@ -202,7 +260,7 @@ public actor CheckInOutbox {
             guard existing.isEditable(at: now()) else {
                 return .settled(existing)
             }
-            return .delivered(try await service.change(existing.id, to: record.answer))
+            return .delivered(try await service.change(existing.id, to: record.answer, forDate: record.forDate))
         } catch {
             return await outcome(of: error, sending: record, reconciling: false)
         }

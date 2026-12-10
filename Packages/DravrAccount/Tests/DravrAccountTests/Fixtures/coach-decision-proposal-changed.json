@@ -1,0 +1,7 @@
+{
+  "code": "ResourceLocked",
+  "message": "This proposal changed since you were notified; open the brief to see it",
+  "details": { "reason": "proposal_changed" },
+  "request_id": "req-proposal-changed",
+  "timestamp": "2026-11-26T13:05:00Z"
+}

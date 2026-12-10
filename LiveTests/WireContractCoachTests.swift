@@ -31,6 +31,21 @@ extension WireContractTests {
         XCTAssertFalse(decisions.isEmpty, "The proposal laid on the seeded athlete is not in the digest.")
         try await assertSameShape(coach.answer, .init("GET", "/api/coach/brief/digest"), digest)
 
+        // A lock-screen Garder naming a proposal version that is not the one waiting decides nothing.
+        let stale: [String: Any] = [
+            "athlete_user_id": athleteID, "decision": "keep", "proposal": "\(UUID().uuidString.lowercased()):1",
+        ]
+        let changed = try await live.post("/api/coach/brief/decisions", json: stale)
+        XCTAssertEqual(
+            ((changed.json as? [String: Any])?["details"] as? [String: Any])?["reason"] as? String, "proposal_changed",
+            "A decision on a version that no longer waits was not refused proposal_changed (HTTP \(changed.status)).")
+        try await assertSameShape(
+            coach.answer,
+            .init(
+                "POST", "/api/coach/brief/decisions",
+                body: Data(#"{"athlete_user_id":"\#(ScriptedCoach.leaID)","decision":"keep","proposal":"x:1"}"#.utf8)),
+            changed)
+
         let keep: [String: Any] = ["athlete_user_id": athleteID, "decision": "keep"]
         try await assertSameShape(
             coach.answer,

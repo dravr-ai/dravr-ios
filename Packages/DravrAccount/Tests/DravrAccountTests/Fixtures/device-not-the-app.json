@@ -1,0 +1,7 @@
+{
+  "code": "PermissionDenied",
+  "message": "Only the Dravr app registers a push device",
+  "details": { "reason": "not_the_app" },
+  "request_id": "req-not-the-app",
+  "timestamp": "2026-12-08T14:00:00Z"
+}

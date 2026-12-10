@@ -1,5 +1,5 @@
 // ABOUTME: Debug builds talk to a Pierre server on the developer's machine (port 8081).
-// ABOUTME: The two values land in the app's Info.plist and are validated by DravrFoundation.AppConfiguration.
+// ABOUTME: The values land in the app's Info.plist; DravrFoundation validates them at launch.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -7,5 +7,9 @@
 // "/$()/" keeps xcconfig from reading "//" as the start of a comment.
 DRAVR_ENVIRONMENT = local
 DRAVR_API_BASE_URL = http:/$()/127.0.0.1:8081
+
+// Debug builds receive pushes from the APNs sandbox: the DravrAPNsEnvironment Info.plist key, which the app
+// reports with its token. The aps-environment entitlement is the signing profile's (README, "Entitlements").
+DRAVR_APS_ENVIRONMENT = development
 
 #include "Base.xcconfig"

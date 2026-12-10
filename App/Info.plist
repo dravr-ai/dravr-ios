@@ -6,6 +6,8 @@
 	<string>$(DRAVR_ENVIRONMENT)</string>
 	<key>DravrAPIBaseURL</key>
 	<string>$(DRAVR_API_BASE_URL)</string>
+	<key>DravrAPNsEnvironment</key>
+	<string>$(DRAVR_APS_ENVIRONMENT)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

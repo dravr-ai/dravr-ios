@@ -29,10 +29,24 @@ struct SessionRootView: View {
                     return
                 }
                 Task { await app.session.refresh() }
+                // The server's device row follows the token and the alert permission the person
+                // may have changed in Settings while the app was away.
+                if case .active = AccountGate(app.session.state), !app.session.isSigningOut {
+                    app.registerForPush()
+                }
             }
     }
 
     @ViewBuilder private var screen: some View {
+        if app.session.isSigningOut {
+            // The device's delete runs first and waits on the network: nothing to tap meanwhile.
+            WordmarkView()
+        } else {
+            gated
+        }
+    }
+
+    @ViewBuilder private var gated: some View {
         switch AccountGate(app.session.state) {
         case .restoring:
             WordmarkView()
@@ -63,6 +77,8 @@ struct SessionRootView: View {
             AccountShell(app: app, user: user)
                 .id(user.userID)
                 .legalNotice(for: user, app: app)
+                // Each identity registers this install's device for itself, on every launch.
+                .task(id: user.userID) { app.registerForPush() }
         }
     }
 }

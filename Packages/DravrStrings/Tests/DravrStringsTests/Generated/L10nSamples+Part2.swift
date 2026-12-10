@@ -9,6 +9,9 @@ import Foundation
 
 extension L10nSamples {
     static let part2: [LocalizedStringResource] = [
+        L10n.Companion.Thread.via(channel: "<channel>"),
+        L10n.Companion.Thread.you,
+        L10n.Companion.Today.a11yDone(title: "<title>"),
         L10n.Companion.Today.a11yUpcoming(title: "<title>"),
         L10n.Companion.Today.askChange,
         L10n.Companion.Today.askChangeDraft(date: "<date>", workout: "<workout>"),

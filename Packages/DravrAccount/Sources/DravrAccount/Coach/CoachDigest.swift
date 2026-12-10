@@ -178,9 +178,13 @@ public struct DigestDecisionOutcome: Decodable, Equatable, Sendable {
 struct DigestDecisionRequest: Encodable, Sendable {
     let athleteUserID: String
     let decision: DigestCall
+    /// The version of the proposal decided, as a lock-screen push named it; absent from a call
+    /// made in the app, which decides the proposal waiting.
+    let proposal: String?
 
     enum CodingKeys: String, CodingKey {
         case athleteUserID = "athlete_user_id"
         case decision
+        case proposal
     }
 }

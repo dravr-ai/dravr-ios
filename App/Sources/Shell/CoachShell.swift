@@ -72,6 +72,8 @@ struct CoachShell: View {
             .accessibilityValue(L10n.Companion.Coach.Athletes.unread(count: unread.badge), isEnabled: unread.badge > 0)
         }
         .task { await today.load() }
+        .onAppear { app.showCoachToday(today) }
+        .onDisappear { app.hideCoachToday(today) }
         // A task SwiftUI owns, so a read in flight is cancelled with the shell (a sign-out).
         .task(id: unreadReads) { await unread.load() }
         .onChange(of: scenePhase) { _, phase in
@@ -91,6 +93,31 @@ struct CoachShell: View {
         .onChange(of: athletesPath.isEmpty) { _, isEmpty in
             if isEmpty {
                 unreadReads += 1
+            }
+        }
+        // From the first value too: a decision push tapped before this shell existed.
+        .onChange(of: app.destination, initial: true) { _, wanted in
+            guard let wanted else {
+                return
+            }
+            app.destination = nil
+            switch wanted {
+            case .coachToday:
+                showsSettings = false
+                todayPath = []
+                tab = .today
+                // The digest the push announced may be newer than the one on screen.
+                Task { await today.load() }
+            case .thread:
+                // This shell lists no conversation of its own: an athlete's room is reached from
+                // Athlètes, whose badge counts the rooms with words the coach has not read.
+                showsSettings = false
+                athletesPath = []
+                tab = .athletes
+                unreadReads += 1
+            case .checkIn, .home:
+                // A coach's account has no check-in of its own to answer here.
+                break
             }
         }
         .sheet(isPresented: $showsSettings) {

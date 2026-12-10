@@ -175,6 +175,8 @@ private struct StubConfigurationSource: ConfigurationSource {
         switch key {
         case .environment: "deployed"
         case .apiBaseURL: baseURL
+        // The server's configuration only: the push identity is the app's.
+        case .apnsEnvironment, .bundleIdentifier: nil
         }
     }
 }
@@ -200,6 +202,8 @@ final class ChatServer: Sendable {
     let host: String
     private let log = RequestLog()
     let service: LiveChatService
+    /// The signed-in session the service sends through, for the other live services of a test.
+    let session: SessionManager
 
     /// Starts answering for a fresh host with `handler`, behind a signed-in session.
     init(_ handler: @escaping @Sendable (RecordedRequest) -> StubResponse) throws {
@@ -208,16 +212,17 @@ final class ChatServer: Sendable {
         let store = InMemorySecureStore()
         try store.set(Data(Self.accessToken.utf8), for: .accessToken)
         try store.set(Data("refresh-1".utf8), for: .refreshToken)
-        let session = try JSONSerialization.jsonObject(with: Fixture.session.data()) as? [String: Any]
-        try store.set(JSONSerialization.data(withJSONObject: session?["user"] ?? [:]), for: .user)
+        let stored = try JSONSerialization.jsonObject(with: Fixture.session.data()) as? [String: Any]
+        try store.set(JSONSerialization.data(withJSONObject: stored?["user"] ?? [:]), for: .user)
         let client = APIClient(
             configuration: try AppConfiguration(source: StubConfigurationSource(baseURL: "https://\(host)")),
             locale: ClientLocale(preferredLanguages: ["en"], appLanguage: "en"),
             transport: URLSessionTransport(protocolClasses: [StubURLProtocol.self]))
-        service = LiveChatService(
-            session: SessionManager(
-                client: client, store: store,
-                evidence: DeviceEvidenceProvider(service: DeviceCheckAppAttest(), store: store)))
+        let manager = SessionManager(
+            client: client, store: store,
+            evidence: DeviceEvidenceProvider(service: DeviceCheckAppAttest(), store: store))
+        self.session = manager
+        service = LiveChatService(session: manager)
         StubURLProtocol.register(host: host) { [log] request in
             log.append(request)
             return handler(request)

@@ -12,7 +12,6 @@ import DravrFoundation
 import DravrPlan
 import Foundation
 import Observation
-import UserNotifications
 
 /// Owns the session and makes the stores the screens bind to.
 ///
@@ -35,26 +34,31 @@ final class AppModel {
     /// The app's marketing version, as Settings shows it.
     let version: String
 
-    /// Set when the person asked for the check-in (a notification action, a link): the shell
-    /// opens its sheet and clears it.
-    var wantsCheckIn = false
+    /// Where the person asked the app to open (a tapped notification, a notification action, a
+    /// link): the shell on screen goes there and clears it.
+    var destination: PushDestination?
     /// The system's notification center, which asks for the person's permission.
     let notifications: any NotificationCentering
     /// What the check-in sheet and the lock-screen actions send through.
     let networkPath: any NetworkPathWatching
 
-    private let manager: SessionManager
+    let manager: SessionManager
+    let remote: any RemoteNotificationRegistering
+    let pushRegistration: PushRegistration
+    let checkInOutbox: CheckInOutbox
     private let uiLocale: String?
     private let chat: any ChatService
     private let plans: any PlanReading
     private let drafts: any PlanDrafting
     private let checkIn: any CheckInService
-    private let checkInOutbox: CheckInOutbox
     /// The check-in of the shell on screen, which a notification action answers through so the
     /// thread shows the answer at once. Weak: the shell owns it, and none exists before sign-in.
-    @ObservationIgnored private weak var liveCheckIn: CheckInStore?
+    @ObservationIgnored weak var liveCheckIn: CheckInStore?
+    /// The coach's Aujourd'hui on screen, read again once a decision push's action has decided:
+    /// otherwise it still lists what was just decided. Weak: the coach's shell owns it.
+    @ObservationIgnored weak var liveCoachToday: CoachTodayModel?
     /// Kept: the system holds its delegate weakly.
-    private var responder: NotificationResponder?
+    @ObservationIgnored var responder: NotificationResponder?
 
     /// Creates the model over its boundaries.
     ///
@@ -67,18 +71,23 @@ final class AppModel {
     ///   - checkIn: the check-in routes.
     ///   - checkInStorage: where an answer that has not reached the server waits.
     ///   - notifications: the system's notification center.
+    ///   - remote: the system's APNs registration.
+    ///   - pushRegistration: the server's record of this install's device.
     ///   - networkPath: the device's network path.
     ///   - version: the version Settings shows.
     ///   - uiLocale: the language the app is displayed in, which an acceptance of the Terms records.
     init(
         session: SessionModel, manager: SessionManager, chat: any ChatService, plans: any PlanReading,
         drafts: any PlanDrafting, checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
-        notifications: any NotificationCentering, networkPath: any NetworkPathWatching, version: String,
+        notifications: any NotificationCentering, remote: any RemoteNotificationRegistering,
+        pushRegistration: PushRegistration, networkPath: any NetworkPathWatching, version: String,
         uiLocale: String?
     ) {
         self.uiLocale = uiLocale
         self.session = session
         self.manager = manager
+        self.remote = remote
+        self.pushRegistration = pushRegistration
         self.chat = chat
         self.plans = plans
         self.drafts = drafts
@@ -89,9 +98,12 @@ final class AppModel {
         self.version = version
     }
 
-    /// The model over the live boundaries: `URLSession`, the Keychain, App Attest, and the
-    /// languages the device and `bundle` prefer.
-    static func live(configuration: AppConfiguration, bundle: Bundle) -> AppModel {
+    /// The model over the live boundaries: `URLSession`, the Keychain, App Attest, the system's
+    /// notification center and APNs registration, and the languages the device and `bundle` prefer.
+    /// `apns` is the gateway this build's tokens are issued for, and `bundleID` the topic.
+    static func live(
+        configuration: AppConfiguration, apns: APNsEnvironment, bundleID: String, bundle: Bundle
+    ) -> AppModel {
         let locale = ClientLocale(
             preferredLanguages: Locale.preferredLanguages, appLanguage: bundle.preferredLocalizations.first)
         let client = APIClient(configuration: configuration, locale: locale, transport: URLSessionTransport())
@@ -99,15 +111,22 @@ final class AppModel {
         let manager = SessionManager(
             client: client, store: store,
             evidence: DeviceEvidenceProvider(service: DeviceCheckAppAttest(), store: store))
+        let center = SystemNotificationCenter()
+        let remote = SystemRemoteNotifications()
+        let registration = PushRegistration(
+            session: manager, environment: apns, bundleID: bundleID,
+            installationID: { await remote.installationID() }, alertsAllowed: { await center.alertsAllowed() })
         return AppModel(
-            session: SessionModel(session: manager, configuration: configuration, locale: locale),
+            session: SessionModel(
+                session: manager, configuration: configuration, locale: locale,
+                beforeSignOut: { await registration.unregister() }),
             manager: manager,
             chat: LiveChatService(session: manager),
             plans: PlanClient(session: manager, locale: locale.uiLocale),
             drafts: PlanDraftClient(session: manager, locale: locale.uiLocale),
             checkIn: LiveCheckInService(session: manager),
             checkInStorage: FileCheckInOutboxStorage(url: checkInOutboxURL),
-            notifications: SystemNotificationCenter(), networkPath: NWPathMonitorWatcher(),
+            notifications: center, remote: remote, pushRegistration: registration, networkPath: NWPathMonitorWatcher(),
             version: bundle.object(forInfoDictionaryKey: versionKey) as? String ?? "",
             uiLocale: locale.uiLocale)
     }
@@ -115,52 +134,6 @@ final class AppModel {
     /// The file the answer that has not reached the server is kept in.
     private static var checkInOutboxURL: URL {
         URL.applicationSupportDirectory.appending(path: "check-in-outbox.json")
-    }
-
-    /// Hands the system what it needs before it delivers anything: this model as the one that hears
-    /// a tapped action, and the check-in's category with its four actions. Called once at launch.
-    func activateNotifications() {
-        let responder = NotificationResponder { [self] category, action in
-            await carryOut(category: category, action: action)
-        }
-        self.responder = responder
-        notifications.activate(
-            responder: responder,
-            categories: [CheckInNotification.category { CheckInWording.actionTitle($0) }])
-    }
-
-    /// Carries out a tapped action of a notification: a check-in answer goes through the shell's
-    /// check-in when one is on screen and through the outbox when the system launched the app only
-    /// for the action, and the ones that open the app ask the shell for the sheet.
-    ///
-    /// The athlete is read from the stored session, which a launch with no screen has not
-    /// restored: ``SessionManager/restoredUser()``.
-    func carryOut(category: String, action: String) async {
-        let outbox = checkInOutbox
-        let store = liveCheckIn
-        let handler = CheckInActionHandler(
-            userID: { [manager] in await manager.restoredUser()?.id },
-            submit: { answer, user in
-                if let store, store.userID == user {
-                    return await store.submit(answer)
-                }
-                return await outbox.submit(answer, editing: nil, userID: user)
-            })
-        if case .opensSheet = await handler.handle(categoryIdentifier: category, actionIdentifier: action) {
-            wantsCheckIn = true
-        }
-    }
-
-    /// Makes `store` the check-in the notification actions answer through, or none when `nil`.
-    func showCheckIn(_ store: CheckInStore?) {
-        liveCheckIn = store
-    }
-
-    /// Opens what a link of the app's own scheme names; anything else is not ours.
-    func open(_ url: URL) {
-        if CheckInLink.matches(url) {
-            wantsCheckIn = true
-        }
     }
 
     /// The Info.plist key of the marketing version, which `MARKETING_VERSION` fills.

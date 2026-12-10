@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+public import DravrPlan
 public import Foundation
 
 /// An answer on its way to the server, kept until the server holds it.
@@ -16,13 +17,17 @@ public struct PendingCheckIn: Codable, Equatable, Sendable {
     public let editing: String?
     /// When the athlete gave it.
     public let queuedAt: Date
+    /// The day it answers, as the push whose action gave it named it; `nil` for today's. Optional
+    /// in the file too, so an answer kept before the field existed still reads.
+    public let forDate: CivilDate?
 
     /// Creates a pending answer.
-    public init(userID: String, answer: CheckInAnswer, editing: String?, queuedAt: Date) {
+    public init(userID: String, answer: CheckInAnswer, editing: String?, queuedAt: Date, forDate: CivilDate? = nil) {
         self.userID = userID
         self.answer = answer
         self.editing = editing
         self.queuedAt = queuedAt
+        self.forDate = forDate
     }
 }
 

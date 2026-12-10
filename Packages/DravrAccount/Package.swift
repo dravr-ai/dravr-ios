@@ -1,6 +1,6 @@
 // swift-tools-version: 6.4
 // ABOUTME: Manifest of DravrAccount, the account layer: profile, data sources, coach relationship, settings.
-// ABOUTME: Depends on DravrAPI only; no screen lives here, the feature packages render what it loads.
+// ABOUTME: Depends on DravrAPI and DravrFoundation; no screen lives here, the feature packages render what it loads.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -29,7 +29,10 @@ let package = Package(
     targets: [
         .target(
             name: "DravrAccount",
-            dependencies: [.product(name: "DravrAPI", package: "DravrAPI")],
+            dependencies: [
+                .product(name: "DravrAPI", package: "DravrAPI"),
+                .product(name: "DravrFoundation", package: "DravrFoundation"),
+            ],
             swiftSettings: strictSettings
         ),
         .testTarget(

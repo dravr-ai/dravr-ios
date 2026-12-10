@@ -246,8 +246,11 @@ extension L10nSamples {
         L10n.Companion.Deletion.receipt(id: "<id>"),
         L10n.Companion.Errors.notInApp,
         L10n.Companion.Errors.rateLimited,
+        L10n.Companion.Notification.CheckIn.dayOver,
         L10n.Companion.Notification.CheckIn.notSent,
+        L10n.Companion.Notification.CoachDecision.conflict,
         L10n.Companion.Notification.CoachDecision.keep,
+        L10n.Companion.Notification.CoachDecision.notCoached,
         L10n.Companion.Notification.CoachDecision.validate,
         L10n.Companion.Plan.Evidence.acuteOnly,
         L10n.Companion.Plan.Evidence.acuteUncontrolled,
@@ -356,8 +359,5 @@ extension L10nSamples {
         L10n.Companion.Thread.sending,
         L10n.Companion.Thread.stepFailed,
         L10n.Companion.Thread.stop,
-        L10n.Companion.Thread.via(channel: "<channel>"),
-        L10n.Companion.Thread.you,
-        L10n.Companion.Today.a11yDone(title: "<title>"),
     ]
 }

@@ -104,6 +104,8 @@ final class ScriptedAthlete: Sendable {
     let issuer: String
     /// The check-in's routes and what the athlete answered on them.
     let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID)
+    /// The APNs device routes, which sign-in and sign-out reach.
+    let push = ScriptedPush()
     /// The coach relationship's one-time notices and the answers given to them.
     let coachNotices = ScriptedCoachNotices()
     /// The session's token lifetime: a lapsed access token, a refused refresh.
@@ -222,7 +224,8 @@ final class ScriptedAthlete: Sendable {
         {
             return thread
         }
-        return checkIn.answer(request) ?? home(request, current) ?? room(request) ?? settings(request)
+        return checkIn.answer(request) ?? push.answer(request) ?? home(request, current) ?? room(request) ?? settings(
+            request)
             ?? plan(request, answer: current.plan, dayOffset: current.dayOffset)
             ?? today(request, current)
             ?? .json(404, Recorded.data("athlete.group-now"))

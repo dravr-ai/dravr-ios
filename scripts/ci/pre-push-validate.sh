@@ -308,30 +308,30 @@ if gate_part_runs "$GATE_PART" checks ui; then
     UI_TEST_PORT=$(free_loopback_port $((20000 + $$ % 10000))) || fail "no free loopback port for the UI tests."
     SCRIPTED_SERVER_URL="http://127.0.0.1:$UI_TEST_PORT"
     echo "UI tests' scripted server: $SCRIPTED_SERVER_URL"
+    # The push tests' relay (start_push_relay, lib.sh): its directory goes into the UI test bundle's
+    # Info.plist, so every test run builds with it, as with the scripted server's address.
+    start_push_relay "$SIMULATOR" || fail "no directory for the push relay."
     boot_simulator "$SIMULATOR"
     # The package test bundles and the UI tests run in two xcodebuild invocations, the UI tests last.
     # Every runner that failed to start on the hosted runner was the UI test runner, beside 249 to 308
     # package tests that had passed (README, "Troubleshooting"): apart, its retry runs the UI tests
     # alone, and a runner that cannot start never stands in the way of the package tests' verdict.
-    package_tests() {
+    # One test run on the simulator, built to call the scripted server and to push through the relay.
+    simulator_test() {
         xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"
+            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" DRAVR_PUSH_RELAY_DIR="$PUSH_RELAY_DIR" "$@"
     }
+    package_tests() { simulator_test -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"; }
     # The appearance suite (DARK_UI_TESTS, lib.sh) runs on its own with the simulator set to dark:
     # XCUIDevice.appearance leaves the iOS 27 runtime's appearance as it is, and simctl sets it for the
     # whole device. Every other UI test runs in light, the share of them this part runs
     # (ui_test_selection, lib.sh). The run sets dark before each attempt (a retry reboots the
     # simulator) and sets light again after it.
-    ui_tests() {
-        xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" "${UI_SELECTION[@]}" -resultBundlePath "$1"
-    }
+    ui_tests() { simulator_test "${UI_SELECTION[@]}" -resultBundlePath "$1"; }
     dark_ui_tests() {
         local status=0
         xcrun simctl ui "$SIMULATOR" appearance dark || return 1
-        xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" -only-testing:"$UI_TEST_TARGET/$DARK_UI_TESTS" \
-            -resultBundlePath "$1" || status=$?
+        simulator_test -only-testing:"$UI_TEST_TARGET/$DARK_UI_TESTS" -resultBundlePath "$1" || status=$?
         xcrun simctl ui "$SIMULATOR" appearance light || status=1
         return "$status"
     }

@@ -1,11 +1,12 @@
 // ABOUTME: Tests that an answer which waited past midnight is dropped, because the server files an answer under its day at receipt.
-// ABOUTME: The device's clock and the server's day are both scripted; the answer is queued at 23:50 and sent at 00:10.
+// ABOUTME: The device's clock and the server's day are both scripted; a push about an earlier day never replaces today's answer.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
 import DravrAPI
 import DravrChat
+import DravrPlan
 import Foundation
 import Testing
 
@@ -82,6 +83,63 @@ struct CheckInOutboxDayTests {
 
         #expect(await rig.outbox.flush(userID: athlete) == .queued)
         #expect(rig.storage.pending != nil)
+    }
+
+    @Test("yesterday's push answered while today's answer waits is dropped, and today's still goes")
+    func earlierDayKeepsTheWaitingAnswer() async throws {
+        let rig = Rig()
+        rig.service.queueSend(.failure(.transport(.offline)))
+        #expect(await rig.outbox.submit(try .tap(.planOk), editing: nil, userID: athlete) == .queued)
+
+        let yesterday = try #require(CivilDate("2026-11-28"))
+        let outcome = await rig.outbox.submit(try .tap(.fatigue), editing: nil, userID: athlete, forDate: yesterday)
+
+        #expect(outcome == .expired)
+        #expect(await rig.outbox.pending(for: athlete)?.answer == (try .tap(.planOk)))
+        #expect(rig.storage.pending?.forDate == nil)
+        // The waiting answer's day is the device's, so the server's day was asked: offline, the tap
+        // is not known to be about today.
+        #expect(rig.service.calls == [.answer(try .tap(.planOk)), .today])
+    }
+
+    @Test("a push about the next day never changes the earlier day's answer that still waits")
+    func laterDayAnswersItsOwnDay() async throws {
+        let rig = Rig()
+        rig.service.queueSend(.failure(.transport(.offline)))
+        _ = await rig.outbox.submit(try .tap(.planOk), editing: "answer-29", userID: athlete)
+
+        rig.advance(to: afterMidnight)
+        let today = try #require(CivilDate("2026-11-30"))
+        let stored = try CheckInBodies.stored(editableUntil: afterMidnight.addingTimeInterval(900))
+        rig.service.queueSend(.success(stored))
+        let outcome = await rig.outbox.submit(try .tap(.fatigue), editing: nil, userID: athlete, forDate: today)
+
+        #expect(outcome == .delivered(stored))
+        #expect(
+            rig.service.calls == [
+                .change("answer-29", try .tap(.planOk)), .answer(try .tap(.fatigue), forDate: today),
+            ])
+    }
+
+    @Test("a push about the server's today replaces an answer the device's clock put on the next day")
+    func deviceAheadOfTheAccount() async throws {
+        let rig = Rig()
+        rig.advance(to: afterMidnight)
+        rig.service.queueSend(.failure(.transport(.offline)))
+        _ = await rig.outbox.submit(try .tap(.planOk), editing: nil, userID: athlete)
+
+        let accountDay = try #require(CivilDate("2026-11-29"))
+        rig.service.queueToday(.success(try rig.serverDay("2026-11-29")))
+        let stored = try CheckInBodies.stored(editableUntil: afterMidnight.addingTimeInterval(900))
+        rig.service.queueSend(.success(stored))
+        let outcome = await rig.outbox.submit(
+            try .tap(.fatigue), editing: nil, userID: athlete, forDate: accountDay)
+
+        #expect(outcome == .delivered(stored))
+        #expect(
+            rig.service.calls == [
+                .answer(try .tap(.planOk)), .today, .answer(try .tap(.fatigue), forDate: accountDay),
+            ])
     }
 
     @Test("an answer that waited within its own day is sent with no look at the server's day")

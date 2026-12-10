@@ -37,13 +37,21 @@ public struct CoachDeskEndpoints: Sendable {
 
     /// Sends the coach's call on one athlete's proposal and returns what it did.
     ///
+    /// - Parameters:
+    ///   - call: « Valider » or « Garder ».
+    ///   - athleteUserID: the athlete whose proposal it is.
+    ///   - proposal: the version of the proposal the call is on, as a decision push named it
+    ///     (`dravr.proposal`); `nil` decides the one waiting, as the app's own buttons do.
+    /// - Returns: the decision as it landed, with the digest after it.
     /// - Throws: ``AccountError``: 404 `nothing_pending` when nothing waits on the coach for the
-    ///   athlete any more, 403 `not_coached` when the coach may no longer act for them, 409 when
-    ///   the athlete's plan moved under the draft (nothing was published).
-    public func decide(_ call: DigestCall, for athleteUserID: String) async throws(AccountError)
-        -> DigestDecisionOutcome
-    {
-        let body = try Wire.body(DigestDecisionRequest(athleteUserID: athleteUserID, decision: call))
+    ///   athlete any more, 403 `not_coached` when the coach may no longer act for them, 409
+    ///   `plan_publish_conflict` when the athlete's plan moved under the draft (nothing was
+    ///   published), 409 `proposal_changed` when `proposal` is no longer the version waiting.
+    public func decide(
+        _ call: DigestCall, for athleteUserID: String, proposal: String? = nil
+    ) async throws(AccountError) -> DigestDecisionOutcome {
+        let body = try Wire.body(
+            DigestDecisionRequest(athleteUserID: athleteUserID, decision: call, proposal: proposal))
         return try await Wire.read(
             DigestDecisionOutcome.self, APIRequest(.post, Path.decisions, body: body), admission: .activeOnly,
             through: session)

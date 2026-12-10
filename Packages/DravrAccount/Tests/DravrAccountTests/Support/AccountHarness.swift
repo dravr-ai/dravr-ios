@@ -93,6 +93,10 @@ enum Fixture: String {
     case coachDecisionNothingPending = "coach-decision-nothing-pending"
     case coachDecisionNotCoached = "coach-decision-not-coached"
     case coachDecisionConflict = "coach-decision-conflict"
+    case coachDecisionProposalChanged = "coach-decision-proposal-changed"
+    case deviceNotTheApp = "device-not-the-app"
+    case deviceRefreshSession = "device-refresh-session"
+    case deviceInvalid = "device-invalid"
     case coachUnread = "coach-unread"
     case browserSignIn = "browser-signin"
 

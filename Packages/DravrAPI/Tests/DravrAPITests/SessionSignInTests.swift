@@ -6,6 +6,7 @@
 
 import DravrAPI
 import Foundation
+import Synchronization
 import Testing
 
 @Suite("Code exchange")
@@ -299,6 +300,40 @@ struct SessionModelTests {
         #expect(harness.server.requests(to: "/api/auth/session").count == 1)
 
         await model.signOut()
+        #expect(model.state == .signedOut(.userInitiated))
+        #expect(harness.server.requests(to: "/api/auth/logout").count == 1)
+    }
+
+    @Test("a sign-out runs beforeSignOut first, once, and a second one asked meanwhile does nothing")
+    func signOutOnce() async throws {
+        let harness = try SessionHarness()
+        let (started, startedSignal) = AsyncStream<Void>.makeStream()
+        let (release, releaseSignal) = AsyncStream<Void>.makeStream()
+        let calls = Mutex(0)
+        let model = SessionModel(
+            session: harness.session, configuration: try harness.server.configuration(),
+            locale: ClientLocale(preferredLanguages: ["fr"], appLanguage: "fr"),
+            beforeSignOut: {
+                calls.withLock { $0 += 1 }
+                startedSignal.yield()
+                for await _ in release {
+                    return
+                }
+            })
+        await model.refresh()
+
+        let first = Task { await model.signOut() }
+        for await _ in started {
+            break
+        }
+        #expect(model.isSigningOut)
+        #expect(harness.server.requests(to: "/api/auth/logout").isEmpty)
+        await model.signOut()
+        releaseSignal.yield()
+        await first.value
+
+        #expect(calls.withLock { $0 } == 1)
+        #expect(!model.isSigningOut)
         #expect(model.state == .signedOut(.userInitiated))
         #expect(harness.server.requests(to: "/api/auth/logout").count == 1)
     }

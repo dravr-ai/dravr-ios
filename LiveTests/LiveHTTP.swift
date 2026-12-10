@@ -125,6 +125,11 @@ struct LiveSession: Sendable {
         try await send(method: "PUT", path, query: [:], body: try JSONSerialization.data(withJSONObject: body))
     }
 
+    /// `DELETE path`, with no body.
+    func delete(_ path: String) async throws -> LiveAnswer {
+        try await send(method: "DELETE", path, query: [:], body: nil)
+    }
+
     private func send(
         method: String, _ path: String, query: [String: String], body: Data?, accept: String = "application/json",
         headers: [String: String] = [:]

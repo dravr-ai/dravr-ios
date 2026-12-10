@@ -23,6 +23,8 @@ public enum ConfigurationError: Error, Equatable, Sendable {
     case baseURLHasExtraComponents
     /// The base URL uses clear-text HTTP where the environment requires HTTPS.
     case insecureBaseURL(environment: AppEnvironment, host: String)
+    /// The APNs environment is neither `development` nor `production`.
+    case unknownAPNsEnvironment(String)
 }
 
 extension ConfigurationError: CustomStringConvertible {
@@ -40,6 +42,8 @@ extension ConfigurationError: CustomStringConvertible {
             "Info.plist key \(ConfigurationKey.apiBaseURL.rawValue) must not carry user info, a query or a fragment"
         case .insecureBaseURL(let environment, let host):
             "Environment \(environment.rawValue) requires HTTPS for host \(host)"
+        case .unknownAPNsEnvironment(let value):
+            "Unknown APNs environment \"\(value)\": aps-environment is development or production"
         }
     }
 }

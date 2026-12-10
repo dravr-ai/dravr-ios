@@ -1,0 +1,7 @@
+{
+  "code": "InvalidInput",
+  "message": "The push token must be hexadecimal",
+  "details": { "reason": "invalid_device" },
+  "request_id": "req-invalid-device",
+  "timestamp": "2026-12-08T14:00:00Z"
+}

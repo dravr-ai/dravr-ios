@@ -9,11 +9,25 @@ public import Foundation
 extension L10n.Companion.Notification {
     /// The strings under `CoachDecision`.
     public enum CoachDecision {
+        /// The plan changed since this proposal: decide on the web.
+        ///
+        /// Catalogue key `companion.notification.coachDecision.conflict`.
+        public static var conflict: LocalizedStringResource {
+            L10n.text("companion.notification.coachDecision.conflict")
+        }
+
         /// Keep
         ///
         /// Catalogue key `companion.notification.coachDecision.keep`.
         public static var keep: LocalizedStringResource {
             L10n.text("companion.notification.coachDecision.keep")
+        }
+
+        /// This athlete no longer shares their training with you.
+        ///
+        /// Catalogue key `companion.notification.coachDecision.notCoached`.
+        public static var notCoached: LocalizedStringResource {
+            L10n.text("companion.notification.coachDecision.notCoached")
         }
 
         /// Approve
@@ -27,7 +41,9 @@ extension L10n.Companion.Notification {
         /// this build does not carry: for a key the server sends.
         public static func named(_ key: String) -> LocalizedStringResource? {
             [
+                "companion.notification.coachDecision.conflict": Self.conflict,
                 "companion.notification.coachDecision.keep": Self.keep,
+                "companion.notification.coachDecision.notCoached": Self.notCoached,
                 "companion.notification.coachDecision.validate": Self.validate,
             ][key]
         }

@@ -8821,6 +8821,42 @@
         }
       }
     },
+    "companion.notification.checkIn.dayOver": {
+      "comment": "Generated from the catalogue key companion.notification.checkIn.dayOver; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Antwort wurde nicht gesendet, weil dieser Check-in einen vergangenen Tag betraf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer wasn't sent: that check-in was for a day that's over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu respuesta no se envió: ese check-in era de un día que ya terminó."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta réponse n'a pas été envoyée : ce check-in portait sur une journée terminée."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tua resposta não foi enviada: esse check-in era de um dia que já terminou."
+          }
+        }
+      }
+    },
     "companion.notification.checkIn.notSent": {
       "comment": "Generated from the catalogue key companion.notification.checkIn.notSent; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -8857,6 +8893,42 @@
         }
       }
     },
+    "companion.notification.coachDecision.conflict": {
+      "comment": "Generated from the catalogue key companion.notification.coachDecision.conflict; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan hat sich seit diesem Vorschlag geändert: entscheide im Web."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plan changed since this proposal: decide on the web."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambió desde esta propuesta: decide en la web."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan a changé depuis cette proposition : décide sur le web."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano mudou desde esta proposta: decide na web."
+          }
+        }
+      }
+    },
     "companion.notification.coachDecision.keep": {
       "comment": "Generated from the catalogue key companion.notification.coachDecision.keep; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -8889,6 +8961,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter"
+          }
+        }
+      }
+    },
+    "companion.notification.coachDecision.notCoached": {
+      "comment": "Generated from the catalogue key companion.notification.coachDecision.notCoached; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Person teilt das Training nicht mehr mit dir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This athlete no longer shares their training with you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este atleta ya no comparte su entrenamiento contigo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet athlète ne partage plus son entraînement avec toi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este atleta já não partilha o treino contigo."
           }
         }
       }

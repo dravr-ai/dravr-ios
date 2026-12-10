@@ -15,12 +15,18 @@ public protocol ConfigurationSource {
     func string(forKey key: ConfigurationKey) -> String?
 }
 
-/// The Info.plist keys every Dravr target carries, filled from the xcconfig files.
+/// The Info.plist keys a Dravr target carries, filled from the xcconfig files.
 public enum ConfigurationKey: String, Sendable {
     /// The ``AppEnvironment`` raw value (`DRAVR_ENVIRONMENT` in xcconfig).
     case environment = "DravrEnvironment"
     /// The absolute base URL of the Dravr API (`DRAVR_API_BASE_URL` in xcconfig).
     case apiBaseURL = "DravrAPIBaseURL"
+    /// The `aps-environment` the build is signed for, `development` or `production`
+    /// (`DRAVR_APS_ENVIRONMENT` in xcconfig). The app's own key: ``APNsEnvironment`` reads it.
+    case apnsEnvironment = "DravrAPNsEnvironment"
+    /// The bundle's identifier (`PRODUCT_BUNDLE_IDENTIFIER`): the app names it with its push
+    /// device, and the server pushes only to the topic it expects.
+    case bundleIdentifier = "CFBundleIdentifier"
 }
 
 extension Bundle: ConfigurationSource {

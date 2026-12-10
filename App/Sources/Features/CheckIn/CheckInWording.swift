@@ -133,6 +133,24 @@ extension CheckInWording {
     static func actionTitle(_ action: CheckInNotification.Action) -> String {
         String(localized: answer(action.kind))
     }
+
+    /// What a check-in answered from a notification tells the athlete afterwards: that it was not
+    /// sent before the phone was unlocked, that the push asked about a day that is over, or that
+    /// the server refused it, whether the action answered in the background or opened the sheet
+    /// (« Douleur ou malade » answers first, and the sheet it opens is today's); nothing otherwise
+    /// (the card is in the thread, or the answer waits and goes by itself).
+    static func notice(_ result: CheckInActionHandler.Result) -> String? {
+        switch result {
+        case .storageUnavailable:
+            String(localized: L10n.Companion.Notification.CheckIn.notSent)
+        case .answered(.expired), .opensSheet(sent: .expired):
+            String(localized: L10n.Companion.Notification.CheckIn.dayOver)
+        case .answered(.rejected), .opensSheet(sent: .rejected):
+            String(localized: L10n.Companion.CheckIn.rejected)
+        case .answered, .opensSheet, .ignored:
+            nil
+        }
+    }
 }
 
 /// The link that opens the check-in: `dravr://check-in`, which a notification's own tap or a

@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.Companion.Notification {
     /// The strings under `CheckIn`.
     public enum CheckIn {
+        /// Your answer wasn't sent: that check-in was for a day that's over.
+        ///
+        /// Catalogue key `companion.notification.checkIn.dayOver`.
+        public static var dayOver: LocalizedStringResource {
+            L10n.text("companion.notification.checkIn.dayOver")
+        }
+
         /// Your answer wasn't sent: your iPhone hasn't been unlocked since it restarted. Open Dravr to send it.
         ///
         /// Catalogue key `companion.notification.checkIn.notSent`.
@@ -19,7 +26,10 @@ extension L10n.Companion.Notification {
         /// The string the full catalogue key `key` under `companion.notification.checkIn` names, or `nil` for a key
         /// this build does not carry: for a key the server sends.
         public static func named(_ key: String) -> LocalizedStringResource? {
-            ["companion.notification.checkIn.notSent": Self.notSent][key]
+            [
+                "companion.notification.checkIn.dayOver": Self.dayOver,
+                "companion.notification.checkIn.notSent": Self.notSent,
+            ][key]
         }
     }
 }

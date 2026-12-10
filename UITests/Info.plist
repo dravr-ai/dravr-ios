@@ -4,5 +4,7 @@
 <dict>
 	<key>DravrAPIBaseURL</key>
 	<string>$(DRAVR_API_BASE_URL)</string>
+	<key>DravrPushRelayDirectory</key>
+	<string>$(DRAVR_PUSH_RELAY_DIR)</string>
 </dict>
 </plist>

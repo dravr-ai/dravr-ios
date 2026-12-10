@@ -303,10 +303,13 @@
     },
     "notification": {
       "checkIn": {
+        "dayOver": "A tua resposta não foi enviada: esse check-in era de um dia que já terminou.",
         "notSent": "A tua resposta não foi enviada: o teu iPhone não foi desbloqueado desde que reiniciou. Abre o Dravr para a enviar."
       },
       "coachDecision": {
+        "conflict": "O plano mudou desde esta proposta: decide na web.",
         "keep": "Manter",
+        "notCoached": "Este atleta já não partilha o treino contigo.",
         "validate": "Validar"
       }
     },

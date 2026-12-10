@@ -111,6 +111,20 @@ extension ScriptedCoach {
         return ["unread_athletes": athletes.count, "athletes": athletes]
     }
 
+    /// The version of Léa's proposal waiting, as a lock-screen push names it (`draft:<saved ms>`).
+    static let leaProposal = "5b1f6c2e-0d4a-4e8b-9c71-3a2f1e0d9c11:1795000000000"
+
+    /// The 409 of a decision naming a proposal version that no longer waits, as
+    /// `handle_decision` writes it: nothing is decided.
+    static var proposalChanged: [String: Any?] {
+        [
+            "code": "ResourceLocked",
+            "message": "This proposal changed since you were notified; open the brief to see it",
+            "details": ["reason": "proposal_changed"], "request_id": "coach-proposal-changed",
+            "timestamp": "2026-11-26T14:02:00Z",
+        ]
+    }
+
     /// The 404 of a decision on a proposal that no longer waits.
     static var nothingPending: [String: Any?] {
         [

@@ -68,10 +68,10 @@ package per layer.
 | Package | What it holds | Depends on | Linked by |
 |---|---|---|---|
 | `DravrFoundation` | Build configuration resolution, logging entry points, URL redaction | nothing | the app, the widget, the watch app |
-| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
+| `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder, a push's routing fields and taps (`PushRouting`, `NotificationTap`) ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
-| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan and its fallbacks, authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), the Terms and Privacy Policy acceptance and its notice-period prompt (`LegalAcceptanceModel`, `LegalNotice`), account deletion | `DravrAPI` | the app |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan and its fallbacks, authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), the Terms and Privacy Policy acceptance and its notice-period prompt (`LegalAcceptanceModel`, `LegalNotice`), account deletion, and this install's APNs device (`PushRegistration`) | `DravrAPI`, `DravrFoundation` | the app |
 | `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, the room it opens in every group the person is a member of and holds no room row in (`POST /api/chat/groups/{id}/room`, the groups from `GET /api/groups/mine`), whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), the observable `PlanStore`, and a coach's draft of an athlete's plan: the subject-plan read, publish and date revert of the coach's thread about them (`PlanDrafting`, `PlanDraftClient`), the dates it changes (`SubjectPlan`), the private lane's card model and its words (`PlanDraftModel`, `PlanDraftWords`) ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
@@ -99,7 +99,50 @@ names it in its `category`. `dravr://check-in` opens the sheet too. An answer is
 `Application Support/check-in-outbox.json` before it is sent and stays there until the server holds
 it; it goes again when the network returns, when the app comes back and at launch. Turning a check-in
 on in Settings asks the system for notification permission, and the hour it goes out from is chosen
-there (`PUT /api/me/check-in`). Delivery by APNs is carnet#1857.
+there (`PUT /api/me/check-in`).
+
+### Push
+
+The app registers for APNs at every launch of an active account, whenever it comes back to the
+foreground, and when a check-in is turned on (`AppModel.registerForPush`): the system hands the
+token to `PushAppDelegate`, and `DravrAccount`'s `PushRegistration` puts it to
+`PUT /api/notifications/devices/{installation_id}`, the id being `identifierForVendor`, with the
+build's APNs environment (`sandbox` for Debug, `production` for Release), the bundle id (read at launch
+from `CFBundleIdentifier`; a build without one shows the misconfigured screen) and whether
+the person allows alerts. The server answers 204; `403 not_the_app` and `422 invalid_device` end the
+registration; `409 refresh_session` (a session from before the server named sign-ins) refreshes the
+session once and puts the device once more. Signing out deletes the device first
+(`DELETE` on the same path; the sign-out waits for it, each request bounded to 10 s, and goes on
+whatever it answers), showing the wordmark meanwhile, and a second sign-out asked then does nothing.
+A token the system issues after that delete is not registered until the app next asks for one. The
+`DELETE` is sent only for an active account; a pending, suspended or terms-owing account's device
+stops receiving pushes because the server binds it to the sign-in the sign-out revokes. The token is never
+logged. Permission is asked only when a check-in is turned on, never at launch.
+
+A push carries a `dravr` object of strings (`v` `1`, `notification_id`, `event`, the route's
+`screen` / `action` / `id`, and `check_in_date` or `athlete_user_id` / `proposal`), read by
+`DravrAPI`'s `NotificationTap`. A tap opens the check-in for a check-in push, Aujourd'hui for a
+coach's decision push, and the conversation the route names otherwise; one home does not list leaves
+the athlete where they are, an open sheet included. A coach's shell lists no conversation of its own, so a coach's tap on a
+conversation push opens Athlètes, whose badge counts the rooms with unread words. The check-in's
+actions answer for the day the push named (`for_date`); a day that is no longer today is refused
+`409 stale_check_in` and dropped, and the athlete is told the day is over
+(`companion.notification.checkIn.dayOver`); yesterday's push never replaces an answer for today
+still waiting to be sent. The coach's category `coach_decision` carries « Valider » and « Garder »,
+answered in the background behind the device's authentication, with the proposal version the push
+named (`proposal`): a draft saved again since is refused `409 proposal_changed`, and the app posts a
+notice that names nobody, since it can sit on the lock screen
+(`companion.notification.coachDecision.conflict`, `.notCoached`). An action that cannot run before
+the phone's first unlock after a restart says so (`companion.notification.checkIn.notSent`).
+
+`UITests/PushUITests` (the check-in) and `UITests/CoachPushUITests` (the coach's decision) deliver a
+real push to the simulator with `xcrun simctl push` and tap it or its actions. XCTest
+cannot push, so the test writes the payload into the directory named by the UI test bundle's
+`DravrPushRelayDirectory` (from `DRAVR_PUSH_RELAY_DIR`), and `scripts/ci/push-relay.sh`, which the gate
+starts beside the UI tests, pushes it. Run those tests through the gate; from Xcode alone they fail
+naming the missing relay. An unsigned simulator build gets no device token (no `aps-environment` is
+signed into it), so the gate proves delivery and routing, and the device routes are proved by the
+package tests and the live suite (`WireContractPushTests`).
 
 ### Identity
 
@@ -114,19 +157,30 @@ there (`PUT /api/me/check-in`). Delivery by APNs is carnet#1857.
 
 ## Configuration
 
-Which server a build talks to is decided at build time by two xcconfig values, written into the
+Which server a build talks to is decided at build time by xcconfig values, written into the
 app's Info.plist and validated at launch by `DravrFoundation.AppConfiguration`.
 
 | xcconfig setting | Info.plist key | Debug | Release |
 |---|---|---|---|
 | `DRAVR_ENVIRONMENT` | `DravrEnvironment` | `local` | `deployed` |
 | `DRAVR_API_BASE_URL` | `DravrAPIBaseURL` | `http://127.0.0.1:8081` | `https://app.dravr.ai` |
+| `DRAVR_APS_ENVIRONMENT` | `DravrAPNsEnvironment` | `development` | `production` |
+
+`DRAVR_APS_ENVIRONMENT` is the environment the app tells the server with its device token
+(`DravrFoundation.APNsEnvironment`: `development` is the `sandbox` gateway). It matches what the
+build is signed for in the two ways it is signed here: a Debug build carries the entitlements file's
+`development`, and the TestFlight archive is re-signed for distribution as `production` (see
+"Publishing to TestFlight"). A Release build signed with a development profile (run from Xcode on a
+phone, or a development export) still reports `production`; APNs refuses its token and the server
+retires it. Any other value stops the launch, naming the key.
 
 The UI test bundle's own Info.plist (`UITests/Info.plist`) carries `DravrAPIBaseURL` from the same
 setting, so its scripted server listens where the app under test calls (see "UI tests and the
 scripted server"). The scripted server refuses port 8081, the local Pierre server's. The live suite's
 (`LiveTests/Info.plist`) carries it the same way, which is how it reaches the live stack the app
-under test was built against (see "The live suite").
+under test was built against (see "The live suite"). The UI test bundle also carries
+`DravrPushRelayDirectory` from `DRAVR_PUSH_RELAY_DIR`, the directory the gate's push relay watches
+(see "Push"); the gate sets it on every simulator test run.
 
 - `local` is a Pierre server on your machine (port 8081). Clear-text HTTP is accepted only for a
   loopback host (`127.0.0.1`, `localhost`, `::1`) in this environment.
@@ -157,9 +211,10 @@ one of the rejections, so the log names the Info.plist key and the defect, not t
 ### Privacy manifest
 
 `App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking and no
-required-reason API, and two collected data types, both linked to the person and used for app
+required-reason API, and three collected data types, all linked to the person and used for app
 functionality only: the email address and the user id that signing in stores on the device
-(`DravrAPI`'s `UserInfo`). A change that starts using a required-reason API (`UserDefaults`, file
+(`DravrAPI`'s `UserInfo`), and the device ID: the install's `identifierForVendor` and its APNs token,
+which the server keeps to push to this device. A change that starts using a required-reason API (`UserDefaults`, file
 timestamps, …) or collecting another data type updates it in the same change; see `AGENTS.md`,
 "Privacy manifest".
 
@@ -618,14 +673,14 @@ One script, run locally before a push and by CI on every push:
 | Tier | What it checks |
 |---|---|
 | 0 | Toolchain: Swift 6.4 or later, the tools, the `.build` submodule |
-| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice, the gate's parts (`test-gate-parts.sh`: the tiers and UI tests each part runs, the simulator a UDID names, the result counts a run must report), the tier 8 retry decision and its run-and-retry with stand-ins for xcodebuild and simctl (`test-simulator-retry.sh`), and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
+| 1 | The checks' own self-test (`scripts/ci/test-checks.sh`: every check, the simulator choice, the gate's parts (`test-gate-parts.sh`: the tiers and UI tests each part runs, the simulator a UDID names, the result counts a run must report, the push relay with a stand-in simctl), the tier 8 retry decision and its run-and-retry with stand-ins for xcodebuild and simctl (`test-simulator-retry.sh`), and both drift checks are made to fire), the five-line file header on every Swift file, the 500-line cap, no inline lint or format suppression |
 | 2 | Limitation register gates (`registre.toml`, `feature-phases.yaml`), over every directory that holds a Swift file |
 | 3 | `swift-format lint --strict` and `swiftlint lint --strict` over the same list of files, all of them linted |
 | 4 | `xcodegen generate` |
 | 5 | Generators: `swift test` for every package under `Tools/`, with a test count above zero, then `check-generated-tokens.sh` and `check-generated-strings.sh`: the committed tokens and strings are byte for byte what a fresh run writes |
 | 6 | `swift test` on the host for every package under `Packages/`, with a test count above zero; `DravrAPI`'s live-server suite, its chat turn test included, is compiled and not run |
 | 7 | Simulator builds of all five targets (Debug), the app in Release, the live suite (`DravrLive`, built for testing and never run), the embedded products, the app's privacy manifest, and the tokens and the brand face inside every bundle that draws the wordmark (the app, the widget, the watch app) |
-| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the session and its standing, the rooms list, Settings, the thread, Today, the coach shell, and the appearance pass, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`), and `AppearanceUITests` last with the simulator set to dark (`.derived/test-ui-dark.xcresult`, set back to light after). Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
+| 8 | Simulator tests of the `Dravr` scheme on an installed iPhone simulator of the newest iOS runtime, built against the UI tests' scripted server on a free loopback port (`SCRIPTED_SERVER_URL`): the UI tests (launch, the session and its standing, the rooms list, Settings, the thread, Today, the coach shell, and the appearance pass, signed in against the scripted server) and the package tests of `DravrFoundation`, `DravrAPI`, `DravrDesign`, `DravrStrings`, `DravrAccount`, `DravrChat` and `DravrPlan` on iOS. The simulator is booted and waited on (`xcrun simctl bootstatus -b`) first. The package tests run in one `xcodebuild test` (`-skip-testing:DravrUITests`, result bundle `.derived/test-packages.xcresult`, log `.derived/logs/test-packages.log`) the UI tests after them in another (`-only-testing:DravrUITests`, `.derived/test-ui.xcresult`, `.derived/logs/test-ui.log`), and `AppearanceUITests` last with the simulator set to dark (`.derived/test-ui-dark.xcresult`, set back to light after). Every run builds with `DRAVR_PUSH_RELAY_DIR`, the directory of `scripts/ci/push-relay.sh`, which the gate starts beside the tests and which delivers the push tests' payloads with `xcrun simctl push`; it stops with the gate. Each run is retried once, and only when a test runner failed to start before any test case of its bundle ran (see Troubleshooting) |
 
 Run with `DRAVR_GATE_PART=<part>`, the script runs only that part's tiers and writes no marker; CI
 runs the parts on runners of their own (see "CI"). `all`, like no part, runs every tier and writes it.
@@ -762,11 +817,11 @@ its testers sign in to `https://app.dravr.ai`.
 
 - **An upload from CI.** A TestFlight build is uploaded by hand (see "Publishing to TestFlight"):
   CI holds no App Store Connect API key, signs nothing and uploads nothing.
-- **Most product features.** The screens past the shell's entry views (the thread's header sheet), check-ins, push registration, widgets with
+- **Most product features.** The screens past the shell's entry views (the thread's header sheet), widgets with
   server data and the watch experience are built by later work against the server.
-- **Parts of the coach shell the server or the platform does not serve yet.** The digest's lock-screen
-  notification with inline Valider / Garder (canvas D4): the digest push carries no actions and there
-  is no APNs lane (carnet#1857); Aujourd'hui shows the same decisions in the app.
+- **Push delivery.** The app registers for APNs and handles the platform's push, and the UI tests
+  deliver pushes with `simctl`. A real token comes only from a build signed with the Push
+  capability, and the server sends nothing until it holds the team's APNs key (carnet#1857).
 - **Parts of the Today sheet the server gives no data for (registre#1894).** A time of day for a
   planned session (the timeline lists it with an empty time column), the coach's signed note, the
   pending proposal and "ask for a change" under a session, and whether the check-in was answered
@@ -792,7 +847,11 @@ its testers sign in to `https://app.dravr.ai`.
 | Symptom | Cause and fix |
 |---|---|
 | `Dravr.xcodeproj` is missing or stale | It is generated. Run `xcodegen generate` |
-| The app shows "Dravr can't start" | `DravrEnvironment` or `DravrAPIBaseURL` is invalid. The reason is in Console under subsystem `ai.dravr.app`, category `configuration`. Check `Config/Local.xcconfig` |
+| The app shows "Dravr can't start" | `DravrEnvironment`, `DravrAPIBaseURL` or `DravrAPNsEnvironment` is invalid. The reason is in Console under subsystem `ai.dravr.app`, category `configuration`. Check `Config/Local.xcconfig` |
+| `PushUITests` or `CoachPushUITests` fail with "the UI test bundle names no push relay directory" | They were run outside the gate. Run `scripts/ci/pre-push-validate.sh`, which starts `scripts/ci/push-relay.sh` and passes `DRAVR_PUSH_RELAY_DIR` |
+| `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push" | `xcrun simctl push` refused the payload or the simulator; its own output follows the message, and `push-relay.sh` leaves it in `<id>.failed` |
+| `PushUITests` or `CoachPushUITests` fail with "no relay picked the push up from …" | `push-relay.sh` is not running against that directory (it stopped, or the gate started it for another simulator); run the tests through the gate |
+| Pushes do not reach the app on a device | The build is not signed with the Push capability (a TestFlight build is), the server holds no APNs key yet (carnet#1857), or it holds no device: `PushRegistration` logs each outcome under subsystem `ai.dravr.app`, category `push`, never the token |
 | A commit or push runs no hook | `git config core.hooksPath .build/hooks`, then `git submodule update --init --recursive` |
 | `BLOCKED: No validation marker found` on push | Run `scripts/ci/pre-push-validate.sh` on the commit you are pushing |
 | `BLOCKED: .build is not checked out` | `git submodule update --init --recursive` |

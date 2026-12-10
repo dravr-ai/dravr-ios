@@ -18,7 +18,7 @@ enum ShellSheet: Identifiable {
     case settings
     /// Today and the week, behind the strip and the plan button.
     case today
-    /// The check-in, behind a notification action, a link or « Modifier » on its card.
+    /// The check-in, behind a notification or its action, a link or « Modifier » on its card.
     case checkIn
     /// The data sources, running the connect of the card a reply's reconnect card names.
     case reconnect(cardKey: String)
@@ -73,7 +73,7 @@ struct SignedInShell: View {
         }
         .environment(checkIn)
         .onAppear { app.showCheckIn(checkIn) }
-        .onDisappear { app.showCheckIn(nil) }
+        .onDisappear { app.hideCheckIn(checkIn) }
         .environment(\.editCheckIn, EditCheckInAction { sheet = .checkIn })
         .environment(\.readerReconnect, ReconnectAction { prompt in Task { await reconnect(prompt) } })
         .task { await home.load() }
@@ -89,16 +89,14 @@ struct SignedInShell: View {
         .task { await checkIn.follow(app.networkPath.statuses()) }
         .task { await groups.load() }
         .task { await sources.load() }
-        // From the first value too: a notification action that opened the app asked for the sheet
+        // From the first value too: a notification that opened the app asked for its place
         // before this shell existed.
-        .onChange(of: app.wantsCheckIn, initial: true) { _, wanted in
-            guard wanted else {
+        .onChange(of: app.destination, initial: true) { _, wanted in
+            guard let wanted else {
                 return
             }
-            app.wantsCheckIn = false
-            if checkIn.canAnswer {
-                sheet = .checkIn
-            }
+            app.destination = nil
+            open(wanted)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
@@ -148,18 +146,48 @@ struct SignedInShell: View {
 
     /// Opens the conversation a turn moved the person to (`/reset`, a group created) in place of
     /// the thread it ran in: home is read again, and the new thread becomes the root when home is
-    /// that one thread, else the one thread pushed over the list.
+    /// that one thread, else the one thread pushed over the list. When home does not list it, the
+    /// stack goes back to home.
     private func follow(_ conversationID: String) {
+        show(conversationID, popsWhenMissing: true)
+    }
+
+    /// Opens `conversationID` as ``follow(_:)`` does; when home does not list it, the stack goes
+    /// back to home only if `popsWhenMissing`. A push's route leaves the athlete where they are,
+    /// and closes a sheet (`closesSheet`) only once the conversation is found and opens under it.
+    private func show(_ conversationID: String, popsWhenMissing: Bool, closesSheet: Bool = false) {
         Task {
             guard let address = await home.follow(rotationTo: conversationID) else {
-                path = []
+                if popsWhenMissing {
+                    path = []
+                }
                 return
+            }
+            if closesSheet {
+                sheet = nil
             }
             if case .loaded(.thread(let root)) = home.state, root.id == address.id {
                 path = []
             } else {
                 path = [address]
             }
+        }
+    }
+
+    /// Goes where a notification or a link asked: the check-in's sheet while the day can still be
+    /// answered, or the conversation the push named. The coach's Aujourd'hui is not in this shell.
+    private func open(_ destination: PushDestination) {
+        switch destination {
+        case .checkIn:
+            if checkIn.canAnswer {
+                sheet = .checkIn
+            }
+        case .thread(let conversationID):
+            // A push's conversation that cannot be found now (offline, or past the first page)
+            // leaves the athlete where they are, the thread they read and an open sheet included.
+            show(conversationID, popsWhenMissing: false, closesSheet: true)
+        case .coachToday, .home:
+            break
         }
     }
 

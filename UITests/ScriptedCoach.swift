@@ -52,6 +52,10 @@ final class ScriptedCoach: Sendable {
 
     let state: Mutex<State>
     let issuer: String
+    /// The APNs device routes, which a coach's sign-in reaches as an athlete's does.
+    let push = ScriptedPush()
+    /// The coach's own check-in, whose turning on is where the app asks to notify.
+    let checkIn = ScriptedCheckIn(conversationID: ScriptedCoach.leaWorkThreadID)
 
     /// Creates the coach; `issuer` is the base URL the app was built against.
     init(access: Access = .coach, digest: DigestAnswer = .morning, publish: PublishAnswer = .lands, issuer: String) {
@@ -93,7 +97,8 @@ final class ScriptedCoach: Sendable {
             return state
         }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user)
-            ?? desk(request, current) ?? draft(request) ?? chat(request)
+            ?? desk(request, current) ?? push.answer(request) ?? checkIn.answer(request) ?? routine(request)
+            ?? draft(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
     }
 
@@ -123,19 +128,47 @@ final class ScriptedCoach: Sendable {
         }
     }
 
+    /// The coach's check-in routine before the app wrote one: the recorded server body, as
+    /// Settings reads it for an athlete.
+    private func routine(_ request: ServedRequest) -> ServedResponse? {
+        guard request.method == "GET", request.path == "/api/me/check-in" else {
+            return nil
+        }
+        return .json(200, Recorded.data("check-in"))
+    }
+
+    /// What a decision meets on the scripted server.
+    private enum DecisionAnswer {
+        /// Recorded: every call made so far, by athlete.
+        case decided([String: String])
+        /// Nothing waits on the coach for that athlete.
+        case nothingPending
+        /// The version the request names is not the one waiting.
+        case changed
+    }
+
     /// Records the coach's call and answers with the digest after it.
     private func decide(_ request: ServedRequest) -> ServedResponse {
         let athlete = request.json["athlete_user_id"] as? String ?? ""
         let call = request.json["decision"] as? String ?? ""
-        let decided: [String: String]? = state.withLock { state in
+        let offered = request.json["proposal"] as? String
+        // As the platform's `decide`: nothing waiting answers 404 first, then a version that is
+        // not the waiting one answers 409, and only a match is recorded.
+        let answer: DecisionAnswer = state.withLock { state in
             guard Self.proposals.contains(where: { $0.athlete == athlete }), state.decided[athlete] == nil else {
-                return nil
+                return .nothingPending
+            }
+            if let offered, athlete != Self.leaID || offered != Self.leaProposal {
+                return .changed
             }
             state.decided[athlete] = call
-            return state.decided
+            return .decided(state.decided)
         }
-        guard let decided else {
-            return json(Self.nothingPending, status: Self.notFound)
+        let decided: [String: String]
+        switch answer {
+        case .nothingPending: return json(Self.nothingPending, status: Self.notFound)
+        case .changed: return json(Self.proposalChanged, status: Self.conflict)
+        case .decided(let all): decided = all
         }
         var body: [String: Any?] = [
             "decision": call, "dates": [Self.today], "digest": Self.digest(decided: decided),
@@ -290,5 +323,6 @@ final class ScriptedCoach: Sendable {
     private static let badRequest = 400
     private static let notFound = 404
     private static let forbidden = 403
+    private static let conflict = 409
     private static let unavailable = 503
 }

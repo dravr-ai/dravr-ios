@@ -6,6 +6,7 @@
 
 import DravrAPI
 import DravrChat
+import DravrPlan
 import Foundation
 import Synchronization
 import Testing
@@ -64,8 +65,8 @@ enum CheckInBodies {
 final class ScriptedCheckInService: CheckInService, Sendable {
     enum Call: Equatable, Sendable {
         case today
-        case answer(CheckInAnswer)
-        case change(String, CheckInAnswer)
+        case answer(CheckInAnswer, forDate: CivilDate? = nil)
+        case change(String, CheckInAnswer, forDate: CivilDate? = nil)
     }
 
     private struct State {
@@ -94,12 +95,12 @@ final class ScriptedCheckInService: CheckInService, Sendable {
         return try (next ?? .failure(.transport(.offline))).get()
     }
 
-    func answer(_ answer: CheckInAnswer) async throws(APIError) -> StoredCheckIn {
-        try send(.answer(answer))
+    func answer(_ answer: CheckInAnswer, forDate: CivilDate?) async throws(APIError) -> StoredCheckIn {
+        try send(.answer(answer, forDate: forDate))
     }
 
-    func change(_ id: String, to answer: CheckInAnswer) async throws(APIError) -> StoredCheckIn {
-        try send(.change(id, answer))
+    func change(_ id: String, to answer: CheckInAnswer, forDate: CivilDate?) async throws(APIError) -> StoredCheckIn {
+        try send(.change(id, answer, forDate: forDate))
     }
 
     private func send(_ call: Call) throws(APIError) -> StoredCheckIn {

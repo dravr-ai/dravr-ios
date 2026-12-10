@@ -380,3 +380,14 @@ ui_test_selection() {
             ;;
     esac
 }
+
+# start_push_relay <simulator udid>: starts scripts/ci/push-relay.sh in the background on a fresh
+# directory, PUSH_RELAY_DIR, and stops it and removes the directory when the gate exits. The push
+# tests write their payloads there (UITests/PushRelay.swift) and the relay delivers each to the app
+# with `xcrun simctl push`: XCTest cannot push. Fails when no directory can be made.
+start_push_relay() {
+    PUSH_RELAY_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dravr-push-relay.XXXXXX") || return 1
+    "$SCRIPT_DIR/push-relay.sh" "$1" "$PUSH_RELAY_DIR" ai.dravr.app "$$" &
+    PUSH_RELAY_PID=$!
+    trap 'kill "$PUSH_RELAY_PID" 2> /dev/null; rm -rf "$PUSH_RELAY_DIR"' EXIT
+}

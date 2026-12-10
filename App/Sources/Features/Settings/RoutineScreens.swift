@@ -73,6 +73,8 @@ struct CheckInScreen: View {
                 // its permission once, when they turn one on.
                 if await model.setCadence(cadence), cadence != .off {
                     _ = await app.notifications.requestAuthorization()
+                    // The server pushes only to a device that allows alerts: tell it the answer.
+                    app.registerForPush()
                 }
             }
         }

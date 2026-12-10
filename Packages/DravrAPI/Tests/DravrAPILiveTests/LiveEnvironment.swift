@@ -43,6 +43,8 @@ struct LiveEnvironment {
             switch key {
             case .environment: baseURL.lowercased().hasPrefix("http://") ? "local" : "deployed"
             case .apiBaseURL: baseURL
+            // The server's configuration only: the push identity is the app's.
+            case .apnsEnvironment, .bundleIdentifier: nil
             }
         }
     }

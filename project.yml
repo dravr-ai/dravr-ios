@@ -272,6 +272,7 @@ targets:
       - path: UITests/ScriptedToday.swift
       - path: UITests/Recorded.swift
       - path: UITests/ScriptedCheckIn.swift
+      - path: UITests/ScriptedPush.swift
       - path: UITests/ScriptedCoach.swift
       - path: UITests/ScriptedCoach+Draft.swift
       - path: UITests/ScriptedCoachBodies.swift

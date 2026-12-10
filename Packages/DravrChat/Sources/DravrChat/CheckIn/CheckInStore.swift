@@ -6,6 +6,7 @@
 
 public import DravrAPI
 public import DravrDesign
+public import DravrPlan
 public import Foundation
 public import Observation
 
@@ -91,15 +92,19 @@ public final class CheckInStore {
 
     /// Gives `answer`: a change when the day already has one the athlete can still change.
     ///
+    /// - Parameters:
+    ///   - answer: What the athlete answered.
+    ///   - forDate: The day it answers, when the push whose action gave it named one; `nil` for
+    ///     the sheet's answer, which is today's.
     /// - Returns: How the try ended. `.queued` is not a failure: the answer is kept and goes by
     ///   itself.
     @discardableResult
-    public func submit(_ answer: CheckInAnswer) async -> CheckInOutcome {
+    public func submit(_ answer: CheckInAnswer, forDate: CivilDate? = nil) async -> CheckInOutcome {
         rejection = nil
         isSending = true
         defer { isSending = false }
         let editing = today?.answer.flatMap { $0.isEditable(at: now()) ? $0.id : nil }
-        let outcome = await outbox.submit(answer, editing: editing, userID: userID)
+        let outcome = await outbox.submit(answer, editing: editing, userID: userID, forDate: forDate)
         await apply(outcome)
         return outcome
     }

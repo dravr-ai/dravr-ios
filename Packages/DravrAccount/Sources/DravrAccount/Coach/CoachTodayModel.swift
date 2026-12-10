@@ -139,14 +139,17 @@ public final class CoachTodayModel {
         }
     }
 
-    private enum Refusal {
+    /// How the server refused a decision: shared by Aujourd'hui and the decision push's actions, so
+    /// both say the same thing about one `409`.
+    enum Refusal: Equatable, Sendable {
         case nothingPending
         case notCoached
         case conflict
         case other
     }
 
-    private static func refusal(of error: AccountError) -> Refusal {
+    /// Classifies a refused decision by its status and `details.reason`.
+    nonisolated static func refusal(of error: AccountError) -> Refusal {
         guard let apiError = error.apiError else {
             return .other
         }

@@ -89,6 +89,28 @@ enum CoachWording {
         }
     }
 
+    /// The title of a decision notification's action: « Valider », « Garder ». Fixed when the
+    /// category is registered, so the proposal's own labels stay in the app.
+    static func notificationAction(_ call: DigestCall) -> String {
+        switch call {
+        case .validate: String(localized: L10n.Companion.Notification.CoachDecision.validate)
+        case .keep: String(localized: L10n.Companion.Notification.CoachDecision.keep)
+        }
+    }
+
+    /// What a decision made from a notification tells the coach afterwards: nothing when it was
+    /// applied or nothing waited, why when it was refused or failed. The notice can sit on the lock
+    /// screen, so it never names the athlete, as the digest push itself never does; Aujourd'hui
+    /// shows the named note.
+    static func notice(_ result: CoachDecisionActionHandler.Result) -> String? {
+        switch result {
+        case .decided, .nothingPending, .ignored: nil
+        case .conflict: String(localized: L10n.Companion.Notification.CoachDecision.conflict)
+        case .notCoached: String(localized: L10n.Companion.Notification.CoachDecision.notCoached)
+        case .failed: String(localized: L10n.Companion.Coach.Today.decisionFailed)
+        }
+    }
+
     /// A time of day in the coach's own clock and format.
     private static func time(_ date: Date) -> String {
         date.formatted(date: .omitted, time: .shortened)

@@ -1,4 +1,4 @@
-// ABOUTME: Tests the check-in store and the notification's actions: what the screens render, and what each action does.
+// ABOUTME: Tests the check-in store: what the screens render from, and how an answer is given, queued and sent again.
 // ABOUTME: The network coming back is a stream the test feeds; the answers go through a real outbox over doubles.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -9,9 +9,7 @@ import DravrChat
 import DravrDesign
 import DravrPlan
 import Foundation
-import Synchronization
 import Testing
-import UserNotifications
 
 private let athlete = "athlete-1"
 private let instant = Date(timeIntervalSince1970: 1_795_000_000)
@@ -189,131 +187,5 @@ struct CheckInStoreTests {
 
         #expect(rig.store.pending == nil)
         #expect(rig.storage.pending == nil)
-    }
-}
-
-@Suite("The check-in notification's actions")
-struct CheckInActionTests {
-    private func handler(_ service: ScriptedCheckInService, user: String? = athlete) -> CheckInActionHandler {
-        CheckInActionHandler(
-            outbox: CheckInOutbox(service: service, storage: MemoryOutboxStorage(), now: { instant }),
-            userID: { user })
-    }
-
-    @Test("the four actions are the canonical answers, in order, with the plan first")
-    func actions() {
-        #expect(
-            CheckInNotification.Action.allCases.map(\.rawValue) == ["plan_ok", "fatigue", "pain_or_ill", "detailed"])
-        #expect(CheckInNotification.Action.allCases.map(\.kind) == CheckInAnswerKind.allCases)
-        #expect(CheckInNotification.Action.allCases.filter(\.opensApp) == [.painOrIll, .detailed])
-    }
-
-    @Test("the category carries the four actions: the one-tap two answer in the background, the other two open the app")
-    func category() {
-        let category = CheckInNotification.category { $0.rawValue.uppercased() }
-
-        #expect(category.identifier == "check_in")
-        #expect(category.actions.map(\.identifier) == ["plan_ok", "fatigue", "pain_or_ill", "detailed"])
-        #expect(category.actions.map(\.title) == ["PLAN_OK", "FATIGUE", "PAIN_OR_ILL", "DETAILED"])
-        #expect(category.actions.map { $0.options.contains(.foreground) } == [false, false, true, true])
-        #expect(category.actions.allSatisfy { !$0.options.contains(.authenticationRequired) })
-    }
-
-    @Test("a one-tap action answers in the background")
-    func background() async throws {
-        let service = ScriptedCheckInService()
-        let stored = try CheckInBodies.stored(editableUntil: instant.addingTimeInterval(900))
-        service.queueSend(.success(stored))
-
-        let result = await handler(service).handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "fatigue")
-
-        #expect(result == .answered(.delivered(stored)))
-        #expect(service.calls == [.answer(try .tap(.fatigue))])
-    }
-
-    @Test("offline, the action is queued and still answers the system")
-    func offline() async throws {
-        let service = ScriptedCheckInService()
-        service.queueSend(.failure(.transport(.offline)))
-
-        let result = await handler(service).handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "plan_ok")
-
-        #expect(result == .answered(.queued))
-    }
-
-    @Test("« Douleur ou malade » tells the coach at once, then opens the app")
-    func pain() async throws {
-        let service = ScriptedCheckInService()
-        let stored = try CheckInBodies.stored(editableUntil: instant.addingTimeInterval(900))
-        service.queueSend(.success(stored))
-
-        let result = await handler(service).handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "pain_or_ill")
-
-        #expect(result == .opensSheet(sent: .delivered(stored)))
-        #expect(service.calls == [.answer(try .tap(.painOrIll))])
-    }
-
-    @Test("« Je précise… » sends nothing and opens the form")
-    func detailed() async {
-        let service = ScriptedCheckInService()
-
-        let result = await handler(service).handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "detailed")
-
-        #expect(result == .opensSheet(sent: nil))
-        #expect(service.calls.isEmpty)
-    }
-
-    @Test("an action that arrives before the session is read waits for the athlete, then answers")
-    func athleteReadLate() async throws {
-        let service = ScriptedCheckInService()
-        let stored = try CheckInBodies.stored(editableUntil: instant.addingTimeInterval(900))
-        service.queueSend(.success(stored))
-        let restored = CheckInActionHandler(
-            outbox: CheckInOutbox(service: service, storage: MemoryOutboxStorage(), now: { instant }),
-            userID: {
-                try? await Task.sleep(for: .milliseconds(200))
-                return athlete
-            })
-
-        let result = await restored.handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "plan_ok")
-
-        #expect(result == .answered(.delivered(stored)))
-        #expect(service.calls == [.answer(try .tap(.planOk))])
-    }
-
-    @Test("a screen's own way of giving the answer is the one used, for the athlete the handler read")
-    func answersThroughTheGivenWay() async throws {
-        let given = Mutex<[String]>([])
-        let handler = CheckInActionHandler(
-            userID: { athlete },
-            submit: { answer, user in
-                given.withLock { $0.append("\(user):\(answer.kind.rawValue)") }
-                return .queued
-            })
-
-        let result = await handler.handle(
-            categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "fatigue")
-
-        #expect(result == .answered(.queued))
-        #expect(given.withLock { $0 } == ["athlete-1:fatigue"])
-    }
-
-    @Test("another category, an unknown action, or nobody signed in is ignored")
-    func ignored() async {
-        let service = ScriptedCheckInService()
-
-        #expect(await handler(service).handle(categoryIdentifier: "coach", actionIdentifier: "fatigue") == .ignored)
-        #expect(
-            await handler(service).handle(
-                categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "snooze") == .ignored)
-        #expect(
-            await handler(service, user: nil).handle(
-                categoryIdentifier: CheckInNotification.categoryIdentifier, actionIdentifier: "fatigue") == .ignored)
-        #expect(service.calls.isEmpty)
     }
 }

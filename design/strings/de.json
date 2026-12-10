@@ -303,10 +303,13 @@
     },
     "notification": {
       "checkIn": {
+        "dayOver": "Deine Antwort wurde nicht gesendet, weil dieser Check-in einen vergangenen Tag betraf.",
         "notSent": "Deine Antwort wurde nicht gesendet, weil dein iPhone seit dem Neustart nicht entsperrt wurde. Öffne Dravr, um sie zu senden."
       },
       "coachDecision": {
+        "conflict": "Der Plan hat sich seit diesem Vorschlag geändert: entscheide im Web.",
         "keep": "Behalten",
+        "notCoached": "Diese Person teilt das Training nicht mehr mit dir.",
         "validate": "Übernehmen"
       }
     },

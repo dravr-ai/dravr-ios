@@ -303,10 +303,13 @@
     },
     "notification": {
       "checkIn": {
+        "dayOver": "Your answer wasn't sent: that check-in was for a day that's over.",
         "notSent": "Your answer wasn't sent: your iPhone hasn't been unlocked since it restarted. Open Dravr to send it."
       },
       "coachDecision": {
+        "conflict": "The plan changed since this proposal: decide on the web.",
         "keep": "Keep",
+        "notCoached": "This athlete no longer shares their training with you.",
         "validate": "Approve"
       }
     },
