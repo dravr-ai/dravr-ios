@@ -159,14 +159,6 @@ final class CheckInUITests: XCTestCase {
     @MainActor
     func testTheHourOfTheCheckInIsChosenInSettings() throws {
         let athlete = try serveAthlete()
-        // The system asks once for permission; the test allows it.
-        addUIInterruptionMonitor(withDescription: "Notifications") { alert in
-            guard alert.buttons["Allow"].exists else {
-                return false
-            }
-            alert.buttons["Allow"].tap()
-            return true
-        }
         let app = launchIntoHome()
         defer {
             app.closeSheet(timeout: UITestTimeout.step)
@@ -181,7 +173,7 @@ final class CheckInUITests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: UITestTimeout.step), "The cadences are not offered.")
         daily.tap()
         waitUntil("The cadence never reached the server.") { athlete.checkIn.routine?.cadence == "daily" }
-        app.tap()
+        NotificationPermission.allow()
 
         let hour = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Time'")).firstMatch
         XCTAssertTrue(hour.waitForExistence(timeout: UITestTimeout.step), "No hour is offered: \(app.debugDescription)")

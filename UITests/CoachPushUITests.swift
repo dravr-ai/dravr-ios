@@ -22,17 +22,10 @@ final class CoachPushUITests: XCTestCase {
         ]
     }
 
-    /// Signs the coach in, then lets the app notify: turning their check-in on asks the system once,
-    /// and the test allows it. Returns on Aujourd'hui.
+    /// Signs the coach in, then lets the app notify: turning their check-in on asks the system once
+    /// per install, and the first test to meet the prompt allows it. Returns on Aujourd'hui.
     @MainActor
     private func launchCoachAllowingNotifications(_ coach: ScriptedCoach) -> XCUIApplication {
-        addUIInterruptionMonitor(withDescription: "Notifications") { alert in
-            guard alert.buttons["Allow"].exists else {
-                return false
-            }
-            alert.buttons["Allow"].tap()
-            return true
-        }
         let app = launchCoach()
         app.buttons["Profile and settings"].firstMatch.tap()
         let checkIns = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Check-ins'")).firstMatch
@@ -42,8 +35,7 @@ final class CoachPushUITests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: UITestTimeout.step), "The cadences are not offered.")
         daily.tap()
         waitUntil("The cadence never reached the server.") { coach.checkIn.routine?.cadence == "daily" }
-        // The interruption monitor runs on the next interaction with the app.
-        app.tap()
+        NotificationPermission.allow()
         app.closeSheet(timeout: UITestTimeout.step)
         XCTAssertTrue(
             app.tabBars.buttons["Athletes"].waitForExistence(timeout: UITestTimeout.step), "Settings did not close.")
@@ -57,7 +49,7 @@ final class CoachPushUITests: XCTestCase {
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", Self.digestBody)).firstMatch
         XCTAssertTrue(
-            banner.waitForExistence(timeout: UITestTimeout.step),
+            banner.waitForExistence(timeout: UITestTimeout.push),
             "The pushed digest never showed: \(springboard.debugDescription)")
         return banner
     }
@@ -84,13 +76,13 @@ final class CoachPushUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
         app.tabBars.buttons["Athletes"].tap()
 
-        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.step)
+        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         banner().tap()
         XCTAssertTrue(
             app.navigationBars["Today"].waitForExistence(timeout: UITestTimeout.step),
             "The tapped push did not open Aujourd'hui: \(app.debugDescription)")
 
-        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.step)
+        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         let reads = coach.count("GET /api/coach/brief/digest")
         approve()
         waitUntil("« Approve » never reached the server.") {
@@ -116,14 +108,14 @@ final class CoachPushUITests: XCTestCase {
         let app = launchCoachAllowingNotifications(coach)
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        try relay.push(Self.decisionPush(proposal: "draft-0:1700000000000"), timeout: UITestTimeout.step)
+        try relay.push(Self.decisionPush(proposal: "draft-0:1700000000000"), timeout: UITestTimeout.push)
         approve()
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let notice = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "changed since this proposal")).firstMatch
         XCTAssertTrue(
-            notice.waitForExistence(timeout: UITestTimeout.step),
+            notice.waitForExistence(timeout: UITestTimeout.push),
             "The refusal was dropped silently: \(springboard.debugDescription)")
         XCTAssertFalse(notice.label.contains("Léa"), "The lock-screen notice names the athlete: \(notice.label)")
         XCTAssertEqual(coach.bodies(of: "POST", "/api/coach/brief/decisions").count, 1, "The call was not sent once.")

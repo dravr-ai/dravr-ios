@@ -12,6 +12,11 @@ enum UITestTimeout {
     static let launch: TimeInterval = 60
     /// One step on screen after a tap or a server change.
     static let step: TimeInterval = 15
+    /// A notification from its sending to its banner on screen, a push the relay hands to
+    /// `xcrun simctl push` or a notice the app posts, and the system's permission prompt after
+    /// the tap that asked: a loaded CI simulator can take several steps for either. The relay's own
+    /// limit, `PUSH_RELAY_LIMIT` in scripts/ci/lib.sh, stays under it.
+    static let push: TimeInterval = 60
 }
 
 extension XCTestCase {

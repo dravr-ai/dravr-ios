@@ -27,17 +27,10 @@ final class PushUITests: XCTestCase {
         ]
     }
 
-    /// Signs the athlete in, then lets the app notify: turning the check-in on asks the system once,
-    /// and the test allows it. Returns on home.
+    /// Signs the athlete in, then lets the app notify: turning the check-in on asks the system once
+    /// per install, and the first test to meet the prompt allows it. Returns on home.
     @MainActor
     private func launchAllowingNotifications(_ athlete: ScriptedAthlete) -> XCUIApplication {
-        addUIInterruptionMonitor(withDescription: "Notifications") { alert in
-            guard alert.buttons["Allow"].exists else {
-                return false
-            }
-            alert.buttons["Allow"].tap()
-            return true
-        }
         let app = XCUIApplication.english()
         app.launch()
         if app.buttons["Sign in"].waitForExistence(timeout: 5) {
@@ -52,8 +45,7 @@ final class PushUITests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: UITestTimeout.step), "The cadences are not offered.")
         daily.tap()
         waitUntil("The cadence never reached the server.") { athlete.checkIn.routine?.cadence == "daily" }
-        // The interruption monitor runs on the next interaction with the app.
-        app.tap()
+        NotificationPermission.allow()
         app.closeSheet(timeout: UITestTimeout.step)
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.step), "Settings did not close.")
         return app
@@ -66,7 +58,7 @@ final class PushUITests: XCTestCase {
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", Self.checkInBody)).firstMatch
         XCTAssertTrue(
-            banner.waitForExistence(timeout: UITestTimeout.step),
+            banner.waitForExistence(timeout: UITestTimeout.push),
             "The pushed check-in never showed: \(springboard.debugDescription)")
         return banner
     }
@@ -79,7 +71,7 @@ final class PushUITests: XCTestCase {
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchAllowingNotifications(athlete)
 
-        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.step)
+        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.push)
         banner().tap()
 
         XCTAssertTrue(
@@ -99,7 +91,7 @@ final class PushUITests: XCTestCase {
         let app = launchAllowingNotifications(athlete)
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.step)
+        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.push)
         // A long press opens the banner on its actions.
         banner().press(forDuration: 1.5)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -128,7 +120,7 @@ final class PushUITests: XCTestCase {
         let yesterday = Date().addingTimeInterval(-Self.secondsPerDay)
             .formatted(Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
 
-        try relay.push(Self.checkInPush(day: yesterday), timeout: UITestTimeout.step)
+        try relay.push(Self.checkInPush(day: yesterday), timeout: UITestTimeout.push)
         banner().press(forDuration: 1.5)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let tired = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tired'")).firstMatch
@@ -140,7 +132,7 @@ final class PushUITests: XCTestCase {
         let notice = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "for a day that's over")).firstMatch
         XCTAssertTrue(
-            notice.waitForExistence(timeout: UITestTimeout.step),
+            notice.waitForExistence(timeout: UITestTimeout.push),
             "A stale answer was dropped silently: \(springboard.debugDescription)")
         XCTAssertEqual(athlete.checkIn.answers.count, 1, "The stale answer was not sent once.")
         XCTAssertNil(athlete.checkIn.storedAnswer, "A stale answer was stored.")

@@ -384,10 +384,14 @@ ui_test_selection() {
 # start_push_relay <simulator udid>: starts scripts/ci/push-relay.sh in the background on a fresh
 # directory, PUSH_RELAY_DIR, and stops it and removes the directory when the gate exits. The push
 # tests write their payloads there (UITests/PushRelay.swift) and the relay delivers each to the app
-# with `xcrun simctl push`: XCTest cannot push. Fails when no directory can be made.
+# with `xcrun simctl push`: XCTest cannot push. Each push is logged to $LOGS/push-relay.log, and a push
+# simctl has not finished in PUSH_RELAY_LIMIT seconds, under the tests' 60 s wait (UITestTimeout.push,
+# UITests/UITestSupport.swift), is refused with that reason and never sent again, as the tests count
+# what each push did. Fails when no directory can be made.
+PUSH_RELAY_LIMIT=45
 start_push_relay() {
     PUSH_RELAY_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dravr-push-relay.XXXXXX") || return 1
-    "$SCRIPT_DIR/push-relay.sh" "$1" "$PUSH_RELAY_DIR" ai.dravr.app "$$" &
+    "$SCRIPT_DIR/push-relay.sh" "$1" "$PUSH_RELAY_DIR" ai.dravr.app "$$" "$LOGS/push-relay.log" "$PUSH_RELAY_LIMIT" &
     PUSH_RELAY_PID=$!
     trap 'kill "$PUSH_RELAY_PID" 2> /dev/null; rm -rf "$PUSH_RELAY_DIR"' EXIT
 }
