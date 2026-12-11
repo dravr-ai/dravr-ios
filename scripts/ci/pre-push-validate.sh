@@ -344,10 +344,11 @@ if gate_part_runs "$GATE_PART" checks ui; then
     simulator_shutdown() { run_bounded "$SIMULATOR_SHUTDOWN_SECONDS" xcrun simctl shutdown "$SIMULATOR"; }
     simulator_boot() { boot_simulator "$SIMULATOR"; }
     # simulator_log <since> <name>: the simulator's own log since <since> (local time), for what a
-    # result bundle cannot show: a push simctl hung on, a launch or a backgrounding that never came.
+    # result bundle cannot show: a push simctl hung on, a launch, an exit or a backgrounding the tests
+    # never heard of (runningboardd tracks the app's process, testmanagerd tells the tests).
     simulator_log() {
         run_bounded 300 xcrun simctl spawn "$SIMULATOR" log show --style compact --start "$1" --predicate \
-            'process IN {"apsd", "SpringBoard", "usernotificationsd", "Dravr"} OR subsystem CONTAINS "usernotifications"' \
+            'process IN {"apsd", "SpringBoard", "usernotificationsd", "runningboardd", "testmanagerd", "Dravr"} OR subsystem CONTAINS "usernotifications"' \
             > "$LOGS/simulator-system-$2.log" 2>&1 ||
             echo "The simulator's log could not be read; what it said: $LOGS/simulator-system-$2.log"
     }

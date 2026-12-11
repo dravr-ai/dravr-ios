@@ -74,6 +74,28 @@ jobs:
       - name: Install XcodeGen, SwiftLint and ripgrep
         run: brew install xcodegen swiftlint ripgrep
 
+      # The simulator's apsd cannot hold a connection to the APNs sandbox from this runner: it
+      # connected and was dropped about 400 times a minute, writing up to 172,000 log lines a
+      # minute through every UI test, while the system's own launches, exits and taps stalled
+      # (run 48776625509). The push tests send through `xcrun simctl push`, which never reaches
+      # APNs, so before the simulator boots the courier hosts resolve to 0.0.0.0, where nothing on
+      # the runner serves them: apsd then logged under 1,100 lines a minute and made no courier
+      # connection (run 48796475589). apsd used couriers 0 to 10; the list runs to 49 so a few
+      # more numbers still land here.
+      - name: Keep the simulator's apsd off the APNs sandbox
+        run: |
+          set -euo pipefail
+          {
+            echo "0.0.0.0 init.sandbox.push.apple.com courier.sandbox.push.apple.com"
+            for n in $(seq 0 49); do echo "0.0.0.0 $n-courier.sandbox.push.apple.com"; done
+          } | sudo tee -a /etc/hosts > /dev/null
+          sudo dscacheutil -flushcache
+          sudo killall -HUP mDNSResponder
+          resolved=$(dscacheutil -q host -a name 1-courier.sandbox.push.apple.com)
+          echo "$resolved"
+          grep -qx 'ip_address: 0.0.0.0' <<< "$resolved" ||
+            { echo "::error::/etc/hosts does not send the APNs sandbox courier to 0.0.0.0"; exit 1; }
+
       - name: Run the gate's part
         run: scripts/ci/pre-push-validate.sh
 
