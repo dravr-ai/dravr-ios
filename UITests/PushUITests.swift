@@ -71,7 +71,7 @@ final class PushUITests: XCTestCase {
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchAllowingNotifications(athlete)
 
-        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.push)
+        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.pushDelivery)
         banner().tap()
 
         XCTAssertTrue(
@@ -91,7 +91,7 @@ final class PushUITests: XCTestCase {
         let app = launchAllowingNotifications(athlete)
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.push)
+        try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.pushDelivery)
         // A long press opens the banner on its actions.
         banner().press(forDuration: 1.5)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -120,7 +120,7 @@ final class PushUITests: XCTestCase {
         let yesterday = Date().addingTimeInterval(-Self.secondsPerDay)
             .formatted(Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
 
-        try relay.push(Self.checkInPush(day: yesterday), timeout: UITestTimeout.push)
+        try relay.push(Self.checkInPush(day: yesterday), timeout: UITestTimeout.pushDelivery)
         banner().press(forDuration: 1.5)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let tired = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tired'")).firstMatch

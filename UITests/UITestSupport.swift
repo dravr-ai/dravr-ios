@@ -14,8 +14,11 @@ enum UITestTimeout {
     static let step: TimeInterval = 15
     /// A notification from its sending to its banner on screen, a push the relay hands to
     /// `xcrun simctl push` or a notice the app posts: a loaded CI simulator can take several steps.
-    /// The relay's own limit, `PUSH_RELAY_LIMIT` in scripts/ci/lib.sh, stays under it.
     static let push: TimeInterval = 60
+    /// A push from the runner's hand-off to the relay's answer, sent or failed: the relay's
+    /// `PUSH_RELAY_TRIES` tries of `PUSH_RELAY_LIMIT` seconds each (scripts/ci/lib.sh), a hung
+    /// simctl's kill after each, and a margin.
+    static let pushDelivery: TimeInterval = 160
     /// The system's notification prompt, from the tap that asked to its showing: on a CI simulator
     /// the first ask after the app is installed can reach SpringBoard minutes after the tap (77 s,
     /// and over 120 s, in the system log a failed run's result bundle carries).
