@@ -69,6 +69,10 @@ jobs:
       - name: Install XcodeGen, ripgrep, bun and zstd
         run: brew install xcodegen ripgrep oven-sh/bun/bun zstd
 
+      # Before live.sh boots its simulator (scripts/ci/keep-apsd-off-apns-sandbox.sh says why).
+      - name: Keep the simulator's apsd off the APNs sandbox
+        run: scripts/ci/keep-apsd-off-apns-sandbox.sh
+
       - name: Resolve the platform commit
         id: platform
         env:

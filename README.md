@@ -526,7 +526,8 @@ Montreal) and on demand (`platform_ref`, and `copilot_model` to try another mode
 dravr-platform on the `xcode-27` runner, with the turns on `copilot_sdk`. It installs Node, and
 `live.sh` installs the Copilot CLI the platform pins under `.derived/live/copilot`, the way a
 local run does; the model is dev's `copilot_sdk` model, `LIVE_DEFAULT_COPILOT_MODEL` in the
-workflow, since the clone the run makes has no `.envrc` to read it from. It needs two repository
+workflow, since the clone the run makes has no `.envrc` to read it from. Before the suite, it points
+the APNs sandbox's couriers at `0.0.0.0` as the gate's parts do (see "CI"). It needs two repository
 secrets, and its run step stops with an error naming the one that is missing:
 
 | Secret | What it is |
@@ -758,7 +759,8 @@ only when every part passed. A part run writes no marker and withdraws an earlie
 the gate whole.
 
 Before a part's gate runs, the workflow points the APNs sandbox's courier hosts at `0.0.0.0` in the
-runner's `/etc/hosts`, and fails the part when they do not resolve there. On the hosted runner the
+runner's `/etc/hosts` (`scripts/ci/keep-apsd-off-apns-sandbox.sh`, which `live.yml` runs too before
+the live suite), and fails the part when they do not resolve there. On the hosted runner the
 simulator's `apsd` connected to the sandbox and was dropped about 400 times a minute, writing up to
 172,000 log lines a minute, while launches, exits and taps stalled (run 48776625509); with the
 couriers at `0.0.0.0` it logged under 1,100 lines a minute and made no courier connection (run
@@ -858,7 +860,7 @@ its testers sign in to `https://app.dravr.ai`.
 | `Dravr.xcodeproj` is missing or stale | It is generated. Run `xcodegen generate` |
 | The app shows "Dravr can't start" | `DravrEnvironment`, `DravrAPIBaseURL` or `DravrAPNsEnvironment` is invalid. The reason is in Console under subsystem `ai.dravr.app`, category `configuration`. Check `Config/Local.xcconfig` |
 | A UI test fails with "Timed out while evaluating UI query" or "Timed out while synthesizing event", and the result bundle's `StandardOutputAndStandardError-ai.dravr.app.txt` runs to hundreds of MB | The test built `XCUIApplication()` itself, so the app mirrored XCTest's log of every query to the standard error xcodebuild reads, and blocked writing it. Launch the app from `XCUIApplication.english()` (or `live()` in `LiveTests`), which turns `OS_ACTIVITY_DT_MODE` off |
-| UI tests stall on launches, exits or taps ("Failed to terminate", "Timed out while synthesizing event") in CI, and `simulator-system-<run>.log` is mostly `apsd` connecting to and dropping `N-courier.sandbox.push.apple.com` | The simulator's `apsd` is reaching the APNs sandbox again: a courier host it uses is missing from the workflow's `/etc/hosts` step (`.github/workflows/ci.yml`, "Keep the simulator's apsd off the APNs sandbox"). Add the name it logs to that list |
+| UI tests stall on launches, exits or taps ("Failed to terminate", "Timed out while synthesizing event") in CI, and `simulator-system-<run>.log` is mostly `apsd` connecting to and dropping `N-courier.sandbox.push.apple.com` | The simulator's `apsd` is reaching the APNs sandbox again: a courier host it uses is missing from `scripts/ci/keep-apsd-off-apns-sandbox.sh`, which both workflows run. Add the name it logs to that list |
 | `PushUITests` or `CoachPushUITests` fail with "the UI test bundle names no push relay directory" | They were run outside the gate. Run `scripts/ci/pre-push-validate.sh`, which starts `scripts/ci/push-relay.sh` and passes `DRAVR_PUSH_RELAY_DIR` |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push" | `xcrun simctl push` refused the payload or the simulator on every try for 45 s; its own output follows the message, `push-relay.sh` leaves it in `<id>.failed`, and `.derived/logs/push-relay.log` lists each try |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push: xcrun simctl push did not return within 45 s" | `xcrun simctl push` hung on the simulator, and `push-relay.sh` killed it so the next push is not held behind it; `.derived/logs/push-relay.log` has every push's outcome and duration, and `.derived/logs/simulator-system-ui.log` the simulator's log for the run. A hung push is not sent again: on the hosted runner a push simctl hung on hung on each of three later 45 s sends in its test, while the next test's pushes went in seconds (run 48749455092); an install whose notifications are not allowed has its pushes refused at once (exit 211, `UNErrorDomain` 2003), never hung |
