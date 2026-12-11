@@ -118,11 +118,9 @@ final class CoachUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         let tab = app.tabBars.buttons["Athletes"]
-        let badged = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value CONTAINS '1 athlete with unread messages'"), object: tab)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [badged], timeout: UITestTimeout.step), .completed,
-            "Athletes does not carry the unread count: \(String(describing: tab.value)) \(app.debugDescription)")
+        waitFor(
+            tab, NSPredicate(format: "value CONTAINS '1 athlete with unread messages'"), in: app,
+            "Athletes does not carry the unread count.")
 
         openAthlete(app, "Léa")
         waitUntil("Reading Léa's room never moved the marker up to its newest entry.") {
@@ -135,12 +133,9 @@ final class CoachUITests: XCTestCase {
         waitUntil("Coming back from the room did not read the count again.") {
             coach.count("GET /api/coach/unread") > reads
         }
-        let cleared = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "NOT (value CONTAINS 'unread')"), object: tab)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [cleared], timeout: UITestTimeout.step), .completed,
-            "Athletes is still badged after the room was read: \(String(describing: tab.value)); "
-                + "requests: \(coach.requests.suffix(8))")
+        waitFor(
+            tab, NSPredicate(format: "NOT (value CONTAINS 'unread')"), in: app,
+            "Athletes is still badged after the room was read; requests: \(coach.requests.suffix(8))")
     }
 
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the

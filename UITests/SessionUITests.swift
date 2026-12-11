@@ -49,7 +49,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             signIn.waitForExistence(timeout: UITestTimeout.step), "Closing the page did not return to sign-in.")
         XCTAssertTrue(signIn.waitUntilHittable(), "Sign-in stayed covered after the page closed.")
-        XCTAssertTrue(signIn.isEnabled, "Sign-in stayed busy after the page closed.")
+        waitFor(signIn, NSPredicate(format: "enabled == true"), in: app, "Sign-in stayed busy after the page closed.")
         XCTAssertFalse(
             app.element("Sign-in didn't go through. Try again.").exists,
             "A closed page is reported as a failed sign-in.")

@@ -22,7 +22,9 @@ final class LaunchUITests: XCTestCase {
             signIn.waitForExistence(timeout: Self.launchTimeout),
             "The sign-in button never appeared; the app failed to launch, stayed on the wordmark or shows another screen."
         )
-        XCTAssertTrue(signIn.isEnabled, "The sign-in button is disabled although no sign-in is under way.")
+        waitFor(
+            signIn, NSPredicate(format: "enabled == true"), in: app,
+            "The sign-in button is disabled although no sign-in is under way.")
         XCTAssertTrue(app.staticTexts["Dravr"].exists, "The wordmark is missing from the sign-in screen.")
         XCTAssertTrue(
             app.staticTexts["Sign in to pick up your thread and your plan."].exists,

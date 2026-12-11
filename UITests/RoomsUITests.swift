@@ -25,12 +25,15 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(personal.exists && other.exists, "A thread is missing from the list: \(app.debugDescription)")
         XCTAssertLessThan(personal.frame.minY, opened.frame.minY, "The newest thread is not listed first.")
         XCTAssertLessThan(opened.frame.minY, other.frame.minY, "The oldest thread is not listed last.")
-        XCTAssertTrue(
-            personal.label.contains("2 unread"), "The personal thread's unread count is missing: \(personal.label)")
-        XCTAssertTrue(opened.label.contains("3 unread"), "The room's unread count is missing: \(opened.label)")
-        XCTAssertFalse(other.label.contains("unread"), "A read room is badged: \(other.label)")
-        XCTAssertTrue(
-            opened.label.contains(ScriptedAthlete.correction), "The room's row does not preview its last message.")
+        waitFor(
+            personal, NSPredicate(format: "label CONTAINS '2 unread'"), in: app,
+            "The personal thread's unread count is missing.")
+        waitFor(
+            opened, NSPredicate(format: "label CONTAINS '3 unread'"), in: app, "The room's unread count is missing.")
+        waitFor(
+            opened, NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.correction), in: app,
+            "The room's row does not preview its last message.")
+        waitFor(other, NSPredicate(format: "NOT (label CONTAINS 'unread')"), in: app, "A read room is badged.")
 
         narrowBySearch(app, matching: opened, notMatching: personal)
 
@@ -50,14 +53,12 @@ final class RoomsUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let reread = row(app, ScriptedAthlete.openedRoom)
         XCTAssertTrue(reread.waitForExistence(timeout: UITestTimeout.step), "Back did not return to the list.")
-        let cleared = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "NOT (label CONTAINS 'unread')"), object: reread)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [cleared], timeout: UITestTimeout.step), .completed,
-            "The room read on screen is still badged unread: \(reread.label); requests: \(athlete.requests.suffix(12)) \(app.debugDescription)"
-        )
-        XCTAssertTrue(
-            row(app, ScriptedAthlete.personalTitle).label.contains("2 unread"), "An unopened thread lost its badge.")
+        waitFor(
+            reread, NSPredicate(format: "NOT (label CONTAINS 'unread')"), in: app,
+            "The room read on screen is still badged unread; requests: \(athlete.requests.suffix(12))")
+        waitFor(
+            row(app, ScriptedAthlete.personalTitle), NSPredicate(format: "label CONTAINS '2 unread'"), in: app,
+            "An unopened thread lost its badge.")
         XCTAssertFalse(
             app.element(containing: "You're offline.").exists, "Coming back from the room reports a failed read.")
     }

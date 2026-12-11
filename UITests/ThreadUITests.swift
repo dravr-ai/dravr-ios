@@ -102,7 +102,8 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(
             latest.waitForNonExistence(timeout: Self.stepTimeout),
             "The way down stayed after it brought the end into view.")
-        XCTAssertTrue(app.element(containing: reply).isHittable, "The way down did not bring the reply into view.")
+        XCTAssertTrue(
+            app.element(containing: reply).waitUntilHittable(), "The way down did not bring the reply into view.")
     }
 
     /// With the keyboard up, a thread of about two screens read from its top is not taken for one
@@ -201,11 +202,9 @@ final class ThreadUITests: XCTestCase {
         // A return to the foreground is when a card whose map failed asks Apple Maps again; the
         // card, its attribution line and its tap must come through it whatever the map did.
         XCUIDevice.shared.press(.home)
-        let left = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "state != %d", XCUIApplication.State.runningForeground.rawValue),
-            object: app)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [left], timeout: Self.stepTimeout), .completed, "The app did not leave the foreground.")
+        waitFor(
+            app, NSPredicate(format: "state != %d", XCUIApplication.State.runningForeground.rawValue), in: app,
+            timeout: Self.stepTimeout, "The app did not leave the foreground.")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: Self.stepTimeout), "The app did not come back.")
         XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The route left the screen after the return.")

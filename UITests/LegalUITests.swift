@@ -30,12 +30,16 @@ final class LegalUITests: XCTestCase {
 
         let accept = app.buttons["Agree and continue"]
         XCTAssertTrue(accept.waitUntilHittable(), "The accept button stayed covered after the hosted page closed.")
-        XCTAssertFalse(accept.isEnabled, "The accept button is enabled before the box is ticked.")
+        waitFor(
+            accept, NSPredicate(format: "enabled == false"), in: app,
+            "The accept button is enabled before the box is ticked.")
         // The box carries the toggle trait, so it is read as a switch, not a button.
         let box = app.switches["legal.agree"]
         XCTAssertTrue(box.exists, "The required box is missing: \(app.debugDescription)")
         box.tap()
-        XCTAssertTrue(accept.isEnabled, "Ticking the box did not enable the accept button.")
+        waitFor(
+            accept, NSPredicate(format: "enabled == true"), in: app, "Ticking the box did not enable the accept button."
+        )
         accept.tap()
 
         XCTAssertTrue(

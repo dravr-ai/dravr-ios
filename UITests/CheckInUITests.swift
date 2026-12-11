@@ -62,9 +62,10 @@ final class CheckInUITests: XCTestCase {
             "Last night is not stated as a fact.")
         XCTAssertFalse(app.element(containing: "Sleep").exists, "The form asks about sleep, which a source measured.")
         let send = sendButton(app)
-        XCTAssertFalse(send.isEnabled, "The form can be sent before the pain is picked.")
+        waitFor(
+            send, NSPredicate(format: "enabled == false"), in: app, "The form can be sent before the pain is picked.")
         app.buttons["Strong"].tap()
-        XCTAssertTrue(send.isEnabled, "Picking the pain did not enable the form.")
+        waitFor(send, NSPredicate(format: "enabled == true"), in: app, "Picking the pain did not enable the form.")
         send.tap()
 
         waitUntil("The form never reached the server.") { athlete.checkIn.answers.count == 1 }
@@ -136,11 +137,13 @@ final class CheckInUITests: XCTestCase {
         let send = sendButton(app)
         app.scroll(app.scrollViews.firstMatch, to: strong, above: send)
         strong.tap()
-        XCTAssertTrue(strong.isSelected, "The tap did not pick strong pain: \(app.debugDescription)")
+        waitFor(strong, NSPredicate(format: "selected == true"), in: app, "The tap did not pick strong pain.")
         send.tap()
         let waiting = app.element(containing: Self.queuedLine)
         XCTAssertTrue(waiting.waitForExistence(timeout: UITestTimeout.step), "The answer is not shown as waiting.")
-        XCTAssertTrue(waiting.label.contains("Pain: strong"), waiting.label)
+        waitFor(
+            waiting, NSPredicate(format: "label CONTAINS 'Pain: strong'"), in: app,
+            "The waiting answer does not say the pain.")
         let waitingHeight = waiting.frame.height
 
         athlete.checkIn.setOffline(false)

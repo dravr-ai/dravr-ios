@@ -37,7 +37,9 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(
             coach.waitForExistence(timeout: UITestTimeout.step),
             "The coach named by the member's groups is not listed: \(app.debugDescription)")
-        XCTAssertTrue(coach.label.contains(ScriptedAthlete.coachedGroupName), "The coach's group is not named.")
+        waitFor(
+            coach, NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.coachedGroupName), in: app,
+            "The coach's group is not named.")
         let hint = app.element("Dravr follows your iPhone's language. Your agent replies in it too.")
         app.scroll(app.topList, to: hint)
         XCTAssertTrue(hint.exists, "The language hint is missing.")
@@ -66,7 +68,7 @@ final class SettingsUITests: XCTestCase {
             let row = app.links.matching(NSPredicate(format: "label == %@", title)).firstMatch
             app.scroll(app.topList, to: row)
             XCTAssertTrue(row.exists, "Settings does not link \"\(title)\": \(app.debugDescription)")
-            XCTAssertEqual(row.value as? String, address, "\"\(title)\" does not open \(address).")
+            waitFor(row, NSPredicate(format: "value == %@", address), in: app, "\"\(title)\" does not open \(address).")
         }
 
         let privacy = app.links.matching(NSPredicate(format: "label == 'Privacy policy'")).firstMatch
@@ -100,7 +102,13 @@ final class SettingsUITests: XCTestCase {
             app.element("These providers will be disconnected: Strava").exists,
             "The providers to disconnect are not named.")
         let submit = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).allElementsBoundByIndex.last
-        XCTAssertFalse(submit?.isEnabled ?? true, "Deletion is offered before the email is typed.")
+        if let submit {
+            waitFor(
+                submit, NSPredicate(format: "enabled == false"), in: app,
+                "Deletion is offered before the email is typed.")
+        } else {
+            XCTFail("The deletion form offers no Delete account button: \(app.debugDescription)")
+        }
 
         email.tap()
         email.typeText(ScriptedAthlete.email)
@@ -155,14 +163,14 @@ final class SettingsUITests: XCTestCase {
         // A switch carries its row's label; the system's own switch inside it has none.
         for permission in permissions.allElementsBoundByIndex where !permission.label.isEmpty {
             let writes = written.contains { permission.label.hasPrefix($0) }
-            XCTAssertEqual(
-                permission.isEnabled, writes,
+            waitFor(
+                permission, NSPredicate(format: "isEnabled == %@", NSNumber(value: writes)), in: app,
                 "\(permission.label) is \(writes ? "held still, though the web's Sharing writes it" : "writable")")
         }
-        XCTAssertTrue(
-            permissions.allElementsBoundByIndex.contains { $0.value as? String == "1" }
-                && permissions.allElementsBoundByIndex.contains { $0.value as? String == "0" },
-            "The permissions do not show the server's mix of granted and not granted.")
+        let values = { permissions.allElementsBoundByIndex.compactMap { $0.value as? String } }
+        waitFor(
+            permissions.firstMatch, NSPredicate { _, _ in values().contains("1") && values().contains("0") }, in: app,
+            "The permissions do not show the server's mix of granted and not granted: \(values())")
         let readLog = app.element("What your coach read")
         app.scroll(app.topList, to: readLog)
         XCTAssertTrue(readLog.exists, "The read log is missing.")
@@ -188,7 +196,9 @@ final class SettingsUITests: XCTestCase {
             app.navigationBars["Before you connect WHOOP"].waitForExistence(timeout: UITestTimeout.step),
             "WHOOP, whose card says a consent is required, opened without its notice: \(app.debugDescription)")
         let proceed = app.buttons["Continue"].firstMatch
-        XCTAssertFalse(proceed.isEnabled, "Continue is offered before the notice is accepted.")
+        waitFor(
+            proceed, NSPredicate(format: "enabled == false"), in: app,
+            "Continue is offered before the notice is accepted.")
         let consent = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'As the owner of this data'"))
             .firstMatch
         XCTAssertTrue(consent.exists, "The notice asks for no consent: \(app.debugDescription)")
@@ -198,10 +208,8 @@ final class SettingsUITests: XCTestCase {
         } else {
             consent.tap()
         }
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: proceed)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [enabled], timeout: UITestTimeout.step), .completed,
-            "Accepting the notice did not offer Continue.")
+        waitFor(
+            proceed, NSPredicate(format: "isEnabled == true"), in: app, "Accepting the notice did not offer Continue.")
         app.closeSheet(timeout: UITestTimeout.step)
 
         openConnect("Intervals.icu", in: app)
@@ -242,7 +250,9 @@ final class SettingsUITests: XCTestCase {
         let submit = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).allElementsBoundByIndex.last
         if let submit {
             app.scroll(app.topList, to: submit)
-            XCTAssertTrue(submit.isEnabled, "Deletion is not offered with the email and a password typed.")
+            waitFor(
+                submit, NSPredicate(format: "enabled == true"), in: app,
+                "Deletion is not offered with the email and a password typed.")
             submit.tap()
         }
         let confirm = app.alerts.buttons["Delete my account"]

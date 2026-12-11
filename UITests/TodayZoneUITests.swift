@@ -31,7 +31,7 @@ final class TodayZoneUITests: XCTestCase {
         let today = ZonedWeek(zone: Self.accountZone, dayOffset: 0).today
         let strip = stripButton(app)
         XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The Today strip never appeared.")
-        waitForStrip(strip, naming: ScriptedAthlete.sessionToday, "the account's today")
+        waitForStrip(strip, in: app, naming: ScriptedAthlete.sessionToday, "the account's today")
         XCTAssertFalse(
             strip.label.contains(ScriptedAthlete.sessionTomorrow),
             "The strip reads the device's today, a day ahead of the account's: \(strip.label)")
@@ -46,7 +46,7 @@ final class TodayZoneUITests: XCTestCase {
 
         athlete.turnTheDay()
         app.leaveAndReturn()
-        waitForStrip(stripButton(app), naming: ScriptedAthlete.sessionTomorrow, "the account's new day")
+        waitForStrip(stripButton(app), in: app, naming: ScriptedAthlete.sessionTomorrow, "the account's new day")
         stripButton(app).tap()
         assertWeekMarksToday(app, on: today.adding(1), session: ScriptedAthlete.sessionTomorrow)
         let mondays = athlete.queries(of: "/api/me/calendar").compactMap { $0["from"] }
@@ -90,12 +90,10 @@ final class TodayZoneUITests: XCTestCase {
 
     /// Waits until the strip names `session`.
     @MainActor
-    private func waitForStrip(_ strip: XCUIElement, naming session: String, _ day: String) {
-        let named = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label BEGINSWITH %@", "Today: \(session)"), object: strip)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [named], timeout: UITestTimeout.step), .completed,
-            "The strip does not name \(day)'s session (\(session)): \(strip.label)")
+    private func waitForStrip(_ strip: XCUIElement, in app: XCUIApplication, naming session: String, _ day: String) {
+        waitFor(
+            strip, NSPredicate(format: "label BEGINSWITH %@", "Today: \(session)"), in: app,
+            "The strip does not name \(day)'s session (\(session)).")
     }
 
     /// Switches the open sheet to the week and checks that the row marked Today is `day`, with
@@ -112,7 +110,9 @@ final class TodayZoneUITests: XCTestCase {
         XCTAssertTrue(
             row.waitForExistence(timeout: UITestTimeout.step),
             "The week does not mark \(heading) as today: \(app.debugDescription)")
-        XCTAssertTrue(row.label.contains(session), "Today's row of the week does not list \(session): \(row.label)")
+        waitFor(
+            row, NSPredicate(format: "label CONTAINS %@", session), in: app,
+            "Today's row of the week does not list \(session).")
         XCTAssertEqual(
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', Today,'")).count, 1,
             "More than one day of the week is marked today.")

@@ -35,16 +35,40 @@ extension XCTestCase {
         return athlete
     }
 
-    /// Waits until `condition` holds, reading it again as the run loop turns.
+    /// Waits until `condition` holds, reading it again as the run loop turns; fails at the caller's line.
     @discardableResult
     func waitUntil(
-        _ message: String, timeout: TimeInterval = UITestTimeout.step, _ condition: @escaping () -> Bool
+        _ message: String, timeout: TimeInterval = UITestTimeout.step, file: StaticString = #filePath,
+        line: UInt = #line, _ condition: @escaping () -> Bool
     ) -> Bool {
         let expectation = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in condition() }, object: nil)
         let met = XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-        XCTAssertTrue(met, message)
+        XCTAssertTrue(met, message, file: file, line: line)
         return met
+    }
+
+    /// Waits until `element` matches `predicate`: a label, value or state the app sets once a read
+    /// answers or a tap lands, read again as the run loop turns rather than once, since a single
+    /// read can return an empty value for an element already drawn (run 48834128458). On a
+    /// timeout, fails at the caller's line with `message`, the element's label and value as read
+    /// at the timeout, and `app`'s screen.
+    @MainActor
+    @discardableResult
+    func waitFor(
+        _ element: XCUIElement, _ predicate: NSPredicate, in app: XCUIApplication,
+        timeout: TimeInterval = UITestTimeout.step, _ message: @autoclosure () -> String,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        guard XCTWaiter.wait(for: [expectation], timeout: timeout) != .completed else {
+            return true
+        }
+        let shown =
+            element.exists
+            ? "label \"\(element.label)\", value \(String(describing: element.value))" : "not on screen"
+        XCTFail("\(message()) (\(shown)) \(app.debugDescription)", file: file, line: line)
+        return false
     }
 }
 

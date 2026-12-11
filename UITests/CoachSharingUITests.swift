@@ -60,7 +60,9 @@ final class CoachSharingUITests: XCTestCase {
             "The server's refusal is not said under its notice: \(app.debugDescription)")
         XCTAssertEqual(athlete.bodies(of: "PUT", Self.consents).count, 1, "The refused answer was not sent once.")
         XCTAssertTrue(app.element(Self.missedSessionNotice).exists, "A refused answer closed its notice.")
-        XCTAssertTrue(keepOn.isEnabled, "The notice cannot be answered again after a refusal.")
+        waitFor(
+            keepOn, NSPredicate(format: "enabled == true"), in: app,
+            "The notice cannot be answered again after a refusal.")
         XCTAssertFalse(app.element(containing: "Sharing updated").exists, "A refused answer is confirmed.")
     }
 
@@ -74,7 +76,7 @@ final class CoachSharingUITests: XCTestCase {
         defer { leave(app) }
 
         let routine = flip("Tell \(ScriptedAthlete.coachName) when a break is unusual for you", in: app)
-        wait(for: routine, value: "1", "Turning routine detection on did not hold.")
+        wait(for: routine, value: "1", in: app, "Turning routine detection on did not hold.")
         XCTAssertEqual(
             sentBodies(athlete, Self.consents), [["routine_detection": true]],
             "The routine detection switch did not send the web's body.")
@@ -87,7 +89,7 @@ final class CoachSharingUITests: XCTestCase {
         let sharing = flip("Share my training with my coach", in: app, whenAbsent: .towardsStart)
         see("Sharing off", in: app, from: .towardsStart, "Stopping sharing is not confirmed.")
         app.scroll(app.topList, to: sharing, whenAbsent: .towardsStart)
-        wait(for: sharing, value: "0", "Stopping sharing did not hold.")
+        wait(for: sharing, value: "0", in: app, "Stopping sharing did not hold.")
         XCTAssertEqual(
             sentBodies(athlete, Self.sharing), [["consent": false]], "The sharing switch did not send the web's body.")
         for notice in [Self.assistantNotice, Self.missedSessionNotice] {
@@ -116,8 +118,7 @@ final class CoachSharingUITests: XCTestCase {
         let body: [String: Bool]
         /// The route the body is put on.
         let path: String
-        /// The line confirming it once stored, which is drawn once the relationship is read again
-        /// and the notices' buttons take a tap again.
+        /// The line confirming it once stored, which is drawn once the relationship is read again.
         let confirmation: String
     }
 
@@ -149,9 +150,8 @@ final class CoachSharingUITests: XCTestCase {
         app.signOut(timeout: UITestTimeout.step)
     }
 
-    /// Taps `tap`'s button, then checks the server received its body on `PUT` of its path, its
-    /// notice is gone, and the write ended: its confirmation is drawn, which the model sets only
-    /// once the relationship is read again and the buttons are enabled.
+    /// Taps `tap`'s button once it takes a tap, then checks the server received its body on `PUT`
+    /// of its path, its notice is gone, and its confirmation is drawn.
     @MainActor
     private func answer(_ tap: NoticeTap, in app: XCUIApplication, _ athlete: ScriptedAthlete) {
         let (label, title, body, path) = (tap.label, tap.title, tap.body, tap.path)
@@ -160,13 +160,11 @@ final class CoachSharingUITests: XCTestCase {
         // The notices left sit above a confirmation scrolled to before.
         app.scroll(app.topList, to: button, whenAbsent: .towardsStart)
         XCTAssertTrue(button.isHittable, "The notice answer \(label) cannot be tapped: \(app.debugDescription)")
-        XCTAssertTrue(button.isEnabled, "The notice answer \(label) is disabled: \(app.debugDescription)")
+        waitFor(button, NSPredicate(format: "enabled == true"), in: app, "The notice answer \(label) is disabled.")
         button.tap()
-        let gone = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"), object: app.element(title))
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [gone], timeout: UITestTimeout.step), .completed,
-            "\(label) did not close the notice \(title): \(app.debugDescription)")
+        waitFor(
+            app.element(title), NSPredicate(format: "exists == false"), in: app,
+            "\(label) did not close the notice \(title).")
         see(tap.confirmation, in: app, "\(label) is not confirmed under the notices left.")
         let bodies = sentBodies(athlete, path)
         XCTAssertEqual(bodies.count, sent + 1, "\(label) did not send exactly one PUT \(path).")
@@ -181,7 +179,7 @@ final class CoachSharingUITests: XCTestCase {
     ) -> XCUIElement {
         let row = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
         app.scroll(app.topList, to: row, whenAbsent: absent)
-        XCTAssertTrue(row.isEnabled, "\(label) cannot be flipped: \(app.debugDescription)")
+        waitFor(row, NSPredicate(format: "enabled == true"), in: app, "\(label) cannot be flipped.")
         if row.switches.firstMatch.exists {
             row.switches.firstMatch.tap()
         } else {
@@ -207,10 +205,8 @@ final class CoachSharingUITests: XCTestCase {
     /// for at once, disabled, and is enabled only once the write and the read after it ended, when
     /// the value is the server's.
     @MainActor
-    private func wait(for row: XCUIElement, value: String, _ failure: String) {
-        let held = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@ AND enabled == true", value), object: row)
-        XCTAssertEqual(XCTWaiter.wait(for: [held], timeout: UITestTimeout.step), .completed, failure)
+    private func wait(for row: XCUIElement, value: String, in app: XCUIApplication, _ failure: String) {
+        waitFor(row, NSPredicate(format: "value == %@ AND enabled == true", value), in: app, failure)
     }
 
     /// The JSON bodies the server received on `PUT path`, in order.
