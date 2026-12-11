@@ -105,8 +105,13 @@ final class TodayStatesUITests: XCTestCase {
 
         let strip = strip(app, beginningWith: "Today: \(ScriptedAthlete.sessionToday)")
         XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The strip never appeared.")
+        // The value is waited for, not read once: run 48834128458 read "" as the value of a strip
+        // whose recording already showed the warning dot, drawn from the same state as its value.
+        let failed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "Garmin Connect didn't sync"), object: strip)
         XCTAssertEqual(
-            strip.value as? String, "Garmin Connect didn't sync", "The strip does not say the sync failed.")
+            XCTWaiter.wait(for: [failed], timeout: UITestTimeout.step), .completed,
+            "The strip does not say the sync failed: \(String(describing: strip.value)) \(app.debugDescription)")
 
         strip.tap()
         XCTAssertTrue(
