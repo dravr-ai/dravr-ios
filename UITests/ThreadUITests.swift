@@ -246,8 +246,7 @@ final class ThreadUITests: XCTestCase {
     /// Launches the app and signs in through the hosted page when no session was kept.
     @MainActor
     private func launchIntoThread() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments += XCUIApplication.englishLaunchArguments
+        let app = XCUIApplication.english()
         app.launch()
         let field = composer(app)
         let signIn = app.buttons["Sign in"]

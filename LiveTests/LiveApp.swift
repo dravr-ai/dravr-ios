@@ -20,11 +20,18 @@ enum LiveTiming {
 }
 
 extension XCUIApplication {
-    /// The app under test in English, as the assertions read the English catalog values.
+    /// os_log's undocumented switch that mirrors the app's log to the standard error xcodebuild
+    /// reads, turned off for the reason the UI tests' `quietConsole` (UITests/UITestSupport.swift)
+    /// gives: the two test targets share no source file.
+    private static let quietConsole = (name: "OS_ACTIVITY_DT_MODE", value: "NO")
+
+    /// The app under test in English, as the assertions read the English catalog values, with its
+    /// log kept off its standard error (``quietConsole``).
     @MainActor
     static func live() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment[quietConsole.name] = quietConsole.value
         return app
     }
 

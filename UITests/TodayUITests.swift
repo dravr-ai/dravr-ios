@@ -21,8 +21,7 @@ final class TodayUITests: XCTestCase {
             port: address.port, timeout: Self.settleTimeout, router: account.answer)
         addTeardownBlock { server.stop() }
 
-        let app = XCUIApplication()
-        app.launchArguments += XCUIApplication.englishLaunchArguments
+        let app = XCUIApplication.english()
         app.launch()
         addTeardownBlock { @MainActor in
             // A sheet left open covers the avatar; the system's close or confirm button dismisses it.

@@ -51,12 +51,24 @@ extension XCTestCase {
 @MainActor
 extension XCUIApplication {
     /// Pins the interface language and region so labels match the English catalog values.
-    static let englishLaunchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    private static let englishLaunchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 
-    /// The app in English, not yet launched.
+    /// The launch environment entry that keeps the app's log off its standard error.
+    ///
+    /// XCTest answers each query inside the app and logs every step of it, and xcodebuild launches
+    /// the app with this variable on, which mirrors that log to the standard error it reads: hundreds
+    /// of MB in one gate part. A runner's xcodebuild falls behind it, the app's main thread blocks
+    /// writing in the middle of a query, and the query times out ("Timed out while evaluating UI
+    /// query"). Turned off, the log still reaches the simulator's system log, which a failed run's
+    /// result bundle carries. The variable is os_log's own and undocumented.
+    private static let quietConsole = (name: "OS_ACTIVITY_DT_MODE", value: "NO")
+
+    /// The app in English, not yet launched, with its log kept off its standard error
+    /// (``quietConsole``).
     static func english() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += englishLaunchArguments
+        app.launchEnvironment[quietConsole.name] = quietConsole.value
         return app
     }
 

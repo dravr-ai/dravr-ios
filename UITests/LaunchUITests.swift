@@ -14,8 +14,7 @@ final class LaunchUITests: XCTestCase {
     /// the wordmark, the sentence under it and the one button that opens the hosted page.
     @MainActor
     func testLaunchWithoutSessionShowsSignIn() {
-        let app = XCUIApplication()
-        app.launchArguments += XCUIApplication.englishLaunchArguments
+        let app = XCUIApplication.english()
         app.launch()
 
         let signIn = app.buttons["Sign in"]
