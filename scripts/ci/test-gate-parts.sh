@@ -258,7 +258,8 @@ echo '{"once":true}' > "$relay_dir/retried.apns"
 # hung sorts before taken, so taken.sent shows that the relay went on past a push that hung.
 echo '{"hang":true}' > "$relay_dir/hung.apns"
 echo '{"stall":true}' > "$relay_dir/stalled.apns"
-PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" "$WORK/relay.log" 3 2 &
+PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" "$WORK/relay.log" 3 2 \
+    > "$WORK/relay.out" &
 relay_pid=$!
 for _ in $(seq 1 400); do
     [ -f "$relay_dir/taken.sent" ] && [ -f "$relay_dir/refused.failed" ] && [ -f "$relay_dir/hung.failed" ] \
@@ -294,8 +295,9 @@ fi
 CASES=$((CASES + 1))
 if [ -f "$relay_dir/stalled.sent" ] && [ ! -e "$relay_dir/stalled.failed" ] \
     && grep -q "stalled: killed after 3 s on try 1 of 2, sending again" "$WORK/relay.log" \
-    && grep -q "stalled: sent on try 2" "$WORK/relay.log"; then
-    echo "ok   relay: a push simctl hangs on once is killed at the limit and goes on the next try"
+    && grep -q "stalled: sent on try 2" "$WORK/relay.log" \
+    && grep -q "^::warning::push relay: simctl hung on push stalled, killed after 3 s on try 1 of 2" "$WORK/relay.out"; then
+    echo "ok   relay: a push simctl hangs on once is killed at the limit, warned of, and goes on the next try"
 else
     echo "FAIL relay: wanted stalled.sent on try 2 after one logged kill, found: $(ls "$relay_dir" | tr '\n' ' ') / $(cat "$WORK/relay.log" 2> /dev/null)"
     FAILURES=$((FAILURES + 1))

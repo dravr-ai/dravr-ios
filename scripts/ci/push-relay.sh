@@ -16,9 +16,10 @@
 # the next try: a hosted runner's simctl has hung on one push of a run while the pushes before and
 # after it went in seconds (run 48721080921). A push that hung may still arrive, so it can show
 # twice. A push refused until the end of its try is written .failed and not tried again, and so is
-# one killed on every try, each saying so. Each attempt is logged to <log>, emptied at start, with its outcome,
-# its duration and, refused, simctl's first line. It runs until killed, until the directory is gone,
-# or until the gate that started it has exited, so a gate killed outright leaves no relay behind.
+# one killed on every try, each saying so. Each attempt is logged to <log>, emptied at start, with
+# its outcome, its duration and, refused, simctl's first line; a killed try is also printed as a CI
+# warning. It runs until killed, until the directory is gone, or until the gate that started it has
+# exited, so a gate killed outright leaves no relay behind.
 set -uo pipefail
 
 SIMULATOR=${1:?simulator udid}
@@ -76,6 +77,9 @@ while [ -d "$DIRECTORY" ] && kill -0 "$GATE_PID" 2> /dev/null; do
             done
             [ "$status" -eq 124 ] && [ "$try" -lt "$TRIES" ] || break
             echo "$(date -u +%H:%M:%SZ) ${id##*/}: killed after $LIMIT s on try $try of $TRIES, sending again" >> "$LOG"
+            # On the gate's own output too, an annotation in CI, so a hang a later try recovered
+            # shows in a run that passed, which uploads no log.
+            echo "::warning::push relay: simctl hung on push ${id##*/}, killed after $LIMIT s on try $try of $TRIES, sending again"
             try=$((try + 1))
         done
         took=$((SECONDS - started))
