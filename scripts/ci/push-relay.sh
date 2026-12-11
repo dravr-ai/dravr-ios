@@ -5,21 +5,19 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 dravr.ai
 #
-# Usage: push-relay.sh <simulator udid> <directory> <bundle id> <gate pid> <log> <limit seconds> <tries>
+# Usage: push-relay.sh <simulator udid> <directory> <bundle id> <gate pid> <log> <limit seconds>
 #
 # The runner writes <id>.apns (UITests/PushRelay.swift); this pushes it and renames it <id>.sent,
-# or writes <id>.failed with simctl's output. Each of up to <tries> tries lasts at most <limit>
-# seconds. Within a try, a push simctl refuses is sent again every second, until the try has less
-# than a ninth of <limit> left (a send then would be killed as a hang): a refused push was not
-# delivered, so sending it again cannot show it twice, and a CI simulator has refused the first push
-# of a run (exit 211). A push simctl has not finished at the end of a try is killed and sent again in
-# the next try: a hosted runner's simctl has hung on one push of a run while the pushes before and
-# after it went in seconds (run 48721080921). A push that hung may still arrive, so it can show
-# twice. A push refused until the end of its try is written .failed and not tried again, and so is
-# one killed on every try, each saying so. Each attempt is logged to <log>, emptied at start, with
-# its outcome, its duration and, refused, simctl's first line; a killed try is also printed as a CI
-# warning. It runs until killed, until the directory is gone, or until the gate that started it has
-# exited, so a gate killed outright leaves no relay behind.
+# or writes <id>.failed with simctl's output. A push simctl refuses is sent again every second until
+# <limit> seconds have passed, and not in the last ninth of them, where a send would be killed as a
+# hang it is not: a refused push was not delivered, so sending it again cannot show it twice, and
+# simctl refuses (exit 211, UNErrorDomain 2003) every push to an install whose notifications are
+# not allowed yet. A push simctl has not finished after <limit> seconds is killed, written .failed
+# saying so, and not sent again: on the hosted runner a push simctl hung on hung on each of three
+# later sends in its test, while the next test's pushes went in seconds (run 48749455092). The kill
+# is also printed as a CI warning. Each attempt is logged to <log>, emptied at start, with its outcome, its duration and,
+# refused, simctl's first line. It runs until killed, until the directory is gone, or until the gate
+# that started it has exited, so a gate killed outright leaves no relay behind.
 set -uo pipefail
 
 SIMULATOR=${1:?simulator udid}
@@ -28,8 +26,7 @@ BUNDLE=${3:?bundle id}
 GATE_PID=${4:?gate pid}
 LOG=${5:?log file}
 LIMIT=${6:?limit in seconds}
-TRIES=${7:?tries}
-# The seconds a try must have left for a refused push to be sent again within it: 5 of 45.
+# The seconds that must be left for a refused push to be sent again: 5 of 45.
 RESEND_FLOOR=$((LIMIT / 9))
 
 # simctl itself rather than xcrun, so the pid a hung push is killed by is simctl's own.
@@ -63,36 +60,27 @@ while [ -d "$DIRECTORY" ] && kill -0 "$GATE_PID" 2> /dev/null; do
         [ -f "$payload" ] || continue
         id=${payload%.apns}
         started=$SECONDS
-        try=1
+        deadline=$((SECONDS + LIMIT))
         while true; do
-            deadline=$((SECONDS + LIMIT))
-            while true; do
-                status=0
-                deliver "$payload" "$id.output" "$deadline" || status=$?
-                [ "$status" -ne 0 ] && [ "$status" -ne 124 ] || break
-                sleep 1
-                # A send that starts at the end of a try would be killed as a hang it is not.
-                [ "$SECONDS" -lt $((deadline - RESEND_FLOOR)) ] || break
-                echo "$(date -u +%H:%M:%SZ) ${id##*/}: refused (exit $status), sending again: $(head -n 1 "$id.output")" >> "$LOG"
-            done
-            [ "$status" -eq 124 ] && [ "$try" -lt "$TRIES" ] || break
-            echo "$(date -u +%H:%M:%SZ) ${id##*/}: killed after $LIMIT s on try $try of $TRIES, sending again" >> "$LOG"
-            # On the gate's own output too, an annotation in CI, so a hang a later try recovered
-            # shows in a run that passed, which uploads no log.
-            echo "::warning::push relay: simctl hung on push ${id##*/}, killed after $LIMIT s on try $try of $TRIES, sending again"
-            try=$((try + 1))
+            status=0
+            deliver "$payload" "$id.output" "$deadline" || status=$?
+            [ "$status" -ne 0 ] && [ "$status" -ne 124 ] || break
+            sleep 1
+            [ "$SECONDS" -lt $((deadline - RESEND_FLOOR)) ] || break
+            echo "$(date -u +%H:%M:%SZ) ${id##*/}: refused (exit $status), sending again: $(head -n 1 "$id.output")" >> "$LOG"
         done
         took=$((SECONDS - started))
         # .failed appears whole, by a rename: the runner polls for it and must never read it half written.
         if [ "$status" -eq 0 ]; then
             mv "$payload" "$id.sent"
-            outcome="sent on try $try"
+            outcome=sent
         elif [ "$status" -eq 124 ]; then
-            echo "xcrun simctl push did not return within $LIMIT s on any of $TRIES tries: $(cat "$id.output")" \
-                > "$id.reason"
+            echo "xcrun simctl push did not return within $LIMIT s: $(cat "$id.output")" > "$id.reason"
             mv "$id.reason" "$id.failed"
             rm -f "$payload"
-            outcome="killed after $LIMIT s on every one of $TRIES tries"
+            outcome="killed after $LIMIT s"
+            # On the gate's own output too: an annotation on the CI run.
+            echo "::warning::push relay: simctl hung on push ${id##*/}, killed after $LIMIT s"
         else
             outcome="refused (exit $status) until $LIMIT s: $(head -n 1 "$id.output")"
             mv "$id.output" "$id.failed"

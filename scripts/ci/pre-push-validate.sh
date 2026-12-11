@@ -343,14 +343,25 @@ if gate_part_runs "$GATE_PART" checks ui; then
     test_tree() { xcrun xcresulttool get test-results tests --path "$1"; }
     simulator_shutdown() { run_bounded "$SIMULATOR_SHUTDOWN_SECONDS" xcrun simctl shutdown "$SIMULATOR"; }
     simulator_boot() { boot_simulator "$SIMULATOR"; }
+    # simulator_log <since> <name>: the simulator's own log since <since> (local time), for what a
+    # result bundle cannot show: a push simctl hung on, a launch or a backgrounding that never came.
+    simulator_log() {
+        run_bounded 300 xcrun simctl spawn "$SIMULATOR" log show --style compact --start "$1" --predicate \
+            'process IN {"apsd", "SpringBoard", "usernotificationsd", "Dravr"} OR subsystem CONTAINS "usernotifications"' \
+            > "$LOGS/simulator-system-$2.log" 2>&1 ||
+            echo "The simulator's log could not be read; what it said: $LOGS/simulator-system-$2.log"
+    }
     # simulator_run <name> <run command>: one test run and its one retry (run_simulator_tests and
     # simulator_infrastructure_failure in lib.sh), then the counts its result bundle reports, which
     # must show a passed run of at least one test. Adds the passed tests to SIM_PASSED.
     simulator_run() {
-        local name="$1" run="$2" bundle="$DERIVED/test-$1.xcresult" summary passed retried
+        local name="$1" run="$2" bundle="$DERIVED/test-$1.xcresult" summary passed retried started
+        started=$(date '+%Y-%m-%d %H:%M:%S')
         run_simulator_tests "$LOGS/test-$name.log" "$bundle" "$HOME/Library/Logs/DiagnosticReports" \
-            "$GATE_STARTED" "$run" test_tree simulator_shutdown simulator_boot ||
+            "$GATE_STARTED" "$run" test_tree simulator_shutdown simulator_boot || {
+            simulator_log "$started" "$name"
             replay_and_fail "test-$name"
+        }
         retried="${SIMULATOR_RETRY_REASON:+ after one retry for a test runner that failed to start}"
         [ -z "$SIMULATOR_RETRY_REASON" ] || SIM_RETRIES=$((SIM_RETRIES + 1))
         summary=$(xcrun xcresulttool get test-results summary --path "$bundle") ||

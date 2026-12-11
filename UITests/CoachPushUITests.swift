@@ -76,13 +76,13 @@ final class CoachPushUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
         app.tabBars.buttons["Athletes"].tap()
 
-        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.pushDelivery)
+        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         banner().tap()
         XCTAssertTrue(
             app.navigationBars["Today"].waitForExistence(timeout: UITestTimeout.step),
             "The tapped push did not open Aujourd'hui: \(app.debugDescription)")
 
-        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.pushDelivery)
+        try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         let reads = coach.count("GET /api/coach/brief/digest")
         approve()
         waitUntil("« Approve » never reached the server.") {
@@ -108,7 +108,7 @@ final class CoachPushUITests: XCTestCase {
         let app = launchCoachAllowingNotifications(coach)
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        try relay.push(Self.decisionPush(proposal: "draft-0:1700000000000"), timeout: UITestTimeout.pushDelivery)
+        try relay.push(Self.decisionPush(proposal: "draft-0:1700000000000"), timeout: UITestTimeout.push)
         approve()
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
