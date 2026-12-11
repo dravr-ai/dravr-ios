@@ -8,7 +8,8 @@ import XCTest
 
 /// Timeouts the athlete-flow tests share.
 enum UITestTimeout {
-    /// A cold launch and a sign-in on a loaded CI simulator.
+    /// A cold launch, or a round trip through a system web page (the hosted sign-in, a provider's
+    /// authorization), on a loaded CI simulator.
     static let launch: TimeInterval = 60
     /// One step on screen after a tap or a server change.
     static let step: TimeInterval = 15

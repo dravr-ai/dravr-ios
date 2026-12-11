@@ -53,8 +53,10 @@ final class ConnectUITests: XCTestCase {
             "The provider's page was not tried after the refusal.")
         authorize.tap()
 
+        // The authorization opens a system web page, as the sign-in does: on a loaded CI simulator its
+        // web process alone took 11 s to start, and the page 19 s to come back (run 48891441543).
         XCTAssertTrue(
-            app.element("Your Strava data is now available").waitForExistence(timeout: UITestTimeout.step),
+            app.element("Your Strava data is now available").waitForExistence(timeout: UITestTimeout.launch),
             "The authorization did not end connected: \(app.debugDescription)")
         XCTAssertEqual(athlete.stravaCard, .reauthorized, "Strava's authorization page was never opened.")
         let starts = athlete.queries(of: "/api/oauth/mobile/init/strava")
