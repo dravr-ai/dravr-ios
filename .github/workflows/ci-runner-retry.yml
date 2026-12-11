@@ -1,0 +1,93 @@
+# ABOUTME: Re-runs a CI run's failed jobs once when its only failures are parts no hosted runner ever picked up.
+# ABOUTME: A part that ran a step, failed or was cancelled for any other reason is never retried: its red stands.
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 dravr.ai
+
+name: CI runner retry
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  # Reading the jobs and their annotations, and re-running the failed ones.
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: Re-run parts no runner picked up
+    # Only a first attempt is looked at, so a run is re-run at most once by this workflow. A run
+    # whose parts all went without a runner, the gate too, ends cancelled rather than failed.
+    if: >-
+      contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run the failed jobs when no part ran
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          # The aggregator's name in ci.yml, red whenever a part is: once it has run it is re-run
+          # with the parts, never counted as one; it counts only when no runner picked it up either.
+          GATE_JOB: "Gate (lint, build, test)"
+          # GitHub's annotation on a job no hosted runner acquired after its own retries; the job
+          # is then cancelled with zero steps run.
+          UNACQUIRED: "The job was not acquired by Runner of type hosted even after multiple attempts"
+        run: |
+          set -euo pipefail
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")
+                  | [.id, .conclusion, (.steps | length), .name] | @tsv')
+          unacquired_parts=0
+          while IFS=$'\t' read -r id conclusion steps name; do
+            [ -n "$id" ] || continue
+            # The aggregator that ran only repeats the parts' verdict.
+            if [ "$name" = "$GATE_JOB" ] && [ "$steps" != 0 ]; then
+              continue
+            fi
+            # A part that ran any step, or ended other than cancelled, failed on its own.
+            if [ "$conclusion" != cancelled ] || [ "$steps" != 0 ]; then
+              echo "Not retried: '$name' ended $conclusion after $steps steps."
+              exit 0
+            fi
+            # A cancellation with no step run is also a newer push replacing the run: only the
+            # runner annotation marks a part GitHub never started.
+            messages=$(gh api --paginate "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+            if ! grep -qxF "$UNACQUIRED" <<< "$messages"; then
+              echo "Not retried: '$name' was cancelled before it ran, not for want of a runner."
+              exit 0
+            fi
+            echo "No runner acquired: '$name'."
+            unacquired_parts=$((unacquired_parts + 1))
+          done <<< "$jobs"
+          if [ "$unacquired_parts" -eq 0 ]; then
+            echo "Not retried: no part went without a runner."
+            exit 0
+          fi
+          # `gh run rerun` acts on the run's latest attempt: one started by hand since is not the
+          # attempt judged above.
+          latest=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_attempt)
+          if [ "$latest" != "$ATTEMPT" ]; then
+            echo "Not retried: attempt $latest started since."
+            exit 0
+          fi
+          # A branch keeps one CI run (ci.yml's concurrency cancels the older one): re-running an
+          # older run would cancel the newer push's. Every commit on the default branch keeps its own.
+          if [ "$BRANCH" != "$DEFAULT_BRANCH" ]; then
+            newest=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" -f branch="$BRANCH" -f per_page=1 \
+              --jq '.workflow_runs[0].id')
+            if [ "$newest" != "$RUN_ID" ]; then
+              echo "Not retried: a newer CI run of $BRANCH exists."
+              exit 0
+            fi
+          fi
+          echo "::notice::Re-running run $RUN_ID: $unacquired_parts part(s) were never acquired by a hosted runner."
+          gh run rerun "$RUN_ID" --failed -R "$REPO"

@@ -768,6 +768,19 @@ couriers at `0.0.0.0` it logged under 1,100 lines a minute and made no courier c
 APNs. A local gate leaves `/etc/hosts` alone: on a Mac the simulator's `apsd` made about one courier
 connection a minute.
 
+`.github/workflows/ci-runner-retry.yml` re-runs a CI run's failed jobs once (`gh run rerun --failed`)
+when no part of it failed on its own: every part that did not pass was cancelled with no step run and
+carries GitHub's annotation `The job was not acquired by Runner of type hosted even after multiple
+attempts`, which a hosted runner shortage leaves about 15 minutes after the part was queued (run
+48582090776, where the gate went red with no test failing). A part that ran a step, failed, or was
+cancelled for any other reason (a newer push replacing a branch run) is never re-run. Only a run's
+first attempt is judged, and only while it is still the run's latest attempt and, on a branch, the
+branch's newest CI run, so a run is re-run at most once and a re-run never cancels a newer push's
+run; a second shortage leaves it red for a hand re-run (see Troubleshooting). The re-run's parts and
+`Gate (lint, build, test)` report afresh; the aggregator still runs whatever its parts did, so a part
+that never ran keeps it red. A `workflow_run` workflow runs from the default branch's copy, so a
+change to it takes effect once it is on `main`.
+
 `.github/workflows/live.yml` runs the live suite with a model against dravr-platform nightly and on
 demand (see "The live suite").
 
@@ -861,6 +874,7 @@ its testers sign in to `https://app.dravr.ai`.
 | The app shows "Dravr can't start" | `DravrEnvironment`, `DravrAPIBaseURL` or `DravrAPNsEnvironment` is invalid. The reason is in Console under subsystem `ai.dravr.app`, category `configuration`. Check `Config/Local.xcconfig` |
 | A UI test fails with "Timed out while evaluating UI query" or "Timed out while synthesizing event", and the result bundle's `StandardOutputAndStandardError-ai.dravr.app.txt` runs to hundreds of MB | The test built `XCUIApplication()` itself, so the app mirrored XCTest's log of every query to the standard error xcodebuild reads, and blocked writing it. Launch the app from `XCUIApplication.english()` (or `live()` in `LiveTests`), which turns `OS_ACTIVITY_DT_MODE` off |
 | UI tests stall on launches, exits or taps ("Failed to terminate", "Timed out while synthesizing event") in CI, and `simulator-system-<run>.log` is mostly `apsd` connecting to and dropping `N-courier.sandbox.push.apple.com` | The simulator's `apsd` is reaching the APNs sandbox again: a courier host it uses is missing from `scripts/ci/keep-apsd-off-apns-sandbox.sh`, which both workflows run. Add the name it logs to that list |
+| `Gate (lint, build, test)` is red, and the parts that did not pass were cancelled with no step run and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts" | No hosted runner was free for them. `ci-runner-retry.yml` re-runs a run's first attempt once on its own; when the re-run goes without a runner too, re-run the failed jobs by hand: `gh run rerun <run id> --failed -R dravr-ai/dravr-ios` |
 | `PushUITests` or `CoachPushUITests` fail with "the UI test bundle names no push relay directory" | They were run outside the gate. Run `scripts/ci/pre-push-validate.sh`, which starts `scripts/ci/push-relay.sh` and passes `DRAVR_PUSH_RELAY_DIR` |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push" | `xcrun simctl push` refused the payload or the simulator on every try for 45 s; its own output follows the message, `push-relay.sh` leaves it in `<id>.failed`, and `.derived/logs/push-relay.log` lists each try |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push: xcrun simctl push did not return within 45 s" | `xcrun simctl push` hung on the simulator, and `push-relay.sh` killed it so the next push is not held behind it; `.derived/logs/push-relay.log` has every push's outcome and duration, and `.derived/logs/simulator-system-ui.log` the simulator's log for the run. A hung push is not sent again: on the hosted runner a push simctl hung on hung on each of three later 45 s sends in its test, while the next test's pushes went in seconds (run 48749455092); an install whose notifications are not allowed has its pushes refused at once (exit 211, `UNErrorDomain` 2003), never hung |
