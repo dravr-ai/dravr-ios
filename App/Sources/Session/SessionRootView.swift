@@ -76,7 +76,6 @@ struct SessionRootView: View {
             // A new identity is a new shell: the stores of the account that left go with it.
             AccountShell(app: app, user: user)
                 .id(user.userID)
-                .legalNotice(for: user, app: app)
                 // Each identity registers this install's device for itself, on every launch.
                 .task(id: user.userID) { app.registerForPush() }
         }

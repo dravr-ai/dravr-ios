@@ -15,11 +15,12 @@ public import DravrAPI
 /// period ends the server reports the account as blocking, and ``AccountGate/legal(_:_:)``
 /// replaces the product with the accept screen instead.
 ///
+/// ``RootSheets`` holds one and presents the prompt before any sheet the shell asks for:
+///
 /// ```swift
-/// @State private var notice = LegalNotice()
+/// var notice = LegalNotice()
 /// let due = notice.due(for: user, check: session.sessionChecks)
-/// content.sheet(isPresented: .constant(due != nil)) { AcceptPrompt(due) }
-/// Button("common.close") { notice.dismiss(at: session.sessionChecks) }
+/// notice.dismiss(at: session.sessionChecks)   // closed: back at the next check
 /// ```
 public struct LegalNotice: Equatable, Sendable {
     /// The session check the person closed the prompt at, if they did.

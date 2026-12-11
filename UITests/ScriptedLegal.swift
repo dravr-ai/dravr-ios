@@ -35,4 +35,23 @@ enum ScriptedLegal {
             "outstanding": outstanding,
         ]
     }
+
+    /// The day new versions start refusing an account, during ``noticeStatus``'s notice period.
+    static let noticeEffectiveDay = "2099-01-15"
+
+    /// An account in a notice period: it accepted versions the ones in force replaced, owes the new
+    /// ones, and is not refused until ``noticeEffectiveDay``, as dravr-platform sends `blocking`
+    /// and `required.effective_at` once a bump gives notice.
+    static var noticeStatus: [String: Any] {
+        var owed = required
+        owed["effective_at"] = noticeEffectiveDay
+        return [
+            "required": owed,
+            "accepted": [
+                "terms_version": "2026-06-01", "privacy_version": "2026-06-01", "accepted_at": "2026-06-02T15:00:00Z",
+            ],
+            "outstanding": true,
+            "blocking": false,
+        ]
+    }
 }

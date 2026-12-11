@@ -12,8 +12,10 @@ import DravrPlan
 import DravrStrings
 import SwiftUI
 
-/// What the shell presents over home.
-enum ShellSheet: Identifiable {
+/// What the shell asks the root to present over home (``RootSheets``, which orders it after the
+/// legal notice and never over a sheet already open). Nonisolated, so the package's
+/// `Sendable` sheet state can hold it.
+nonisolated enum ShellSheet: Identifiable, Equatable, Sendable {
     /// Profile and settings, behind the avatar.
     case settings
     /// Today and the week, behind the strip and the plan button.
@@ -44,15 +46,17 @@ struct SignedInShell: View {
     @State private var checkIn: CheckInStore
     @State private var groups: MemberGroupsModel
     @State private var sources: DataSourcesModel
-    @State private var sheet: ShellSheet?
+    /// The account's one sheet (``RootSheetsPresenter``).
+    @Binding var sheets: RootSheets<ShellSheet>
     /// The threads pushed over home: one opened from the list, or the one a turn moved the person to.
     @State private var path: [ThreadAddress] = []
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
-    init(app: AppModel, user: UserInfo) {
+    init(app: AppModel, user: UserInfo, sheets: Binding<RootSheets<ShellSheet>>) {
         self.app = app
         self.user = user
+        _sheets = sheets
         _home = State(initialValue: app.makeHomeStore())
         _plan = State(initialValue: app.makePlanStore())
         _today = State(initialValue: app.makeTodayStore())
@@ -74,7 +78,7 @@ struct SignedInShell: View {
         .environment(checkIn)
         .onAppear { app.showCheckIn(checkIn) }
         .onDisappear { app.hideCheckIn(checkIn) }
-        .environment(\.editCheckIn, EditCheckInAction { sheet = .checkIn })
+        .environment(\.editCheckIn, EditCheckInAction { sheets.request(.checkIn) })
         .environment(\.readerReconnect, ReconnectAction { prompt in Task { await reconnect(prompt) } })
         .task { await home.load() }
         .task { await today.load() }
@@ -106,16 +110,16 @@ struct SignedInShell: View {
             Task { await today.refresh() }
             Task { await checkIn.load() }
         }
-        .sheet(item: $sheet) { presented in
+        .rootSheets($sheets, user: user, app: app) { presented, close in
             switch presented {
             case .settings:
-                ShellSettingsSheet(app: app, email: user.email) { sheet = nil }
+                ShellSettingsSheet(app: app, email: user.email, dismiss: close)
             case .today:
                 TodaySheet(today: today, plan: plan)
             case .checkIn:
-                CheckInSheet(store: checkIn, recipients: recipients, cards: sources.cards.value ?? []) { sheet = nil }
+                CheckInSheet(store: checkIn, recipients: recipients, cards: sources.cards.value ?? [], close: close)
             case .reconnect(let cardKey):
-                ReconnectSheet(app: app, cardKey: cardKey) { sheet = nil }
+                ReconnectSheet(app: app, cardKey: cardKey, dismiss: close)
             }
         }
     }
@@ -154,7 +158,8 @@ struct SignedInShell: View {
 
     /// Opens `conversationID` as ``follow(_:)`` does; when home does not list it, the stack goes
     /// back to home only if `popsWhenMissing`. A push's route leaves the athlete where they are,
-    /// and closes a sheet (`closesSheet`) only once the conversation is found and opens under it.
+    /// and closes the sheets the shell asked for (`closesSheet`) only once the conversation is
+    /// found and opens under them; the legal notice stays (``RootSheets/withdrawRequests()``).
     private func show(_ conversationID: String, popsWhenMissing: Bool, closesSheet: Bool = false) {
         Task {
             guard let address = await home.follow(rotationTo: conversationID) else {
@@ -164,7 +169,7 @@ struct SignedInShell: View {
                 return
             }
             if closesSheet {
-                sheet = nil
+                sheets.withdrawRequests()
             }
             if case .loaded(.thread(let root)) = home.state, root.id == address.id {
                 path = []
@@ -180,7 +185,7 @@ struct SignedInShell: View {
         switch destination {
         case .checkIn:
             if checkIn.canAnswer {
-                sheet = .checkIn
+                sheets.replaceRequests(with: .checkIn)
             }
         case .thread(let conversationID):
             // A push's conversation that cannot be found now (offline, or past the first page)
@@ -197,7 +202,7 @@ struct SignedInShell: View {
     private func reconnect(_ prompt: ReconnectPrompt) async {
         await sources.load()
         if let row = SourceRow.reconnecting(slug: prompt.provider, in: sources.cards.value ?? []) {
-            sheet = .reconnect(cardKey: row.id)
+            sheets.request(.reconnect(cardKey: row.id))
         } else if let url = URL(string: prompt.url) {
             openURL(url)
         }
@@ -219,7 +224,7 @@ struct SignedInShell: View {
 
     /// The Today strip, which opens the Today sheet.
     private var strip: TodayStripButton {
-        TodayStripButton(store: today) { sheet = .today }
+        TodayStripButton(store: today) { sheets.request(.today) }
     }
 
     /// The strip on its own at the foot of a screen with no composer.
@@ -233,7 +238,7 @@ struct SignedInShell: View {
     @ToolbarContentBuilder private var profileItem: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             ProfileAvatarButton(name: user.displayName, email: user.email, label: L10n.Companion.Rooms.openProfile) {
-                sheet = .settings
+                sheets.request(.settings)
             }
         }
     }
@@ -242,7 +247,7 @@ struct SignedInShell: View {
     @ToolbarContentBuilder private var planItem: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
-                sheet = .today
+                sheets.request(.today)
             } label: {
                 Image(systemName: "calendar")
             }

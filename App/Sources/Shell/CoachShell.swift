@@ -29,13 +29,15 @@ struct CoachShell: View {
     @State private var tab = CoachTab.today
     @State private var todayPath: [CoachAthlete] = []
     @State private var athletesPath: [CoachAthlete] = []
-    @State private var showsSettings = false
+    /// The account's one sheet (``RootSheetsPresenter``); the coach's own is Settings.
+    @Binding var sheets: RootSheets<ShellSheet>
     @Environment(\.scenePhase) private var scenePhase
 
-    init(app: AppModel, user: UserInfo, roster: CoachRosterModel) {
+    init(app: AppModel, user: UserInfo, roster: CoachRosterModel, sheets: Binding<RootSheets<ShellSheet>>) {
         self.app = app
         self.user = user
         self.roster = roster
+        _sheets = sheets
         _today = State(initialValue: app.makeCoachTodayModel())
         _unread = State(initialValue: app.makeCoachUnreadModel())
     }
@@ -103,7 +105,7 @@ struct CoachShell: View {
             app.destination = nil
             switch wanted {
             case .coachToday:
-                showsSettings = false
+                sheets.withdrawRequests()
                 todayPath = []
                 tab = .today
                 // The digest the push announced may be newer than the one on screen.
@@ -111,7 +113,7 @@ struct CoachShell: View {
             case .thread:
                 // This shell lists no conversation of its own: an athlete's room is reached from
                 // Athlètes, whose badge counts the rooms with words the coach has not read.
-                showsSettings = false
+                sheets.withdrawRequests()
                 athletesPath = []
                 tab = .athletes
                 unreadReads += 1
@@ -120,8 +122,17 @@ struct CoachShell: View {
                 break
             }
         }
-        .sheet(isPresented: $showsSettings) {
-            ShellSettingsSheet(app: app, email: user.email) { showsSettings = false }
+        .rootSheets($sheets, user: user, app: app) { sheet, close in
+            Self.sheet(sheet, app: app, user: user, close: close)
+        }
+    }
+
+    /// What the coach's screens present for a requested sheet: only Settings is ever asked for.
+    @ViewBuilder static func sheet(
+        _ sheet: ShellSheet, app: AppModel, user: UserInfo, close: @escaping () -> Void
+    ) -> some View {
+        if case .settings = sheet {
+            ShellSettingsSheet(app: app, email: user.email, dismiss: close)
         }
     }
 
@@ -137,7 +148,7 @@ struct CoachShell: View {
     @ToolbarContentBuilder private var profileItem: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             ProfileAvatarButton(name: user.displayName, email: user.email, label: L10n.Companion.Coach.openProfile) {
-                showsSettings = true
+                sheets.request(.settings)
             }
         }
     }

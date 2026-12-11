@@ -19,12 +19,23 @@ import SwiftUI
 struct AccountShell: View {
     let app: AppModel
     let user: UserInfo
+    /// The account's one sheet over every screen it shows (``RootSheetsPresenter``), here so a
+    /// closed notice or a waiting request outlives the screen the coach's gate shows.
+    @State private var sheets: RootSheets<ShellSheet>
+
+    init(app: AppModel, user: UserInfo) {
+        self.app = app
+        self.user = user
+        // Seeded with the session's notice before any screen appears, so a notification that
+        // launched the app asks for its sheet after the notice, never before it.
+        _sheets = State(initialValue: RootSheets(for: user, check: app.session.sessionChecks))
+    }
 
     var body: some View {
         if user.managesRoster {
-            CoachGate(app: app, user: user)
+            CoachGate(app: app, user: user, sheets: $sheets)
         } else {
-            SignedInShell(app: app, user: user)
+            SignedInShell(app: app, user: user, sheets: $sheets)
         }
     }
 }
@@ -33,11 +44,13 @@ struct AccountShell: View {
 private struct CoachGate: View {
     let app: AppModel
     let user: UserInfo
+    @Binding var sheets: RootSheets<ShellSheet>
     @State private var roster: CoachRosterModel
 
-    init(app: AppModel, user: UserInfo) {
+    init(app: AppModel, user: UserInfo, sheets: Binding<RootSheets<ShellSheet>>) {
         self.app = app
         self.user = user
+        _sheets = sheets
         _roster = State(initialValue: app.makeCoachRosterModel())
     }
 
@@ -45,13 +58,15 @@ private struct CoachGate: View {
         Group {
             switch roster.standing {
             case .unknown:
+                // No sheet over a read of the roster: the shell that follows presents what is due.
+                // The failure screen's retry comes back here, and its sheet covers the retry.
                 LoadingState(String(localized: L10n.Common.loading))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(BorealTokens.Colors.surface)
             case .coach:
-                CoachShell(app: app, user: user, roster: roster)
+                CoachShell(app: app, user: user, roster: roster, sheets: $sheets)
             case .notCoach:
-                SignedInShell(app: app, user: user)
+                SignedInShell(app: app, user: user, sheets: $sheets)
             case .unreadable:
                 ContentState(
                     .failure, symbol: "exclamationmark.bubble",
@@ -64,6 +79,9 @@ private struct CoachGate: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(BorealTokens.Colors.surface)
+                .rootSheets($sheets, user: user, app: app) { sheet, close in
+                    CoachShell.sheet(sheet, app: app, user: user, close: close)
+                }
             }
         }
         .task {

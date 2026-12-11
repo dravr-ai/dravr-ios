@@ -19,7 +19,9 @@ extension ScriptedAthlete {
     /// on every signed-in user: owed for an account that has not accepted, settled otherwise.
     static func user(for standing: Standing) -> [String: Any] {
         var user = user(status: standing == .pending ? "pending" : "active")
-        user["legal"] = ScriptedLegal.status(outstanding: standing == .legalOutstanding)
+        user["legal"] =
+            standing == .legalNotice
+            ? ScriptedLegal.noticeStatus : ScriptedLegal.status(outstanding: standing == .legalOutstanding)
         return user
     }
 

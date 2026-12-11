@@ -287,10 +287,11 @@ extension XCTestCase {
     /// server when the test ends.
     func serveCoach(
         access: ScriptedCoach.Access = .coach, digest: ScriptedCoach.DigestAnswer = .morning,
-        publish: ScriptedCoach.PublishAnswer = .lands
+        publish: ScriptedCoach.PublishAnswer = .lands, noticeOwed: Bool = false
     ) throws -> ScriptedCoach {
         let address = try ScriptedAddress(bundle: Bundle(for: CoachUITests.self))
-        let coach = ScriptedCoach(access: access, digest: digest, publish: publish, issuer: address.baseURL)
+        let coach = ScriptedCoach(
+            access: access, digest: digest, publish: publish, noticeOwed: noticeOwed, issuer: address.baseURL)
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: coach.answer)
         addTeardownBlock { server.stop() }
         return coach

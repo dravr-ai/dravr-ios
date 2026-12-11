@@ -52,13 +52,19 @@ final class ScriptedCoach: Sendable {
 
     let state: Mutex<State>
     let issuer: String
+    /// Whether the coach owes new Terms in their notice period, so the app offers the notice.
+    let noticeOwed: Bool
     /// The APNs device routes, which a coach's sign-in reaches as an athlete's does.
     let push = ScriptedPush()
     /// The coach's own check-in, whose turning on is where the app asks to notify.
     let checkIn = ScriptedCheckIn(conversationID: ScriptedCoach.leaWorkThreadID)
 
     /// Creates the coach; `issuer` is the base URL the app was built against.
-    init(access: Access = .coach, digest: DigestAnswer = .morning, publish: PublishAnswer = .lands, issuer: String) {
+    init(
+        access: Access = .coach, digest: DigestAnswer = .morning, publish: PublishAnswer = .lands,
+        noticeOwed: Bool = false, issuer: String
+    ) {
+        self.noticeOwed = noticeOwed
         state = Mutex(
             State(
                 access: access, digest: digest,
@@ -96,7 +102,7 @@ final class ScriptedCoach: Sendable {
             state.requests.append(request)
             return state
         }
-        return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user)
+        return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user(noticeOwed: noticeOwed))
             ?? desk(request, current) ?? push.answer(request) ?? checkIn.answer(request) ?? routine(request)
             ?? draft(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)

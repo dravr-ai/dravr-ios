@@ -51,7 +51,8 @@ struct LegalGateScreen: View {
 }
 
 /// The notice period's prompt: the same box over a product that stays usable, closed with
-/// ``close`` until the next session check brings it back.
+/// ``close`` until the next session check brings it back. The root presents it
+/// (``RootSheetsPresenter``), before any sheet the shell asked for.
 struct LegalNoticeSheet: View {
     let required: LegalRequirement
     @State private var acceptance: LegalAcceptanceModel
@@ -78,42 +79,6 @@ struct LegalNoticeSheet: View {
             }
         )
         .interactiveDismissDisabled(acceptance.isAccepting)
-    }
-}
-
-extension View {
-    /// Offers `user` the notice period's prompt over this view while an acceptance is owed and
-    /// does not refuse the account yet; ``LegalNotice`` decides when.
-    func legalNotice(for user: UserInfo, app: AppModel) -> some View {
-        modifier(LegalNoticeModifier(user: user, app: app))
-    }
-}
-
-/// Presents ``LegalNoticeSheet`` when ``LegalNotice`` says it is due.
-private struct LegalNoticeModifier: ViewModifier {
-    let user: UserInfo
-    let app: AppModel
-    @State private var notice = LegalNotice()
-
-    func body(content: Content) -> some View {
-        let check = app.session.sessionChecks
-        let due = notice.due(for: user, check: check)
-        content.sheet(
-            isPresented: Binding(
-                get: { due != nil },
-                set: { isPresented in
-                    // Swiped away: the same as closing it.
-                    if !isPresented {
-                        notice.dismiss(at: check)
-                    }
-                })
-        ) {
-            if let due {
-                LegalNoticeSheet(required: due, acceptance: app.makeLegalAcceptance()) {
-                    notice.dismiss(at: check)
-                }
-            }
-        }
     }
 }
 

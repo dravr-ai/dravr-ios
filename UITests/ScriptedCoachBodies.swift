@@ -44,14 +44,15 @@ extension ScriptedCoach {
         Proposal(athlete: tomID, name: "Tom", planned: "1 h 15", proposed: "45 min", evidence: nil),
     ]
 
-    static var user: [String: Any?] {
+    /// The coach the session names: settled with the Terms, or in a notice period (`noticeOwed`).
+    static func user(noticeOwed: Bool) -> [String: Any?] {
         [
             "id": coachID, "user_id": coachID, "email": "coach@scripted.invalid", "display_name": "Marc",
             "is_admin": false, "role": "user", "user_status": "active",
             "tenant_id": "c0a80000-0000-4000-8000-00000000c0e1", "email_verified": true, "activation": "active",
             "created_at": "2026-11-01T08:00:00Z", "locale": "en", "coaching_persona": "casual",
             "manages_roster": true, "analytics_consent": false, "analytics_consent_answered": true,
-            "legal": ScriptedLegal.status(outstanding: false),
+            "legal": noticeOwed ? ScriptedLegal.noticeStatus : ScriptedLegal.status(outstanding: false),
         ]
     }
 
