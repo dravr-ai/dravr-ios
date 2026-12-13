@@ -25,29 +25,49 @@ of it, one local Swift package per layer.
 ## Requirements
 
 - macOS with **Xcode 27.2** (Swift 6.4)
+- [just](https://github.com/casey/just), which runs the project's commands (`justfile`)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen), [SwiftLint](https://github.com/realm/SwiftLint),
-  [ripgrep](https://github.com/BurntSushi/ripgrep) and `jq`
+  [ripgrep](https://github.com/BurntSushi/ripgrep) and `jq` (`just setup` installs them)
 - An installed iOS simulator runtime (any iOS 27 runtime; none is downloaded by the scripts)
+- To upload to TestFlight only: [GitHub CLI](https://cli.github.com) signed in (`gh auth login`)
 
 ## Setup
 
 ```bash
 git clone --recurse-submodules https://github.com/dravr-ai/dravr-ios.git
 cd dravr-ios
-git config core.hooksPath .build/hooks
-brew install xcodegen swiftlint ripgrep jq
-xcodegen generate
+brew install just
+just setup      # checks out .build, arms its hooks, installs the tools, generates the project
 open Dravr.xcodeproj
 ```
 
-`Dravr.xcodeproj` is generated from `project.yml` and is git-ignored. Run `xcodegen generate` again
+`Dravr.xcodeproj` is generated from `project.yml` and is git-ignored. Run `just generate` again
 after pulling a change to `project.yml`, or after adding or removing a file outside Xcode.
+
+## Commands
+
+`just` with no argument lists the recipes. Each one runs the command or script this README
+documents; the one check of the `justfile`'s own is the one `just testflight` makes before it
+archives.
+
+| Recipe | What it runs |
+|---|---|
+| `just setup` | `git submodule update --init --recursive`, `git config core.hooksPath .build/hooks`, `brew install xcodegen swiftlint ripgrep jq`, `xcodegen generate` |
+| `just generate` | `xcodegen generate` |
+| `just lint` | `swift-format lint --strict` and `swiftlint lint --strict` over every Swift file git knows |
+| `just test <Package> [args…]` | `swift test` for one package under `Packages/` on the Mac; extra arguments go to it (`just test DravrAPI --filter Session`) |
+| `just build [Scheme]` | An unsigned simulator build of one scheme, `Dravr` by default; `DravrWatch` builds with `-sdk watchsimulator` |
+| `just gate` | `scripts/ci/pre-push-validate.sh` (see "The gate") |
+| `just archive` | The Release archive for a device, `.derived/archives/Dravr.xcarchive` |
+| `just ipa` | The archive, signed for distribution into `.derived/export/Dravr.ipa`; uploads nothing |
+| `just testflight` | The archive, signed and uploaded to TestFlight (see "Publishing to TestFlight") |
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | `project.yml` | XcodeGen specification: the source of truth for targets and build settings |
+| `justfile` | The project's commands as `just` recipes (see "Commands") |
 | `Config/` | `Debug.xcconfig` (local server), `Release.xcconfig` (deployed service), `Base.xcconfig` |
 | `App/` | The iOS app target `Dravr` (`ai.dravr.app`) |
 | `Widgets/` | Widget extension `DravrWidgets` (`ai.dravr.app.widgets`) |
@@ -247,7 +267,7 @@ No build below is signed for a device; a TestFlight build is, by its own procedu
 entitlements and the Keychain answers: a session survives a relaunch, as on a phone. The gate and
 CI pass `CODE_SIGNING_ALLOWED=NO`, as do the commands below; leave it off to run the app on a
 simulator with its Keychain (Xcode's Run does). Build output goes to the git-ignored `.derived/`
-directory.
+directory. `just test <Package>` and `just build [Scheme]` run the first and the last two forms.
 
 ```bash
 # One package's tests on the Mac, no simulator (the same form works for Tools/<Name>)
@@ -666,7 +686,7 @@ the scripted athlete serves bodies recorded from a live server, and the wire con
 ### The gate
 
 ```bash
-scripts/ci/pre-push-validate.sh
+just gate      # scripts/ci/pre-push-validate.sh
 ```
 
 One script, run locally before a push and by CI on every push:
@@ -786,47 +806,47 @@ demand (see "The live suite").
 
 ### Publishing to TestFlight
 
-A TestFlight build is uploaded by hand from a Mac whose Xcode is signed in to the Apple team
-`RGDD7MLAK7` (Xcode, Settings, Accounts) with an account that can use the team's cloud-managed
-distribution certificate (the Account Holder, an Admin, or a user granted that access). Nothing
-else is installed: with `-allowProvisioningUpdates`, Xcode registers the App IDs and the App Group
-and fetches the profiles itself. The app's App Store Connect record (app id `6803245011`) also holds the retired React Native
-app's `1.0.0` builds.
-
-Upload only a commit the gate passed. The version is `MARKETING_VERSION` in `project.yml`; raise it
-for each release. `CURRENT_PROJECT_VERSION` stays at `1`: the export's
-`manageAppVersionAndBuildNumber` gives the uploaded build the next number App Store Connect has not
-seen for that version, in the app, its extensions and the watch app alike.
-
 ```bash
-xcodegen generate
-xcodebuild archive -project Dravr.xcodeproj -scheme Dravr -configuration Release \
-    -destination 'generic/platform=iOS' \
-    -archivePath .derived/archives/Dravr.xcarchive -derivedDataPath .derived/xcode \
-    -allowProvisioningUpdates
-
-cat > .derived/ExportOptions.plist <<'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>method</key><string>app-store-connect</string>
-    <key>destination</key><string>upload</string>
-    <key>teamID</key><string>RGDD7MLAK7</string>
-    <key>signingStyle</key><string>automatic</string>
-    <key>manageAppVersionAndBuildNumber</key><true/>
-    <key>uploadSymbols</key><true/>
-</dict>
-</plist>
-EOF
-
-# Signs for distribution and uploads; it ends with "Upload succeeded" and "EXPORT SUCCEEDED"
-xcodebuild -exportArchive -archivePath .derived/archives/Dravr.xcarchive \
-    -exportOptionsPlist .derived/ExportOptions.plist -exportPath .derived/export \
-    -allowProvisioningUpdates
+git checkout main && git pull
+just testflight
 ```
 
-With `<string>export</string>` in place of `upload`, the same command writes
+That is the whole procedure, run by hand from a Mac set up once with:
+
+- Xcode signed in to the Apple team `RGDD7MLAK7` (Xcode, Settings, Accounts) with an account that
+  can use the team's cloud-managed distribution certificate (the Account Holder, an Admin, or a user
+  granted that access). No certificate or profile is installed by hand: with
+  `-allowProvisioningUpdates`, Xcode registers the App IDs and the App Group and fetches the
+  profiles itself.
+- `just` (`brew install just`) and the GitHub CLI signed in (`gh auth login`).
+
+The version is `MARKETING_VERSION` in `project.yml`; for a new release, raise it in a commit of its
+own and let CI pass it before uploading. Several builds of one version need no change:
+`CURRENT_PROJECT_VERSION` stays at `1`, and the export's `manageAppVersionAndBuildNumber` gives each
+uploaded build the next number App Store Connect has not seen for that version, in the app, its
+extensions and the watch app alike. The app's App Store Connect record (app id `6803245011`) also
+holds the retired React Native app's `1.0.0` builds.
+
+`just testflight` asks before it starts, then:
+
+1. Refuses a working tree with changes, and a commit whose latest `CI` run (`ci.yml`, read with
+   `gh run list --commit`) has not completed with success. CI runs the gate, so a commit CI passed
+   is a commit the gate passed.
+2. Archives the Release build (`just archive`: `xcodegen generate`, then `xcodebuild archive` with
+   `-allowProvisioningUpdates`).
+3. Writes `.derived/ExportOptions-upload.plist` (`method` `app-store-connect`, `destination`
+   `upload`, team `RGDD7MLAK7`, automatic signing, `manageAppVersionAndBuildNumber`,
+   `uploadSymbols`) and runs `xcodebuild -exportArchive`, which signs for distribution and uploads.
+   It ends with `Upload succeeded`, `EXPORT SUCCEEDED` and a line naming the version and the commit
+   (`Dravr 1.1.0 from 011036d: upload done`). An upload writes no file, so the build number App
+   Store Connect gave the build is read there, under TestFlight, or in the mail it sends.
+
+On a slow connection the upload takes long: App Store Connect analyses the package before the file
+is sent (about 20 minutes over a phone hotspot), and xcodebuild re-sends a part the connection
+dropped by itself (`WILL RETRY PART` in the distribution log whose path it prints). A failed or
+abandoned upload leaves nothing in App Store Connect; run `just testflight` again.
+
+`just ipa` does the same with `destination` `export` and no CI check: it writes
 `.derived/export/Dravr.ipa` and uploads nothing, which is how to read what a TestFlight build is
 signed with (`codesign -d --entitlements - --xml` on its `Payload/Dravr.app`).
 
@@ -883,6 +903,10 @@ its testers sign in to `https://app.dravr.ai`.
 | A commit or push runs no hook | `git config core.hooksPath .build/hooks`, then `git submodule update --init --recursive` |
 | `BLOCKED: No validation marker found` on push | Run `scripts/ci/pre-push-validate.sh` on the commit you are pushing |
 | `BLOCKED: .build is not checked out` | `git submodule update --init --recursive` |
+| `just: command not found` | `brew install just` |
+| `BLOCKED: the working tree has changes; TestFlight takes a commit CI passed` | `just testflight` archives what is checked out, so it must be a commit as it stands. Commit or stash the changes; a commit of your own then needs a push and a green CI |
+| `just testflight` or `just ipa` fails with `error: exportArchive No Accounts` and `No signing certificate "iOS Distribution" found` | Xcode on this Mac has no Apple account signed in (`defaults read com.apple.dt.Xcode DVTDeveloperAccountManagerAppleIDLists` lists none), so it cannot reach the team's cloud-managed distribution certificate. Xcode, Settings, Accounts: sign in with an account of team `RGDD7MLAK7`, then run the recipe again; the archive is reused from the build cache |
+| `BLOCKED: CI on <commit> is '…'; TestFlight takes a commit CI passed` | The latest `CI` run of that commit: `in_progress …` means wait for it, `completed failure` means fix the commit, `not run` means it was never pushed. A `gh` error in its place means the GitHub CLI is not signed in: `gh auth login` |
 | `BLOCKED: HEAD or the working tree changed while the gate ran` | A commit or an edit landed during the run. Run the gate again and leave the tree alone until it ends |
 | `BLOCKED: swiftlint linted N of M Swift files` | SwiftLint skipped a file, usually an `excluded` path in `.swiftlint.yml` that matches source. Narrow the exclusion |
 | `BLOCKED: Swift sources outside the limitation register's scope` | A new top-level source directory. Add it to `scan_dirs` in `registre.toml` |

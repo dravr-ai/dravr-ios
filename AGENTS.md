@@ -27,17 +27,17 @@ These are decisions, not suggestions. Change one only when ChefFamille says so.
 | URL scheme | `dravr` |
 | Servers | Debug builds: `http://127.0.0.1:8081` (a local Pierre server). Release builds: `https://app.dravr.ai` |
 | Signing | No certificate or profile in the repository or in CI. A Debug simulator build is ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`, Sign to Run Locally, set in `project.yml`), so the Keychain works and a session survives a relaunch. The gate and CI pass `CODE_SIGNING_ALLOWED=NO`. A Release archive is signed by Xcode's automatic signing with the Apple team's account, on a Mac whose Xcode is signed in to it |
-| Distribution | TestFlight, uploaded by hand from such a Mac with `xcodebuild` (README, "Publishing to TestFlight"). CI holds no App Store Connect API key and uploads nothing |
+| Distribution | TestFlight, uploaded by hand from such a Mac with `just testflight` (README, "Publishing to TestFlight"). CI holds no App Store Connect API key and uploads nothing |
 | Hooks | `.build` submodule (`dravr-ai/dravr-build-config`), `core.hooksPath=.build/hooks` |
 | Local gate | `scripts/ci/pre-push-validate.sh`, the same script CI runs |
+| Task runner | `just`: the `justfile` holds the project's commands as recipes, and `just` lists them |
 
 ## Setup after clone
 
 ```bash
-git submodule update --init --recursive    # .build: hooks and the limitation register gates
-git config core.hooksPath .build/hooks     # never .githooks
-brew install xcodegen swiftlint ripgrep jq
-xcodegen generate                          # writes Dravr.xcodeproj
+brew install just
+just setup    # .build (hooks, register gates), core.hooksPath=.build/hooks (never .githooks),
+              # brew install xcodegen swiftlint ripgrep jq, xcodegen generate
 ```
 
 Port 8081 belongs to the local Pierre server. Never start anything else on it.
@@ -46,13 +46,13 @@ Port 8081 belongs to the local Pierre server. Never start anything else on it.
 
 SwiftPM is the only package manager. No CocoaPods, no Carthage.
 
-| Task | Command |
-|---|---|
-| Generate the project | `xcodegen generate` |
-| Test one package on the host | `swift test --package-path Packages/<Name> --scratch-path .derived/spm/<Name> --disable-xctest` |
-| Build a target for the simulator | `xcodebuild build -project Dravr.xcodeproj -scheme <Scheme> -destination 'generic/platform=iOS Simulator' -derivedDataPath .derived/xcode CODE_SIGNING_ALLOWED=NO` |
-| Build the watch app | the same with `-scheme DravrWatch -sdk watchsimulator` in place of `-destination` |
-| Everything | `scripts/ci/pre-push-validate.sh` |
+| Task | Recipe | Command it runs |
+|---|---|---|
+| Generate the project | `just generate` | `xcodegen generate` |
+| Test one package on the host | `just test <Name> [args]` | `swift test --package-path Packages/<Name> --scratch-path .derived/spm/<Name> --disable-xctest` |
+| Build a target for the simulator | `just build <Scheme>` | `xcodebuild build -project Dravr.xcodeproj -scheme <Scheme> -destination 'generic/platform=iOS Simulator' -derivedDataPath .derived/xcode CODE_SIGNING_ALLOWED=NO` |
+| Build the watch app | `just build DravrWatch` | the same with `-scheme DravrWatch -sdk watchsimulator` in place of `-destination` |
+| Everything | `just gate` | `scripts/ci/pre-push-validate.sh` |
 
 - Always pass `-derivedDataPath .derived/xcode` and `--scratch-path .derived/spm/<Name>`. Disk is
   tight; `.derived/` is git-ignored and is the only place build output goes.
