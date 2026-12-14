@@ -84,6 +84,7 @@
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: climb.spoken))
+                    .accessibilityAddTraits(.isStaticText)
                 }
             }
         }
@@ -218,8 +219,13 @@
     }
 
     /// The elevation line: the altitude along the track as an area under a line, the climbs in their
-    /// colour, the lowest and highest altitude printed beside it.
+    /// colour, the highest and lowest altitude printed with it.
+    ///
+    /// The figures scale with the text like every other word on the card. Beside the drawing they
+    /// stand at its top and its foot; at the accessibility sizes they no longer fit its height, so
+    /// they go on their own line above it, the highest first, and the drawing keeps its height.
     struct RouteProfileView: View {
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         let profile: RouteProfile
         let words: RouteCardWords
 
@@ -232,25 +238,46 @@
                     .fontWeight(BorealTokens.Weight.medium)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
                     .accessibilityHidden(true)
-                HStack(alignment: .center, spacing: BorealTokens.Spacing.small) {
-                    VStack(alignment: .trailing) {
-                        if let high = words.elevationHigh {
-                            Text(verbatim: high)
-                        }
-                        Spacer(minLength: 0)
-                        if let low = words.elevationLow {
-                            Text(verbatim: low)
-                        }
+                if Self.stacksFigures(at: dynamicTypeSize) {
+                    if let figures = Self.figuresLine(high: words.elevationHigh, low: words.elevationLow) {
+                        Text(verbatim: figures)
+                            .borealNumber(.caption)
+                            .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .borealNumber(.caption)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                    .dynamicTypeSize(...SceneCanvas.largestDrawnSize)
-                    .frame(minHeight: Self.height)
                     ProfileCanvas(profile: profile)
                         .frame(height: Self.height)
+                } else {
+                    HStack(alignment: .center, spacing: BorealTokens.Spacing.small) {
+                        VStack(alignment: .trailing) {
+                            if let high = words.elevationHigh {
+                                Text(verbatim: high)
+                            }
+                            Spacer(minLength: 0)
+                            if let low = words.elevationLow {
+                                Text(verbatim: low)
+                            }
+                        }
+                        .borealNumber(.caption)
+                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .frame(minHeight: Self.height)
+                        ProfileCanvas(profile: profile)
+                            .frame(height: Self.height)
+                    }
                 }
             }
             .accessibilityHidden(true)
+        }
+
+        /// Whether the figures go on their own line above the drawing rather than beside it.
+        static func stacksFigures(at size: DynamicTypeSize) -> Bool {
+            size.isAccessibilitySize
+        }
+
+        /// The highest and lowest altitude on one line, the highest first; `nil` when neither is known.
+        static func figuresLine(high: String?, low: String?) -> String? {
+            let figures = [high, low].compactMap { $0 }
+            return figures.isEmpty ? nil : figures.joined(separator: ComponentMetrics.inlineSeparator)
         }
     }
 

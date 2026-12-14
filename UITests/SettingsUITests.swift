@@ -40,6 +40,7 @@ final class SettingsUITests: XCTestCase {
         waitFor(
             coach, NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.coachedGroupName), in: app,
             "The coach's group is not named.")
+        auditScreen("Settings", in: app)
         let hint = app.element("Dravr follows your iPhone's language. Your agent replies in it too.")
         app.scroll(app.topList, to: hint)
         XCTAssertTrue(hint.exists, "The language hint is missing.")
@@ -63,6 +64,7 @@ final class SettingsUITests: XCTestCase {
         let heading = app.element("Legal documents")
         app.scroll(app.topList, to: heading)
         XCTAssertTrue(heading.exists, "Settings has no legal documents section: \(app.debugDescription)")
+        auditScreen("Settings, Legal documents", in: app)
         let pages = ["Privacy policy": "dravr.ai/privacy", "Terms": "dravr.ai/terms"]
         for (title, address) in pages.sorted(by: { $0.key < $1.key }) {
             let row = app.links.matching(NSPredicate(format: "label == %@", title)).firstMatch
@@ -94,10 +96,11 @@ final class SettingsUITests: XCTestCase {
         let delete = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).firstMatch
         app.scroll(app.topList, to: delete)
         delete.tap()
-        let email = app.textFields.matching(
-            NSPredicate(format: "placeholderValue == %@", "Type \(ScriptedAthlete.email)")
-        ).firstMatch
+        let email = app.textFields.matching(NSPredicate(format: "label == 'Type your email to confirm'")).firstMatch
         XCTAssertTrue(email.waitForExistence(timeout: UITestTimeout.step), "The deletion form never opened.")
+        XCTAssertTrue(
+            app.element("Type \(ScriptedAthlete.email)").exists, "The address to type is not said under the field.")
+        auditScreen("Delete account form", in: app)
         XCTAssertTrue(
             app.element("These providers will be disconnected: Strava").exists,
             "The providers to disconnect are not named.")
@@ -119,6 +122,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "That password is incorrect.").waitForExistence(timeout: UITestTimeout.step),
             "A refused password is not said: \(app.debugDescription)")
+        auditScreen("Delete account form, refused password", in: app)
 
         password.tap()
         password.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + ScriptedAthlete.password)
@@ -126,6 +130,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Your account is deleted").waitForExistence(timeout: UITestTimeout.step),
             "The deletion did not end on the signed-out screen: \(app.debugDescription)")
+        auditScreen("Account deleted screen", in: app)
         XCTAssertTrue(
             app.element(containing: "Deletion receipt fb572f1a-4e3b-4f2e-aa07-e5be1769da69").exists,
             "The server's receipt is not shown.")
@@ -147,6 +152,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Your coach's AI tools").waitForExistence(timeout: UITestTimeout.step),
             "The coach's screen did not load: \(app.debugDescription)")
+        auditScreen("Settings, Coach relationship", in: app)
         let sees = app.element("\(ScriptedAthlete.coachName) sees your training, your plan and your messages here.")
         app.scroll(app.topList, to: sees)
         XCTAssertTrue(sees.exists, "The coach's screen does not say what the coach sees: \(app.debugDescription)")
@@ -190,11 +196,13 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Strava").waitForExistence(timeout: UITestTimeout.step),
             "The connected source is not listed: \(app.debugDescription)")
+        auditScreen("Settings, Data sources", in: app)
 
         openConnect("WHOOP", in: app)
         XCTAssertTrue(
             app.navigationBars["Before you connect WHOOP"].waitForExistence(timeout: UITestTimeout.step),
             "WHOOP, whose card says a consent is required, opened without its notice: \(app.debugDescription)")
+        auditScreen("WHOOP consent notice", in: app)
         let proceed = app.buttons["Continue"].firstMatch
         waitFor(
             proceed, NSPredicate(format: "enabled == false"), in: app,
@@ -210,12 +218,14 @@ final class SettingsUITests: XCTestCase {
         }
         waitFor(
             proceed, NSPredicate(format: "isEnabled == true"), in: app, "Accepting the notice did not offer Continue.")
+        auditScreen("WHOOP consent notice, accepted", in: app)
         app.closeSheet(timeout: UITestTimeout.step)
 
         openConnect("Intervals.icu", in: app)
         XCTAssertTrue(
             app.navigationBars["Connect Intervals.icu"].waitForExistence(timeout: UITestTimeout.step),
             "Intervals.icu did not open its sheet: \(app.debugDescription)")
+        auditScreen("Connect Intervals.icu sheet", in: app)
         app.closeSheet(timeout: UITestTimeout.step)
         XCTAssertEqual(athlete.count("GET /api/providers") >= 1, true, "The sources were never read from the server.")
         app.navigationBars.buttons.element(boundBy: 0).tap()

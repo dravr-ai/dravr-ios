@@ -39,6 +39,7 @@ final class CoachSharingUITests: XCTestCase {
         see(
             "\(ScriptedAthlete.coachName) sees your training, your plan and your messages here.", in: app,
             "Keeping sharing did not leave the member sharing.")
+        auditScreen("Coach relationship, notices answered", in: app)
     }
 
     /// A notice's answer the server refuses is said under the notices, and the notice stays to be
@@ -58,6 +59,7 @@ final class CoachSharingUITests: XCTestCase {
         XCTAssertTrue(
             refusal.waitForExistence(timeout: UITestTimeout.step),
             "The server's refusal is not said under its notice: \(app.debugDescription)")
+        auditScreen("Coach notice, refused answer", in: app)
         XCTAssertEqual(athlete.bodies(of: "PUT", Self.consents).count, 1, "The refused answer was not sent once.")
         XCTAssertTrue(app.element(Self.missedSessionNotice).exists, "A refused answer closed its notice.")
         waitFor(
@@ -90,11 +92,19 @@ final class CoachSharingUITests: XCTestCase {
         see("Sharing off", in: app, from: .towardsStart, "Stopping sharing is not confirmed.")
         app.scroll(app.topList, to: sharing, whenAbsent: .towardsStart)
         wait(for: sharing, value: "0", in: app, "Stopping sharing did not hold.")
+        auditScreen("Coach relationship, sharing off", in: app)
         XCTAssertEqual(
             sentBodies(athlete, Self.sharing), [["consent": false]], "The sharing switch did not send the web's body.")
         for notice in [Self.assistantNotice, Self.missedSessionNotice] {
             XCTAssertFalse(app.element(notice).exists, "\(notice) is still offered to a member who stopped sharing.")
         }
+
+        // The read log sits below the switches, out of the first audit's view: it is scrolled to its
+        // footer, so every read above it is on screen, and audited there.
+        let readLogEnd = app.element(containing: "Each time your human coach's agent reads your data")
+        app.scroll(app.topList, to: readLogEnd)
+        XCTAssertTrue(readLogEnd.exists, "The coach's read log is not shown: \(app.debugDescription)")
+        auditScreen("Coach relationship, read log", in: app)
     }
 
     // MARK: - Steps

@@ -84,6 +84,9 @@ public struct MetricRow: View {
 
 /// A dot and the sentence that says what it means: where a session lives, whether a sync is late.
 ///
+/// The sentence is laid out at its full height wherever the line sits, so a list row or a form
+/// footer that does not measure it again when the text size changes never cuts it.
+///
 /// ```swift
 /// StatusLine(syncSentence, tone: .warning)
 /// ```
@@ -105,6 +108,7 @@ public struct StatusLine: View {
                 .borealText(.footnote)
                 .fontWeight(Self.weight(for: tone))
                 .foregroundStyle(Self.ink(for: tone))
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

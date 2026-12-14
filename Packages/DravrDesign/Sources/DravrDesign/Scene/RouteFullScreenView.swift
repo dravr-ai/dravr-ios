@@ -12,7 +12,8 @@
     ///
     /// The camera opens on the route's frame. The track is the athlete's line (or the coach's
     /// proposal) with a casing under it; each climb is drawn over it in its colour and named at its
-    /// foot. The map shows no position of the device, so no location permission is involved.
+    /// foot. The map shows no position of the device, so no location permission is involved, and
+    /// no points of interest, whose names are drawn into the tiles where VoiceOver cannot read them.
     public struct RouteFullScreenView: View {
         @Environment(\.dismiss) private var dismiss
         private let route: RouteScene
@@ -55,10 +56,18 @@
                         }
                     }
                 }
+                .mapStyle(.standard(pointsOfInterest: .excludingAll))
                 .mapControls {
                     MapCompass()
                     MapScaleView()
                 }
+                // The map's own street and place names are tile drawings no reader can reach, so
+                // the map is one container that says what it shows, with the route's marks inside.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text(verbatim: words.spokenLabel))
+                // Apple's logo and legal link sit at the map's foot; this keeps a touch target of
+                // clear map between them and the caption under it.
+                .safeAreaPadding(.bottom, ComponentMetrics.minimumHitTarget)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     Text(verbatim: words.privacy)
                         .borealText(.caption)

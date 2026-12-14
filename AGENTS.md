@@ -29,7 +29,7 @@ These are decisions, not suggestions. Change one only when ChefFamille says so.
 | Signing | No certificate or profile in the repository or in CI. A Debug simulator build is ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`, Sign to Run Locally, set in `project.yml`), so the Keychain works and a session survives a relaunch. The gate and CI pass `CODE_SIGNING_ALLOWED=NO`. A Release archive is signed by Xcode's automatic signing with the Apple team's account, on a Mac whose Xcode is signed in to it |
 | Distribution | TestFlight, uploaded by hand from such a Mac with `just testflight` (README, "Publishing to TestFlight"). CI holds no App Store Connect API key and uploads nothing |
 | Hooks | `.build` submodule (`dravr-ai/dravr-build-config`), `core.hooksPath=.build/hooks` |
-| Local gate | `scripts/ci/pre-push-validate.sh`, the same script CI runs |
+| Local gate | `scripts/ci/pre-push-validate.sh`, the same script CI runs; locally it runs the `checks` part, and the UI tests run in CI only |
 | Task runner | `just`: the `justfile` holds the project's commands as recipes, and `just` lists them |
 
 ## Setup after clone
@@ -464,7 +464,7 @@ scripts/ci/pre-push-validate.sh
 ```
 
 It is the one local gate and exactly what CI runs, which splits it into parts on runners of their
-own (`DRAVR_GATE_PART`, README "CI"; run it whole locally): the header, size and suppression checks
+own (`DRAVR_GATE_PART`, README "CI"; locally it runs `checks`, and CI runs the UI tests): the header, size and suppression checks
 (after their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict
 mode, `xcodegen generate`, the generators' tests and both drift checks, `swift test` for every
 package, unsigned simulator builds of every target, and the simulator tests. One list of Swift files

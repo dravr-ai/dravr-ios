@@ -28,9 +28,13 @@ final class AppearanceUITests: XCTestCase {
 
         let sentence = app.staticTexts["Sign in to pick up your thread and your plan."].firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: UITestTimeout.launch), "Sign-in never appeared.")
+        // Each screen's audit runs after its layout checks: the Dynamic Type audit changes the text
+        // size and back, and after that round trip XCTest read the offline bar's Retry as out of
+        // reach though a tap still worked, so a check made after it would test the audit's wake.
         assertDark(app, "sign-in")
         assertReadable(sentence, in: app)
         assertControl(app.buttons["Sign in"], in: app)
+        auditScreen("Sign-in, dark, largest text", in: app)
         app.buttons["Sign in"].tap()
 
         let room = app.staticTexts[ScriptedAthlete.openedRoom].firstMatch
@@ -40,6 +44,7 @@ final class AppearanceUITests: XCTestCase {
         let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
         assertControl(strip, in: app)
         assertReadable(app.staticTexts["No plan yet"].firstMatch, in: app)
+        auditScreen("Threads list, dark, largest text", in: app)
 
         athlete.setHome(.offline)
         app.leaveAndReturn()
@@ -47,6 +52,7 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertTrue(offline.waitForExistence(timeout: UITestTimeout.step), "The failure bar never appeared.")
         assertReadable(offline, in: app)
         assertControl(app.buttons["Retry"].firstMatch, in: app)
+        auditScreen("Threads list offline, dark, largest text", in: app)
         athlete.setHome(.rooms)
         app.buttons["Retry"].firstMatch.tap()
         XCTAssertTrue(
@@ -59,6 +65,7 @@ final class AppearanceUITests: XCTestCase {
         assertDark(app, "the Today sheet")
         assertControl(week, in: app)
         assertControl(app.buttons["Today"].firstMatch, in: app)
+        auditScreen("Today sheet, dark, largest text", in: app)
         app.buttons["Done"].firstMatch.tap()
 
         app.buttons["Profile and settings"].tap()
@@ -68,6 +75,7 @@ final class AppearanceUITests: XCTestCase {
         for label in ["Data sources", "Notifications", "Check-ins", "Delete account", "Sign Out"] {
             assertReadable(app.element(label), in: app)
         }
+        auditScreen("Settings, dark, largest text", in: app)
         app.buttons["Close"].firstMatch.tap()
     }
 

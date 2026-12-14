@@ -1,4 +1,4 @@
-// ABOUTME: The rows the settings screens share: the profile row, the coach row, a failure line (DravrDesign labels the rest).
+// ABOUTME: The rows the settings screens share: profile, coach, a failure line, a footer, a control stacked under its words.
 // ABOUTME: Plain views over Boreal tokens; the form they sit in keeps the system's grouped list on the Boreal surface.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -75,11 +75,13 @@ struct ProfileRow: View {
                 Text(verbatim: title)
                     .borealText(.headline)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
                 // Resolved to a plain string first: as a resource, Text reads it as Markdown and
                 // turns the address into a mail link.
                 Text(verbatim: String(localized: L10n.Companion.Settings.signedInAs(email: email)))
                     .borealText(.footnote)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, BorealTokens.Spacing.extraSmall)
@@ -101,10 +103,12 @@ struct CoachRowLabel: View {
                     .borealText(.body)
                     .fontWeight(BorealTokens.Weight.semibold)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let group, !group.isEmpty {
                     Text(verbatim: group)
                         .borealText(.footnote)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -121,12 +125,74 @@ struct FailureLine: View {
             Text(text)
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurface)
+                .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "exclamationmark.circle")
                 .foregroundStyle(BorealTokens.Colors.error)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension Text {
+    /// A field's prompt in the Boreal outline ink, which reads on a form's card fill and on a sheet
+    /// where the system's placeholder grey does not.
+    static func fieldPrompt(_ words: LocalizedStringResource) -> Text {
+        Text(words).foregroundStyle(BorealTokens.Colors.outline)
+    }
+}
+
+/// A settings section's footnote: the Boreal muted ink, never the system's footer grey, and its
+/// whole height at every text size, since a form does not measure its footers again when the
+/// size changes.
+struct SettingsFooter: View {
+    private let text: Text
+
+    /// A footer in the catalogue's words.
+    init(_ text: LocalizedStringResource) {
+        self.text = Text(text)
+    }
+
+    /// A footer already resolved to a plain string, which Text then never reads as Markdown (an
+    /// address in it stays text, not a mail link).
+    init(verbatim text: String) {
+        self.text = Text(verbatim: text)
+    }
+
+    var body: some View {
+        text
+            .borealText(.footnote)
+            .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A control with its words beside it, as the system lays it out, or the words above it at the
+/// accessibility text sizes, where a switch or a menu beside a long label cuts the label. The
+/// control keeps its own label either way: stacked, it is hidden from sight and still names the
+/// control, and the words drawn above are hidden from VoiceOver so they are read once.
+struct StackedControl<Control: View, Words: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let control: Control
+    let words: Words
+
+    init(@ViewBuilder control: () -> Control, @ViewBuilder words: () -> Words) {
+        self.control = control()
+        self.words = words()
+    }
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
+                words
+                    .accessibilityHidden(true)
+                control
+                    .labelsHidden()
+            }
+        } else {
+            control
+        }
     }
 }
 
@@ -139,6 +205,17 @@ struct FailureLine: View {
             SymbolRowLabel(
                 String(localized: L10n.Settings.checkIn), symbol: "sun.max",
                 value: String(localized: L10n.Settings.checkInDaily))
+            Section {
+                StackedControl {
+                    Toggle(isOn: .constant(true)) {
+                        Text(L10n.HumanCoach.shareTraining)
+                    }
+                } words: {
+                    Text(L10n.HumanCoach.shareTraining)
+                }
+            } footer: {
+                SettingsFooter(L10n.Shell.sciotteEncrypted)
+            }
             FailureLine(text: L10n.Settings.changesFailed)
         }
         .settingsForm()

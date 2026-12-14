@@ -74,9 +74,14 @@ public struct TimelineRow: View {
             }
         }
         .frame(minHeight: ComponentMetrics.minimumHitTarget)
+        // The element is the whole row, and static text: a row with no trait was read as a control
+        // and held to the touch target of its text's own frame.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
         .accessibilityValue(Text(verbatim: time ?? ""))
+        .accessibilityAddTraits(.isStaticText)
     }
 
     @ViewBuilder private var marker: some View {

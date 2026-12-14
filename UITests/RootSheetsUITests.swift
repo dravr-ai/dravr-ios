@@ -28,6 +28,7 @@ final class RootSheetsUITests: XCTestCase {
         XCTAssertTrue(
             app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
             "An account in its notice period was not offered the notice: \(app.debugDescription)")
+        auditScreen("Legal notice", in: app)
 
         try openCheckInLink()
         XCTAssertFalse(
@@ -39,6 +40,7 @@ final class RootSheetsUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Check-in"].waitForExistence(timeout: UITestTimeout.step),
             "The check-in asked for under the notice never opened: \(app.debugDescription)")
+        auditScreen("Check-in sheet as a root sheet", in: app)
         XCTAssertFalse(app.element(Self.noticeHeading).exists, "The notice came back over the check-in.")
         closeCheckIn(app)
     }
@@ -179,13 +181,16 @@ final class RootSheetsUITests: XCTestCase {
         XCTAssertTrue(
             app.tabBars.buttons["Athletes"].waitForExistence(timeout: UITestTimeout.step),
             "The notice is not over the coach's tabs: \(app.debugDescription)")
+        auditScreen("Legal notice over coach tabs", in: app)
         closeNotice(app)
 
         let profile = app.buttons["Profile and settings"].firstMatch
         XCTAssertTrue(profile.waitUntilHittable(), "Aujourd'hui offers no profile: \(app.debugDescription)")
+        auditScreen("Coach, Aujourd'hui tab", in: app)
         profile.tap()
         let settings = app.navigationBars["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: UITestTimeout.step), "Settings never opened.")
+        auditScreen("Settings, coach", in: app)
         settings.buttons["Close"].tap()
         XCTAssertTrue(settings.waitForNonExistence(timeout: UITestTimeout.step), "Settings stayed.")
     }

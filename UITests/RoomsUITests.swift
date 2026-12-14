@@ -22,6 +22,7 @@ final class RoomsUITests: XCTestCase {
         let other = row(app, ScriptedAthlete.otherRoom)
         XCTAssertTrue(
             opened.waitForExistence(timeout: UITestTimeout.step), "The room is not listed: \(app.debugDescription)")
+        auditScreen("Threads list", in: app)
         XCTAssertTrue(personal.exists && other.exists, "A thread is missing from the list: \(app.debugDescription)")
         XCTAssertLessThan(personal.frame.minY, opened.frame.minY, "The newest thread is not listed first.")
         XCTAssertLessThan(opened.frame.minY, other.frame.minY, "The oldest thread is not listed last.")
@@ -41,6 +42,7 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Félix Morin").waitForExistence(timeout: UITestTimeout.step),
             "A member's words are not shown under their name: \(app.debugDescription)")
+        auditScreen("Group room", in: app)
         XCTAssertTrue(app.element(containing: "Laurence Caron").exists, "Another member's name is missing.")
         XCTAssertTrue(
             app.element("Correction from Coach Home, your human coach").exists,
@@ -103,6 +105,7 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Your threads couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
             "A home the server could not answer does not say so: \(app.debugDescription)")
+        auditScreen("Threads list, failed to load", in: app)
         athlete.setHome(.rooms)
         app.buttons["Retry"].firstMatch.tap()
         let opened = row(app, ScriptedAthlete.openedRoom)
@@ -114,6 +117,7 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(
             offline.waitForExistence(timeout: UITestTimeout.step),
             "A refresh that reached no server shows no bar: \(app.debugDescription)")
+        auditScreen("Threads list, offline bar", in: app)
         XCTAssertTrue(opened.exists, "The rows read before were dropped when a refresh failed.")
         let retry = app.buttons["Retry"].firstMatch
         XCTAssertTrue(retry.waitUntilHittable(), "The bar's Retry cannot be tapped.")
@@ -123,6 +127,7 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Dravr is temporarily unavailable.").waitForExistence(timeout: UITestTimeout.step),
             "A refresh the server refused is worded as being offline: \(app.debugDescription)")
+        auditScreen("Threads list, server unavailable bar", in: app)
         XCTAssertFalse(offline.exists, "The bar kept the offline wording after the server answered.")
 
         athlete.setHome(.rooms)
@@ -164,10 +169,12 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(opened.waitUntilHittable(), "The matching room left the list.")
         XCTAssertTrue(
             personal.waitForNonExistence(timeout: UITestTimeout.step), "Search kept a thread that does not match.")
+        auditScreen("Threads list, search results", in: app)
         search(app, for: "zzz")
         XCTAssertTrue(
             app.element("No threads match “zzz”.").waitForExistence(timeout: UITestTimeout.step),
             "A search with no match does not say so.")
+        auditScreen("Threads list, search with no match", in: app)
         app.buttons["close"].firstMatch.tap()
         XCTAssertTrue(
             personal.waitForExistence(timeout: UITestTimeout.step), "Ending the search did not restore the list.")

@@ -16,30 +16,55 @@ struct AccountDeletionScreen: View {
     @State private var isConfirming = false
     @State private var refusal: DeletionRefusal?
     @State private var failed = false
+    @FocusState private var focused: Field?
+
+    /// The fields the confirmation asks for.
+    private enum Field {
+        case email
+        case password
+    }
+
+    /// The id of the line that says why the deletion did not go through, scrolled to when it appears.
+    private static let failureLineID = "account-deletion-failure"
 
     init(app: AppModel) {
         _model = State(initialValue: app.makeAccountDeletionModel())
     }
 
     var body: some View {
-        Form {
-            if let preview = model.preview.value {
-                about(preview)
-                if preview.blockers.isEmpty {
-                    confirmation(preview)
+        ScrollViewReader { proxy in
+            Form {
+                if let preview = model.preview.value {
+                    about(preview)
+                    if preview.blockers.isEmpty {
+                        confirmation(preview)
+                    } else {
+                        blockers(preview)
+                    }
+                } else if let error = model.preview.error {
+                    LoadFailedRow(text: SettingsWording.failure(error, otherwise: L10n.AccountDeletion.failed)) {
+                        await model.load()
+                    }
                 } else {
-                    blockers(preview)
+                    LoadingState(String(localized: L10n.AccountDeletion.loading))
+                        .listRowBackground(Color.clear)
                 }
-            } else if let error = model.preview.error {
-                LoadFailedRow(text: SettingsWording.failure(error, otherwise: L10n.AccountDeletion.failed)) {
-                    await model.load()
+            }
+            .settingsForm()
+            // A refused delete is said under the fields, where the keyboard of the field just typed
+            // in would cover it: the keyboard goes, the line is scrolled to, and VoiceOver says it,
+            // since its focus stays where the confirmation was given.
+            .onChange(of: refusal) { _, refused in
+                if let refused {
+                    sayFailure(SettingsWording.refusal(refused), proxy: proxy)
                 }
-            } else {
-                LoadingState(String(localized: L10n.AccountDeletion.loading))
-                    .listRowBackground(Color.clear)
+            }
+            .onChange(of: failed) { _, didFail in
+                if didFail {
+                    sayFailure(L10n.AccountDeletion.failed, proxy: proxy)
+                }
             }
         }
-        .settingsForm()
         .navigationTitle(Text(L10n.AccountDeletion.title))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
@@ -62,6 +87,7 @@ struct AccountDeletionScreen: View {
             Text(L10n.AccountDeletion.description)
                 .borealText(.subheadline)
                 .foregroundStyle(BorealTokens.Colors.onSurface)
+                .fixedSize(horizontal: false, vertical: true)
             if !preview.providers.isEmpty {
                 Text(
                     L10n.AccountDeletion.providersLine(
@@ -69,6 +95,7 @@ struct AccountDeletionScreen: View {
                 )
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .settingsRow()
@@ -81,6 +108,7 @@ struct AccountDeletionScreen: View {
                     Text(SettingsWording.blocker(blocker))
                         .borealText(.subheadline)
                         .foregroundStyle(BorealTokens.Colors.onSurface)
+                        .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(BorealTokens.Colors.error)
@@ -90,16 +118,16 @@ struct AccountDeletionScreen: View {
         } header: {
             SectionHeader(String(localized: L10n.AccountDeletion.blockedTitle))
         } footer: {
-            Text(L10n.AccountDeletion.blockedBody)
-                .borealText(.footnote)
-                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+            SettingsFooter(L10n.AccountDeletion.blockedBody)
         }
         .settingsRow()
     }
 
     private func confirmation(_ preview: AccountDeletionPreview) -> some View {
         Section {
-            TextField(text: $form.email, prompt: Text(L10n.AccountDeletion.emailHint(email: preview.email))) {
+            // The prompt is one short word, which a one-line field shows whole at every text size;
+            // the address to type is said in the footer, which wraps.
+            TextField(text: $form.email, prompt: .fieldPrompt(L10n.Common.email)) {
                 Text(L10n.AccountDeletion.emailLabel)
             }
             .borealText(.body)
@@ -107,12 +135,15 @@ struct AccountDeletionScreen: View {
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .focused($focused, equals: .email)
+            .accessibilityLabel(Text(L10n.AccountDeletion.emailLabel))
             if preview.requiresPassword {
-                SecureField(text: $form.password, prompt: Text(L10n.AccountDeletion.passwordLabel)) {
+                SecureField(text: $form.password, prompt: .fieldPrompt(L10n.AccountDeletion.passwordLabel)) {
                     Text(L10n.AccountDeletion.passwordLabel)
                 }
                 .borealText(.body)
                 .textContentType(.password)
+                .focused($focused, equals: .password)
             }
             Button(role: .destructive) {
                 isConfirming = true
@@ -129,13 +160,28 @@ struct AccountDeletionScreen: View {
         } header: {
             SectionHeader(String(localized: L10n.AccountDeletion.emailLabel))
         } footer: {
-            if let refusal {
-                FailureLine(text: SettingsWording.refusal(refusal))
-            } else if failed {
-                FailureLine(text: L10n.AccountDeletion.failed)
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
+                // Resolved to a plain string first: as a resource, Text reads it as Markdown and
+                // turns the address into a mail link.
+                SettingsFooter(verbatim: String(localized: L10n.AccountDeletion.emailHint(email: preview.email)))
+                if let refusal {
+                    FailureLine(text: SettingsWording.refusal(refusal))
+                        .id(Self.failureLineID)
+                } else if failed {
+                    FailureLine(text: L10n.AccountDeletion.failed)
+                        .id(Self.failureLineID)
+                }
             }
         }
         .settingsRow()
+    }
+
+    private func sayFailure(_ text: LocalizedStringResource, proxy: ScrollViewProxy) {
+        focused = nil
+        withAnimation {
+            proxy.scrollTo(Self.failureLineID, anchor: .bottom)
+        }
+        AccessibilityNotification.Announcement(String(localized: text)).post()
     }
 
     private func delete() {
@@ -167,6 +213,8 @@ private struct DeleteLabel: View {
             .borealText(.body)
             .fontWeight(BorealTokens.Weight.semibold)
             .foregroundStyle(isEnabled ? BorealTokens.Colors.error : BorealTokens.Colors.onSurfaceVariant)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
     }
 }

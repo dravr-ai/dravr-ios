@@ -60,12 +60,14 @@ final class CheckInUITests: XCTestCase {
             app.element(containing: "already read from Garmin Forerunner 965").waitForExistence(
                 timeout: UITestTimeout.step),
             "Last night is not stated as a fact.")
+        auditScreen("Check-in sheet", in: app)
         XCTAssertFalse(app.element(containing: "Sleep").exists, "The form asks about sleep, which a source measured.")
         let send = sendButton(app)
         waitFor(
             send, NSPredicate(format: "enabled == false"), in: app, "The form can be sent before the pain is picked.")
         app.buttons["Strong"].tap()
         waitFor(send, NSPredicate(format: "enabled == true"), in: app, "Picking the pain did not enable the form.")
+        auditScreen("Check-in sheet, pain picked", in: app)
         send.tap()
 
         waitUntil("The form never reached the server.") { athlete.checkIn.answers.count == 1 }
@@ -73,6 +75,7 @@ final class CheckInUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Check-in"].waitForNonExistence(timeout: UITestTimeout.step))
         let card = app.element(containing: "Pain: strong")
         XCTAssertTrue(card.waitForExistence(timeout: UITestTimeout.step), "The answer's card never reached the thread.")
+        auditScreen("Thread, check-in card", in: app)
 
         let edit = app.buttons["Edit your check-in answer"]
         XCTAssertTrue(edit.waitForExistence(timeout: UITestTimeout.step), "The card offers no way to change it.")
@@ -102,6 +105,7 @@ final class CheckInUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: Self.queuedLine).waitForExistence(timeout: UITestTimeout.step),
             "The answer says nothing of being queued: \(app.debugDescription)")
+        auditScreen("Thread, check-in answer waiting to send", in: app)
         XCTAssertTrue(athlete.checkIn.answers.isEmpty, "The offline server saw the answer.")
 
         app.terminate()
@@ -133,6 +137,7 @@ final class CheckInUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         openCheckIn(app)
+        auditScreen("Check-in sheet, largest text size", in: app)
         let strong = app.buttons["Strong"]
         let send = sendButton(app)
         app.scroll(app.scrollViews.firstMatch, to: strong, above: send)
@@ -141,6 +146,7 @@ final class CheckInUITests: XCTestCase {
         send.tap()
         let waiting = app.element(containing: Self.queuedLine)
         XCTAssertTrue(waiting.waitForExistence(timeout: UITestTimeout.step), "The answer is not shown as waiting.")
+        auditScreen("Thread, waiting check-in answer at the largest text size", in: app)
         waitFor(
             waiting, NSPredicate(format: "label CONTAINS 'Pain: strong'"), in: app,
             "The waiting answer does not say the pain.")
@@ -153,6 +159,7 @@ final class CheckInUITests: XCTestCase {
             app.element(containing: Self.queuedLine).waitForNonExistence(timeout: UITestTimeout.step),
             "The waiting line stayed after the answer was sent.")
         XCTAssertTrue(card.waitForExistence(timeout: UITestTimeout.step), "The card never reached the thread.")
+        auditScreen("Thread, check-in card at the largest text size", in: app)
         XCTAssertGreaterThanOrEqual(
             waitingHeight, card.frame.height, "The waiting answer is shorter than its card: it is cut.")
     }
@@ -174,15 +181,18 @@ final class CheckInUITests: XCTestCase {
         checkIns.tap()
         let daily = app.buttons["Every morning"].firstMatch
         XCTAssertTrue(daily.waitForExistence(timeout: UITestTimeout.step), "The cadences are not offered.")
+        auditScreen("Settings, Check-ins", in: app)
         daily.tap()
         waitUntil("The cadence never reached the server.") { athlete.checkIn.routine?.cadence == "daily" }
         NotificationPermission.allow()
 
         let hour = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Time'")).firstMatch
         XCTAssertTrue(hour.waitForExistence(timeout: UITestTimeout.step), "No hour is offered: \(app.debugDescription)")
+        auditScreen("Settings, Check-ins with a daily cadence", in: app)
         hour.tap()
         let seven = app.buttons.matching(NSPredicate(format: "label CONTAINS '7:00'")).firstMatch
         XCTAssertTrue(seven.waitForExistence(timeout: UITestTimeout.step), "7:00 is not offered.")
+        auditScreen("Settings, check-in hour choices", in: app)
         seven.tap()
         waitUntil("The hour never reached the server.") { athlete.checkIn.routine?.hour == 7 }
     }

@@ -26,10 +26,12 @@ struct CoachNoticeSection: View {
                 Text(words.title)
                     .borealText(.headline)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(words.message)
                     .borealText(.subheadline)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, BorealTokens.Spacing.extraSmall)
             // Side by side, or one above the other at the accessibility text sizes, where each
@@ -65,17 +67,20 @@ struct CoachNoticeSection: View {
 }
 
 /// The line confirming a stored write, as the web's toast words it: what is now true, and for
-/// coach sharing what it means for the coach.
+/// coach sharing what it means for the coach. Both keep their whole height at every text size: a
+/// form does not measure a row again when the size changes.
 struct WriteConfirmationLine: View {
     let words: WriteConfirmationWords
 
     var body: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
             StatusLine(String(localized: words.title), tone: .success)
+                .fixedSize(horizontal: false, vertical: true)
             if let detail = words.detail {
                 Text(detail)
                     .borealText(.footnote)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)

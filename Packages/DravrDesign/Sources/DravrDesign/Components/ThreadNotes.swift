@@ -123,7 +123,12 @@ public struct ProgressNote: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: Self.spokenLabel(title: title, state: state)))
-        .accessibilityAddTraits(state == .running ? .updatesFrequently : [])
+        .accessibilityAddTraits(Self.traits(for: state))
+    }
+
+    /// What VoiceOver is told the line is: static text, which a running step also updates as it goes.
+    static func traits(for state: State) -> AccessibilityTraits {
+        state == .running ? [.isStaticText, .updatesFrequently] : .isStaticText
     }
 
     /// The mark of a step that is over, or nil while it runs and the system's spinner stands in its place.

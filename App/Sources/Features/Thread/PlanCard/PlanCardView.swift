@@ -146,6 +146,7 @@ struct PlanWeekView: View {
                             PlanEntryView(day: day, showsDate: position == 0, showEvidence: showEvidence)
                         }
                     }
+                    .modifier(PlanDateElement(isOne: !entries.contains { PlanEntryView.hasControls($0) }))
                 }
             }
         }
@@ -170,5 +171,22 @@ struct PlanWeekView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// How a date of the card reaches VoiceOver: one element that reads every entry on it when none
+/// carries a control, so a fortnight is a handful of elements rather than one per line; otherwise
+/// each entry, its evidence chip and its steps stay their own elements.
+private struct PlanDateElement: ViewModifier {
+    let isOne: Bool
+
+    func body(content: Content) -> some View {
+        if isOne {
+            content
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isStaticText)
+        } else {
+            content
+        }
     }
 }

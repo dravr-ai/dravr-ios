@@ -54,10 +54,12 @@ struct PlanDraftCardContent: View {
             }
             status
             if offersAnswers {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: BorealTokens.Spacing.small) { answers }
-                    VStack(spacing: BorealTokens.Spacing.small) { answers }
-                }
+                TwoPillRow(
+                    .init(
+                        PlanDraftWords.publish(name: name, overwrite: outcome == .conflict, locale: locale),
+                        kind: .filled, action: publish),
+                    .init(PlanDraftWords.later(locale: locale), kind: .neutral, action: setAside)
+                )
                 .environment(\.isEnabled, !isWorking)
             }
         }
@@ -125,19 +127,6 @@ struct PlanDraftCardContent: View {
             }
             .accessibilityElement(children: .combine)
         }
-    }
-
-    @ViewBuilder private var answers: some View {
-        // Each label takes the width, so the two pills share the row as the digest's do.
-        Button(action: publish) {
-            Text(verbatim: PlanDraftWords.publish(name: name, overwrite: outcome == .conflict, locale: locale))
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(BorealPillButtonStyle(.filled))
-        Button(action: setAside) {
-            Text(verbatim: PlanDraftWords.later(locale: locale)).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(BorealPillButtonStyle(.neutral))
     }
 }
 

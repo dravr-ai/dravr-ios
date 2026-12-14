@@ -26,8 +26,13 @@ struct ConnectTermsSheet: View {
                         Text(Self.body(of: notice))
                             .borealText(.subheadline)
                             .foregroundStyle(BorealTokens.Colors.onSurface)
-                        Toggle(isOn: $accepted) {
-                            Text(Self.consent(of: notice)).borealText(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                        StackedControl {
+                            Toggle(isOn: $accepted) {
+                                Self.consentWords(of: notice)
+                            }
+                        } words: {
+                            Self.consentWords(of: notice)
                         }
                     }
                     .settingsRow()
@@ -35,19 +40,19 @@ struct ConnectTermsSheet: View {
                 if !offered.isEmpty {
                     Section {
                         ForEach(offered, id: \.self) { consent in
-                            Toggle(isOn: tick(consent)) {
-                                VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-                                    Text(Self.label(of: consent)).borealText(.subheadline)
-                                    Text(Self.hint(of: consent))
-                                        .borealText(.footnote)
-                                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                            StackedControl {
+                                Toggle(isOn: tick(consent)) {
+                                    Self.offerWords(of: consent)
                                 }
+                            } words: {
+                                Self.offerWords(of: consent)
                             }
                         }
                     } header: {
                         Text(L10n.Providers.GarminConsent.intro)
                             .borealText(.footnote)
                             .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .settingsRow()
                 }
@@ -114,6 +119,23 @@ struct ConnectTermsSheet: View {
         }
     }
 
+    /// The words of the notice's switch, which every text size shows whole.
+    private static func consentWords(of notice: ProviderNotice) -> some View {
+        Text(consent(of: notice))
+            .borealText(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The words of an offered consent's switch: its label and the hint under it.
+    private static func offerWords(of consent: OfferedConsent) -> some View {
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+            Text(label(of: consent))
+                .borealText(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            SettingsFooter(hint(of: consent))
+        }
+    }
+
     private static func label(of consent: OfferedConsent) -> LocalizedStringResource {
         consent == .garminWorkoutTransfer
             ? L10n.Providers.GarminConsent.transferLabel : L10n.Providers.GarminConsent.aiLabel
@@ -155,7 +177,7 @@ struct IntervalsSheet: View {
                         }
                         .buttonStyle(BorealPillButtonStyle(.filled))
                     } footer: {
-                        Text(L10n.Shell.intervalsAuthorizeHint).borealText(.footnote)
+                        SettingsFooter(L10n.Shell.intervalsAuthorizeHint)
                     }
                     .settingsRow()
                 }
@@ -177,7 +199,7 @@ struct IntervalsSheet: View {
 
     private var keyForm: some View {
         Section {
-            TextField(text: $athleteID, prompt: Text(L10n.Shell.intervalsAthleteId)) {
+            TextField(text: $athleteID, prompt: .fieldPrompt(L10n.Shell.intervalsAthleteId)) {
                 Text(L10n.Shell.intervalsAthleteId)
             }
             .textInputAutocapitalization(.never)
@@ -185,11 +207,11 @@ struct IntervalsSheet: View {
             HStack {
                 Group {
                     if isKeyVisible {
-                        TextField(text: $apiKey, prompt: Text(L10n.Shell.intervalsApiKeyPlaceholder)) {
+                        TextField(text: $apiKey, prompt: .fieldPrompt(L10n.Shell.intervalsApiKeyPlaceholder)) {
                             Text(L10n.Shell.intervalsApiKeyLabel)
                         }
                     } else {
-                        SecureField(text: $apiKey, prompt: Text(L10n.Shell.intervalsApiKeyPlaceholder)) {
+                        SecureField(text: $apiKey, prompt: .fieldPrompt(L10n.Shell.intervalsApiKeyPlaceholder)) {
                             Text(L10n.Shell.intervalsApiKeyLabel)
                         }
                     }
@@ -201,7 +223,10 @@ struct IntervalsSheet: View {
                 } label: {
                     Image(systemName: isKeyVisible ? "eye.slash" : "eye")
                         .frame(
-                            minWidth: ComponentMetrics.minimumHitTarget, minHeight: ComponentMetrics.minimumHitTarget)
+                            minWidth: ComponentMetrics.minimumHitTarget, minHeight: ComponentMetrics.minimumHitTarget
+                        )
+                        // A plain button takes a tap only on what it draws: the whole frame is its target.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
@@ -223,12 +248,11 @@ struct IntervalsSheet: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
-                Text(path == .choose ? L10n.Shell.intervalsCoachKeyHelp : L10n.Shell.intervalsCredentialsHelp)
+                SettingsFooter(path == .choose ? L10n.Shell.intervalsCoachKeyHelp : L10n.Shell.intervalsCredentialsHelp)
                 if model.action.error != nil {
                     FailureLine(text: L10n.Shell.intervalsLinkFailed)
                 }
             }
-            .borealText(.footnote)
         }
         .borealText(.body)
         .settingsRow()

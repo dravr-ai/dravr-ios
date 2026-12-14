@@ -19,6 +19,7 @@ final class ReconnectUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertCard(in: app, sentences: 1)
+        auditScreen("Thread, reconnect card under a repeated sentence", in: app)
         XCTAssertTrue(app.element(Self.after).exists, "The card does not say what to do once reconnected.")
     }
 
@@ -29,6 +30,7 @@ final class ReconnectUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertCard(in: app, sentences: 1)
+        auditScreen("Thread, reconnect card with no prose", in: app)
     }
 
     /// The prose says why in its own words: the card is the button alone.
@@ -38,6 +40,7 @@ final class ReconnectUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertCard(in: app, sentences: 1)
+        auditScreen("Thread, reconnect button under its own prose", in: app)
         XCTAssertFalse(app.element(Self.after).exists, "The card repeats what the prose says.")
     }
 

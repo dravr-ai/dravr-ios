@@ -31,6 +31,7 @@ final class ConnectUITests: XCTestCase {
         XCTAssertTrue(
             email.waitForExistence(timeout: UITestTimeout.step),
             "The reconnect did not open on the credentials: \(app.debugDescription)")
+        auditScreen("Strava reconnect, credentials", in: app)
         email.tap()
         email.typeText(ScriptedAthlete.email)
         let password = app.secureTextFields.matching(NSPredicate(format: "placeholderValue == 'Password'")).firstMatch
@@ -42,6 +43,7 @@ final class ConnectUITests: XCTestCase {
         XCTAssertTrue(
             authorize.waitForExistence(timeout: UITestTimeout.step),
             "The failed sign-in offers no authorization: \(app.debugDescription)")
+        auditScreen("Strava reconnect, sign-in failed", in: app)
         XCTAssertFalse(
             app.buttons["Sign in on Strava's page"].exists, "The provider's page is offered after it failed.")
         XCTAssertTrue(app.buttons["Retry"].exists, "The failed sign-in offers no retry.")
@@ -58,6 +60,7 @@ final class ConnectUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Your Strava data is now available").waitForExistence(timeout: UITestTimeout.launch),
             "The authorization did not end connected: \(app.debugDescription)")
+        auditScreen("Strava reconnect, connected", in: app)
         XCTAssertEqual(athlete.stravaCard, .reauthorized, "Strava's authorization page was never opened.")
         let starts = athlete.queries(of: "/api/oauth/mobile/init/strava")
         XCTAssertEqual(starts.count, 1, "The authorization did not start once.")
@@ -83,6 +86,7 @@ final class ConnectUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Data sources"].waitForExistence(timeout: UITestTimeout.step),
             "Data sources never opened: \(app.debugDescription)")
+        auditScreen("Settings, Data sources after reconnecting", in: app)
         return app
     }
 }

@@ -144,9 +144,9 @@ struct CheckInFormView: View {
                 .borealText(.subheadline)
                 .fontWeight(BorealTokens.Weight.semibold)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-            TextField(
-                String(localized: L10n.Companion.CheckIn.notePlaceholder), text: $form.note, axis: .vertical
-            )
+            TextField(text: $form.note, prompt: .fieldPrompt(L10n.Companion.CheckIn.notePlaceholder), axis: .vertical) {
+                Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent))
+            }
             .borealText(.body)
             .frame(minHeight: ComponentMetrics.minimumHitTarget)
             .accessibilityLabel(Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent)))

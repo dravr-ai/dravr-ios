@@ -27,6 +27,7 @@ public struct LoadingState: View {
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(BorealTokens.Spacing.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -88,11 +89,13 @@ public struct ContentState<Action: View>: View {
                 Text(verbatim: title)
                     .borealText(.headline)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let message, !message.isEmpty {
                     Text(verbatim: message)
                         .borealText(.subheadline)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .multilineTextAlignment(.center)

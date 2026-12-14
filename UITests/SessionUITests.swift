@@ -18,10 +18,12 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.composer.waitForExistence(timeout: UITestTimeout.launch),
             "Signing in never reached home: \(app.debugDescription)")
+        auditScreen("Home", in: app)
         XCTAssertEqual(codeCount(athlete), 1, "The code was not redeemed exactly once.")
         XCTAssertFalse(app.buttons["Sign in"].exists, "Home still offers to sign in.")
 
         app.signOut(timeout: UITestTimeout.step)
+        auditScreen("Sign-in, signed out notice", in: app)
         XCTAssertTrue(app.element("You are signed out of Dravr.").exists, "Signing out does not say it happened.")
         let logout = athlete.bodies(of: "POST", "/api/auth/logout")
         XCTAssertEqual(logout.count, 1, "The server was not asked to end the session.")
@@ -74,6 +76,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             again.waitForExistence(timeout: UITestTimeout.step),
             "An ended session did not ask to sign in again: \(app.debugDescription)")
+        auditScreen("Sign-in, session expired", in: app)
         XCTAssertTrue(app.element("Your session expired. Sign in again.").exists, "The expiry is not explained.")
         XCTAssertTrue(
             athlete.bodies(of: "POST", "/oauth/token").contains {
@@ -100,6 +103,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Account Pending Approval").waitForExistence(timeout: UITestTimeout.launch),
             "A pending account did not land on the waiting screen: \(app.debugDescription)")
+        auditScreen("Account pending", in: app)
         XCTAssertTrue(app.element(containing: "Your account isn't active yet.").exists, "The waiting screen says why.")
         XCTAssertFalse(app.composer.exists, "A pending account reached the thread.")
 
@@ -112,6 +116,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Still waiting.").waitForExistence(timeout: UITestTimeout.step),
             "A check that found the account still pending does not say so.")
+        auditScreen("Account pending, still waiting", in: app)
         XCTAssertGreaterThan(refreshCount(athlete), refreshes, "Check again never asked the server.")
 
         athlete.setStanding(.active)
@@ -138,6 +143,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Account suspended").waitForExistence(timeout: UITestTimeout.step),
             "A suspended account kept its home: \(app.debugDescription)")
+        auditScreen("Account suspended", in: app)
         XCTAssertTrue(app.element(containing: "Contact an administrator").exists, "The suspension is not explained.")
         XCTAssertFalse(app.composer.exists, "The thread stayed reachable behind the suspension.")
 
@@ -193,6 +199,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.buttons["Sign in"].waitForExistence(timeout: UITestTimeout.step),
             "A denied grant kept the session: \(app.debugDescription)")
+        auditScreen("Sign-in, permission denied", in: app)
         XCTAssertTrue(
             app.element(containing: "You don't have permission to do that.").exists,
             "The sign-in screen does not say why the session ended.")

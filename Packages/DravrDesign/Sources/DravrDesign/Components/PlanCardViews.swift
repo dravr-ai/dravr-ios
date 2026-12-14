@@ -48,6 +48,7 @@ public struct LabelChip: View {
             .borealText(.caption)
             .fontWeight(tone == .neutral ? BorealTokens.Weight.normal : BorealTokens.Weight.medium)
             .foregroundStyle(ink)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, BorealTokens.Spacing.extraSmall)
             .padding(.horizontal, BorealTokens.Spacing.smPlus)
             .background(fill, in: Capsule())

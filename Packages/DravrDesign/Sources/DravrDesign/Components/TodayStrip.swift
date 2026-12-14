@@ -54,9 +54,14 @@ public struct TodayStrip: View {
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
     public var body: some View {
         if let action {
+            // One element with the sentence written for it: the label's own texts stay out of the
+            // tree, so it keeps the button's trait and its tap by naming them.
             Button(action: action) { label(isInteractive: true) }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: outline)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { action() }
                 .accessibilityLabel(Text(verbatim: accessibilityLabel))
                 .accessibilityValue(Text(verbatim: accessibilityValue ?? ""))
         } else {
@@ -83,6 +88,7 @@ public struct TodayStrip: View {
                 Text(titleLine)
                     .lineLimit(Self.lineLimit(at: dynamicTypeSize))
             }
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             if !bars.isEmpty, !dynamicTypeSize.isAccessibilitySize {
                 StructureChart(bars: bars, style: .glyph)

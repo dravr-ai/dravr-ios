@@ -37,15 +37,19 @@ struct CheckInScreen: View {
                 }
                 if CheckInChoice.hour(of: preference) != nil {
                     Section {
-                        Picker(selection: hour(preference)) {
-                            ForEach(Array(CheckInPreference.hours), id: \.self) { hour in
-                                Text(verbatim: SettingsWording.timeOfDay(DateComponents(hour: hour, minute: 0)))
-                                    .tag(hour)
+                        StackedControl {
+                            Picker(selection: hour(preference)) {
+                                ForEach(Array(CheckInPreference.hours), id: \.self) { hour in
+                                    Text(verbatim: SettingsWording.timeOfDay(DateComponents(hour: hour, minute: 0)))
+                                        .tag(hour)
+                                }
+                            } label: {
+                                HourLabel()
                             }
-                        } label: {
-                            Text(L10n.Routines.Settings.Editor.hourLabel).borealText(.body)
+                            .pickerStyle(.menu)
+                        } words: {
+                            HourLabel()
                         }
-                        .pickerStyle(.menu)
                     }
                     .settingsRow()
                 }
@@ -90,16 +94,14 @@ struct CheckInScreen: View {
 
     @ViewBuilder private func footer(_ preference: CheckInPreference) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
-            Text(L10n.Settings.checkInDescription)
+            SettingsFooter(L10n.Settings.checkInDescription)
             if let hint = SettingsWording.hint(for: preference) {
-                Text(hint)
+                SettingsFooter(hint)
             }
             if model.saving.error != nil {
                 FailureLine(text: L10n.Settings.checkInSaveFailed)
             }
         }
-        .borealText(.footnote)
-        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
     }
 }
 
@@ -114,14 +116,19 @@ struct BriefScreen: View {
                     Toggle(isOn: active(brief)) {
                         Text(L10n.Routines.Settings.Name.morningBrief).borealText(.body)
                     }
-                    Picker(selection: hour(brief)) {
-                        ForEach(Array(CoachBrief.hours), id: \.self) { hour in
-                            Text(verbatim: SettingsWording.timeOfDay(DateComponents(hour: hour, minute: 0))).tag(hour)
+                    StackedControl {
+                        Picker(selection: hour(brief)) {
+                            ForEach(Array(CoachBrief.hours), id: \.self) { hour in
+                                Text(verbatim: SettingsWording.timeOfDay(DateComponents(hour: hour, minute: 0)))
+                                    .tag(hour)
+                            }
+                        } label: {
+                            HourLabel()
                         }
-                    } label: {
-                        Text(L10n.Routines.Settings.Editor.hourLabel).borealText(.body)
+                        .pickerStyle(.menu)
+                    } words: {
+                        HourLabel()
                     }
-                    .pickerStyle(.menu)
                 } header: {
                     SectionHeader(String(localized: L10n.Routines.Settings.Name.morningBrief))
                 } footer: {
@@ -161,16 +168,23 @@ struct BriefScreen: View {
 
     @ViewBuilder private func footer(_ brief: CoachBrief) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
-            Text(L10n.Routines.Settings.About.morningBrief)
+            SettingsFooter(L10n.Routines.Settings.About.morningBrief)
             if let lastRun = SettingsWording.lastRun(of: brief) {
-                Text(lastRun)
+                SettingsFooter(lastRun)
             }
             if model.saving.error != nil {
                 FailureLine(text: L10n.Routines.Settings.saveFailed)
             }
         }
-        .borealText(.footnote)
-        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+    }
+}
+
+/// The words of an hour menu, whole at every text size.
+private struct HourLabel: View {
+    var body: some View {
+        Text(L10n.Routines.Settings.Editor.hourLabel)
+            .borealText(.body)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

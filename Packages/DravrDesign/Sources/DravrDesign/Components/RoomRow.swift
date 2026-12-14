@@ -139,14 +139,14 @@ public struct RoomRow: View {
 /// the system's glass. A principal toolbar item gets no glass from the bar itself, so the title
 /// asks for it with `glassEffect`, which falls back by itself under Reduce Transparency and
 /// Increase Contrast. The capsule takes the width the bar leaves it, as the canvas's flexible
-/// header does, before either line truncates; a long press shows both lines whole in the large
-/// content viewer at the accessibility sizes.
+/// header does, and the name and the subtitle each wrap onto a second line before truncating, at
+/// every text size. The bar caps how far its principal item scales, so a long press shows both
+/// lines whole in the large content viewer whenever the system offers it.
 ///
 /// ```swift
 /// .toolbar { ToolbarItem(placement: .principal) { RoomTitle(name: room.title, subtitle: members, avatar: .mark) } }
 /// ```
 public struct RoomTitle: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let name: String
     private let subtitle: String?
     private let avatar: BorealAvatar.Content
@@ -171,13 +171,15 @@ public struct RoomTitle: View {
                     .borealText(.callout)
                     .fontWeight(BorealTokens.Weight.semibold)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitle, !subtitle.isEmpty {
                     Text(verbatim: subtitle)
                         .borealText(.caption)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .lineLimit(Self.lineLimit(at: dynamicTypeSize))
+            .lineLimit(Self.lineLimit)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, BorealTokens.Spacing.xsPlus)
@@ -196,11 +198,9 @@ public struct RoomTitle: View {
         StyledLine.spoken([name, subtitle])
     }
 
-    /// One line each for the name and the subtitle, two at the accessibility sizes, where one
-    /// line of a room's name holds only a few characters.
-    static func lineLimit(at size: DynamicTypeSize) -> Int {
-        size.isAccessibilitySize ? ComponentMetrics.titleLineLimitAccessible : 1
-    }
+    /// The most lines the name and the subtitle each take: two at every text size, since the bar
+    /// leaves the title a narrow slot and a group's member list rarely fits one line of it.
+    static let lineLimit = ComponentMetrics.roomTitleLineLimit
 }
 
 /// The header over a group of rows: a short title, and optionally a figure after it.
@@ -224,6 +224,7 @@ public struct SectionHeader: View {
             Text(verbatim: title)
                 .borealText(.footnote)
                 .fontWeight(BorealTokens.Weight.semibold)
+                .fixedSize(horizontal: false, vertical: true)
             if let trailing, !trailing.isEmpty {
                 Text(verbatim: trailing)
                     .borealNumber(.footnote, weight: .medium)

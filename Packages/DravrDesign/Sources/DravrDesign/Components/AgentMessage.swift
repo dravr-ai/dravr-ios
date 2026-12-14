@@ -91,6 +91,7 @@ public struct AgentMessage<Attachment: View>: View {
                 Text(text)
                     .borealText(.callout)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if isStreaming {
                 StreamingIndicator()

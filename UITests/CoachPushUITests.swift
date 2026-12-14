@@ -33,12 +33,14 @@ final class CoachPushUITests: XCTestCase {
         checkIns.tap()
         let daily = app.buttons["Every morning"].firstMatch
         XCTAssertTrue(daily.waitForExistence(timeout: UITestTimeout.step), "The cadences are not offered.")
+        auditScreen("Settings, Check-ins, coach", in: app)
         daily.tap()
         waitUntil("The cadence never reached the server.") { coach.checkIn.routine?.cadence == "daily" }
         NotificationPermission.allow()
         app.closeSettings(from: "Check-ins")
         XCTAssertTrue(
             app.tabBars.buttons["Athletes"].waitUntilHittable(), "Settings did not close: \(app.debugDescription)")
+        auditScreen("Coach, Athletes tab", in: app)
         return app
     }
 

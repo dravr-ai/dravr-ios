@@ -242,6 +242,9 @@
                 Text(verbatim: label)
             }
             .pickerStyle(.segmented)
+            // The large control is the tallest the bar gives a segment, the closest it comes to the
+            // 44 pt touch target.
+            .controlSize(.large)
             .labelsHidden()
         }
     }

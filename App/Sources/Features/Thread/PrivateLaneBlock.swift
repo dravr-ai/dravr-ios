@@ -9,7 +9,8 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// The note that says who reads what follows: the coach alone, never the athlete it names.
+/// The note that says who reads what follows: the coach alone, never the athlete it names. Its ink
+/// is the info container's, which holds small text on the lane's info wash in both appearances.
 struct PrivateLaneNote: View {
     let athleteName: String
 
@@ -22,7 +23,7 @@ struct PrivateLaneNote: View {
         }
         .borealText(.caption)
         .fontWeight(BorealTokens.Weight.semibold)
-        .foregroundStyle(BorealTokens.Colors.info)
+        .foregroundStyle(BorealTokens.Colors.onInfoContainer)
         .accessibilityAddTraits(.isHeader)
     }
 }

@@ -305,7 +305,7 @@ passed_test_count() {
 }
 
 # The parts of the gate (GATE_PARTS) and how the UI tests are split between the parts that run them.
-# Run whole, the gate is every part in one process, and only a whole run writes the marker. CI runs
+# `all` is every part in one process; it and `checks`, the local default, write the marker. CI runs
 # each part on its own runner at once, so the run takes as long as its longest part instead of
 # their sum. The UI tests are most of a whole run, so they are split three ways.
 #   checks    tiers 0 to 7 (the checks, lint, the generators, the host tests and the builds), then

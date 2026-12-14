@@ -96,12 +96,22 @@ struct ThreadComponentTests {
         #expect(StyledLine.spoken([claim.claim, claim.status]) == "VO2max 72, contradicted")
     }
 
-    @Test("a room title takes two lines at the accessibility sizes, one below them")
-    func titleLineLimit() {
-        #expect(RoomTitle.lineLimit(at: .large) == 1)
-        #expect(RoomTitle.lineLimit(at: .xxxLarge) == 1)
-        #expect(RoomTitle.lineLimit(at: .accessibility1) == 2)
-        #expect(RoomTitle.lineLimit(at: .accessibility5) == 2)
+    @Test("a room title's subtitle stops at two lines, never taller, however long the member list is")
+    func titleLineLimit() throws {
+        let width: CGFloat = 220
+        let members = "Coach Home, coach · Route — Gran Fondo Agent, agent"
+        let twoLines = try measure(
+            RoomTitle(name: "Route — Gran Fondo", subtitle: members, avatar: .initials("RF"), shape: .roundedSquare)
+                .environment(\.dynamicTypeSize, .large),
+            width: width)
+        let manyLines = try measure(
+            RoomTitle(
+                name: "Route — Gran Fondo", subtitle: Array(repeating: members, count: 4).joined(separator: ", "),
+                avatar: .initials("RF"), shape: .roundedSquare
+            )
+            .environment(\.dynamicTypeSize, .large),
+            width: width)
+        #expect(manyLines.height <= twoLines.height, "two lines \(twoLines), many \(manyLines)")
     }
 
     #if os(iOS)
@@ -124,6 +134,23 @@ struct ThreadComponentTests {
             #expect(long.height > short.height)
         }
     #endif
+
+    @Test("a group's member list wraps onto a second line in the bar's narrow slot at the default size")
+    func titleSubtitleWrapsAtDefaultSize() throws {
+        let width: CGFloat = 220
+        let long = try measure(
+            RoomTitle(
+                name: "Route — Gran Fondo", subtitle: "Coach Home, coach · Route — Gran Fondo Agent, agent",
+                avatar: .initials("RF"), shape: .roundedSquare
+            )
+            .environment(\.dynamicTypeSize, .large),
+            width: width)
+        let short = try measure(
+            RoomTitle(name: "Route — Gran Fondo", subtitle: "agent", avatar: .initials("RF"), shape: .roundedSquare)
+                .environment(\.dynamicTypeSize, .large),
+            width: width)
+        #expect(long.height > short.height)
+    }
 
     @Test("a dock's accessory adds its own row above the strip, and a dock without one adds none")
     func dockAccessory() throws {

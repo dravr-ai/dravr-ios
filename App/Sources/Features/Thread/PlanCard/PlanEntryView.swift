@@ -37,6 +37,12 @@ struct PlanEntryView: View {
         }
     }
 
+    /// Whether anything under the entry is a control: an evidence chip, or the steps' disclosure.
+    /// A date whose entries have none reads as one element.
+    static func hasControls(_ day: PlanDay) -> Bool {
+        !day.isRest && (day.evidence != nil || !day.steps.isEmpty)
+    }
+
     /// The length and intensity under the title; a rest entry has none.
     private var facts: String? {
         day.isRest ? nil : PlanWords.detail(day, locale: locale)
@@ -52,9 +58,11 @@ struct PlanEntryView: View {
             }
         }
         if let counts = PlanCardWords.countsAs(day, locale: locale) {
+            // The entry's spoken line already says it.
             Text(verbatim: counts)
                 .borealText(.footnote)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                .accessibilityHidden(true)
         }
         if !day.steps.isEmpty {
             DisclosureGroup {
@@ -74,12 +82,16 @@ struct PlanEntryView: View {
         fuel
     }
 
+    /// A mark as its chip. The entry's spoken line already says every mark, so a chip that opens
+    /// nothing is not a second element; the evidence chip stays a button.
     @ViewBuilder private func chip(_ mark: PlanCardMark) -> some View {
         switch mark.kind {
         case .warning:
             LabelChip(mark.text, tone: .warning)
+                .accessibilityHidden(true)
         case .coach:
             LabelChip(mark.text)
+                .accessibilityHidden(true)
         case .evidence(let evidence):
             LabelChipButton(mark.text) {
                 showEvidence(EvidenceTopic(evidence: evidence))
@@ -120,10 +132,13 @@ struct EvidenceSheet: View {
                         Text(verbatim: basis)
                             .borealText(.body)
                             .foregroundStyle(BorealTokens.Colors.onSurface)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
         )
-        .presentationDetents([.medium, .large])
+        // One detent: the sheet covers the card, whose text would otherwise show through above it
+        // where no reader reaches it, and its frame never moves between two heights.
+        .presentationDetents([.large])
     }
 }

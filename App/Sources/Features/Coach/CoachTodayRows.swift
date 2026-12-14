@@ -75,10 +75,10 @@ struct DecisionRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: BorealTokens.Spacing.small) { buttons }
-                VStack(spacing: BorealTokens.Spacing.small) { buttons }
-            }
+            TwoPillRow(
+                .init(decision.validateLabel, kind: .tonal) { decide(.validate) },
+                .init(decision.keepLabel, kind: .neutral) { decide(.keep) }
+            )
             .environment(\.isEnabled, !isDeciding)
             if let note {
                 let worded = CoachWording.note(note)
@@ -104,22 +104,6 @@ struct DecisionRow: View {
             line.append(rest)
         }
         return Text(line).borealText(.subheadline)
-    }
-
-    @ViewBuilder private var buttons: some View {
-        // The label takes the width, so the two pills share the row equally as in the canvas.
-        Button {
-            decide(.validate)
-        } label: {
-            Text(verbatim: decision.validateLabel).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(BorealPillButtonStyle(.tonal))
-        Button {
-            decide(.keep)
-        } label: {
-            Text(verbatim: decision.keepLabel).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(BorealPillButtonStyle(.neutral))
     }
 }
 

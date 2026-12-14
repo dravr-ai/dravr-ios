@@ -81,10 +81,12 @@ jobs:
       - name: Run the gate's part
         run: scripts/ci/pre-push-validate.sh
 
-      # Also after a part cancelled at its time limit, and after a green run whose package or UI
-      # tests needed their one retry, so the first attempt's failure can be read.
+      # Also after a part cancelled at its time limit, after a green run whose package or UI tests
+      # needed their one retry, so the first attempt's failure can be read, and after every UI part,
+      # whose result bundles carry each audited screen's screenshot and its accessibility findings
+      # (UITests/AccessibilityAudit.swift), which a green run reports and does not fail on.
       - name: Upload logs and test results
-        if: failure() || cancelled() || hashFiles('.derived/test-*-attempt-1.xcresult/Info.plist') != ''
+        if: failure() || cancelled() || startsWith(matrix.part, 'ui-') || hashFiles('.derived/test-*-attempt-1.xcresult/Info.plist') != ''
         uses: actions/upload-artifact@v4
         with:
           name: gate-logs-${{ matrix.part }}

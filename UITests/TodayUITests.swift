@@ -65,6 +65,7 @@ final class TodayUITests: XCTestCase {
         let upcoming = app.element("Coming up: Threshold run · 1h 1m")
         XCTAssertTrue(
             upcoming.waitForExistence(timeout: Self.settleTimeout), "Today's session is not in the day's timeline.")
+        auditScreen("Today sheet, Day pane", in: app)
         let ride = app.element("Done: Morning ride · 1h")
         XCTAssertTrue(ride.exists, "Today's ride is not in the day's timeline.")
         XCTAssertTrue(app.staticTexts["Threshold run"].exists, "The session's heading is missing.")
@@ -95,6 +96,7 @@ final class TodayUITests: XCTestCase {
         showWeek(app)
         let sunday = app.element("Sunday, November 29, Today, Threshold run, 1h 1m, Morning ride · 1h")
         XCTAssertTrue(sunday.waitForExistence(timeout: Self.settleTimeout), "Today's row of the week is missing.")
+        auditScreen("Today sheet, Week pane", in: app)
         XCTAssertTrue(app.element("Tuesday, November 24, Steady run, 50m").exists, "A session day is misread.")
         XCTAssertTrue(app.element("Saturday, November 28, Rest").exists, "The rest day is misread.")
         XCTAssertTrue(
@@ -118,6 +120,7 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Done: Morning ride · 1h").waitForExistence(timeout: Self.settleTimeout),
             "Today's ride is not in the day's timeline.")
+        auditScreen("Today sheet, Day pane with no plan", in: app)
         XCTAssertTrue(app.element("No plan yet").exists, "The sheet does not say there is no plan.")
         XCTAssertFalse(
             app.element(containing: "Structure:").exists, "A day with no plan draws a session's structure.")
@@ -130,6 +133,7 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(
             wednesday.waitForExistence(timeout: Self.settleTimeout),
             "A day with nothing recorded reads more than its date.")
+        auditScreen("Today sheet, Week pane with no plan", in: app)
         XCTAssertTrue(
             app.element("Sunday, November 29, Today, Morning ride · 1h").exists,
             "Today's row reads more than its date and its ride: with no plan, nothing was planned to be done.")
@@ -147,6 +151,7 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Message to Dravr").waitForExistence(timeout: Self.launchTimeout),
             "Home did not open on the personal thread; the shell shows: \(app.debugDescription)")
+        auditScreen("Personal thread, first opened", in: app)
         XCTAssertFalse(app.staticTexts["No threads yet."].exists, "Home still shows an empty list.")
         XCTAssertTrue(
             account.requests.contains("POST /api/chat/personal/topics"), "The app never opened a topic.")

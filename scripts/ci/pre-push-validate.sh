@@ -22,8 +22,8 @@
 #
 # DRAVR_GATE_PART runs one part (GATE_PARTS in lib.sh), as CI does on a runner each: `checks` is tiers
 # 0 to 7 and tier 8's package tests; `ui-1` to `ui-3` are tiers 0, 4 and their share of the UI tests,
-# `ui-3`'s with the dark pass.
-# Unset, or `all`, runs every tier, and only that run writes the marker.
+# `ui-3`'s with the dark pass. Unset, it runs `checks`: the UI tests run in CI, never twice.
+# `checks` and `all` (every tier, the UI tests included) write the marker; a UI part does not.
 #
 # Nothing is signed: every xcodebuild call passes CODE_SIGNING_ALLOWED=NO. Build output goes to
 # the git-ignored .derived/ directory. No simulator runtime is downloaded: the watch app is built
@@ -39,7 +39,7 @@ cd "$PROJECT_ROOT"
 
 MARKER_FILE="$(git rev-parse --absolute-git-dir)/validation-passed"
 rm -f "$MARKER_FILE" # Every run withdraws it, a refused part included, so none leaves an earlier pass standing.
-GATE_PART="${DRAVR_GATE_PART:-all}"
+GATE_PART="${DRAVR_GATE_PART:-checks}"
 gate_part_known "$GATE_PART" || {
     echo "BLOCKED: DRAVR_GATE_PART=$GATE_PART is not a part of the gate. The parts: $GATE_PARTS"
     exit 1
@@ -389,8 +389,8 @@ echo ""
 TESTS="$TOOL_TESTS generator + $HOST_TESTS package tests on the host (swift test) + $SIM_PASSED on the iOS simulator"
 gate_part_runs "$GATE_PART" checks || TESTS="$SIM_PASSED on the iOS simulator (part $GATE_PART runs no host tests)"
 echo "Tests: $TESTS, all passed$SIM_RETRIED"
-if [ "$GATE_PART" != all ]; then
-    echo "Part $GATE_PART of the gate passed. Only a run of every part writes the marker, so none was written."
+if [ "$GATE_PART" != all ] && [ "$GATE_PART" != checks ]; then
+    echo "Part $GATE_PART of the gate passed. Only checks or all writes the marker, so none was written."
     exit 0
 fi
 DECISION=$(marker_decision "$PROJECT_ROOT" "$START_HEAD" "$START_STATUS") || fail "could not decide whether to write the marker."

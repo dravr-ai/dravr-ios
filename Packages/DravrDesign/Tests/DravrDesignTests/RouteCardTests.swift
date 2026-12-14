@@ -41,6 +41,34 @@
             }
         }
 
+        @Test("the elevation figures sit beside the drawing below the accessibility sizes and above it at them")
+        func elevationFiguresPlacement() {
+            for size in [DynamicTypeSize.xSmall, .large, .xxxLarge] {
+                #expect(!RouteProfileView.stacksFigures(at: size), "\(size)")
+            }
+            for size in [DynamicTypeSize.accessibility1, .accessibility3, .accessibility5] {
+                #expect(RouteProfileView.stacksFigures(at: size), "\(size)")
+            }
+        }
+
+        @Test("the stacked figures read the highest first, and only what is known")
+        func elevationFiguresLine() {
+            #expect(RouteProfileView.figuresLine(high: "228 m", low: "76 m") == "228 m · 76 m")
+            #expect(RouteProfileView.figuresLine(high: "228 m", low: nil) == "228 m")
+            #expect(RouteProfileView.figuresLine(high: nil, low: "76 m") == "76 m")
+            #expect(RouteProfileView.figuresLine(high: nil, low: nil) == nil)
+        }
+
+        @Test("at the accessibility sizes the elevation figures grow with the text and the profile still fits")
+        func elevationFiguresScale() throws {
+            let profile = try #require(RouteProfile(ComponentSamples.routeScene))
+            let view = RouteProfileView(profile: profile, words: ComponentSamples.routeWords)
+            let ordinary = try measure(view.dynamicTypeSize(.xxxLarge), offering: Self.phoneWidth)
+            let largest = try measure(view.dynamicTypeSize(.accessibility5), offering: Self.phoneWidth)
+            #expect(largest.width <= Self.phoneWidth)
+            #expect(largest.height > ordinary.height)
+        }
+
         @Test("the map rectangle of a picture holds the whole extent, clear of the edges, in the picture's shape")
         func pictureRect() {
             let bounds = ComponentSamples.routeScene.frame

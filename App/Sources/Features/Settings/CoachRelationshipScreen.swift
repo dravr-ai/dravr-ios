@@ -133,9 +133,13 @@ struct CoachRelationshipScreen: View {
             )
             .borealText(.subheadline)
             .foregroundStyle(BorealTokens.Colors.onSurface)
-            Toggle(isOn: writing(relationship.sharing.consent, from: .sharing) { await model.setCoachSharing($0) }) {
-                SwitchLabel(
-                    label: L10n.HumanCoach.shareTraining, hint: L10n.HumanCoach.shareTrainingHint)
+            .fixedSize(horizontal: false, vertical: true)
+            let sharing = SwitchLabel(label: L10n.HumanCoach.shareTraining, hint: L10n.HumanCoach.shareTrainingHint)
+            let isSharing = writing(relationship.sharing.consent, from: .sharing) { await model.setCoachSharing($0) }
+            StackedControl {
+                Toggle(isOn: isSharing) { sharing }
+            } words: {
+                sharing
             }
             .environment(\.isEnabled, isWritable)
             if writtenFrom == .sharing, hasFeedback {
@@ -158,9 +162,7 @@ struct CoachRelationshipScreen: View {
             } header: {
                 SectionHeader(String(localized: L10n.Delegation.coachConsentsTitle))
             } footer: {
-                Text(L10n.Delegation.coachConsentsHint(coach: coach))
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                SettingsFooter(L10n.Delegation.coachConsentsHint(coach: coach))
             }
             .settingsRow()
         }
@@ -176,15 +178,21 @@ struct CoachRelationshipScreen: View {
                 }
                 return await model.setCoachConsent(answer)
             }
-            Toggle(isOn: isOn) {
-                SwitchLabel(
-                    label: SettingsWording.consent(row.kind, coach: coach),
-                    hint: SettingsWording.consentHint(row.kind, coach: coach))
+            let words = SwitchLabel(
+                label: SettingsWording.consent(row.kind, coach: coach),
+                hint: SettingsWording.consentHint(row.kind, coach: coach))
+            StackedControl {
+                Toggle(isOn: isOn) { words }
+            } words: {
+                words
             }
             .environment(\.isEnabled, isWritable)
         } else {
-            Toggle(isOn: .constant(row.granted)) {
-                SwitchLabel(label: SettingsWording.consent(row.kind, coach: coach), hint: nil)
+            let words = SwitchLabel(label: SettingsWording.consent(row.kind, coach: coach), hint: nil)
+            StackedControl {
+                Toggle(isOn: .constant(row.granted)) { words }
+            } words: {
+                words
             }
             .environment(\.isEnabled, false)
         }
@@ -249,7 +257,8 @@ private struct RequestedSwitch: Equatable {
     let value: Bool
 }
 
-/// A switch's label, and the web's description under it when the switch writes.
+/// A switch's label, and the web's description under it when the switch writes, each whole at
+/// every text size and read as one element, the switch's name.
 private struct SwitchLabel: View {
     let label: LocalizedStringResource
     let hint: LocalizedStringResource?
@@ -259,12 +268,12 @@ private struct SwitchLabel: View {
             Text(label)
                 .borealText(.subheadline)
                 .foregroundStyle(BorealTokens.Colors.onSurface)
+                .fixedSize(horizontal: false, vertical: true)
             if let hint {
-                Text(hint)
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                SettingsFooter(hint)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -280,6 +289,7 @@ private struct ReadLogSection: View {
                     Text(L10n.HumanCoach.ReadLog.empty(months: String(log.retentionMonths)))
                         .borealText(.subheadline)
                         .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(Array(log.reads.enumerated()), id: \.offset) { _, read in
                         ReadRow(read: read)
@@ -299,48 +309,59 @@ private struct ReadLogSection: View {
             SectionHeader(String(localized: L10n.HumanCoach.ReadLog.title))
         } footer: {
             if let months = reads.value?.retentionMonths {
-                Text(L10n.HumanCoach.ReadLog.hint(months: String(months)))
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                SettingsFooter(L10n.HumanCoach.ReadLog.hint(months: String(months)))
             }
         }
         .settingsRow()
     }
 }
 
-/// One read: when, by whom, which data, and whether it left Dravr.
+/// One read: when, by whom, which data, and whether it left Dravr. The coach and the time share a
+/// line, or the time goes under the coach at the accessibility text sizes, where one line cannot
+/// hold both.
 private struct ReadRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let read: CoachRead
 
     var body: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-            HStack(alignment: .firstTextBaseline) {
+            let stacked = dynamicTypeSize.isAccessibilitySize
+            let layout =
+                stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            layout {
                 Text(verbatim: read.coachName ?? String(localized: L10n.HumanCoach.ReadLog.formerCoach))
                     .borealText(.subheadline)
                     .fontWeight(BorealTokens.Weight.semibold)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
-                Spacer(minLength: BorealTokens.Spacing.small)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !stacked {
+                    Spacer(minLength: BorealTokens.Spacing.small)
+                }
                 Text(read.readAt, format: .dateTime.month(.abbreviated).day().hour().minute())
                     .borealText(.footnote)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let dataClass {
-                Text(dataClass)
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                SettingsFooter(dataClass)
             }
             if read.servedToAssistant {
-                Text(L10n.HumanCoach.ReadLog.servedToAssistant)
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurface)
+                line(L10n.HumanCoach.ReadLog.servedToAssistant)
             }
             if read.supportRead {
-                Text(L10n.HumanCoach.ReadLog.supportRead)
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurface)
+                line(L10n.HumanCoach.ReadLog.supportRead)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func line(_ text: LocalizedStringResource) -> some View {
+        Text(text)
+            .borealText(.footnote)
+            .foregroundStyle(BorealTokens.Colors.onSurface)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var dataClass: LocalizedStringResource? {

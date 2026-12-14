@@ -24,7 +24,6 @@ struct RefreshFailureBar: View {
             : AnyLayout(HStackLayout(spacing: BorealTokens.Spacing.small))
         layout {
             StatusLine(String(localized: error.failureMessage), tone: .error)
-                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(String(localized: L10n.Common.retry), action: retry)
                 .buttonStyle(BorealPillButtonStyle(.tonal))

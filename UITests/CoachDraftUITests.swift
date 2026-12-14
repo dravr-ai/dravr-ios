@@ -18,6 +18,7 @@ final class CoachDraftUITests: XCTestCase {
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         let publish = openDraft(app)
+        auditScreen("Draft card", in: app)
         XCTAssertTrue(
             app.element(containing: "Threshold 3 × 8 min instead of Easy run, 40 min").exists,
             "The card does not say what the draft changes: \(app.debugDescription)")
@@ -30,6 +31,7 @@ final class CoachDraftUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Published. Léa has been notified.").waitForExistence(timeout: UITestTimeout.step),
             "The publish is not confirmed: \(app.debugDescription)")
+        auditScreen("Draft card, published", in: app)
         XCTAssertTrue(
             app.element(containing: "Not on Léa's calendar").exists, "What the calendar got is not said.")
         XCTAssertFalse(app.buttons["Propose to Léa"].exists, "The card still offers to publish a published draft.")
@@ -55,6 +57,7 @@ final class CoachDraftUITests: XCTestCase {
             app.element(containing: "Set aside · Léa's plan stays as it is.").waitForExistence(
                 timeout: UITestTimeout.step),
             "Setting the proposal aside is not confirmed: \(app.debugDescription)")
+        auditScreen("Draft card, set aside", in: app)
         XCTAssertEqual(coach.count("POST \(Self.publishPath)"), 0, "Later published the draft.")
         XCTAssertEqual(
             coach.count("POST \(Self.revertPath)") + coach.count("POST \(Self.revertAddedPath)"), 0,
@@ -77,6 +80,7 @@ final class CoachDraftUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Nothing was sent to Léa.").waitForExistence(timeout: UITestTimeout.step),
             "The failed publish is not said: \(app.debugDescription)")
+        auditScreen("Draft card, failed publish", in: app)
         XCTAssertTrue(
             app.element(containing: "temporarily unavailable").exists, "The failed publish gives no reason.")
         XCTAssertTrue(app.buttons["Propose to Léa"].exists, "A failed publish took the answers away.")
@@ -94,6 +98,7 @@ final class CoachDraftUITests: XCTestCase {
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         let publish = openDraft(app)
+        auditScreen("Draft card, largest text", in: app)
         let later = app.buttons["Later"]
         let screen = app.windows.firstMatch.frame
         XCTAssertTrue(screen.contains(publish.frame), "Propose to Léa \(publish.frame) runs past the screen \(screen).")

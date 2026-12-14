@@ -119,6 +119,7 @@ public struct MessageBubble: View {
 
     private var bubble: some View {
         Text(content)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, BorealTokens.Spacing.small)
             .padding(.horizontal, BorealTokens.Spacing.smMd)
             .background(fill, in: outline)

@@ -25,6 +25,7 @@ final class LaunchUITests: XCTestCase {
         waitFor(
             signIn, NSPredicate(format: "enabled == true"), in: app,
             "The sign-in button is disabled although no sign-in is under way.")
+        auditScreen("Sign-in", in: app)
         XCTAssertTrue(app.staticTexts["Dravr"].exists, "The wordmark is missing from the sign-in screen.")
         XCTAssertTrue(
             app.staticTexts["Sign in to pick up your thread and your plan."].exists,

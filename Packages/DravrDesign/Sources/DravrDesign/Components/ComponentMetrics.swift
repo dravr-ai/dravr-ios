@@ -73,6 +73,8 @@ public enum ComponentMetrics {
     /// The most lines one line of text in a row (a room's name or subtitle, the Today strip's
     /// overline or title) takes at the accessibility sizes.
     static let titleLineLimitAccessible = 2
+    /// The most lines a thread title's name or subtitle takes in the bar, at every text size.
+    static let roomTitleLineLimit = 2
     /// The glyph that separates two short facts set on one line ("coach · 08:05").
     public static let inlineSeparator = " · "
     /// The space between a message and the time set after it in the same bubble.

@@ -48,11 +48,13 @@ final class TodayStatesUITests: XCTestCase {
         waitFor(
             evening, NSPredicate(format: "label ENDSWITH %@", "Open the plan."), in: app,
             "Tomorrow's strip opens the plan.")
+        auditScreen("Home, evening strip naming tomorrow", in: app)
 
         evening.tap()
         XCTAssertTrue(
             app.staticTexts["Tomorrow · \(weekday)"].waitForExistence(timeout: UITestTimeout.step),
             "The sheet does not head the day as tomorrow: \(app.debugDescription)")
+        auditScreen("Today sheet, tomorrow", in: app)
         XCTAssertFalse(
             app.element(containing: "Done: Morning ride").exists, "Tomorrow lists a ride recorded today.")
         app.closeSheet(timeout: UITestTimeout.step)
@@ -95,6 +97,7 @@ final class TodayStatesUITests: XCTestCase {
         rest.tap()
         XCTAssertTrue(
             app.element("Rest").waitForExistence(timeout: UITestTimeout.step), "The sheet does not say rest.")
+        auditScreen("Today sheet, rest day", in: app)
         XCTAssertFalse(app.element(containing: "Structure:").exists, "A rest day draws a session's structure.")
         XCTAssertFalse(app.element(containing: "Coming up").exists, "A rest day lists a session to come.")
     }
@@ -110,12 +113,14 @@ final class TodayStatesUITests: XCTestCase {
         waitFor(
             strip, NSPredicate(format: "value == %@", "Garmin Connect didn't sync"), in: app,
             "The strip does not say the sync failed.")
+        auditScreen("Home, strip with a failed sync", in: app)
 
         strip.tap()
         XCTAssertTrue(
             app.element(containing: "Garmin Connect couldn't refresh. Last synced").waitForExistence(
                 timeout: UITestTimeout.step),
             "The sheet does not say which provider failed: \(app.debugDescription)")
+        auditScreen("Today sheet, failed sync", in: app)
     }
 
     // MARK: - Steps

@@ -32,6 +32,7 @@ final class TodayZoneUITests: XCTestCase {
         let strip = stripButton(app)
         XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The Today strip never appeared.")
         waitForStrip(strip, in: app, naming: ScriptedAthlete.sessionToday, "the account's today")
+        auditScreen("Home with the Today strip", in: app)
         XCTAssertFalse(
             strip.label.contains(ScriptedAthlete.sessionTomorrow),
             "The strip reads the device's today, a day ahead of the account's: \(strip.label)")
@@ -72,6 +73,7 @@ final class TodayZoneUITests: XCTestCase {
         XCTAssertTrue(
             failed.waitForExistence(timeout: UITestTimeout.launch),
             "A broken plan body is not read as a failure: \(app.debugDescription)")
+        auditScreen("Home, plan failed to load", in: app)
         XCTAssertFalse(app.buttons["Today: No plan yet. Open Today."].exists, "A broken body reads as no plan.")
 
         athlete.setPlan(.none)

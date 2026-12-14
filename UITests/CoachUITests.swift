@@ -16,6 +16,7 @@ final class CoachUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "No urgent section.")
+        auditScreen("Coach Today", in: app)
         XCTAssertTrue(app.element(containing: "Inès").exists, "The athlete in pain is not listed.")
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.inesReport).exists,
@@ -40,6 +41,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Léa: validated").waitForExistence(timeout: UITestTimeout.step),
             "The call is not confirmed: \(app.debugDescription)")
+        auditScreen("Coach Today, proposal validated", in: app)
         XCTAssertFalse(app.buttons["Valider 3 × 8"].exists, "Léa's proposal stayed after it was decided.")
         XCTAssertTrue(app.buttons["Garder 1 h 15"].exists, "Tom's proposal left with Léa's.")
     }
@@ -54,6 +56,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element("Today's check-ins couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
             "The failure is not shown: \(app.debugDescription)")
+        auditScreen("Coach Today, failed", in: app)
         let before = coach.count("GET /api/coach/brief/digest")
         app.buttons["Retry"].tap()
         waitUntil("Retry did not read the digest again.") {
@@ -78,6 +81,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Only you can see this · Léa can't").waitForExistence(timeout: UITestTimeout.step),
             "The private lane carries no audience line: \(app.debugDescription)")
+        auditScreen("Léa's room, private lane", in: app)
         XCTAssertTrue(app.element(containing: "Troisième jeudi").exists, "The agent's private note is missing.")
         XCTAssertTrue(app.element(containing: "Fatigue : allège un peu").exists, "Léa's room words are missing.")
 
@@ -86,12 +90,15 @@ final class CoachUITests: XCTestCase {
         audience.tap()
         let onlyAgent = app.buttons["Dravr only"]
         XCTAssertTrue(onlyAgent.waitForExistence(timeout: UITestTimeout.step), "The menu offers no private choice.")
+        auditScreen("Composer audience menu", in: app)
         onlyAgent.tap()
 
         let field = composer(app, label: "Ask Dravr · Léa won't see it")
         XCTAssertTrue(field.waitForExistence(timeout: UITestTimeout.step), "The private prompt is missing.")
+        auditScreen("Léa's room, Dravr only audience", in: app)
         field.tap()
         field.typeText("Propose Wednesday threshold")
+        auditScreen("Léa's room, composer with keyboard", in: app)
         app.buttons["Send"].tap()
         waitUntil("The private message did not reach the coach's own thread.") {
             coach.bodies(of: "POST", "/api/chat/conversations/\(ScriptedCoach.leaWorkThreadID)/messages")
@@ -103,6 +110,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.answer).waitForExistence(timeout: UITestTimeout.step),
             "The agent's private answer is not shown.")
+        auditScreen("Léa's room, private answer", in: app)
         XCTAssertEqual(coach.refusedMarks, 0, "The room's read marker named a row of the private lane.")
         XCTAssertFalse(
             app.element(containing: "temporarily unavailable").exists, "A refused read marker reads as an outage.")
@@ -136,6 +144,7 @@ final class CoachUITests: XCTestCase {
         waitFor(
             tab, NSPredicate(format: "NOT (value CONTAINS 'unread')"), in: app,
             "Athletes is still badged after the room was read; requests: \(coach.requests.suffix(8))")
+        auditScreen("Athletes roster", in: app)
     }
 
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the
@@ -157,6 +166,7 @@ final class CoachUITests: XCTestCase {
 
         let field = composer(app, label: "Ask Dravr · Léa won't see it")
         XCTAssertTrue(field.waitForExistence(timeout: UITestTimeout.step), "The private prompt is missing.")
+        auditScreen("Léa's room, Dravr only audience, largest text", in: app)
         let screen = app.windows.firstMatch.frame
         XCTAssertTrue(
             screen.contains(field.frame), "The composer \(field.frame) runs past the screen \(screen).")
@@ -179,6 +189,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: "Only you can see this · Tom can't").waitForExistence(timeout: UITestTimeout.step),
             "The coach's thread does not say it is private: \(app.debugDescription)")
+        auditScreen("Tom's coach thread", in: app)
         XCTAssertTrue(
             composer(app, label: "Ask Dravr · Tom won't see it").exists, "The composer does not say who reads.")
         XCTAssertFalse(app.buttons["Group"].exists, "A thread with no room offers a room audience.")
@@ -231,6 +242,7 @@ final class CoachUITests: XCTestCase {
         XCTAssertTrue(
             app.buttons["Profile and settings"].waitForExistence(timeout: UITestTimeout.launch),
             "The athlete's home did not open: \(app.debugDescription)")
+        auditScreen("Athlete home", in: app)
         XCTAssertFalse(app.tabBars.buttons["Athletes"].exists, "An athlete has the coach's tabs.")
         XCTAssertFalse(app.tabBars.buttons["Today"].exists, "An athlete has the coach's tabs.")
         XCTAssertFalse(athlete.requests.contains { $0.contains("/api/coach/") }, "An athlete asked a coach route.")

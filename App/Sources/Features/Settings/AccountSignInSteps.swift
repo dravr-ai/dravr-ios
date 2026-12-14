@@ -29,7 +29,7 @@ struct AccountCredentialsForm: View {
     var body: some View {
         Form {
             Section {
-                TextField(text: $identifier, prompt: Text(AccountSignInWording.placeholder(target))) {
+                TextField(text: $identifier, prompt: .fieldPrompt(AccountSignInWording.placeholder(target))) {
                     Text(AccountSignInWording.identifierLabel(target.identifier))
                 }
                 .keyboardType(target.identifier == .email ? .emailAddress : .default)
@@ -38,7 +38,7 @@ struct AccountCredentialsForm: View {
                 .focused($focused, equals: .identifier)
                 .submitLabel(.next)
                 .onSubmit { focused = .password }
-                SecureField(text: $password, prompt: Text(L10n.Common.password)) {
+                SecureField(text: $password, prompt: .fieldPrompt(L10n.Common.password)) {
                     Text(L10n.Common.password)
                 }
                 .textInputAutocapitalization(.never)
@@ -54,7 +54,7 @@ struct AccountCredentialsForm: View {
             } header: {
                 SectionHeader(String(localized: AccountSignInWording.title(target)))
             } footer: {
-                Text(L10n.Shell.sciotteEncrypted).borealText(.footnote)
+                SettingsFooter(L10n.Shell.sciotteEncrypted)
             }
             .borealText(.body)
             .settingsRow()
@@ -111,7 +111,7 @@ struct SignInCodeForm: View {
     var body: some View {
         Form {
             Section {
-                TextField(text: $code, prompt: Text(L10n.Shell.sciotteVerificationCode)) {
+                TextField(text: $code, prompt: .fieldPrompt(L10n.Shell.sciotteVerificationCode)) {
                     Text(L10n.Shell.sciotteVerificationCode)
                 }
                 .textContentType(.oneTimeCode)
@@ -126,12 +126,11 @@ struct SignInCodeForm: View {
                 SectionHeader(String(localized: L10n.Shell.sciotteVerificationRequired))
             } footer: {
                 VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
-                    Text(L10n.Shell.sciotteEnterCodeFrom(provider: provider))
+                    SettingsFooter(L10n.Shell.sciotteEnterCodeFrom(provider: provider))
                     if rejected {
                         FailureLine(text: L10n.Shell.sciotteCodeRejected)
                     }
                 }
-                .borealText(.footnote)
             }
             .borealText(.body)
             .settingsRow()
