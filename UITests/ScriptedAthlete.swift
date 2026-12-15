@@ -29,6 +29,9 @@ final class ScriptedAthlete: Sendable {
         /// Owes new versions of the Terms and Privacy Policy in their notice period: the user says
         /// so and every route answers, as for an active account.
         case legalNotice
+        /// Existed before the Terms were required and never accepted: asked, never refused, with
+        /// no day to meet. The user says so and every route answers, as for an active account.
+        case legalAsked
     }
 
     /// How `GET /api/chat/conversations` answers.
@@ -285,7 +288,7 @@ final class ScriptedAthlete: Sendable {
             return .json(403, Recorded.data("session-pending-403"))
         case .suspended:
             return .json(403, Self.suspendedBody)
-        case .active, .legalOutstanding, .legalNotice:
+        case .active, .legalOutstanding, .legalNotice, .legalAsked:
             var body = Recorded.object("session-active")
             body["user"] = Self.user(for: current.standing)
             body["access_token"] = Self.accessToken
@@ -303,7 +306,7 @@ final class ScriptedAthlete: Sendable {
             return .json(401, Recorded.data("rooms-list-pending-401"))
         }
         switch current.standing {
-        case .active, .legalNotice: return nil
+        case .active, .legalNotice, .legalAsked: return nil
         case .pending: return .json(401, Recorded.data("rooms-list-pending-401"))
         case .suspended: return .json(403, Self.suspendedBody)
         case .legalOutstanding: return .json(403, Self.legalRefusalBody)

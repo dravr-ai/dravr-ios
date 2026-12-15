@@ -28,7 +28,8 @@ extension SessionManager {
         let refused: Bool =
             if case .legalAcceptanceRequired = standing { true } else { previous?.isBlocking ?? true }
         current.user.legal = LegalStatus(
-            required: required, accepted: previous?.accepted, outstanding: true, blocking: refused)
+            required: required, accepted: previous?.accepted, outstanding: true, blocking: refused,
+            askOnly: previous?.askOnly)
         adopt(current)
     }
 }

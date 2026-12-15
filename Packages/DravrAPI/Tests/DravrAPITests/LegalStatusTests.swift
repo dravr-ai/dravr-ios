@@ -28,13 +28,15 @@ enum LegalFixture {
     static let acceptedEarlier =
         #"{"terms_version":"2026-06-01","privacy_version":"2026-06-01","accepted_at":"2026-06-09T14:03:22.418731+00:00"}"#
 
-    /// A status: `blocking` is written only when given.
+    /// A status: `blocking` and `ask_only` are written only when given.
     static func status(
-        outstanding: Bool, blocking: Bool? = nil, accepted: String? = nil, required: String = required()
+        outstanding: Bool, blocking: Bool? = nil, accepted: String? = nil, required: String = required(),
+        askOnly: Bool? = nil
     ) -> String {
         let blockingMember = blocking.map { #","blocking":\#($0)"# } ?? ""
+        let askOnlyMember = askOnly.map { #","ask_only":\#($0)"# } ?? ""
         return
-            #"{"required":\#(required),"accepted":\#(accepted ?? "null"),"outstanding":\#(outstanding)\#(blockingMember)}"#
+            #"{"required":\#(required),"accepted":\#(accepted ?? "null"),"outstanding":\#(outstanding)\#(blockingMember)\#(askOnlyMember)}"#
     }
 
     /// The active user of ``UserInfoFixture`` carrying `legal`.
@@ -92,6 +94,28 @@ struct LegalStatusTests {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = .gmt
         #expect(utc.dateComponents([.year, .month, .day], from: day) == DateComponents(year: 2027, month: 1, day: 7))
+    }
+
+    @Test("decodes an existing account that is only asked: never accepted, not blocking, no day to meet")
+    func askOnly() throws {
+        let json = LegalFixture.status(outstanding: true, blocking: false, askOnly: true)
+        let legal = try #require(try UserInfoFixture.decode(LegalFixture.user(legal: json)).legal)
+        #expect(legal.askOnly == true)
+        #expect(legal.isAskOnly)
+        #expect(legal.accepted == nil)
+        #expect(legal.isNoticeDue)
+        #expect(!legal.isBlocking)
+        #expect(legal.required.effectiveDay == nil)
+    }
+
+    @Test("a status with no ask_only, from an older server, is not an ask")
+    func askOnlyAbsent() throws {
+        let json = LegalFixture.status(
+            outstanding: true, blocking: false, accepted: LegalFixture.acceptedEarlier,
+            required: LegalFixture.required(effectiveAt: "2027-01-07"))
+        let legal = try #require(try UserInfoFixture.decode(LegalFixture.user(legal: json)).legal)
+        #expect(legal.askOnly == nil)
+        #expect(!legal.isAskOnly)
     }
 
     @Test("blocking true refuses, and a settled status neither refuses nor prompts")

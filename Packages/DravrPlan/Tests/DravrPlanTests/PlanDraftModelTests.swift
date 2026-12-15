@@ -140,6 +140,37 @@ struct PlanDraftModelTests {
         #expect(!model.canDecide)
     }
 
+    @Test("an athlete who owes the Terms closes the card's answers, as its own outcome")
+    func termsPending() async throws {
+        let server = try serve([
+            Self.read: [.json(200, try DraftFixture.open())],
+            Self.publish: [
+                .json(403, try DraftFixture.refusal(code: "PermissionDenied", reason: "athlete_owes_terms"))
+            ],
+        ])
+        let model = try makeModel(server)
+        await model.load(conversationID: Self.thread)
+
+        await model.publish()
+
+        #expect(model.outcome == .termsPending)
+        #expect(model.failure == nil)
+        #expect(!model.canDecide)
+    }
+
+    @Test("a draft read refused because the athlete owes the Terms says so, with no failure")
+    func termsPendingOnRead() async throws {
+        let server = try serve([
+            Self.read: [.json(403, try DraftFixture.refusal(code: "PermissionDenied", reason: "athlete_owes_terms"))]
+        ])
+        let model = try makeModel(server)
+
+        await model.load(conversationID: Self.thread)
+
+        #expect(model.outcome == .termsPending)
+        #expect(model.failure == nil)
+    }
+
     @Test("a publish that fails keeps the draft and its answers, and says nothing reached the athlete")
     func publishFails() async throws {
         let server = try serve([

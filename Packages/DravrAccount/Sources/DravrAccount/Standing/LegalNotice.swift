@@ -29,14 +29,14 @@ public struct LegalNotice: Equatable, Sendable {
     /// Creates the state of a prompt nobody has closed.
     public init() {}
 
-    /// The requirement to offer `user` at session check `check`, or `nil` when there is nothing to
+    /// The status to offer `user` at session check `check`, or `nil` when there is nothing to
     /// offer: no acceptance owed, one that already refuses the account (the gate's case), or a
-    /// prompt closed at this same check.
-    public func due(for user: UserInfo, check: Int) -> LegalRequirement? {
+    /// prompt closed at this same check. The status says what to accept and why it is asked.
+    public func due(for user: UserInfo, check: Int) -> LegalStatus? {
         guard let legal = user.legal, legal.isNoticeDue, dismissedAtCheck != check else {
             return nil
         }
-        return legal.required
+        return legal
     }
 
     /// Closes the prompt until the session check after `check`.

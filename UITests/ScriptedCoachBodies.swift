@@ -143,7 +143,8 @@ extension ScriptedCoach {
         ]
     }
 
-    /// The roster: everyone of the digest, then Maude, who stopped sharing.
+    /// The roster: everyone of the digest, then Maude, who stopped sharing, and Elsa, who has not
+    /// agreed to Dravr's Terms. Neither row carries training, as the server sends them.
     static var roster: [String: Any?] {
         let sharing: [[String]] = [
             [leaID, "Léa", leaGroupID], [tomID, "Tom", teamGroupID], [inesID, "Inès", teamGroupID],
@@ -158,8 +159,10 @@ extension ScriptedCoach {
             row(
                 fields(revokedRowFields), id: "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a107", name: "Maude", group: teamGroupID,
                 status: "no_coach_consent"))
+        athletes.append(
+            row(["attention": [Any]()], id: elsaID, name: "Elsa", group: teamGroupID, status: "terms_pending"))
         return [
-            "scope": ["visible_members": sharing.count, "roster_members": sharing.count + 1] as [String: Any?],
+            "scope": ["visible_members": sharing.count, "roster_members": sharing.count + 2] as [String: Any?],
             "groups": [
                 ["id": leaGroupID, "name": "Léa", "athlete_count": 1],
                 ["id": teamGroupID, "name": teamName, "athlete_count": sharing.count],
@@ -167,6 +170,9 @@ extension ScriptedCoach {
             "athletes": athletes, "next_offset": nil,
         ]
     }
+
+    /// The athlete of the team who has not agreed to the Terms.
+    static let elsaID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a108"
 
     private static func row(_ fields: [String: Any], id: String, name: String, group: String, status: String)
         -> [String: Any]

@@ -100,6 +100,7 @@
       "step": {
         "addAgent": "A adicionar um agente",
         "analysing": "A analisar os resultados",
+        "answerPrivately": "A responder-te em privado",
         "browseAgents": "A explorar os agentes",
         "checkConnections": "A verificar as tuas ligações",
         "checkWeather": "A consultar a meteorologia",
@@ -173,6 +174,14 @@
       "injury": "lesão",
       "label": "Pausa: {0}",
       "travel": "viagem"
+    }
+  },
+  "coachHome": {
+    "detail": {
+      "hiddenTermsPending": "Ainda não aceitou os Termos e a Política de Privacidade do Dravr: até lá, nada do treino é exibido nem deduzido aqui."
+    },
+    "roster": {
+      "noShareTermsPending": "Ainda não aceitou os Termos do Dravr — nada é exibido nem deduzido."
     }
   },
   "common": {
@@ -557,7 +566,7 @@
   },
   "hosted": {
     "common": {
-      "signInChallenged": "{0} pediu uma verificação de segurança adicional que de momento não conseguimos concluir automaticamente. Tenta de novo daqui a pouco.",
+      "signInChallenged": "{0} pediu uma verificação de segurança adicional que os nossos servidores não conseguem passar de momento. Para ligares já a tua conta, inicia sessão a partir do teu próprio dispositivo com uma das outras opções. Caso contrário, tenta de novo daqui a pouco.",
       "signInExpired": "Este início de sessão já não está ativo. Começa de novo."
     },
     "legalAccept": {
@@ -651,6 +660,7 @@
     "acceptBy": "Os Termos e a Política de Privacidade atualizados entram em vigor a {{date}}. Aceite-os para continuar a usar o Dravr depois dessa data.",
     "acceptFailed": "Não foi possível guardar a sua aceitação. Tente novamente.",
     "acceptRequired": "Marque a caixa para continuar.",
+    "askIntro": "Reserve um momento para ler os Termos e a Política de Privacidade do Dravr e aceitá-los.",
     "gateIntro": "Para usar o Dravr, leia os Termos e a Política de Privacidade e aceite-os.",
     "gateTitle": "Antes de continuar",
     "gateUpdatedIntro": "Os Termos ou a Política de Privacidade do Dravr mudaram. Leia-os e aceite-os para continuar a usar o Dravr."

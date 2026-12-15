@@ -174,6 +174,16 @@ struct CoachDeskTests {
         #expect(harness.server.requests.first?.query == ["offset": "0"])
     }
 
+    @Test("only an athlete who shares opens for the coach: not one who owes the Terms, nor a status unknown here")
+    func rosterStatusShares() {
+        #expect(RosterStatus.shared.sharesWithCoach)
+        #expect(RosterStatus.noSource.sharesWithCoach)
+        #expect(!RosterStatus.noCoachConsent.sharesWithCoach)
+        #expect(!RosterStatus.termsPending.sharesWithCoach)
+        #expect(RosterStatus(rawValue: "terms_pending") == .termsPending)
+        #expect(!RosterStatus(rawValue: "a_status_from_a_newer_server").sharesWithCoach)
+    }
+
     @Test("a roster refused with 403 reads as an account that coaches no one")
     func notACoach() async throws {
         let harness = try AccountHarness(routes: [Self.rosterRoute: try .capture(403, .coachRosterRefused)])

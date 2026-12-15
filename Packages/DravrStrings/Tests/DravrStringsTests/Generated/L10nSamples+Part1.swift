@@ -92,6 +92,7 @@ extension L10nSamples {
         L10n.Chat.Turn.showSteps,
         L10n.Chat.Turn.Step.addAgent,
         L10n.Chat.Turn.Step.analysing,
+        L10n.Chat.Turn.Step.answerPrivately,
         L10n.Chat.Turn.Step.browseAgents,
         L10n.Chat.Turn.Step.checkConnections,
         L10n.Chat.Turn.Step.checkWeather,
@@ -152,6 +153,8 @@ extension L10nSamples {
         L10n.CheckIn.Pause.injury,
         L10n.CheckIn.Pause.label(value0: "<0>"),
         L10n.CheckIn.Pause.travel,
+        L10n.CoachHome.Detail.hiddenTermsPending,
+        L10n.CoachHome.Roster.noShareTermsPending,
         L10n.Common.back,
         L10n.Common.cancel,
         L10n.Common.close,
@@ -356,8 +359,5 @@ extension L10nSamples {
         L10n.Companion.Thread.Route.privacy,
         L10n.Companion.Thread.Route.profile,
         L10n.Companion.Thread.sendFailed,
-        L10n.Companion.Thread.sending,
-        L10n.Companion.Thread.stepFailed,
-        L10n.Companion.Thread.stop,
     ]
 }

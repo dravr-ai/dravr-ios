@@ -75,8 +75,12 @@ struct CoachAthletesScreen: View {
         .listRowSeparatorTint(BorealTokens.Colors.ghostBorderFaint)
     }
 
-    /// The line under the name: the athlete's groups, or that they do not share with the coach.
+    /// The line under the name: the athlete's groups, that they have not agreed to the Terms, or
+    /// that they do not share with the coach.
     private func preview(_ athlete: RosterAthlete) -> String {
+        if athlete.status == .termsPending {
+            return String(localized: L10n.CoachHome.Roster.noShareTermsPending)
+        }
         guard athlete.status.sharesWithCoach else {
             return String(localized: L10n.Companion.Coach.Athletes.notSharing)
         }

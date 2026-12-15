@@ -110,6 +110,11 @@ public enum PlanDraftWords {
         PlanWords.resolve(L10n.HumanCoach.PlanDraft.consentRevoked(name: name), locale: locale)
     }
 
+    /// The athlete has not agreed to the Terms: nothing about their training is shown or decided.
+    public static func termsPending(locale: Locale) -> String {
+        PlanWords.resolve(L10n.CoachHome.Detail.hiddenTermsPending, locale: locale)
+    }
+
     /// The first line of a failed decision; the reason follows it.
     public static func failed(_ failure: PlanDraftModel.Failure, name: String, locale: Locale) -> String {
         switch failure {

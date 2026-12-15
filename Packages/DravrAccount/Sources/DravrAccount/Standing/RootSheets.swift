@@ -9,8 +9,8 @@ public import DravrAPI
 /// A sheet the signed-in root presents.
 public enum RootSheet<Requested: Identifiable & Equatable & Sendable>: Identifiable, Equatable, Sendable
 where Requested.ID == String {
-    /// The notice period's accept prompt, for the versions it names.
-    case legalNotice(LegalRequirement)
+    /// The notice period's accept prompt, for the status it is due for.
+    case legalNotice(LegalStatus)
     /// A sheet the shell asked for: a notification's check-in, Settings, Today.
     case requested(Requested)
 
@@ -46,8 +46,8 @@ where Requested.ID == String {
     private(set) var waiting: [Requested] = []
     /// Whether the notice was closed at the current session check.
     private var notice = LegalNotice()
-    /// The requirement the notice is due for at the current session check, if it is.
-    private var due: LegalRequirement?
+    /// The status the notice is due for at the current session check, if it is.
+    private var due: LegalStatus?
     /// The session check ``update(for:check:)`` last read.
     private var check = 0
 

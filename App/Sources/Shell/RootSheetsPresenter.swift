@@ -47,8 +47,8 @@ struct RootSheetsPresenter<Requested: View>: ViewModifier {
                     })
             ) { presented in
                 switch presented {
-                case .legalNotice(let required):
-                    LegalNoticeSheet(required: required, acceptance: app.makeLegalAcceptance()) {
+                case .legalNotice(let legal):
+                    LegalNoticeSheet(legal: legal, acceptance: app.makeLegalAcceptance()) {
                         sheets.close(presented)
                     }
                 case .requested(let sheet):

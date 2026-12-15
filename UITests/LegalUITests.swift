@@ -56,4 +56,33 @@ final class LegalUITests: XCTestCase {
         XCTAssertEqual(athlete.count("POST /api/auth/logout"), 0, "Accepting ended the session.")
         app.signOut(timeout: UITestTimeout.step)
     }
+
+    /// An account that existed before the Terms were required is asked to agree over a product it
+    /// keeps: the notice says neither that the documents changed nor a day to meet, and closing it
+    /// opens home.
+    @MainActor
+    func testAnExistingAccountIsAskedWithoutAChangeOrADay() throws {
+        _ = try serveAthlete(standing: .legalAsked)
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        defer { app.signOut(timeout: UITestTimeout.step) }
+
+        XCTAssertTrue(
+            app.element("Before you continue").waitForExistence(timeout: UITestTimeout.launch),
+            "An existing account was not asked: \(app.debugDescription)")
+        XCTAssertTrue(
+            app.element(containing: "Take a moment to read Dravr's Terms").exists,
+            "The notice does not ask: \(app.debugDescription)")
+        XCTAssertFalse(app.element(containing: "have changed").exists, "The notice says the documents changed.")
+        XCTAssertFalse(app.element(containing: "take effect on").exists, "The notice names a day to meet.")
+        auditScreen("Terms asked of an existing account", in: app)
+
+        let close = app.buttons["Close"].firstMatch
+        XCTAssertTrue(close.waitUntilHittable(), "The notice offers no close: \(app.debugDescription)")
+        close.tap()
+        XCTAssertTrue(
+            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            "Closing the notice did not leave home: \(app.debugDescription)")
+    }
 }

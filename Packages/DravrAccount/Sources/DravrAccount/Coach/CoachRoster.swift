@@ -20,11 +20,14 @@ public struct RosterStatus: RawRepresentable, Hashable, Decodable, Sendable {
     public static let noSource = Self(rawValue: "no_source")
     /// They revoked the coach's read in every group the coach holds them in.
     public static let noCoachConsent = Self(rawValue: "no_coach_consent")
+    /// They have not agreed to Dravr's Terms, so nothing of theirs is read for the coach.
+    public static let termsPending = Self(rawValue: "terms_pending")
 
-    /// Whether the coach may work on the athlete: the server's coaching gates refuse a thread
-    /// about an athlete who stopped sharing (`coach_sharing_revoked`).
+    /// Whether the coach may work on the athlete: only one who shares, with or without a source
+    /// connected. The server's coaching gates refuse the others (`coach_sharing_revoked`,
+    /// `athlete_owes_terms`), and a status this app does not know yet is refused the same way.
     public var sharesWithCoach: Bool {
-        self != .noCoachConsent
+        self == .shared || self == .noSource
     }
 }
 

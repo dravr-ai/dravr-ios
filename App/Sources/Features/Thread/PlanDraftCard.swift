@@ -116,6 +116,8 @@ struct PlanDraftCardContent: View {
             }
         case .consentRevoked:
             StatusLine(PlanDraftWords.consentRevoked(name: name, locale: locale), tone: .error)
+        case .termsPending:
+            StatusLine(PlanDraftWords.termsPending(locale: locale), tone: .error)
         }
         if let failure {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {

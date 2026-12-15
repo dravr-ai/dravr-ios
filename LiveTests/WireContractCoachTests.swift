@@ -132,13 +132,14 @@ extension WireContractTests {
 
     /// The first athlete of `roster` who shares with the coach, with a group they are coached in.
     ///
-    /// Sharing is every status but `no_coach_consent`, as the app's `sharesWithCoach` reads it:
-    /// the seeded athlete shares with no training source connected, which the server serves as
-    /// `no_source`, and the digest and the coach's thread take them all the same.
+    /// Sharing is `shared` or `no_source`, as the app's `sharesWithCoach` reads it: the seeded
+    /// athlete shares with no training source connected, which the server serves as `no_source`,
+    /// and the digest and the coach's thread take them all the same. `no_coach_consent` and
+    /// `terms_pending` are refused by every coach read, as is a status this suite does not know.
     private func sharingAthlete(in roster: LiveAnswer) throws -> (athleteID: String, groupID: String) {
         let athletes = (roster.json as? [String: Any])?["athletes"] as? [[String: Any]] ?? []
         let athlete = try XCTUnwrap(
-            athletes.first { $0["status"] as? String != Self.revokedStatus },
+            athletes.first { ($0["status"] as? String).map(Self.sharingStatuses.contains) ?? false },
             "The seeded coach's roster lists no athlete who shares; statuses: "
                 + "\(athletes.map { $0["status"] as? String ?? "none" }).")
         let athleteID = try XCTUnwrap(athlete["user_id"] as? String, "The roster's athlete has no id.")
@@ -173,8 +174,9 @@ extension WireContractTests {
         return (threadID, date)
     }
 
-    /// The roster status of an athlete who stopped sharing with the coach.
-    private static let revokedStatus = "no_coach_consent"
+    /// The roster statuses of an athlete who shares with the coach, with or without a source: the
+    /// only ones a live test opens (`LiveRoomsTests` picks its athlete by them too).
+    nonisolated static let sharingStatuses: Set<String> = ["shared", "no_source"]
 
     /// The session the contract lays on the draft, named so a reader of the stack knows its origin.
     private static let laidWorkout = "Wire contract run, 30 min"

@@ -145,6 +145,20 @@ struct SessionLegalTests {
         #expect(abs(storedAt.timeIntervalSince(settledAt)) < Self.storedPrecision)
     }
 
+    @Test("versions that moved under an existing account's ask keep it asked, never refused")
+    func movedVersionsKeepTheAsk() async throws {
+        let harness = try Self.harness(legal: LegalFixture.status(outstanding: true, blocking: false, askOnly: true))
+        await harness.session.restore()
+        let moved = try Self.required(terms: "2027-02-01")
+        await harness.session.adoptLegalRequirement(moved)
+        let state = await harness.session.state
+        let legal = try #require(state.user?.legal)
+        #expect(legal.isAskOnly)
+        #expect(legal.required == moved)
+        #expect(!legal.isBlocking)
+        #expect(Self.standing(state) == .active)
+    }
+
     @Test("a pending account stays pending whatever its legal status says")
     func pendingFirst() async throws {
         let harness = try SessionHarness()

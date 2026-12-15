@@ -148,6 +148,35 @@ final class CoachUITests: XCTestCase {
         auditScreen("Athletes roster", in: app)
     }
 
+    /// An athlete who has not agreed to Dravr's Terms is listed and says so, and opens nothing:
+    /// the server refuses every coach read of them (`athlete_owes_terms`).
+    @MainActor
+    func testAnAthleteWhoOwesTheTermsIsListedAndOpensNothing() throws {
+        let coach = try serveCoach()
+        let app = launchCoach()
+        defer { app.signOut(timeout: UITestTimeout.step) }
+
+        app.tabBars.buttons["Athletes"].tap()
+        let line = app.element(containing: "agreed to Dravr")
+        for _ in 0..<Self.rosterSwipes where !line.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(
+            line.waitForExistence(timeout: UITestTimeout.step),
+            "The roster does not say the athlete owes the Terms: \(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Elsa"].exists, "The athlete who owes the Terms is not listed.")
+        XCTAssertFalse(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Elsa'")).firstMatch.exists,
+            "The athlete who owes the Terms opens like one who shares.")
+        auditScreen("Athletes roster, an athlete owing the Terms", in: app)
+        XCTAssertFalse(
+            coach.requests.contains { $0.contains(ScriptedCoach.elsaID) },
+            "The app read the athlete who owes the Terms: \(coach.requests.suffix(8))")
+    }
+
+    /// How many swipes the roster is given to bring its last rows into view.
+    private static let rosterSwipes = 3
+
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the
     /// screen: the audience pill wraps over the field instead of widening the composer past it.
     @MainActor

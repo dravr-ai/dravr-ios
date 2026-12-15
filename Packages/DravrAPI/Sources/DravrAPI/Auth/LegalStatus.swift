@@ -24,15 +24,21 @@ public struct LegalStatus: Codable, Equatable, Sendable {
     /// Whether the account is refused right now. Servers older than the notice period omit it,
     /// and for them an outstanding acceptance always refuses.
     public let blocking: Bool?
+    /// Whether the account is only asked: it existed before the Terms were required, so it owes
+    /// an acceptance that never refuses it and has no day to meet. Servers older than that
+    /// omit it.
+    public let askOnly: Bool?
 
     /// Creates a status. The client decodes these; tests build them to stand for one.
     public init(
-        required: LegalRequirement, accepted: AcceptedLegalVersions?, outstanding: Bool, blocking: Bool?
+        required: LegalRequirement, accepted: AcceptedLegalVersions?, outstanding: Bool, blocking: Bool?,
+        askOnly: Bool?
     ) {
         self.required = required
         self.accepted = accepted
         self.outstanding = outstanding
         self.blocking = blocking
+        self.askOnly = askOnly
     }
 
     /// Whether the account is refused until it accepts: ``blocking`` when the server sent it,
@@ -46,11 +52,18 @@ public struct LegalStatus: Codable, Equatable, Sendable {
         outstanding && !isBlocking
     }
 
+    /// Whether the notice asks for a first agreement rather than announcing changed documents:
+    /// ``askOnly`` when the server sent it.
+    public var isAskOnly: Bool {
+        askOnly ?? false
+    }
+
     enum CodingKeys: String, CodingKey {
         case required
         case accepted
         case outstanding
         case blocking
+        case askOnly = "ask_only"
     }
 }
 

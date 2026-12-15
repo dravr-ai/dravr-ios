@@ -40,9 +40,11 @@ struct RootSheetsTests {
 
     private static var notice: RootSheet<Asked> {
         .legalNotice(
-            LegalRequirement(
-                termsVersion: LegalBodies.current, privacyVersion: LegalBodies.current, minAge: 16,
-                termsURL: "https://dravr.ai/terms", privacyURL: "https://dravr.ai/privacy", effectiveAt: nil))
+            LegalStatus(
+                required: LegalRequirement(
+                    termsVersion: LegalBodies.current, privacyVersion: LegalBodies.current, minAge: 16,
+                    termsURL: "https://dravr.ai/terms", privacyURL: "https://dravr.ai/privacy", effectiveAt: nil),
+                accepted: nil, outstanding: true, blocking: false, askOnly: nil))
     }
 
     @Test("a request made under the notice waits for it, then opens")
@@ -209,11 +211,11 @@ struct RootSheetsTests {
         let later = try Self.user(
             LegalBodies.status(outstanding: true, blocking: false, accepted: true, version: "2099-02-01"))
         sheets.update(for: later, check: 1)
-        guard case .legalNotice(let required) = sheets.presented else {
+        guard case .legalNotice(let legal) = sheets.presented else {
             Issue.record("The notice left the screen: \(String(describing: sheets.presented))")
             return
         }
-        #expect(required.termsVersion == "2099-02-01")
+        #expect(legal.required.termsVersion == "2099-02-01")
     }
 
     @Test("a notice closed after the session check moved on stays closed for the newest check")

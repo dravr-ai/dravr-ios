@@ -54,4 +54,19 @@ enum ScriptedLegal {
             "blocking": false,
         ]
     }
+
+    /// An account that existed before the Terms were required and never accepted them: it owes an
+    /// acceptance, is never refused for it, and has no day to meet, as dravr-platform sends
+    /// `ask_only` with `blocking` false and `required.effective_at` written as null.
+    static var askedStatus: [String: Any] {
+        var owed = required
+        owed["effective_at"] = NSNull()
+        return [
+            "required": owed,
+            "accepted": NSNull(),
+            "outstanding": true,
+            "blocking": false,
+            "ask_only": true,
+        ]
+    }
 }

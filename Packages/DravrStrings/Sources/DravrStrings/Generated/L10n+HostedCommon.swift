@@ -9,8 +9,8 @@ public import Foundation
 extension L10n.Hosted {
     /// The strings under `Common`.
     public enum Common {
-        /// {0} asked for an extra security check we can't complete automatically right now. Please try again in a
-        /// little while.
+        /// {0} asked for an extra security check our servers can't pass right now. To connect now, sign in from your
+        /// own device with one of the other options. Otherwise, try again in a little while.
         ///
         /// Catalogue key `hosted.common.signInChallenged`.
         public static func signInChallenged(value0: String) -> LocalizedStringResource {

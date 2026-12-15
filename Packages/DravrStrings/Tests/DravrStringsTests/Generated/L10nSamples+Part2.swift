@@ -9,6 +9,9 @@ import Foundation
 
 extension L10nSamples {
     static let part2: [LocalizedStringResource] = [
+        L10n.Companion.Thread.sending,
+        L10n.Companion.Thread.stepFailed,
+        L10n.Companion.Thread.stop,
         L10n.Companion.Thread.via(channel: "<channel>"),
         L10n.Companion.Thread.you,
         L10n.Companion.Today.a11yDone(title: "<title>"),
@@ -144,6 +147,7 @@ extension L10nSamples {
         L10n.Legal.acceptBy(date: "<date>"),
         L10n.Legal.acceptFailed,
         L10n.Legal.acceptRequired,
+        L10n.Legal.askIntro,
         L10n.Legal.gateIntro,
         L10n.Legal.gateTitle,
         L10n.Legal.gateUpdatedIntro,

@@ -100,6 +100,7 @@
       "step": {
         "addAgent": "Ajout d’un agent",
         "analysing": "Analyse des résultats",
+        "answerPrivately": "Réponse en privé",
         "browseAgents": "Consultation des agents",
         "checkConnections": "Vérification de tes connexions",
         "checkWeather": "Consultation de la météo",
@@ -173,6 +174,14 @@
       "injury": "blessure",
       "label": "Pause : {0}",
       "travel": "voyage"
+    }
+  },
+  "coachHome": {
+    "detail": {
+      "hiddenTermsPending": "N’a pas encore accepté les Conditions d’utilisation et la Politique de confidentialité de Dravr : rien de son entraînement n’est affiché ni déduit ici tant que ce n’est pas fait."
+    },
+    "roster": {
+      "noShareTermsPending": "N’a pas encore accepté les Conditions d’utilisation de Dravr — rien n’est affiché ni déduit."
     }
   },
   "common": {
@@ -557,7 +566,7 @@
   },
   "hosted": {
     "common": {
-      "signInChallenged": "{0} a demandé une vérification de sécurité supplémentaire qu’on ne peut pas faire automatiquement pour le moment. Réessaie un peu plus tard.",
+      "signInChallenged": "{0} a demandé une vérification de sécurité supplémentaire que nos serveurs ne peuvent pas passer pour le moment. Pour te connecter tout de suite, connecte-toi depuis ton propre appareil avec une des autres options. Sinon, réessaie un peu plus tard.",
       "signInExpired": "Cette connexion n’est plus active. Recommence la connexion."
     },
     "legalAccept": {
@@ -651,6 +660,7 @@
     "acceptBy": "Les Conditions d'utilisation et la Politique de confidentialité mises à jour entrent en vigueur le {{date}}. Acceptez-les pour continuer à utiliser Dravr après cette date.",
     "acceptFailed": "Votre accord n'a pas pu être enregistré. Réessayez.",
     "acceptRequired": "Cochez la case pour continuer.",
+    "askIntro": "Prenez un moment pour lire les Conditions d'utilisation et la Politique de confidentialité de Dravr, puis acceptez-les.",
     "gateIntro": "Pour utiliser Dravr, lisez ses Conditions d'utilisation et sa Politique de confidentialité, puis acceptez-les.",
     "gateTitle": "Avant de continuer",
     "gateUpdatedIntro": "Les Conditions d'utilisation ou la Politique de confidentialité de Dravr ont changé. Lisez-les et acceptez-les pour continuer à utiliser Dravr."

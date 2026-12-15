@@ -23,6 +23,13 @@ extension L10n.Chat.Turn {
             L10n.text("chat.turn.step.analysing")
         }
 
+        /// Answering you privately
+        ///
+        /// Catalogue key `chat.turn.step.answerPrivately`.
+        public static var answerPrivately: LocalizedStringResource {
+            L10n.text("chat.turn.step.answerPrivately")
+        }
+
         /// Browsing agents
         ///
         /// Catalogue key `chat.turn.step.browseAgents`.
@@ -274,6 +281,7 @@ extension L10n.Chat.Turn {
             [
                 "chat.turn.step.addAgent": Self.addAgent,
                 "chat.turn.step.analysing": Self.analysing,
+                "chat.turn.step.answerPrivately": Self.answerPrivately,
                 "chat.turn.step.browseAgents": Self.browseAgents,
                 "chat.turn.step.checkConnections": Self.checkConnections,
                 "chat.turn.step.checkWeather": Self.checkWeather,

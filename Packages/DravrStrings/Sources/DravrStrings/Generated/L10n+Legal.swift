@@ -38,6 +38,13 @@ extension L10n {
             L10n.text("legal.acceptRequired")
         }
 
+        /// Take a moment to read Dravr's Terms and Privacy Policy and agree to them.
+        ///
+        /// Catalogue key `legal.askIntro`.
+        public static var askIntro: LocalizedStringResource {
+            L10n.text("legal.askIntro")
+        }
+
         /// To use Dravr, read its Terms and Privacy Policy and agree to them.
         ///
         /// Catalogue key `legal.gateIntro`.

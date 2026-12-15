@@ -37,6 +37,8 @@ public final class PlanDraftModel {
         case conflict
         /// The athlete stopped sharing with the coach: nothing can be decided any more.
         case consentRevoked
+        /// The athlete has not agreed to Dravr's Terms: nothing can be decided until they do.
+        case termsPending
     }
 
     /// A decision the server refused for a reason the card cannot state itself.
@@ -68,6 +70,8 @@ public final class PlanDraftModel {
 
     /// Why a refusal names the athlete who stopped sharing (`details.reason`).
     private static let sharingRevoked = "coach_sharing_revoked"
+    /// Why a refusal names an athlete who has not agreed to the Terms (`details.reason`).
+    private static let owesTerms = "athlete_owes_terms"
     /// The refusal of a publish that found no draft: it was published or discarded elsewhere.
     private static let noDraft = "no_draft"
 
@@ -126,8 +130,8 @@ public final class PlanDraftModel {
             guard started == generation, error != .transport(.cancelled) else {
                 return
             }
-            if error.reason == Self.sharingRevoked {
-                outcome = .consentRevoked
+            if let closed = Self.closedOutcome(error) {
+                outcome = closed
                 return
             }
             Log.logger(.plan).error("draft read failed: \(error.logLabel, privacy: .public)")
@@ -197,19 +201,30 @@ public final class PlanDraftModel {
             if read.changes.isEmpty {
                 outcome = .none
             }
-        case .none, .consentRevoked:
+        case .none, .consentRevoked, .termsPending:
             break
         }
     }
 
+    /// The outcome a refusal closes the card with, when it names an athlete the coach may no
+    /// longer act for: one who stopped sharing, or one who has not agreed to the Terms.
+    private static func closedOutcome(_ error: APIError) -> Outcome? {
+        switch error.reason {
+        case sharingRevoked: .consentRevoked
+        case owesTerms: .termsPending
+        default: nil
+        }
+    }
+
     /// What a refused decision leaves on the card: the conflict to publish over, the athlete who
-    /// stopped sharing, the draft read again when it is gone, or the failure to say.
+    /// stopped sharing or owes the Terms, the draft read again when it is gone, or the failure to
+    /// say.
     private func settle(_ error: APIError, in conversationID: String, failure: (APIError) -> Failure) async {
         if error == .transport(.cancelled) {
             return
         }
-        if error.reason == Self.sharingRevoked {
-            outcome = .consentRevoked
+        if let closed = Self.closedOutcome(error) {
+            outcome = closed
             return
         }
         if error.isConflict || error.reason == Self.noDraft {

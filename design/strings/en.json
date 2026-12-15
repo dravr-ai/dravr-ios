@@ -100,6 +100,7 @@
       "step": {
         "addAgent": "Adding an agent",
         "analysing": "Analysing the results",
+        "answerPrivately": "Answering you privately",
         "browseAgents": "Browsing agents",
         "checkConnections": "Checking your connections",
         "checkWeather": "Checking the weather",
@@ -173,6 +174,14 @@
       "injury": "injury",
       "label": "Pause: {0}",
       "travel": "travel"
+    }
+  },
+  "coachHome": {
+    "detail": {
+      "hiddenTermsPending": "They haven’t agreed to Dravr’s Terms and Privacy Policy yet: nothing about their training is shown or inferred here until they do."
+    },
+    "roster": {
+      "noShareTermsPending": "Hasn’t agreed to Dravr’s Terms yet — nothing is shown or inferred."
     }
   },
   "common": {
@@ -557,7 +566,7 @@
   },
   "hosted": {
     "common": {
-      "signInChallenged": "{0} asked for an extra security check we can't complete automatically right now. Please try again in a little while.",
+      "signInChallenged": "{0} asked for an extra security check our servers can't pass right now. To connect now, sign in from your own device with one of the other options. Otherwise, try again in a little while.",
       "signInExpired": "This sign-in is no longer active. Please start the sign-in again."
     },
     "legalAccept": {
@@ -651,6 +660,7 @@
     "acceptBy": "The updated Terms and Privacy Policy take effect on {{date}}. Accept them to keep using Dravr after that date.",
     "acceptFailed": "Your agreement could not be saved. Try again.",
     "acceptRequired": "Tick the box to continue.",
+    "askIntro": "Take a moment to read Dravr's Terms and Privacy Policy and agree to them.",
     "gateIntro": "To use Dravr, read its Terms and Privacy Policy and agree to them.",
     "gateTitle": "Before you continue",
     "gateUpdatedIntro": "Dravr's Terms or Privacy Policy have changed. Read them and agree to keep using Dravr."

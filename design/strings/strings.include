@@ -337,6 +337,11 @@ legal.acceptBy
 legal.acceptButton
 legal.acceptFailed
 legal.acceptRequired
+legal.askIntro
 legal.gateIntro
 legal.gateTitle
 legal.gateUpdatedIntro
+
+# A coach's athlete who has not agreed to the Terms: the roster line, and why their plan stays closed.
+coachHome.detail.hiddenTermsPending
+coachHome.roster.noShareTermsPending

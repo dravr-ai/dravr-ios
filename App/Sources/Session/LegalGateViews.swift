@@ -28,7 +28,8 @@ struct LegalGateScreen: View {
 
     var body: some View {
         LegalAcceptView(
-            isUpdate: user.legal?.accepted != nil || acceptance.outcome == .versionsChanged,
+            intro: user.legal?.accepted != nil || acceptance.outcome == .versionsChanged
+                ? L10n.Legal.gateUpdatedIntro : L10n.Legal.gateIntro,
             showsEffectiveDay: false, required: required, isAgreed: $acceptance.isAgreed,
             isAccepting: acceptance.isAccepting, failure: LegalWording.failure(acceptance.outcome),
             accept: { required in Task { await acceptance.accept(required) } },
@@ -53,21 +54,26 @@ struct LegalGateScreen: View {
 /// The notice period's prompt: the same box over a product that stays usable, closed with
 /// ``close`` until the next session check brings it back. The root presents it
 /// (``RootSheetsPresenter``), before any sheet the shell asked for.
+///
+/// It announces new versions of what the account accepted, or, for an account that existed before
+/// the Terms were required (``LegalStatus/isAskOnly``), asks for a first agreement with no day
+/// to meet.
 struct LegalNoticeSheet: View {
-    let required: LegalRequirement
+    let legal: LegalStatus
     @State private var acceptance: LegalAcceptanceModel
     private let close: () -> Void
 
-    init(required: LegalRequirement, acceptance: LegalAcceptanceModel, close: @escaping () -> Void) {
-        self.required = required
+    init(legal: LegalStatus, acceptance: LegalAcceptanceModel, close: @escaping () -> Void) {
+        self.legal = legal
         _acceptance = State(initialValue: acceptance)
         self.close = close
     }
 
     var body: some View {
-        // A notice period is only ever for new versions of what the account accepted.
         LegalAcceptView(
-            isUpdate: true, showsEffectiveDay: true, required: required, isAgreed: $acceptance.isAgreed,
+            intro: legal.isAskOnly ? L10n.Legal.askIntro : L10n.Legal.gateUpdatedIntro,
+            // An ask has no day to meet, whatever `effective_at` says.
+            showsEffectiveDay: !legal.isAskOnly, required: legal.required, isAgreed: $acceptance.isAgreed,
             isAccepting: acceptance.isAccepting, failure: LegalWording.failure(acceptance.outcome),
             accept: { required in Task { await acceptance.accept(required) } },
             reload: {},
@@ -85,10 +91,10 @@ struct LegalNoticeSheet: View {
 /// The accept screen's page: a heading, why it is asked, the date new versions start refusing
 /// when there is one, the required box, and the actions at the foot.
 struct LegalAcceptView<Exit: View>: View {
-    /// Whether the account accepted earlier versions, which changes why the screen asks.
-    let isUpdate: Bool
+    /// Why the screen asks: a first agreement, changed documents, or an existing account asked.
+    let intro: LocalizedStringResource
     /// Whether to say the day new versions start refusing: during the notice period only, since
-    /// on the blocking gate that day has passed.
+    /// on the blocking gate that day has passed, and never for an existing account only asked.
     let showsEffectiveDay: Bool
     /// What to accept; `nil` shows a retry that reads the session for it.
     let required: LegalRequirement?
@@ -111,7 +117,7 @@ struct LegalAcceptView<Exit: View>: View {
                     .fontWeight(BorealTokens.Weight.semibold)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                     .accessibilityAddTraits(.isHeader)
-                Text(isUpdate ? L10n.Legal.gateUpdatedIntro : L10n.Legal.gateIntro)
+                Text(intro)
                     .borealText(.callout)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
                 if showsEffectiveDay, let notice = required.flatMap(LegalWording.acceptBy) {
@@ -257,7 +263,7 @@ enum LegalWording {
     #Preview("Gate, first agreement") {
         @Previewable @State var agreed = false
         LegalAcceptView(
-            isUpdate: false, showsEffectiveDay: false, required: previewRequirement, isAgreed: $agreed,
+            intro: L10n.Legal.gateIntro, showsEffectiveDay: false, required: previewRequirement, isAgreed: $agreed,
             isAccepting: false, failure: nil,
             accept: { _ in }, reload: {},
             exit: {
@@ -269,7 +275,8 @@ enum LegalWording {
     #Preview("Notice, new versions") {
         @Previewable @State var agreed = true
         LegalAcceptView(
-            isUpdate: true, showsEffectiveDay: true, required: previewRequirement, isAgreed: $agreed,
+            intro: L10n.Legal.gateUpdatedIntro, showsEffectiveDay: true, required: previewRequirement,
+            isAgreed: $agreed,
             isAccepting: false,
             failure: L10n.Legal.acceptFailed, accept: { _ in }, reload: {},
             exit: {
@@ -281,7 +288,7 @@ enum LegalWording {
     #Preview("Gate, requirement unknown") {
         @Previewable @State var agreed = false
         LegalAcceptView(
-            isUpdate: false, showsEffectiveDay: false, required: nil, isAgreed: $agreed, isAccepting: false,
+            intro: L10n.Legal.gateIntro, showsEffectiveDay: false, required: nil, isAgreed: $agreed, isAccepting: false,
             failure: nil,
             accept: { _ in }, reload: {},
             exit: {

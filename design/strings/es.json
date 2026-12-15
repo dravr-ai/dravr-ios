@@ -100,6 +100,7 @@
       "step": {
         "addAgent": "Añadiendo un agente",
         "analysing": "Analizando los resultados",
+        "answerPrivately": "Respondiéndote en privado",
         "browseAgents": "Explorando los agentes",
         "checkConnections": "Comprobando tus conexiones",
         "checkWeather": "Consultando el tiempo",
@@ -173,6 +174,14 @@
       "injury": "lesión",
       "label": "Pausa: {0}",
       "travel": "viaje"
+    }
+  },
+  "coachHome": {
+    "detail": {
+      "hiddenTermsPending": "Todavía no ha aceptado los Términos y la Política de privacidad de Dravr: hasta que lo haga, aquí no se muestra ni se deduce nada de su entrenamiento."
+    },
+    "roster": {
+      "noShareTermsPending": "Todavía no ha aceptado los Términos de Dravr — no se muestra ni se deduce nada."
     }
   },
   "common": {
@@ -557,7 +566,7 @@
   },
   "hosted": {
     "common": {
-      "signInChallenged": "{0} ha pedido una comprobación de seguridad adicional que ahora mismo no podemos completar automáticamente. Inténtalo de nuevo dentro de un rato.",
+      "signInChallenged": "{0} ha pedido una comprobación de seguridad adicional que nuestros servidores no pueden superar ahora mismo. Para conectarte ya, inicia sesión desde tu propio dispositivo con una de las otras opciones. Si no, inténtalo de nuevo dentro de un rato.",
       "signInExpired": "Este inicio de sesión ya no está activo. Empieza de nuevo."
     },
     "legalAccept": {
@@ -651,6 +660,7 @@
     "acceptBy": "Los Términos y la Política de privacidad actualizados entran en vigor el {{date}}. Acéptalos para seguir usando Dravr después de esa fecha.",
     "acceptFailed": "No se pudo guardar tu aceptación. Inténtalo de nuevo.",
     "acceptRequired": "Marca la casilla para continuar.",
+    "askIntro": "Tómate un momento para leer los Términos y la Política de privacidad de Dravr y aceptarlos.",
     "gateIntro": "Para usar Dravr, lee sus Términos y su Política de privacidad y acéptalos.",
     "gateTitle": "Antes de continuar",
     "gateUpdatedIntro": "Los Términos o la Política de privacidad de Dravr han cambiado. Léelos y acéptalos para seguir usando Dravr."

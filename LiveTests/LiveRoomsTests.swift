@@ -81,8 +81,11 @@ final class LiveRoomsTests: XCTestCase {
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
         let roster = try await server.get("/api/coach/roster")
         let athletes = (roster.json as? [String: Any])?["athletes"] as? [[String: Any]] ?? []
+        let sharing = athletes.first {
+            ($0["status"] as? String).map(WireContractTests.sharingStatuses.contains) ?? false
+        }
         let name = try XCTUnwrap(
-            athletes.first { $0["status"] as? String != "no_coach_consent" }?["name"] as? String,
+            sharing?["name"] as? String,
             "\(account.email) coaches no athlete who shares (HTTP \(roster.status)).")
 
         await MainActor.run {

@@ -26,8 +26,10 @@ enum LegalBodies {
         ]
     }
 
-    /// A `LegalStatus`; `blocking` is written only when given.
-    static func status(outstanding: Bool, blocking: Bool?, accepted: Bool, version: String = current) -> [String: Any] {
+    /// A `LegalStatus`; `blocking` and `ask_only` are written only when given.
+    static func status(
+        outstanding: Bool, blocking: Bool?, accepted: Bool, version: String = current, askOnly: Bool? = nil
+    ) -> [String: Any] {
         var status: [String: Any] = [
             "required": required(version), "outstanding": outstanding,
             "accepted": accepted
@@ -36,6 +38,9 @@ enum LegalBodies {
         ]
         if let blocking {
             status["blocking"] = blocking
+        }
+        if let askOnly {
+            status["ask_only"] = askOnly
         }
         return status
     }
@@ -178,7 +183,7 @@ struct LegalGateTests {
             Issue.record("a notice period closed the product")
             return
         }
-        #expect(LegalNotice().due(for: user, check: 1)?.termsVersion == LegalBodies.current)
+        #expect(LegalNotice().due(for: user, check: 1)?.required.termsVersion == LegalBodies.current)
     }
 
     @Test("a 403 LegalAcceptanceRequired from an arbitrary call enters the gate and keeps the session")
@@ -283,7 +288,15 @@ struct LegalNoticeTests {
         #expect(notice.due(for: user, check: 1) != nil)
         notice.dismiss(at: 1)
         #expect(notice.due(for: user, check: 1) == nil)
-        #expect(notice.due(for: user, check: 2)?.termsVersion == LegalBodies.current)
+        #expect(notice.due(for: user, check: 2)?.required.termsVersion == LegalBodies.current)
+    }
+
+    @Test("an existing account that is only asked gets the prompt, with the ask on the status it is due for")
+    func askOnlyIsDue() throws {
+        let user = try Self.user(LegalBodies.status(outstanding: true, blocking: false, accepted: false, askOnly: true))
+        let due = try #require(LegalNotice().due(for: user, check: 1))
+        #expect(due.isAskOnly)
+        #expect(due.required.termsVersion == LegalBodies.current)
     }
 
     @Test("no prompt when nothing is owed, when it already refuses, or when the server sends no status")

@@ -100,6 +100,7 @@
       "step": {
         "addAgent": "Fügt einen Agenten hinzu",
         "analysing": "Wertet die Ergebnisse aus",
+        "answerPrivately": "Antwortet dir privat",
         "browseAgents": "Durchsucht die Agenten",
         "checkConnections": "Prüft deine Verbindungen",
         "checkWeather": "Prüft das Wetter",
@@ -173,6 +174,14 @@
       "injury": "Verletzung",
       "label": "Pause: {0}",
       "travel": "Reise"
+    }
+  },
+  "coachHome": {
+    "detail": {
+      "hiddenTermsPending": "Hat den Nutzungsbedingungen und der Datenschutzerklärung von Dravr noch nicht zugestimmt: Bis dahin wird hier nichts aus dem Training angezeigt oder abgeleitet."
+    },
+    "roster": {
+      "noShareTermsPending": "Hat den Nutzungsbedingungen von Dravr noch nicht zugestimmt — nichts wird angezeigt oder abgeleitet."
     }
   },
   "common": {
@@ -557,7 +566,7 @@
   },
   "hosted": {
     "common": {
-      "signInChallenged": "{0} hat eine zusätzliche Sicherheitsprüfung verlangt, die wir gerade nicht automatisch abschließen können. Versuche es bitte etwas später erneut.",
+      "signInChallenged": "{0} hat eine zusätzliche Sicherheitsprüfung verlangt, die unsere Server gerade nicht bestehen können. Um dich sofort zu verbinden, melde dich mit einer der anderen Optionen auf deinem eigenen Gerät an. Ansonsten versuche es bitte etwas später erneut.",
       "signInExpired": "Diese Anmeldung ist nicht mehr aktiv. Starte die Anmeldung bitte erneut."
     },
     "legalAccept": {
@@ -651,6 +660,7 @@
     "acceptBy": "Die aktualisierten Nutzungsbedingungen und die Datenschutzerklärung gelten ab dem {{date}}. Akzeptiere sie, um Dravr danach weiter zu nutzen.",
     "acceptFailed": "Deine Zustimmung konnte nicht gespeichert werden. Versuche es erneut.",
     "acceptRequired": "Setze das Häkchen, um fortzufahren.",
+    "askIntro": "Nimm dir einen Moment Zeit, um die Nutzungsbedingungen und die Datenschutzerklärung von Dravr zu lesen und ihnen zuzustimmen.",
     "gateIntro": "Um Dravr zu nutzen, lies die Nutzungsbedingungen und die Datenschutzerklärung und stimme ihnen zu.",
     "gateTitle": "Bevor du fortfährst",
     "gateUpdatedIntro": "Die Nutzungsbedingungen oder die Datenschutzerklärung von Dravr haben sich geändert. Lies sie und stimme zu, um Dravr weiter zu nutzen."

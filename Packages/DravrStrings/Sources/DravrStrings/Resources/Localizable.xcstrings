@@ -3061,6 +3061,42 @@
         }
       }
     },
+    "chat.turn.step.answerPrivately": {
+      "comment": "Generated from the catalogue key chat.turn.step.answerPrivately; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwortet dir privat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answering you privately"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondiéndote en privado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse en privé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A responder-te em privado"
+          }
+        }
+      }
+    },
     "chat.turn.step.browseAgents": {
       "comment": "Generated from the catalogue key chat.turn.step.browseAgents; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -5217,6 +5253,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "viagem"
+          }
+        }
+      }
+    },
+    "coachHome.detail.hiddenTermsPending": {
+      "comment": "Generated from the catalogue key coachHome.detail.hiddenTermsPending; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat den Nutzungsbedingungen und der Datenschutzerklärung von Dravr noch nicht zugestimmt: Bis dahin wird hier nichts aus dem Training angezeigt oder abgeleitet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They haven’t agreed to Dravr’s Terms and Privacy Policy yet: nothing about their training is shown or inferred here until they do."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no ha aceptado los Términos y la Política de privacidad de Dravr: hasta que lo haga, aquí no se muestra ni se deduce nada de su entrenamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’a pas encore accepté les Conditions d’utilisation et la Politique de confidentialité de Dravr : rien de son entraînement n’est affiché ni déduit ici tant que ce n’est pas fait."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não aceitou os Termos e a Política de Privacidade do Dravr: até lá, nada do treino é exibido nem deduzido aqui."
+          }
+        }
+      }
+    },
+    "coachHome.roster.noShareTermsPending": {
+      "comment": "Generated from the catalogue key coachHome.roster.noShareTermsPending; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat den Nutzungsbedingungen von Dravr noch nicht zugestimmt — nichts wird angezeigt oder abgeleitet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasn’t agreed to Dravr’s Terms yet — nothing is shown or inferred."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no ha aceptado los Términos de Dravr — no se muestra ni se deduce nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’a pas encore accepté les Conditions d’utilisation de Dravr — rien n’est affiché ni déduit."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não aceitou os Termos do Dravr — nada é exibido nem deduzido."
           }
         }
       }
@@ -15848,31 +15956,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ hat eine zusätzliche Sicherheitsprüfung verlangt, die wir gerade nicht automatisch abschließen können. Versuche es bitte etwas später erneut."
+            "value": "%1$@ hat eine zusätzliche Sicherheitsprüfung verlangt, die unsere Server gerade nicht bestehen können. Um dich sofort zu verbinden, melde dich mit einer der anderen Optionen auf deinem eigenen Gerät an. Ansonsten versuche es bitte etwas später erneut."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ asked for an extra security check we can't complete automatically right now. Please try again in a little while."
+            "value": "%1$@ asked for an extra security check our servers can't pass right now. To connect now, sign in from your own device with one of the other options. Otherwise, try again in a little while."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ha pedido una comprobación de seguridad adicional que ahora mismo no podemos completar automáticamente. Inténtalo de nuevo dentro de un rato."
+            "value": "%1$@ ha pedido una comprobación de seguridad adicional que nuestros servidores no pueden superar ahora mismo. Para conectarte ya, inicia sesión desde tu propio dispositivo con una de las otras opciones. Si no, inténtalo de nuevo dentro de un rato."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ a demandé une vérification de sécurité supplémentaire qu’on ne peut pas faire automatiquement pour le moment. Réessaie un peu plus tard."
+            "value": "%1$@ a demandé une vérification de sécurité supplémentaire que nos serveurs ne peuvent pas passer pour le moment. Pour te connecter tout de suite, connecte-toi depuis ton propre appareil avec une des autres options. Sinon, réessaie un peu plus tard."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ pediu uma verificação de segurança adicional que de momento não conseguimos concluir automaticamente. Tenta de novo daqui a pouco."
+            "value": "%1$@ pediu uma verificação de segurança adicional que os nossos servidores não conseguem passar de momento. Para ligares já a tua conta, inicia sessão a partir do teu próprio dispositivo com uma das outras opções. Caso contrário, tenta de novo daqui a pouco."
           }
         }
       }
@@ -18033,6 +18141,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marque a caixa para continuar."
+          }
+        }
+      }
+    },
+    "legal.askIntro": {
+      "comment": "Generated from the catalogue key legal.askIntro; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm dir einen Moment Zeit, um die Nutzungsbedingungen und die Datenschutzerklärung von Dravr zu lesen und ihnen zuzustimmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a moment to read Dravr's Terms and Privacy Policy and agree to them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tómate un momento para leer los Términos y la Política de privacidad de Dravr y aceptarlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez un moment pour lire les Conditions d'utilisation et la Politique de confidentialité de Dravr, puis acceptez-les."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve um momento para ler os Termos e a Política de Privacidade do Dravr e aceitá-los."
           }
         }
       }
