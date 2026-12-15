@@ -85,6 +85,78 @@
           }
         }
       }
+    },
+    "sources.link.connected": {
+      "comment": "Notice in Data sources when a connect link names a provider that is already connected. %@ is the provider's name, as Garmin.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist verbunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is connected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está conectado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est connecté."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %@ está ligado."
+          }
+        }
+      }
+    },
+    "sources.link.notOffered": {
+      "comment": "Notice in Data sources when a connect link names a data source the app runs no sign-in for, or one the server does not offer this account.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datenquelle ist für dein Konto nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This data source isn't available for your account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fuente de datos no está disponible para tu cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette source de données n'est pas disponible pour ton compte."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fonte de dados não está disponível para a tua conta."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

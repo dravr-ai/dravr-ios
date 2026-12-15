@@ -22,15 +22,15 @@ nonisolated enum ShellSheet: Identifiable, Equatable, Sendable {
     case today
     /// The check-in, behind a notification or its action, a link or « Modifier » on its card.
     case checkIn
-    /// The data sources, running the connect of the card a reply's reconnect card names.
-    case reconnect(cardKey: String)
+    /// The data sources, running the connect a reply's reconnect card or a connect link asks for.
+    case reconnect(ConnectRequest)
 
     var id: String {
         switch self {
         case .settings: "settings"
         case .today: "today"
         case .checkIn: "checkIn"
-        case .reconnect(let cardKey): "reconnect-" + cardKey
+        case .reconnect(let request): request.sheetID
         }
     }
 }
@@ -118,8 +118,8 @@ struct SignedInShell: View {
                 TodaySheet(today: today, plan: plan)
             case .checkIn:
                 CheckInSheet(store: checkIn, recipients: recipients, cards: sources.cards.value ?? [], close: close)
-            case .reconnect(let cardKey):
-                ReconnectSheet(app: app, cardKey: cardKey, dismiss: close)
+            case .reconnect(let request):
+                ReconnectSheet(app: app, request: request, dismiss: close)
             }
         }
     }
@@ -180,13 +180,19 @@ struct SignedInShell: View {
     }
 
     /// Goes where a notification or a link asked: the check-in's sheet while the day can still be
-    /// answered, or the conversation the push named. The coach's Aujourd'hui is not in this shell.
+    /// answered, the data sources running a connect link's sign-in, or the conversation the push
+    /// named. The coach's Aujourd'hui is not in this shell.
     private func open(_ destination: PushDestination) {
         switch destination {
         case .checkIn:
             if checkIn.canAnswer {
                 sheets.replaceRequests(with: .checkIn)
             }
+        case .connect(let cardKey):
+            // The data sources start the link's sign-in on the provider's page once the cards are
+            // read; a card already connected, or a link naming no card offered, is said in their
+            // notice line.
+            sheets.replaceRequests(with: .reconnect(ConnectRequest(link: cardKey)))
         case .thread(let conversationID):
             // A push's conversation that cannot be found now (offline, or past the first page)
             // leaves the athlete where they are, the thread they read and an open sheet included.
@@ -202,7 +208,7 @@ struct SignedInShell: View {
     private func reconnect(_ prompt: ReconnectPrompt) async {
         await sources.load()
         if let row = SourceRow.reconnecting(slug: prompt.provider, in: sources.cards.value ?? []) {
-            sheets.request(.reconnect(cardKey: row.id))
+            sheets.request(.reconnect(ConnectRequest(reconnecting: row.id)))
         } else if let url = URL(string: prompt.url) {
             openURL(url)
         }

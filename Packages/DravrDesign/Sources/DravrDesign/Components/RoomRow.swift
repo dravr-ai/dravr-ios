@@ -20,6 +20,7 @@ public struct RoomRow: View {
     private let avatar: BorealAvatar.Content
     private let shape: BorealAvatar.Shape
     private let preview: String?
+    private let showsWholePreview: Bool
     private let time: String?
     private let unreadCount: Int
     private let unreadLabel: String?
@@ -30,18 +31,21 @@ public struct RoomRow: View {
     ///   - name: The room's name.
     ///   - avatar: What the avatar shows.
     ///   - shape: A circle for one counterpart, a rounded square for several people.
-    ///   - preview: The last message, already prefixed with its author.
+    ///   - preview: The last message, already prefixed with its author, or a line about the room.
+    ///   - showsWholePreview: Whether `preview` wraps to as many lines as it needs, for a line that
+    ///     says why the row opens nothing. A message is cut short: opening its room shows the rest.
     ///   - time: When that message was written, already formatted.
     ///   - unreadCount: How many messages the reader has not seen. Zero hides the badge.
     ///   - unreadLabel: The unread count in words, for VoiceOver.
     public init(
         name: String, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle, preview: String? = nil,
-        time: String? = nil, unreadCount: Int = 0, unreadLabel: String? = nil
+        showsWholePreview: Bool = false, time: String? = nil, unreadCount: Int = 0, unreadLabel: String? = nil
     ) {
         self.name = name
         self.avatar = avatar
         self.shape = shape
         self.preview = preview
+        self.showsWholePreview = showsWholePreview
         self.time = time
         self.unreadCount = unreadCount
         self.unreadLabel = unreadLabel
@@ -78,8 +82,10 @@ public struct RoomRow: View {
             }
         }
         // At the regular sizes the row is the canvas's fixed height and the list adds no inset; the
-        // stacked accessibility layout grows past it and keeps a margin between rows.
-        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? BorealTokens.Spacing.small : 0)
+        // stacked accessibility layout and a whole preview grow past it and keep a margin between rows.
+        .padding(
+            .vertical, dynamicTypeSize.isAccessibilitySize || showsWholePreview ? BorealTokens.Spacing.small : 0
+        )
         .frame(minHeight: ComponentMetrics.roomRowHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -104,7 +110,8 @@ public struct RoomRow: View {
             Text(verbatim: preview)
                 .borealText(.subheadline)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                .lineLimit(lineLimit)
+                .lineLimit(showsWholePreview ? nil : lineLimit)
+                .fixedSize(horizontal: false, vertical: showsWholePreview)
         }
     }
 

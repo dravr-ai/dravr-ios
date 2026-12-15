@@ -65,7 +65,7 @@ struct ConnectTermsSheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .safeAreaBar(edge: .bottom) {
+            .pinnedFoot(.sheet) {
                 Button {
                     proceed(ConnectConsents(noticeAccepted: notice != nil && accepted, offered: ticked))
                 } label: {
@@ -73,8 +73,6 @@ struct ConnectTermsSheet: View {
                 }
                 .buttonStyle(BorealPillButtonStyle(.filled))
                 .environment(\.isEnabled, notice == nil || accepted)
-                .padding(.horizontal, BorealTokens.Spacing.medium)
-                .padding(.bottom, BorealTokens.Spacing.small)
             }
         }
         .tint(BorealTokens.Colors.primary)

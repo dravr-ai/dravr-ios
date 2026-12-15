@@ -161,7 +161,7 @@ public struct NotificationTap: Equatable, Sendable {
     }
 }
 
-/// Where a tapped notification opens the app.
+/// Where a tapped notification or a link of the app's scheme opens the app.
 public enum PushDestination: Equatable, Sendable {
     /// The check-in sheet.
     case checkIn
@@ -169,6 +169,10 @@ public enum PushDestination: Equatable, Sendable {
     case coachToday
     /// The conversation the push named.
     case thread(conversationID: String)
+    /// The data sources, running the connect of the card `cardKey` names: what a connect link
+    /// (`dravr://connect/<provider>`, `ConnectLink` in DravrAccount) asks for; `nil` when the link
+    /// names no sign-in the app runs, which the data sources say. A push never names it.
+    case connect(cardKey: String?)
     /// Wherever the app is: the push names nothing this build opens.
     case home
 }

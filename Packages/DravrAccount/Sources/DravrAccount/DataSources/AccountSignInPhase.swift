@@ -37,6 +37,15 @@ public struct AccountCredentials: Sendable, CustomStringConvertible, CustomDebug
     }
 }
 
+/// Where an account sign-in starts.
+public enum AccountSignInStart: Equatable, Sendable {
+    /// On the credentials form, the platform's order.
+    case credentials
+    /// On the provider's own page, for a person sent to the app because the server's sign-in was
+    /// stopped there (a connect link): the credentials would only meet the same robot check.
+    case providerPage
+}
+
 /// Where an account sign-in stands.
 public enum AccountSignInPhase: Equatable, Sendable {
     /// The credentials form is on screen.

@@ -21,7 +21,8 @@ enum ProviderSignInResult: Equatable {
     case authorize(provider: String)
 }
 
-/// The provider sign-in sheet. It opens on the credentials; what follows is
+/// The provider sign-in sheet. It opens on the credentials, or on the provider's own page for a
+/// connect link (``AccountSignInStart/providerPage``); what follows is
 /// ``AccountSignInModel``'s decision, which this sheet draws. A robot check runs on the platform's
 /// `/sign-in-check` page in the same web view, which tells the sheet how it ended
 /// (``SignInCheckBridge``).
@@ -42,12 +43,14 @@ struct ProviderSignInSheet: View {
 
     init(
         model: DataSourcesModel, target: AccountSignInTarget, card: ProviderCard?, provider: String,
-        consents: ConnectConsents, finish: @escaping (ProviderSignInResult) -> Void
+        consents: ConnectConsents, start: AccountSignInStart = .credentials,
+        finish: @escaping (ProviderSignInResult) -> Void
     ) {
         self.provider = provider
         self.finish = finish
         _signIn = State(
-            initialValue: AccountSignInModel(sources: model, target: target, card: card, consents: consents))
+            initialValue: AccountSignInModel(
+                sources: model, target: target, card: card, consents: consents, start: start))
         let store = WKWebsiteDataStore.nonPersistent()
         let bridge = SignInCheckBridge()
         var configuration = WebPage.Configuration()
@@ -72,6 +75,7 @@ struct ProviderSignInSheet: View {
                 .safeAreaBar(edge: .top) { banner }
         }
         .tint(BorealTokens.Colors.primary)
+        .task { await signIn.begin() }
         .task(id: signIn.phase) { await follow(signIn.phase) }
         .onChange(of: page.url) { _, url in
             if let url, signIn.landed(at: url) {
@@ -129,6 +133,10 @@ struct ProviderSignInSheet: View {
                             .background(BorealTokens.Colors.surface)
                     }
                 }
+                // The page keeps the provider's own colours, often white, in the dark appearance
+                // too: the bar draws its own surface, so its title never lies on the page's.
+                .toolbarBackground(BorealTokens.Colors.surface, for: .navigationBar)
+                .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         case .signingIn, .verifying, .connected, .authorize:
             LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
         case .failed(let failure):
@@ -136,7 +144,7 @@ struct ProviderSignInSheet: View {
                 failure: failure, provider: provider,
                 openProviderPage: { Task { await signIn.openProviderPage() } },
                 authorize: { signIn.continueWithAuthorization() },
-                retry: { signIn.retry() })
+                retry: { Task { await signIn.retry() } })
         }
     }
 

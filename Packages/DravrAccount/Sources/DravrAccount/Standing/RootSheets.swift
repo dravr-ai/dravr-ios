@@ -85,10 +85,12 @@ where Requested.ID == String {
 
     /// Asks for `sheet` in place of every sheet the shell asked for before, as a notification or a
     /// link does: a requested sheet on screen closes and what waited goes, then `sheet` opens, or
-    /// waits for the notice, which stays. A `sheet` already on screen stays open as it is.
+    /// waits for the notice, which stays. A sheet with `sheet`'s id already on screen stays open,
+    /// and takes `sheet`'s value: a link opened again reaches the sheet it opened, which restarts.
     public mutating func replaceRequests(with sheet: Requested) {
         guard presented?.id != RootSheet<Requested>.requested(sheet).id else {
             waiting = []
+            presented = .requested(sheet)
             return
         }
         withdrawRequests()

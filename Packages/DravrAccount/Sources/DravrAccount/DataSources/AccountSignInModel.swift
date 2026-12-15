@@ -31,8 +31,10 @@ public import Observation
 public final class AccountSignInModel {
     /// The provider signed in to.
     public let target: AccountSignInTarget
-    /// Where the sign-in stands.
-    public private(set) var phase = AccountSignInPhase.credentials
+    /// Where the sign-in starts, which ``begin()`` follows.
+    public let start: AccountSignInStart
+    /// Where the sign-in stands: the credentials, or for a start on the provider's page, finding it.
+    public private(set) var phase: AccountSignInPhase
     /// Whether the person asked to leave a number match for another method, which is sent once
     /// the poll in flight answers.
     public private(set) var anotherMethodAsked = false
@@ -62,6 +64,9 @@ public final class AccountSignInModel {
     ///   - card: the card being connected, which says whether an authorization follows a failure;
     ///     `nil` when the screen has none.
     ///   - consents: what the person agreed to before the sign-in.
+    ///   - start: where the sign-in starts; ``begin()`` opens the provider's page for
+    ///     ``AccountSignInStart/providerPage``, and the phase is ``AccountSignInPhase/signingIn``
+    ///     until then, so the credentials form never shows.
     ///   - clock: what measures the wait between two looks at a step that waits on the phone, and
     ///     the window a lost answer is looked for in; `ContinuousClock()` in the app.
     ///   - makeAttemptID: names a sign-in attempt: 8 to 64 letters, digits or hyphens.
@@ -70,15 +75,27 @@ public final class AccountSignInModel {
         target: AccountSignInTarget,
         card: ProviderCard?,
         consents: ConnectConsents,
+        start: AccountSignInStart = .credentials,
         clock: any Clock<Duration> = ContinuousClock(),
         makeAttemptID: @escaping @Sendable () -> String = { UUID().uuidString }
     ) {
         self.sources = sources
         self.target = target
         self.consents = consents
+        self.start = start
+        self.phase = start == .providerPage ? .signingIn : .credentials
         self.authorization = card.flatMap(ConnectPlan.oauthFallbackTarget(for:))
         self.resume = PhoneWaitResume(clock: clock)
         self.makeAttemptID = makeAttemptID
+    }
+
+    /// Starts the sign-in where ``start`` says, once: the provider's page opens for
+    /// ``AccountSignInStart/providerPage``; the credentials wait for the person otherwise.
+    public func begin() async {
+        guard start == .providerPage, !providerPageTried else {
+            return
+        }
+        await openProviderPage()
     }
 
     // MARK: - The credentials and their second factor
@@ -304,12 +321,18 @@ public final class AccountSignInModel {
         }
     }
 
-    /// Starts again from the credentials.
-    public func retry() {
+    /// Starts again where the sign-in started: the credentials, or the provider's page for a
+    /// sign-in started there, which a link sent the person to so they would not type credentials
+    /// the server's sign-in cannot use.
+    public func retry() async {
         attemptID = nil
         anotherMethodAsked = false
         resume.answered()
-        phase = .credentials
+        guard start == .providerPage else {
+            phase = .credentials
+            return
+        }
+        await openProviderPage()
     }
 
     /// Stops the sign-in as its sheet closes: the step in flight is abandoned and the server is

@@ -45,6 +45,37 @@ final class RootSheetsUITests: XCTestCase {
         closeCheckIn(app)
     }
 
+    /// A connect link opened while the notice is up waits behind it, and opens the data sources on
+    /// the provider's consents once the athlete closes it.
+    @MainActor
+    func testAConnectLinkOpenedUnderTheNoticeOpensOnceTheNoticeCloses() throws {
+        _ = try serveAthlete(standing: .legalNotice)
+        let app = XCUIApplication.english()
+        app.launch()
+        app.signInThroughHostedPage()
+        defer { app.signOut(timeout: UITestTimeout.step) }
+        XCTAssertTrue(
+            app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
+            "An account in its notice period was not offered the notice: \(app.debugDescription)")
+
+        try open("dravr://connect/garmin")
+        XCTAssertFalse(
+            app.navigationBars["Data sources"].waitForExistence(timeout: Self.settle),
+            "The data sources opened over the notice: \(app.debugDescription)")
+        XCTAssertTrue(app.element(Self.noticeHeading).exists, "The connect link took the notice away.")
+        closeNotice(app)
+
+        for screen in ["Before you connect Garmin", "Data sources"] {
+            let close = app.navigationBars[screen].buttons["Close"]
+            XCTAssertTrue(
+                close.waitUntilHittable(),
+                "The link opened under the notice never reached \(screen): \(app.debugDescription)")
+            close.tap()
+            XCTAssertTrue(
+                app.navigationBars[screen].waitForNonExistence(timeout: UITestTimeout.step), "\(screen) stayed open.")
+        }
+    }
+
     /// A notice that falls due while the check-in is open waits for the check-in to close; the
     /// athlete's answer in progress is not taken away.
     @MainActor
@@ -194,7 +225,7 @@ final class RootSheetsUITests: XCTestCase {
     /// Opens the check-in the way a notification's own tap does: through the app's link.
     @MainActor
     private func openCheckInLink() throws {
-        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "dravr://check-in")))
+        try open("dravr://check-in")
     }
 
     /// Closes the notice with its own button, which leaves the acceptance owed.

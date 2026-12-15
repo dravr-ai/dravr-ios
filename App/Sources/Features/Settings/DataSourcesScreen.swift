@@ -9,6 +9,7 @@ import DravrAPI
 import DravrAccount
 import DravrDesign
 import DravrStrings
+import Foundation
 import SwiftUI
 
 /// The sheet a connect opens.
@@ -17,14 +18,14 @@ private enum ConnectSheet: Identifiable {
     case terms(SourceRow, notice: ProviderNotice?, offered: [OfferedConsent], next: ConnectNext)
     /// The Intervals.icu form.
     case intervals(SourceRow, IntervalsConnectPath)
-    /// The provider's own sign-in page.
-    case signIn(SourceRow, AccountSignInTarget, ConnectConsents)
+    /// The provider's sign-in, starting where `start` says.
+    case signIn(SourceRow, AccountSignInTarget, ConnectConsents, AccountSignInStart)
 
     var id: String {
         switch self {
         case .terms(let row, _, _, _): "terms-" + row.id
         case .intervals(let row, _): "intervals-" + row.id
-        case .signIn(let row, _, _): "sign-in-" + row.id
+        case .signIn(let row, _, _, _): "sign-in-" + row.id
         }
     }
 }
@@ -33,8 +34,8 @@ private enum ConnectSheet: Identifiable {
 private enum ConnectNext {
     /// The provider's authorization.
     case authorize(provider: String)
-    /// The provider's own sign-in page.
-    case signIn(AccountSignInTarget)
+    /// The provider's sign-in, starting where the second value says.
+    case signIn(AccountSignInTarget, AccountSignInStart)
 }
 
 /// The sentence the screen shows after an action, with its tone.
@@ -49,15 +50,16 @@ struct DataSourcesScreen: View {
     @State private var sheet: ConnectSheet?
     @State private var notice: Notice?
     @State private var disconnecting: SourceRow?
-    /// Whether the connect the screen was opened for has started, so it starts once.
-    @State private var openedRequested = false
-    /// The card whose connect starts as soon as the cards are read: a chat reconnect link's.
-    private let requested: String?
+    /// The request whose connect has started, so each request starts once.
+    @State private var startedToken: UUID?
+    /// The connect that starts as soon as the cards are read: a reply's reconnect card's, or a
+    /// connect link's.
+    private let requested: ConnectRequest?
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
-    /// Creates the screen; `connecting`, a card key, starts that card's connect once the cards are
-    /// read, as its own button would.
-    init(app: AppModel, connecting: String? = nil) {
+    /// Creates the screen; `connecting` starts its card's connect once the cards are read, and
+    /// again whenever a new request (a link opened again) arrives.
+    init(app: AppModel, connecting: ConnectRequest? = nil) {
         _model = State(initialValue: app.makeDataSourcesModel())
         requested = connecting
     }
@@ -66,7 +68,9 @@ struct DataSourcesScreen: View {
         Form {
             if let notice {
                 Section {
+                    // One element named for the notice, so a test reads the sentence once.
                     StatusLine(notice.text, tone: notice.tone)
+                        .accessibilityIdentifier(Self.noticeIdentifier)
                 }
                 .settingsRow()
             }
@@ -86,7 +90,7 @@ struct DataSourcesScreen: View {
                 }
             } else if model.cards.error != nil {
                 LoadFailedRow(text: L10n.Companion.Sources.loadFailed) {
-                    await model.load()
+                    await load()
                 }
             } else {
                 LoadingRow()
@@ -95,13 +99,21 @@ struct DataSourcesScreen: View {
         .settingsForm()
         .navigationTitle(Text(L10n.Companion.Sources.settingsRow))
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            await model.load()
+        // One task reads the cards and starts the request, again for each new request: a request
+        // that arrives during the first read starts once that read is done, never on a later one.
+        .task(id: requested?.token) {
+            if model.cards.value == nil {
+                await model.load()
+            }
             startRequestedConnect()
         }
-        .refreshable { await model.load() }
+        .refreshable { await load() }
         .environment(\.isEnabled, !model.action.isSaving)
-        .sheet(item: $sheet, content: sheetContent)
+        // A new request redraws its sheet from scratch, so a link opened again while its sign-in is
+        // up starts a new sign-in, even when the sheet keeps its id.
+        .sheet(item: $sheet) { shown in
+            sheetContent(shown).id(startedToken)
+        }
         .confirmationDialog(
             Text(L10n.Companion.Sources.disconnectConfirm(provider: disconnecting?.card.displayName ?? "")),
             isPresented: isAskingToDisconnect, titleVisibility: .visible, presenting: disconnecting
@@ -137,8 +149,8 @@ struct DataSourcesScreen: View {
                 case .authorize(let provider):
                     sheet = nil
                     Task { await authorize(provider, consents: consents, row: row) }
-                case .signIn(let target):
-                    sheet = .signIn(row, target, consents)
+                case .signIn(let target, let start):
+                    sheet = .signIn(row, target, consents, start)
                 }
             }
         case .intervals(let row, let path):
@@ -151,9 +163,10 @@ struct DataSourcesScreen: View {
                     Task { await link(athleteID: athleteID, apiKey: apiKey, row: row) }
                 }
             }
-        case .signIn(let row, let target, let consents):
+        case .signIn(let row, let target, let consents, let start):
             ProviderSignInSheet(
-                model: model, target: target, card: row.card, provider: row.card.displayName, consents: consents
+                model: model, target: target, card: row.card, provider: row.card.displayName, consents: consents,
+                start: start
             ) { result in
                 sheet = nil
                 switch result {
@@ -170,6 +183,9 @@ struct DataSourcesScreen: View {
             }
         }
     }
+
+    /// The accessibility identifier of the screen's notice line.
+    static let noticeIdentifier = "dataSources.notice"
 
     /// The name the authorization route takes for Intervals.icu.
     private static let intervalsProvider = "intervals_icu"
@@ -188,7 +204,9 @@ struct DataSourcesScreen: View {
         }
     }
 
-    private func act(_ action: SourceAction, on row: SourceRow) {
+    /// Runs `action` on `row`: its terms first when they are owed, then the step, an account sign-in
+    /// starting where `start` says (the provider's page for a connect link).
+    private func act(_ action: SourceAction, on row: SourceRow, start: AccountSignInStart = .credentials) {
         switch action {
         case .authorize(let provider, let notice, let offered):
             if notice != nil || !offered.isEmpty {
@@ -201,10 +219,10 @@ struct DataSourcesScreen: View {
         case .accountSignIn(let target, let notice, let offered):
             sheet =
                 notice != nil || !offered.isEmpty
-                ? .terms(row, notice: notice, offered: offered, next: .signIn(target))
-                : .signIn(row, target, ConnectConsents())
+                ? .terms(row, notice: notice, offered: offered, next: .signIn(target, start))
+                : .signIn(row, target, ConnectConsents(), start)
         case .addHistory(let target):
-            sheet = .signIn(row, target, ConnectConsents())
+            sheet = .signIn(row, target, ConnectConsents(), start)
         }
     }
 
@@ -224,7 +242,7 @@ struct DataSourcesScreen: View {
             // A refused Strava authorization opens Strava's sign-in, unless it followed that
             // sign-in failing; any other goes back to its card, which offers it again.
             if let target = ConnectPlan.credentialFallbackOnRefusal(provider: provider, after: consents) {
-                sheet = .signIn(row, target, consents)
+                sheet = .signIn(row, target, consents, .credentials)
             } else {
                 show(L10n.Companion.Sources.connectFailed(provider: name), tone: .error)
             }
@@ -238,18 +256,62 @@ struct DataSourcesScreen: View {
         }
     }
 
-    /// Starts the connect of the card the screen was opened for, once, as its button would.
+    /// Reads the cards, then starts the connect the screen was opened for if it has not started:
+    /// after a retry or a refresh that follows a failed first read.
+    private func load() async {
+        await model.load()
+        startRequestedConnect()
+    }
+
+    /// Starts the connect of the request the screen was opened for, once per request. A card the
+    /// server does not offer, or one that asks nothing of the person, is said in the notice line
+    /// rather than opening nothing in silence.
     private func startRequestedConnect() {
-        guard !openedRequested, let requested, let cards = model.cards.value,
-            let card = cards.first(where: { $0.provider == requested })
-        else {
+        guard let requested, startedToken != requested.token, let cards = model.cards.value else {
             return
         }
-        openedRequested = true
-        let row = SourceRow(card)
-        if let action = row.action {
-            perform(.act(action), on: row)
+        startedToken = requested.token
+        sheet = nil
+        notice = nil
+        switch requested.target {
+        case .reconnectCard(let cardKey):
+            start(cardKey, in: cards, running: \.action, at: .credentials)
+        case .link(let cardKey):
+            start(cardKey, in: cards, running: \.linkAction, at: .providerPage)
+        case .linkNotOffered:
+            show(Self.notOffered, tone: .warning)
         }
+    }
+
+    /// Starts the connect of the card `cardKey` names among `cards`: a reconnect card runs the
+    /// row's own step, as its button does, and a link its account sign-in on the provider's page
+    /// (``SourceRow/linkAction``).
+    private func start(
+        _ cardKey: String, in cards: [ProviderCard], running action: KeyPath<SourceRow, SourceAction?>,
+        at start: AccountSignInStart
+    ) {
+        guard let card = cards.first(where: { $0.provider == cardKey }) else {
+            show(Self.notOffered, tone: .warning)
+            return
+        }
+        let row = SourceRow(card)
+        if let action = row[keyPath: action] {
+            act(action, on: row, start: start)
+        } else if card.connected {
+            showConnected(card.displayName)
+        } else {
+            show(Self.notOffered, tone: .warning)
+        }
+    }
+
+    /// The sentence for a link naming no sign-in the app runs, or a card the server does not offer
+    /// this account. The app's own catalog carries it (`App/Resources/Localizable.xcstrings`).
+    private static let notOffered: LocalizedStringResource = "sources.link.notOffered"
+
+    /// Says that `provider`'s card, which a link asked to connect, is connected already.
+    private func showConnected(_ provider: String) {
+        let sentence = String.localizedStringWithFormat(String(localized: "sources.link.connected"), provider)
+        notice = Notice(text: sentence, tone: .success)
     }
 
     private func link(athleteID: String, apiKey: String, row: SourceRow) async {

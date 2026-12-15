@@ -217,6 +217,8 @@ targets:
         buildPhase: resources
       - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/providers-athlete.json
         buildPhase: resources
+      - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/browser-signin.json
+        buildPhase: resources
       - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/account-deletion-result.json
         buildPhase: resources
       - path: Packages/DravrChat/Tests/DravrChatTests/Fixtures/athlete.rooms-list-after.json

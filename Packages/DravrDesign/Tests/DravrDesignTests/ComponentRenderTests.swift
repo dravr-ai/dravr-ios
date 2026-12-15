@@ -95,6 +95,32 @@ struct ComponentRenderTests {
         #expect(row.height >= ComponentMetrics.roomRowHeight)
     }
 
+    /// A preview longer than the two lines a row gives a message at any text size.
+    private static let longPreview = String(repeating: "Nothing is shown until they agree. ", count: 6)
+
+    @Test("a room row cuts a message to the list's row height")
+    func roomRowCutsMessage() throws {
+        let cut = try measure(
+            RoomRow(name: "Elsa", avatar: .initials("E"), preview: Self.longPreview), width: Self.phoneWidth)
+        #expect(cut.height == ComponentMetrics.roomRowHeight)
+    }
+
+    @Test(
+        "a room row shows a whole preview on every line it needs, beside its avatar and stacked",
+        arguments: [DynamicTypeSize.large, .accessibility5])
+    func roomRowWholePreview(size: DynamicTypeSize) throws {
+        let avatarColumn = size.isAccessibilitySize ? 0 : BorealAvatar.Size.row.side + BorealTokens.Spacing.smMd
+        let row = try measure(
+            RoomRow(name: "Elsa", avatar: .initials("E"), preview: Self.longPreview, showsWholePreview: true)
+                .environment(\.dynamicTypeSize, size), width: Self.phoneWidth)
+        let name = try measure(Text(verbatim: "Elsa").borealText(.callout).environment(\.dynamicTypeSize, size))
+        let preview = try measure(
+            Text(verbatim: Self.longPreview).borealText(.subheadline).environment(\.dynamicTypeSize, size),
+            width: Self.phoneWidth - avatarColumn)
+        let spacing = 2 * BorealTokens.Spacing.small + BorealTokens.Spacing.extraSmall
+        #expect(row.height >= name.height + preview.height + spacing)
+    }
+
     @Test("a metric row sets its figure beside its label at the ordinary text sizes")
     func metricRowSideBySide() throws {
         let parts = try metricRowParts(at: .large)

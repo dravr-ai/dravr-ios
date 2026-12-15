@@ -49,15 +49,13 @@ struct SignInView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(.center)
-        .safeAreaBar(edge: .bottom) {
+        .pinnedFoot(.page) {
             Button(action: signIn) {
                 Text(buttonTitle)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(BorealPillButtonStyle(.filled))
             .environment(\.isEnabled, !isSigningIn)
-            .padding(.horizontal, BorealTokens.Spacing.large)
-            .padding(.bottom, BorealTokens.Spacing.medium)
         }
         .background(BorealTokens.Colors.surface)
     }

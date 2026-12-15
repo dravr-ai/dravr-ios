@@ -104,6 +104,7 @@ final class ScriptedCoach: Sendable {
         }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user(noticeOwed: noticeOwed))
             ?? desk(request, current) ?? push.answer(request) ?? checkIn.answer(request) ?? routine(request)
+            ?? providers(request)
             ?? draft(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
     }
@@ -141,6 +142,14 @@ final class ScriptedCoach: Sendable {
             return nil
         }
         return .json(200, Recorded.data("check-in"))
+    }
+
+    /// The coach's own data sources, the recorded athlete's cards: a connect link opens them.
+    private func providers(_ request: ServedRequest) -> ServedResponse? {
+        guard request.method == "GET", request.path == "/api/providers" else {
+            return nil
+        }
+        return .json(200, Recorded.data("providers-athlete"))
     }
 
     /// What a decision meets on the scripted server.

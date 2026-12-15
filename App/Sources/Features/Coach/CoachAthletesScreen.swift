@@ -58,7 +58,8 @@ struct CoachAthletesScreen: View {
 
     @ViewBuilder private func row(_ athlete: RosterAthlete) -> some View {
         let label = RoomRow(
-            name: athlete.name, avatar: .initials(Initial.of(athlete.name)), preview: preview(athlete))
+            name: athlete.name, avatar: .initials(Initial.of(athlete.name)), preview: preview(athlete),
+            showsWholePreview: !athlete.status.sharesWithCoach)
         Group {
             if athlete.status.sharesWithCoach {
                 Button {

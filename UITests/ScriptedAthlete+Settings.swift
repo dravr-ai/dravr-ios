@@ -60,7 +60,12 @@ extension ScriptedAthlete {
         case ("POST", "/api/providers/sciotte/login"):
             return .json(400, Self.refusal(code: "InvalidInput", reason: "sign_in_unavailable"))
         case ("GET", "/api/providers/browser-signin"):
-            return .json(503, Self.refusal(code: "ResourceUnavailable", reason: nil))
+            guard offersProviderPage else {
+                return .json(503, Self.refusal(code: "ResourceUnavailable", reason: nil))
+            }
+            return .json(200, providerPageCatalogue())
+        case ("GET", Self.providerPagePath):
+            return .html(200, Data(Self.providerPage.utf8))
         case ("GET", "/api/oauth/mobile/init/strava"):
             let start: [String: Any] = [
                 "authorization_url": issuer + Self.stravaAuthorizePath, "provider": "strava", "state": "scripted-state",
@@ -91,6 +96,31 @@ extension ScriptedAthlete {
             return dead
         }
         document["providers"] = cards
+        return Recorded.encode(document)
+    }
+
+    /// Where the providers' own sign-in pages are served, in place of `sso.garmin.com` and Strava's.
+    static let providerPagePath = "/scripted/provider-sign-in"
+    /// What the scripted provider page shows.
+    static let providerPageHeading = "Provider sign-in, scripted"
+    private static let providerPage = """
+        <!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width">\
+        <title>Sign in</title></head><body><h1>\(providerPageHeading)</h1></body></html>
+        """
+
+    /// The sign-in catalogue, the recorded Garmin entry and a Strava one, each page on this server.
+    private func providerPageCatalogue() -> Data {
+        var document = Recorded.object("browser-signin")
+        let recorded = document["providers"] as? [[String: Any]] ?? []
+        let entries = recorded.flatMap { entry -> [[String: Any]] in
+            var garmin = entry
+            garmin["login_url"] = issuer + Self.providerPagePath
+            var strava = garmin
+            strava["provider"] = "strava"
+            strava["cookie_domain"] = "strava.com"
+            return [garmin, strava]
+        }
+        document["providers"] = entries
         return Recorded.encode(document)
     }
 

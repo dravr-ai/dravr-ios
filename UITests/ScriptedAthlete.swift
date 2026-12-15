@@ -93,6 +93,8 @@ final class ScriptedAthlete: Sendable {
         var filedRoom = false
         /// Where the Strava card stands.
         var strava = StravaCard.connected
+        /// Whether the sign-in catalogue names the providers' pages (``offerProviderPage()``).
+        var providerPage = false
     }
 
     /// Where the athlete's Strava card stands.
@@ -151,6 +153,17 @@ final class ScriptedAthlete: Sendable {
     /// Makes the Strava card ask for a reconnect while the sign-in service is down.
     func breakStrava() {
         state.withLock { $0.strava = .needsReconnect }
+    }
+
+    /// Makes the sign-in catalogue name Garmin's and Strava's own pages, served by this server
+    /// (``ScriptedAthlete/providerPagePath``), as the deployed catalogue names Garmin's.
+    func offerProviderPage() {
+        state.withLock { $0.providerPage = true }
+    }
+
+    /// Whether the sign-in catalogue names the providers' pages.
+    var offersProviderPage: Bool {
+        state.withLock { $0.providerPage }
     }
 
     /// Where the Strava card stands now.

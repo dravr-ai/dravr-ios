@@ -36,6 +36,12 @@ extension XCTestCase {
         return athlete
     }
 
+    /// Opens `link` as a notification's tap or a web page's "open in the app" does.
+    @MainActor
+    func open(_ link: String) throws {
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: link)))
+    }
+
     /// Waits until `condition` holds, reading it again as the run loop turns; fails at the caller's line.
     @discardableResult
     func waitUntil(

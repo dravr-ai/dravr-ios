@@ -128,11 +128,7 @@ private struct StandingLayout<Actions: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(.center)
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: BorealTokens.Spacing.small) { actions }
-                .padding(.horizontal, BorealTokens.Spacing.large)
-                .padding(.bottom, BorealTokens.Spacing.medium)
-        }
+        .pinnedFoot(.page) { actions }
         .background(BorealTokens.Colors.surface)
     }
 }

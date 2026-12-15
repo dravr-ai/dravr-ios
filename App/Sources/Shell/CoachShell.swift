@@ -117,6 +117,10 @@ struct CoachShell: View {
                 athletesPath = []
                 tab = .athletes
                 unreadReads += 1
+            case .connect(let cardKey):
+                // A coach's own data sources are in Settings too, so a connect link runs here as
+                // it does for an athlete.
+                sheets.replaceRequests(with: .reconnect(ConnectRequest(link: cardKey)))
             case .checkIn, .home:
                 // A coach's account has no check-in of its own to answer here.
                 break
@@ -127,12 +131,18 @@ struct CoachShell: View {
         }
     }
 
-    /// What the coach's screens present for a requested sheet: only Settings is ever asked for.
+    /// What the coach's screens present for a requested sheet: Settings, and the data sources a
+    /// connect link opens.
     @ViewBuilder static func sheet(
         _ sheet: ShellSheet, app: AppModel, user: UserInfo, close: @escaping () -> Void
     ) -> some View {
-        if case .settings = sheet {
+        switch sheet {
+        case .settings:
             ShellSettingsSheet(app: app, email: user.email, dismiss: close)
+        case .reconnect(let request):
+            ReconnectSheet(app: app, request: request, dismiss: close)
+        case .today, .checkIn:
+            EmptyView()
         }
     }
 

@@ -191,7 +191,7 @@ struct AccountSignInTests {
         let model = try signIn(harness)
         await model.signIn(credentials)
         #expect(model.phase == failure(.turnedDown(reason: "Invalid username or password"), page: true))
-        model.retry()
+        await model.retry()
         #expect(model.phase == .credentials)
     }
 
@@ -224,7 +224,7 @@ struct AccountSignInTests {
         ])
         let model = try signIn(harness)
         await model.signIn(credentials)
-        model.retry()
+        await model.retry()
         await model.signIn(credentials)
         #expect(model.phase == .authorize(.garmin))
     }
@@ -238,7 +238,7 @@ struct AccountSignInTests {
         let model = try signIn(harness, target: .trainingpeaks, card: "sciotte_trainingpeaks")
         await model.signIn(credentials)
         #expect(model.phase == failure(.providerPageFailed, page: false, authorization: nil))
-        model.retry()
+        await model.retry()
         await model.signIn(credentials)
         #expect(model.phase == failure(.unavailable, page: false, authorization: nil))
         model.continueWithAuthorization()

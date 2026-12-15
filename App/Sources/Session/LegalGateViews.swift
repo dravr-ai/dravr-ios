@@ -140,13 +140,9 @@ struct LegalAcceptView<Exit: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: BorealTokens.Spacing.small) {
-                primaryAction
-                exit
-            }
-            .padding(.horizontal, BorealTokens.Spacing.large)
-            .padding(.bottom, BorealTokens.Spacing.medium)
+        .pinnedFoot(.page) {
+            primaryAction
+            exit
         }
         .background(BorealTokens.Colors.surface)
     }

@@ -91,6 +91,24 @@ public struct SourceRow: Equatable, Identifiable, Sendable {
         }
     }
 
+    /// What a connect link to this card runs: the account sign-in of its provider in place of the
+    /// row's own step, carrying the notice and the consents that step carries, or the row's history
+    /// sign-in. The screen runs it as it runs ``action``, terms first when they are owed. `nil` when
+    /// the card asks nothing of the person or has no account sign-in.
+    public var linkAction: SourceAction? {
+        guard let target = AccountSignInTarget(cardKey: card.provider), let action else {
+            return nil
+        }
+        switch action {
+        case .authorize(_, let notice, let offered), .accountSignIn(_, let notice, let offered):
+            return .accountSignIn(target, notice: notice, offered: offered)
+        case .addHistory:
+            return action
+        case .intervals:
+            return nil
+        }
+    }
+
     /// The row a chat reconnect link for the provider `slug` opens in the app: the card the slug
     /// names (``ConnectPlan/card(forSlug:in:)``) while it asks something of the person. `nil` when
     /// the app has no such card or the card asks nothing, and the link opens the server's own page.

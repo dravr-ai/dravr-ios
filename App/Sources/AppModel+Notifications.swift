@@ -106,6 +106,13 @@ extension AppModel {
     func open(_ url: URL) {
         if CheckInLink.matches(url) {
             destination = .checkIn
+        } else if let request = ConnectLink.request(of: url) {
+            switch request {
+            case .signIn(let target):
+                destination = .connect(cardKey: target.cardKey)
+            case .notOffered:
+                destination = .connect(cardKey: nil)
+            }
         }
     }
 

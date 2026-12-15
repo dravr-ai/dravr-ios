@@ -13,6 +13,8 @@ import Testing
 /// A sheet a shell asks for, by name.
 private struct Asked: Identifiable, Equatable, Sendable {
     let id: String
+    /// What the request carries beyond its sheet, as a link's own token.
+    var detail = ""
 
     static let checkIn = Self(id: "checkIn")
     static let settings = Self(id: "settings")
@@ -193,6 +195,16 @@ struct RootSheetsTests {
         sheets.request(.today)
         sheets.replaceRequests(with: .checkIn)
         #expect(sheets.presented == .requested(.checkIn))
+        #expect(sheets.waiting.isEmpty)
+    }
+
+    @Test("a link asked for again while its sheet is open keeps the sheet and hands it the new request")
+    func replaceHandsSameSheetNewValue() throws {
+        var sheets = RootSheets<Asked>(for: try Self.settledUser(), check: 1)
+        sheets.replaceRequests(with: Asked(id: "link", detail: "first"))
+        sheets.request(.today)
+        sheets.replaceRequests(with: Asked(id: "link", detail: "second"))
+        #expect(sheets.presented == .requested(Asked(id: "link", detail: "second")))
         #expect(sheets.waiting.isEmpty)
     }
 

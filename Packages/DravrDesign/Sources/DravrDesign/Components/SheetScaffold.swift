@@ -106,11 +106,7 @@
             if Footer.self == EmptyView.self || scrollsFooter {
                 scrollView
             } else {
-                scrollView.safeAreaBar(edge: .bottom) {
-                    styledFooter
-                        .padding(.horizontal, BorealTokens.Spacing.medium)
-                        .padding(.bottom, BorealTokens.Spacing.small)
-                }
+                scrollView.pinnedFoot(.sheet) { styledFooter }
             }
         }
 

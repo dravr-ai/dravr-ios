@@ -144,6 +144,36 @@ struct ConnectFallbackTests {
         #expect(SourceRow.reconnecting(slug: slug, in: list.providers)?.id == opens)
     }
 
+    @Test("a link runs the account sign-in with the notice and consents the row's own step carries")
+    func linkAndTapCarryTheSameTerms() throws {
+        let list = try WireCoding.makeDecoder().decode(CardList.self, from: Fixture.providersAthlete.data())
+        let seeded = SourceRow(try #require(list.providers.first { $0.provider == "sciotte_garmin" }))
+        #expect(seeded.linkAction == seeded.action)
+        let garmin = SourceRow(try card("sciotte_garmin", ["recommended_backend": "oauth", "seats_left": 3]))
+        guard case .authorize(_, let notice, let offered) = garmin.action else {
+            Issue.record("Garmin's tap does not authorize first: \(String(describing: garmin.action))")
+            return
+        }
+        #expect(garmin.linkAction == .accountSignIn(.garmin, notice: notice, offered: offered))
+        #expect(!offered.isEmpty)
+        let dead = SourceRow(
+            try card(
+                "sciotte",
+                ["connected": true, "needs_reauth": true, "recommended_backend": "mirror", "seats_left": 3]))
+        #expect(dead.linkAction == dead.action)
+        let history = SourceRow(
+            try card(
+                "sciotte",
+                ["connected": true, "history": ["state": "needed", "sign_in_target": "sciotte_garmin"]]))
+        #expect(history.action == .addHistory(.garmin))
+        #expect(history.linkAction == history.action)
+        let whoop = SourceRow(try #require(list.providers.first { $0.provider == "whoop" }))
+        #expect(whoop.action != nil)
+        #expect(whoop.linkAction == nil)
+        let connected = SourceRow(try #require(list.providers.first { $0.provider == "sciotte" }))
+        #expect(connected.linkAction == nil)
+    }
+
     @Test("a dead Strava session reconnects in the app")
     func deadSessionReconnects() throws {
         let dead = try card(
