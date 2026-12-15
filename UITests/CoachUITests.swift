@@ -265,6 +265,7 @@ final class CoachUITests: XCTestCase {
         waitUntil("The athlete's home was never read.") {
             coach.count("GET /api/chat/conversations") >= 1
         }
+        app.waitForAthleteHome()
         XCTAssertFalse(app.tabBars.buttons["Athletes"].exists, "An account that coaches no one has the coach's tabs.")
         XCTAssertEqual(coach.count("GET /api/coach/brief/digest"), 0, "The digest was read for a non-coach.")
         app.signOut(timeout: UITestTimeout.step)
@@ -277,9 +278,7 @@ final class CoachUITests: XCTestCase {
         let app = XCUIApplication.english()
         app.launch()
         app.signInThroughHostedPage()
-        XCTAssertTrue(
-            app.buttons["Profile and settings"].waitForExistence(timeout: UITestTimeout.launch),
-            "The athlete's home did not open: \(app.debugDescription)")
+        app.waitForAthleteHome()
         auditScreen("Athlete home", in: app)
         XCTAssertFalse(app.tabBars.buttons["Athletes"].exists, "An athlete has the coach's tabs.")
         XCTAssertFalse(app.tabBars.buttons["Today"].exists, "An athlete has the coach's tabs.")

@@ -75,11 +75,7 @@ final class ConnectUITests: XCTestCase {
         let app = XCUIApplication.english()
         app.launch()
         app.signInThroughHostedPage()
-        let profile = app.buttons["Profile and settings"]
-        XCTAssertTrue(profile.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
-        profile.tap()
-        XCTAssertTrue(
-            app.navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step), "Settings never opened.")
+        app.openSettingsFromHome()
         let sources = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Data sources'")).firstMatch
         app.scroll(app.topList, to: sources)
         sources.tap()

@@ -138,9 +138,7 @@ final class CoachSharingUITests: XCTestCase {
         let app = XCUIApplication.english()
         app.launch()
         app.signInThroughHostedPage()
-        let profile = app.buttons["Profile and settings"]
-        XCTAssertTrue(profile.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
-        profile.tap()
+        app.openSettingsFromHome()
         let coach = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", "\(ScriptedAthlete.coachName) · your coach")
         ).firstMatch

@@ -143,6 +143,26 @@ extension XCUIElement {
 }
 
 extension XCUIApplication {
+    /// Waits until the home of an athlete with one thread has loaded, which draws its composer. The
+    /// avatar is drawn while the home is still loading, and a tap in that moment can open nothing.
+    @MainActor
+    func waitForAthleteHome() {
+        XCTAssertTrue(
+            composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened: \(debugDescription)")
+    }
+
+    /// Opens Settings from the home of an athlete with one thread, once it has loaded.
+    @MainActor
+    func openSettingsFromHome() {
+        waitForAthleteHome()
+        let profile = buttons["Profile and settings"].firstMatch
+        XCTAssertTrue(profile.waitUntilHittable(), "Home offers no profile: \(debugDescription)")
+        profile.tap()
+        XCTAssertTrue(
+            navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step),
+            "The avatar did not open Settings: \(debugDescription)")
+    }
+
     /// Goes back from the Settings screen `screen` to Settings and closes it, waiting for each.
     @MainActor
     func closeSettings(from screen: String) {

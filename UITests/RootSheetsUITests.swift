@@ -89,11 +89,7 @@ final class RootSheetsUITests: XCTestCase {
         XCTAssertTrue(app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch))
         closeNotice(app)
 
-        let profile = app.buttons["Profile and settings"]
-        XCTAssertTrue(profile.waitUntilHittable(), "Home offers no profile: \(app.debugDescription)")
-        profile.tap()
-        XCTAssertTrue(
-            app.navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step), "Settings never opened.")
+        app.openSettingsFromHome()
         // The session is read again on the way back, which brings the closed notice due again.
         app.leaveAndReturn()
         XCTAssertTrue(
