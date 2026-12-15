@@ -17,6 +17,7 @@ struct AccountDeletionScreen: View {
     @State private var refusal: DeletionRefusal?
     @State private var failed = false
     @FocusState private var focused: Field?
+    @Namespace private var passwordPair
 
     /// The fields the confirmation asks for.
     private enum Field {
@@ -24,8 +25,14 @@ struct AccountDeletionScreen: View {
         case password
     }
 
-    /// The id of the line that says why the deletion did not go through, scrolled to when it appears.
-    private static let failureLineID = "account-deletion-failure"
+    /// The id of the last field typed in, scrolled to the top when the deletion does not go
+    /// through, so the field, the button and the line under them that says why are in view. The
+    /// list resolves only its rows: an id on the line in the section's footer sent the form back
+    /// to its top at the largest text size.
+    private static let failureAnchorID = "account-deletion-failure"
+
+    /// The email row's id while a password row follows it and takes the failure anchor.
+    private static let emailID = "account-deletion-email"
 
     init(app: AppModel) {
         _model = State(initialValue: app.makeAccountDeletionModel())
@@ -52,8 +59,8 @@ struct AccountDeletionScreen: View {
             }
             .settingsForm()
             // A refused delete is said under the fields, where the keyboard of the field just typed
-            // in would cover it: the keyboard goes, the line is scrolled to, and VoiceOver says it,
-            // since its focus stays where the confirmation was given.
+            // in would cover it: the keyboard goes, the last field rises to the top with the line
+            // under it, and VoiceOver says it, since its focus stays where the confirmation was given.
             .onChange(of: refusal) { _, refused in
                 if let refused {
                     sayFailure(SettingsWording.refusal(refused), proxy: proxy)
@@ -137,13 +144,10 @@ struct AccountDeletionScreen: View {
             .autocorrectionDisabled()
             .focused($focused, equals: .email)
             .accessibilityLabel(Text(L10n.AccountDeletion.emailLabel))
+            .id(preview.requiresPassword ? Self.emailID : Self.failureAnchorID)
             if preview.requiresPassword {
-                SecureField(text: $form.password, prompt: .fieldPrompt(L10n.AccountDeletion.passwordLabel)) {
-                    Text(L10n.AccountDeletion.passwordLabel)
-                }
-                .borealText(.body)
-                .textContentType(.password)
-                .focused($focused, equals: .password)
+                password
+                    .id(Self.failureAnchorID)
             }
             Button(role: .destructive) {
                 isConfirming = true
@@ -163,23 +167,45 @@ struct AccountDeletionScreen: View {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
                 // Resolved to a plain string first: as a resource, Text reads it as Markdown and
                 // turns the address into a mail link.
-                SettingsFooter(verbatim: String(localized: L10n.AccountDeletion.emailHint(email: preview.email)))
+                // The address to type is said until it is typed, and then says nothing more.
+                if !form.confirmsEmail(of: preview) {
+                    SettingsFooter(verbatim: String(localized: L10n.AccountDeletion.emailHint(email: preview.email)))
+                }
                 if let refusal {
                     FailureLine(text: SettingsWording.refusal(refusal))
-                        .id(Self.failureLineID)
                 } else if failed {
                     FailureLine(text: L10n.AccountDeletion.failed)
-                        .id(Self.failureLineID)
                 }
             }
         }
         .settingsRow()
     }
 
+    /// The password, named over its field. The prompt alone names an empty field only, and a
+    /// filled one is a row of dots that the system keeps out of screenshots: a refused password's
+    /// line then pointed at a row that said nothing. The name and the field are paired, so
+    /// VoiceOver reads them as one field rather than the same word twice.
+    private var password: some View {
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+            Text(L10n.AccountDeletion.passwordLabel)
+                .borealText(.footnote)
+                .fontWeight(BorealTokens.Weight.semibold)
+                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                .accessibilityLabeledPair(role: .label, id: Field.password, in: passwordPair)
+            SecureField(text: $form.password, prompt: .fieldPrompt(L10n.AccountDeletion.passwordLabel)) {
+                Text(L10n.AccountDeletion.passwordLabel)
+            }
+            .borealText(.body)
+            .textContentType(.password)
+            .focused($focused, equals: .password)
+            .accessibilityLabeledPair(role: .content, id: Field.password, in: passwordPair)
+        }
+    }
+
     private func sayFailure(_ text: LocalizedStringResource, proxy: ScrollViewProxy) {
         focused = nil
         withAnimation {
-            proxy.scrollTo(Self.failureLineID, anchor: .bottom)
+            proxy.scrollTo(Self.failureAnchorID, anchor: .top)
         }
         AccessibilityNotification.Announcement(String(localized: text)).post()
     }

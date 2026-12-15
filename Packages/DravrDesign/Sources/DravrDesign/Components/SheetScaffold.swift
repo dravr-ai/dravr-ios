@@ -13,7 +13,9 @@
     /// appearances, and its bar and buttons stay the system's glass.
     ///
     /// The body always scrolls, so the sheet holds at the largest text sizes. The bar's buttons are the
-    /// system's close and confirm buttons, which bring their own symbols, labels and glass.
+    /// system's close and confirm buttons, which bring their own symbols, labels and glass. The foot
+    /// is pinned under the body at the standard sizes and ends the body at the accessibility sizes,
+    /// where a pinned button wrapping to several lines would cover a third of the sheet.
     ///
     /// ```swift
     /// .sheet(isPresented: $isPresented) {
@@ -32,6 +34,7 @@
         private let principal: Principal
         private let content: Content
         private let footer: Footer
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         /// Creates a sheet scaffold.
         ///
@@ -43,7 +46,8 @@
         ///   - refresh: What a pull on the body reads again; without one the body has no pull to refresh.
         ///   - principal: What replaces the title in the bar, usually a `ViewSwitcher`.
         ///   - content: The scrolling body.
-        ///   - footer: What stays pinned under the body, usually the sheet's one filled button.
+        ///   - footer: What stays pinned under the body, usually the sheet's one filled button; at the
+        ///     accessibility sizes it scrolls in as the body's last element.
         public init(
             title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
             refresh: (@Sendable () async -> Void)? = nil,
@@ -92,21 +96,35 @@
             BorealTokens.Colors.surface
         }
 
-        /// The body, with the pinned foot under it only when there is one. An empty bar is not
-        /// harmless: with one, a flick on a body shorter than the sheet left the body scrolled past
-        /// its end and the sheet blank (`TodayUITests` flicks and checks the first row is still on
-        /// screen). The bounce is kept, so a short body can still be pulled to refresh.
+        /// The body, with the pinned foot under it only when there is one and the text is at a
+        /// standard size. An empty bar is not harmless: with one, a flick on a body shorter than the
+        /// sheet left the body scrolled past its end and the sheet blank (`TodayUITests` flicks and
+        /// checks the first row is still on screen). The bounce is kept, so a short body can still
+        /// be pulled to refresh. At the accessibility sizes the foot is the body's last element
+        /// instead (``scrollsFooter``).
         @ViewBuilder private var scrolling: some View {
-            if Footer.self == EmptyView.self {
+            if Footer.self == EmptyView.self || scrollsFooter {
                 scrollView
             } else {
                 scrollView.safeAreaBar(edge: .bottom) {
-                    footer
-                        .buttonStyle(BorealPillButtonStyle(.filled))
+                    styledFooter
                         .padding(.horizontal, BorealTokens.Spacing.medium)
                         .padding(.bottom, BorealTokens.Spacing.small)
                 }
             }
+        }
+
+        /// Whether the foot scrolls with the body rather than staying pinned under it. At the
+        /// accessibility sizes a one-line button grows to several lines, and pinned it covered the
+        /// bottom third of the sheet and the answer under it (the check-in's send, four lines at
+        /// Accessibility XXXL): there it is the body's last element, reached by scrolling.
+        private var scrollsFooter: Bool {
+            Footer.self != EmptyView.self && dynamicTypeSize.isAccessibilitySize
+        }
+
+        /// The foot in the sheet's one filled pill.
+        private var styledFooter: some View {
+            footer.buttonStyle(BorealPillButtonStyle(.filled))
         }
 
         /// The scroll view itself, which carries the pull to refresh so the refresh reaches the
@@ -115,6 +133,9 @@
             let view = ScrollView {
                 VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
                     content
+                    if scrollsFooter {
+                        styledFooter
+                    }
                 }
                 .padding(.horizontal, BorealTokens.Spacing.medium)
                 .padding(.vertical, BorealTokens.Spacing.small)

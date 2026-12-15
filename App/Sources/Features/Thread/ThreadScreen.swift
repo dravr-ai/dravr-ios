@@ -43,7 +43,9 @@ struct ThreadScreen<Strip: View>: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(BorealTokens.Colors.surface)
-            .safeAreaInset(edge: .bottom) {
+            // A bar, not a plain inset: the transcript under it takes the system's scroll edge
+            // effect, so a line read back behind the dock does not cross the composer's words.
+            .safeAreaBar(edge: .bottom) {
                 ThreadDock {
                     jumpToLatest
                 } strip: {

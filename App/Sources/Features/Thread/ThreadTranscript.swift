@@ -106,8 +106,17 @@ struct ThreadTranscript: View {
         .defaultScrollAnchor(.bottom, for: .initialOffset)
         .defaultScrollAnchor(isAtBottom ? .bottom : nil, for: .sizeChanges)
         .scrollDismissesKeyboard(.interactively)
-        .onScrollGeometryChange(for: Bool.self, of: Self.isAtEnd) { _, atBottom in
-            isAtBottom = atBottom
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
+        .onScrollGeometryChange(for: EndView.self, of: EndView.init) { previous, current in
+            // The keyboard rising, or the dock growing, shortens what is visible without changing
+            // the content, and the size-change anchor follows only the content: left to it, a
+            // reader at the end loses the newest rows under the composer, and a thread that fit its
+            // screen reads as one read back. While the reader is at the end, the end is held.
+            if previous.isAtEnd, current.visibleHeight < previous.visibleHeight {
+                position.scrollTo(edge: .bottom)
+                return
+            }
+            isAtBottom = current.isAtEnd
         }
         .onChange(of: sentCount) { previous, current in
             // The reader's own message always brings the end into view, wherever they were.
@@ -122,11 +131,21 @@ struct ThreadTranscript: View {
         }
     }
 
-    /// Whether the end of the content is in view. The visible rect runs under the dock and the
-    /// keyboard, which the bottom inset measures: the end counts as seen only above them, so a
-    /// short thread read from its top with the keyboard up is not taken for one read to the end.
-    nonisolated private static func isAtEnd(_ geometry: ScrollGeometry) -> Bool {
-        geometry.visibleRect.maxY - geometry.contentInsets.bottom >= geometry.contentSize.height - bottomSlack
+    /// What the transcript's scroll geometry says about its end: whether it is in view, and how
+    /// tall the stretch above the dock and the keyboard is.
+    private struct EndView: Equatable {
+        let isAtEnd: Bool
+        let visibleHeight: CGFloat
+
+        /// Reads `geometry`. The visible rect runs under the dock and the keyboard, which the bottom
+        /// inset measures: the end counts as seen only above them, so a short thread read from its
+        /// top with the keyboard up is not taken for one read to the end.
+        nonisolated init(_ geometry: ScrollGeometry) {
+            visibleHeight = geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
+            isAtEnd =
+                geometry.visibleRect.maxY - geometry.contentInsets.bottom
+                >= geometry.contentSize.height - ThreadTranscript.bottomSlack
+        }
     }
 
     /// The thread's lines, cut into what the room reads and the runs of the coach's private lane.

@@ -310,8 +310,9 @@ tier. Two routers script it:
   `CoachUITests`: a coach with Léa's room of one athlete and a marathon group. Aujourd'hui lists Inès
   in pain, Léa's and Tom's proposals and who has not answered; Valider sends the call and the row gives
   way to its confirmation; a digest that cannot be read offers Retry; Léa's room draws the agent's
-  private note in the lane and sends « Dravr only » to the coach's own thread, never to the room; Tom,
-  with no room, opens the coach's own thread; an account with coach access and no group, and an
+  private note in the lane, keeps its end above the composer when the keyboard rises (at the largest
+  text size too), and sends « Dravr only » to the coach's own thread, never to the room; Tom, with no
+  room, opens the coach's own thread; an account with coach access and no group, and an
   athlete, get no coach UI. The roster rows copy every field of a live roster row. Its read
   marker refuses with 404, as the server does, a message id the conversation does not hold and an
   entry of another room, so a marker sent to the room for a row of the private lane fails the room
@@ -383,13 +384,13 @@ ever excused. CI uploads every UI part's result bundles, green or red, as `gate-
 | `CoachSharingUITests` | `testCoachNoticesTakeAnAnswerAndLeave` | A member who shares with a human coach and never answered finds the coach's one-time notices atop the coach's screen; Keep on, Not now and Keep sharing each send the web's PUT (`missed_session_check: true`, `routine_detection: false`, `consent: true`), close their own card only, and are confirmed in the web's toast words ("Sharing updated", "Sharing on") |
 | | `testARefusedAnswerIsSaidAndItsNoticeStays` | An answer the server refuses (403 `PermissionDenied`) is said under the notices, sent once, confirmed never, and its notice stays answerable |
 | | `testTheSharingSwitchesWriteWhatTheWebWrites` | The routine detection switch sends `routine_detection: true` alone and holds on with "Sharing updated"; coach sharing turned off sends `consent: false`, says "Sharing off", and the notices the server no longer owes are gone |
-| | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the server's `password_incorrect` is said under the form; the deletion that goes through ends signed out with the server's receipt |
+| | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the address to type is said until it is typed; the server's `password_incorrect` is said under the form and scrolled into view with the field it is about, the refused password kept in its field under its visible name; each line is scrolled to, so the walk holds at any text size; the deletion that goes through ends signed out with the server's receipt |
 | `TodayZoneUITests` | `testTodayFollowsTheAccountZoneAndTurnsWithItsDay` | With the device (`TZ=Pacific/Kiritimati`) a day ahead of the account (`Pacific/Honolulu`), the strip, the sheet and the week read the account's today; when the server's today turns, the return to the app reads the new day, the week holding it included |
 | | `testABrokenPlanBodyReadsAsAFailureNotAsNoPlan` | A training-plan body without its `plan` key reads as "couldn't be loaded", never "No plan yet", and the next good answer is read |
 | `TodayStatesUITests` | `testTheEveningShowsTomorrowAndTheMorningShowsTodayAgain`, `testAnUnchangedDayIsRevalidatedWithItsTag`, `testARestDayReadsAsRest`, `testAFailedSyncIsOnTheStripAndTheSheet` | The strip and the sheet read `GET /api/me/today`: the server picks the day, a `304` keeps the day held, a failed provider refresh puts a warning on the strip and the sheet |
 | `ConnectUITests` | `testARefusedSignInEndsOnTheStravaAuthorization` | A dead Strava card reconnects in the platform's order: the credentials first, the provider's page tried at once when the sign-in cannot complete, then, with the page unavailable, "Continue with Strava" (and no second try of the page) starts the authorization marked `sign_in_blocked`, which connects the card |
 | `ReconnectUITests` | `testARepeatedSentenceIsDrawnOnce`, `testAReplyWithNoProseIsItsCard`, `testProseThatSaysWhyLeavesTheButtonAlone` | A reply's reconnect card is labelled "Reconnect Garmin", says why once, and no raw link is on screen, whether the prose repeats the block, is empty, or has words of its own |
-| `AppearanceUITests` | `testMainScreensHoldInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: sign-in, the threads list and strip, the failure bar, the Today sheet's switcher and Settings draw on a dark surface, with key labels inside the screen and drawn in full (Vision reads each label's last word in its own pixels), and key controls hittable and 44 pt tall |
+| `AppearanceUITests` | `testMainScreensHoldInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: sign-in, the threads list and strip (the last row scrolls wholly clear of the strip and the search button), the failure bar, the Today sheet's switcher and Settings draw on a dark surface, with key labels inside the screen and drawn in full (Vision reads each label's last word in its own pixels), and key controls hittable and 44 pt tall |
 
 The gate runs on the first iPhone simulator of the newest runtime, which every gate on the Mac
 picks. When several sessions gate at once, give each its own device:

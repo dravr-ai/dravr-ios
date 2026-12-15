@@ -124,8 +124,11 @@ final class CheckInUITests: XCTestCase {
         XCTAssertTrue(app.element(containing: "Pain: none").waitForExistence(timeout: UITestTimeout.step))
     }
 
-    /// At the largest text size the answer waiting to be sent is drawn in full: as tall as the same
-    /// answer's card once the server has it, which a bubble cut to one line, losing the pain, is not.
+    /// At the largest text size the send button is not pinned over the answers, where it wrapped to
+    /// four lines and hid a third of the sheet: it ends the form, so every answer can be scrolled
+    /// clear and tapped, and the send is reached by scrolling. The answer waiting to be sent is drawn
+    /// in full: as tall as the same answer's card once the server has it, which a bubble cut to one
+    /// line, losing the pain, is not.
     @MainActor
     func testTheWaitingAnswerIsDrawnInFullAtTheLargestTextSize() throws {
         let athlete = try serveAthlete()
@@ -140,9 +143,16 @@ final class CheckInUITests: XCTestCase {
         auditScreen("Check-in sheet, largest text size", in: app)
         let strong = app.buttons["Strong"]
         let send = sendButton(app)
-        app.scroll(app.scrollViews.firstMatch, to: strong, above: send)
+        XCTAssertFalse(send.isHittable, "The send is pinned over the top of the form at the largest text size.")
+        let form = app.scrollViews.firstMatch
+        app.scroll(form, to: strong)
+        XCTAssertTrue(strong.isHittable, "The last pain answer cannot be scrolled clear: \(app.debugDescription)")
         strong.tap()
         waitFor(strong, NSPredicate(format: "selected == true"), in: app, "The tap did not pick strong pain.")
+        app.scroll(form, to: send)
+        XCTAssertTrue(send.waitUntilHittable(), "The send at the end of the form cannot be reached.")
+        waitFor(send, NSPredicate(format: "enabled == true"), in: app, "Picking the pain did not enable the send.")
+        auditScreen("Check-in sheet, send at the end, largest text size", in: app)
         send.tap()
         let waiting = app.element(containing: Self.queuedLine)
         XCTAssertTrue(waiting.waitForExistence(timeout: UITestTimeout.step), "The answer is not shown as waiting.")

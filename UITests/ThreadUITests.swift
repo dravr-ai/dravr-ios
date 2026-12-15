@@ -89,7 +89,7 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Stop this reply"].waitForExistence(timeout: Self.stepTimeout))
 
         scrollBack(app)
-        XCTAssertTrue(latest.waitForExistence(timeout: Self.stepTimeout), "Reading back offers no way down.")
+        XCTAssertTrue(latest.waitUntilHittable(), "Reading back offers no way down that can be tapped.")
         auditScreen("Thread, read back with the way down", in: app)
         let anchor = app.element(containing: "Answer 2.")
         XCTAssertTrue(anchor.isHittable, "The row read back is not on screen.")

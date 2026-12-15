@@ -26,6 +26,14 @@ public struct DeletionForm: Equatable, Sendable {
         preview.blockers.isEmpty && !trimmedEmail.isEmpty && (!preview.requiresPassword || !password.isEmpty)
     }
 
+    /// Whether the typed email is the account's, as `preview` names it: trimmed, and in any case,
+    /// since an address's case does not change whose it is. It decides only whether the screen still
+    /// says which address to type; whether the delete can be sent stays ``canSubmit(against:)``'s,
+    /// and the server's.
+    public func confirmsEmail(of preview: AccountDeletionPreview) -> Bool {
+        trimmedEmail.caseInsensitiveCompare(preview.email) == .orderedSame
+    }
+
     /// The email as it is sent: without the spaces a keyboard adds around it.
     public var trimmedEmail: String {
         email.trimmingCharacters(in: .whitespacesAndNewlines)

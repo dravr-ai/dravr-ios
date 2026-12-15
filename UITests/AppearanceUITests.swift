@@ -15,9 +15,10 @@ final class AppearanceUITests: XCTestCase {
         "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
 
-    /// In dark mode at the largest text size, sign-in, the threads list with its strip, the
-    /// failure bar, the Today sheet's switcher and Settings each draw their key labels in full,
-    /// inside the screen, on a dark surface, with every key control reachable and large enough.
+    /// In dark mode at the largest text size, sign-in, the threads list with its strip (its last
+    /// row scrolled clear of the strip and the search button), the failure bar, the Today sheet's
+    /// switcher and Settings each draw their key labels in full, inside the screen, on a dark
+    /// surface, with every key control reachable and large enough.
     @MainActor
     func testMainScreensHoldInDarkAtTheLargestTextSize() throws {
         let athlete = try serveAthlete(home: .rooms)
@@ -59,6 +60,7 @@ final class AppearanceUITests: XCTestCase {
             offline.waitForNonExistence(timeout: UITestTimeout.step),
             "The failure bar stayed after the server answered.")
 
+        assertLastRowScrollsClear(of: strip, in: app)
         strip.tap()
         let week = app.buttons["Week"].firstMatch
         XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The Today sheet never opened.")
@@ -114,6 +116,37 @@ final class AppearanceUITests: XCTestCase {
             line: line)
         XCTAssertGreaterThanOrEqual(element.frame.height, 44, "\"\(element.label)\" is under 44 pt.", line: line)
     }
+
+    /// The list scrolls its last row wholly clear of what floats over its foot: the Today strip and
+    /// the search button under it. A row may pass under them while the list scrolls; the last one
+    /// must not stay there, or its words could never be read whole nor its row tapped clear. The
+    /// screen is audited there.
+    @MainActor
+    private func assertLastRowScrollsClear(of strip: XCUIElement, in app: XCUIApplication, line: UInt = #line) {
+        let list = app.topList
+        let search = app.buttons["Search"].firstMatch
+        for _ in 0..<Self.swipesToTheEnd {
+            list.swipeUp()
+        }
+        // The last row by its name, since a lazy list numbers only the rows it holds.
+        let last = list.cells.containing(NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.otherRoom)).firstMatch
+        XCTAssertTrue(last.waitUntilHittable(), "The list's last row cannot be tapped.", line: line)
+        var foot = strip.frame.minY
+        if search.exists {
+            foot = min(foot, search.frame.minY)
+        } else {
+            XCTFail("The list offers no search button: \(app.debugDescription)", line: line)
+        }
+        XCTAssertLessThanOrEqual(
+            last.frame.maxY, foot + 0.5,
+            "The list's last row \(last.frame) cannot be scrolled clear of the strip \(strip.frame) and the "
+                + "search button \(search.frame).", line: line)
+        auditScreen("Threads list scrolled to its end, dark, largest text", in: app)
+    }
+
+    /// Swipes enough to reach the end of the scripted list at the largest text size, three rows of
+    /// about a screen each.
+    private static let swipesToTheEnd = 4
 
     /// The screen is drawn dark: the surface at its middle, left edge is a dark colour.
     @MainActor

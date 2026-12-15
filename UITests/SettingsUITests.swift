@@ -7,6 +7,9 @@
 import XCTest
 
 final class SettingsUITests: XCTestCase {
+    /// The most a field's name may sit above the field and still name its row: a 44 pt target's height.
+    private static let nameGap: CGFloat = 44
+
     /// Settings shows the account, the coach the server names from `/api/groups/mine`, the
     /// language hint and nothing the server does not back. The coach's screen reads who sees what,
     /// the coach's permissions as switches (those the web's Sharing writes can be flipped), and the
@@ -93,36 +96,19 @@ final class SettingsUITests: XCTestCase {
         let athlete = try serveAthlete()
         let app = openSettings(athlete)
 
-        let delete = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).firstMatch
-        app.scroll(app.topList, to: delete)
-        delete.tap()
-        let email = app.textFields.matching(NSPredicate(format: "label == 'Type your email to confirm'")).firstMatch
-        XCTAssertTrue(email.waitForExistence(timeout: UITestTimeout.step), "The deletion form never opened.")
-        XCTAssertTrue(
-            app.element("Type \(ScriptedAthlete.email)").exists, "The address to type is not said under the field.")
-        auditScreen("Delete account form", in: app)
-        XCTAssertTrue(
-            app.element("These providers will be disconnected: Strava").exists,
-            "The providers to disconnect are not named.")
-        let submit = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).allElementsBoundByIndex.last
-        if let submit {
-            waitFor(
-                submit, NSPredicate(format: "enabled == false"), in: app,
-                "Deletion is offered before the email is typed.")
-        } else {
-            XCTFail("The deletion form offers no Delete account button: \(app.debugDescription)")
-        }
-
-        email.tap()
-        email.typeText(ScriptedAthlete.email)
+        let email = openDeletionForm(app)
+        typeTheAccountEmail(into: email, in: app)
         let password = app.secureTextFields.matching(NSPredicate(format: "placeholderValue == 'Password'")).firstMatch
+        app.scroll(app.topList, to: password)
         password.tap()
         password.typeText("not-the-password")
         confirmDeletion(app)
+        // Scrolled to with the field it is about, at every text size: not just in the tree.
         XCTAssertTrue(
-            app.element(containing: "That password is incorrect.").waitForExistence(timeout: UITestTimeout.step),
-            "A refused password is not said: \(app.debugDescription)")
+            app.element(containing: "That password is incorrect.").waitUntilHittable(),
+            "A refused password is not said in view: \(app.debugDescription)")
         auditScreen("Delete account form, refused password", in: app)
+        assertPasswordIsNamed(password, in: app)
 
         password.tap()
         password.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + ScriptedAthlete.password)
@@ -143,6 +129,69 @@ final class SettingsUITests: XCTestCase {
     }
 
     // MARK: - Steps
+
+    /// Opens the deletion form and reads it down to its end, scrolling each line in, since at the
+    /// largest text size the explanation alone runs pages and the list builds only what it shows.
+    /// Returns the email field, scrolled into view.
+    @MainActor
+    private func openDeletionForm(_ app: XCUIApplication) -> XCUIElement {
+        let delete = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).firstMatch
+        app.scroll(app.topList, to: delete)
+        delete.tap()
+        XCTAssertTrue(
+            app.navigationBars["Delete account"].waitForExistence(timeout: UITestTimeout.step),
+            "The deletion form never opened.")
+        let email = app.textFields.matching(NSPredicate(format: "label == 'Type your email to confirm'")).firstMatch
+        app.scroll(app.topList, to: email)
+        XCTAssertTrue(email.waitUntilHittable(), "The email to confirm cannot be reached.")
+        let hint = app.element("Type \(ScriptedAthlete.email)")
+        app.scroll(app.topList, to: hint)
+        XCTAssertTrue(hint.isHittable, "The address to type is not said under the field.")
+        auditScreen("Delete account form", in: app)
+        let providers = app.element("These providers will be disconnected: Strava")
+        app.scroll(app.topList, to: providers)
+        XCTAssertTrue(providers.isHittable, "The providers to disconnect are not named.")
+        // The password row comes just before the button: once it is in, the list has built the button.
+        app.scroll(app.topList, to: app.secureTextFields.firstMatch)
+        let submit = app.buttons.matching(NSPredicate(format: "label == 'Delete account'")).allElementsBoundByIndex.last
+        if let submit {
+            app.scroll(app.topList, to: submit)
+            waitFor(
+                submit, NSPredicate(format: "enabled == false"), in: app,
+                "Deletion is offered before the email is typed.")
+        } else {
+            XCTFail("The deletion form offers no Delete account button: \(app.debugDescription)")
+        }
+        app.scroll(app.topList, to: email, whenAbsent: .towardsStart)
+        return email
+    }
+
+    /// Types the account's address as the confirmation; the line saying which address to type goes.
+    @MainActor
+    private func typeTheAccountEmail(into email: XCUIElement, in app: XCUIApplication) {
+        email.tap()
+        email.typeText(ScriptedAthlete.email)
+        XCTAssertTrue(
+            app.element("Type \(ScriptedAthlete.email)").waitForNonExistence(timeout: UITestTimeout.step),
+            "The address to type is still said once it is typed.")
+    }
+
+    /// The filled password field still reads as the password: its name is drawn over it, on its row,
+    /// since the prompt that named it went with the first character typed and the system keeps the
+    /// dots out of a screenshot. The field keeps what was typed, so the refusal points at it.
+    @MainActor
+    private func assertPasswordIsNamed(_ password: XCUIElement, in app: XCUIApplication) {
+        // The audit scrolls the form; at the largest text size the field can leave the screen.
+        app.scroll(app.topList, to: password, whenAbsent: .towardsStart)
+        XCTAssertTrue(password.waitUntilHittable(), "The refused password's field cannot be tapped.")
+        XCTAssertFalse((password.value as? String ?? "").isEmpty, "The refused password was cleared from its field.")
+        let name = app.staticTexts.matching(NSPredicate(format: "label == 'Password'")).firstMatch
+        XCTAssertTrue(name.waitUntilHittable(), "The password field carries no visible name: \(app.debugDescription)")
+        XCTAssertLessThanOrEqual(name.frame.maxY, password.frame.minY + 1, "The password's name is not over its field.")
+        XCTAssertLessThan(
+            password.frame.minY - name.frame.maxY, Self.nameGap,
+            "The password's name \(name.frame) is not on its field's row \(password.frame).")
+    }
 
     /// The coach's screen: who sees what, the coach's permissions, and the read log. The switches
     /// the web's Group info → Sharing writes can be flipped; wellness and health records are held

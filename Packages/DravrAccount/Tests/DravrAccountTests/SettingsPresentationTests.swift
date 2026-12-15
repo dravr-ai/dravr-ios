@@ -237,6 +237,16 @@ struct DeletionFormTests {
         #expect(form.passwordToSend(for: preview) == "secret")
     }
 
+    @Test("the typed email confirms the account's once it is the same address, whatever its case")
+    func confirmsEmail() throws {
+        let body = #"{"email":"Alice@acme.com","requires_password":false,"providers":[],"blockers":[]}"#
+        let preview = try WireCoding.makeDecoder().decode(AccountDeletionPreview.self, from: Data(body.utf8))
+        #expect(!DeletionForm().confirmsEmail(of: preview))
+        #expect(!DeletionForm(email: "alice@acme.co").confirmsEmail(of: preview))
+        #expect(!DeletionForm(email: "bob@acme.com").confirmsEmail(of: preview))
+        #expect(DeletionForm(email: " alice@ACME.com ").confirmsEmail(of: preview))
+    }
+
     @Test("a blocker kind this build does not know still gets a sentence")
     func unknownBlocker() {
         #expect(DeletionBlockerKind(DeletionBlocker(kind: "something_new", detail: "x")) == .other)

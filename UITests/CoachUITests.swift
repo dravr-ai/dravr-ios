@@ -99,6 +99,7 @@ final class CoachUITests: XCTestCase {
         field.tap()
         field.typeText("Propose Wednesday threshold")
         auditScreen("Léa's room, composer with keyboard", in: app)
+        assertEndHeldOverTheComposer(field, in: app)
         app.buttons["Send"].tap()
         waitUntil("The private message did not reach the coach's own thread.") {
             coach.bodies(of: "POST", "/api/chat/conversations/\(ScriptedCoach.leaWorkThreadID)/messages")
@@ -172,6 +173,14 @@ final class CoachUITests: XCTestCase {
             screen.contains(field.frame), "The composer \(field.frame) runs past the screen \(screen).")
         let pill = app.buttons["Dravr only"]
         XCTAssertTrue(screen.contains(pill.frame), "The audience pill \(pill.frame) runs past the screen \(screen).")
+        field.tap()
+        XCTAssertTrue(
+            app.keyboards.firstMatch.waitForExistence(timeout: UITestTimeout.step), "The keyboard never rose.")
+        auditScreen("Léa's room, composer with keyboard, largest text", in: app)
+        XCTAssertFalse(
+            app.buttons["Latest messages"].waitForExistence(timeout: Self.wayDownSettle),
+            "At the largest text size the keyboard left the room's end under the composer.")
+        XCTAssertTrue(field.waitUntilHittable(), "The composer cannot be tapped with the keyboard up.")
     }
 
     /// An athlete with no room of their own opens the coach's thread about them, every line private.
@@ -250,6 +259,26 @@ final class CoachUITests: XCTestCase {
     }
 
     // MARK: - Steps
+
+    /// With the keyboard up, the room's end stays in view over the composer: a room that fit its
+    /// screen before the keyboard rose is not taken for one read back, and the draft card's last
+    /// control sits wholly above the composer's pieces instead of showing through between them.
+    @MainActor
+    private func assertEndHeldOverTheComposer(_ field: XCUIElement, in app: XCUIApplication, line: UInt = #line) {
+        XCTAssertFalse(
+            app.buttons["Latest messages"].waitForExistence(timeout: Self.wayDownSettle),
+            "The keyboard left the room's end under the composer.", line: line)
+        let later = app.buttons["Later"]
+        XCTAssertTrue(later.waitUntilHittable(), "The draft card's last control cannot be tapped.", line: line)
+        let composerTop = min(field.frame.minY, app.buttons["Dravr only"].frame.minY)
+        XCTAssertLessThanOrEqual(
+            later.frame.maxY, composerTop + 0.5,
+            "The draft card's last control \(later.frame) is under the composer at \(composerTop).", line: line)
+    }
+
+    /// How long the way down to the latest messages is given to appear after the keyboard rises,
+    /// before its absence counts as the room's end held in view.
+    private static let wayDownSettle: TimeInterval = 2
 
     /// The largest accessibility text size.
     private static let largestText = [
