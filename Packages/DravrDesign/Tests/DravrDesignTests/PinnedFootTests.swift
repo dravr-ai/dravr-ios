@@ -29,35 +29,70 @@ import Testing
             }
             let renderer = ImageRenderer(
                 content: foot.frame(width: Self.phoneWidth).background(Self.bodyInk).environment(\.colorScheme, scheme))
-            let image = try #require(renderer.cgImage)
+            let drawing = try Drawing(of: renderer)
             let surface = try #require(ResolvedColor.named("surface", dark: scheme == .dark))
 
-            let columns = [1, image.width - 2]
-            let rows = [1, image.height / 2, image.height - 2]
-            for point in columns.flatMap({ column in rows.map { CGPoint(x: column, y: $0) } }) {
-                let pixel = try Self.pixel(of: image, at: point)
-                #expect(
-                    abs(pixel.red - surface.red) <= Self.tolerance
-                        && abs(pixel.green - surface.green) <= Self.tolerance
-                        && abs(pixel.blue - surface.blue) <= Self.tolerance,
-                    "\(point) is \(pixel), not the surface \(surface)")
+            for column in [1, drawing.width - 2] {
+                for row in [1, drawing.height / 2, drawing.height - 2] {
+                    // Recorded, not required: the other points tell a blank drawing from one blank pixel.
+                    guard let pixel = drawing.pixel(column: column, row: row) else {
+                        Issue.record("nothing was drawn at (\(column), \(row))")
+                        continue
+                    }
+                    #expect(
+                        abs(pixel.red - surface.red) <= Self.tolerance
+                            && abs(pixel.green - surface.green) <= Self.tolerance
+                            && abs(pixel.blue - surface.blue) <= Self.tolerance,
+                        "(\(column), \(row)) is \(pixel), not the surface \(surface)")
+                }
             }
         }
+    }
 
-        /// The colour of the pixel of `image` at `point`, in 8-bit sRGB. The foot is drawn over an
-        /// opaque ink, so every pixel is opaque.
-        private static func pixel(of image: CGImage, at point: CGPoint) throws -> ResolvedColor {
-            let area = CGRect(origin: .zero, size: CGSize(width: 1, height: 1))
-            let cropped = try #require(image.cropping(to: area.offsetBy(dx: point.x, dy: point.y)))
-            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-            let context = try #require(
-                CGContext(
-                    data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: space,
-                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
-            context.draw(cropped, in: area)
-            let bytes = try #require(context.data).bindMemory(to: UInt8.self, capacity: 4)
+    /// A view drawn once, at one pixel a point, into 8-bit sRGB bytes this value owns.
+    @MainActor
+    private struct Drawing {
+        private static let bytesPerPixel = 4
+        private static let opaque: UInt8 = 255
+
+        let width: Int
+        let height: Int
+        private let bytes: [UInt8]
+
+        /// The colour at a pixel, or nil where no opaque ink was drawn.
+        func pixel(column: Int, row: Int) -> ResolvedColor? {
+            let start = (row * width + column) * Self.bytesPerPixel
+            guard bytes[start + 3] == Self.opaque else { return nil }
             return ResolvedColor(
-                red: Int(bytes[0]), green: Int(bytes[1]), blue: Int(bytes[2]), alphaThousandths: 1000)
+                red: Int(bytes[start]), green: Int(bytes[start + 1]), blue: Int(bytes[start + 2]),
+                alphaThousandths: 1000)
+        }
+    }
+
+    extension Drawing {
+        init(of renderer: ImageRenderer<some View>) throws {
+            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            var drawn: Self?
+            renderer.render { size, draw in
+                let width = Int(size.width)
+                let height = Int(size.height)
+                var bytes = [UInt8](repeating: 0, count: width * height * Self.bytesPerPixel)
+                let isDrawn = bytes.withUnsafeMutableBytes { buffer in
+                    guard
+                        let context = CGContext(
+                            data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                            bytesPerRow: width * Self.bytesPerPixel, space: space,
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                    else { return false }
+                    draw(context)
+                    context.flush()
+                    return true
+                }
+                if isDrawn {
+                    drawn = Self(width: width, height: height, bytes: bytes)
+                }
+            }
+            self = try #require(drawn)
         }
     }
 #endif
