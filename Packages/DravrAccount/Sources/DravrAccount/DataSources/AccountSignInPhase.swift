@@ -78,7 +78,7 @@ public enum AccountSignInPhase: Equatable, Sendable {
     case failed(AccountSignInFailure)
 }
 
-/// Why an account sign-in failed, and the ways on it offers beside a retry.
+/// Why an account sign-in failed, and the ways on it offers.
 public struct AccountSignInFailure: Equatable, Sendable {
     /// Which step a refused request belonged to, so the failure is worded for it.
     public enum Step: Equatable, Sendable {
@@ -110,14 +110,24 @@ public struct AccountSignInFailure: Equatable, Sendable {
         case providerPageFailed
         /// The server tried the session the provider's page opened and the provider turned it down.
         case handOverRefused
+        /// The person signed in on the provider's page without ticking "Remember Me", so the
+        /// server refused a session that would end within hours.
+        case notRemembered
         /// The request failed: the network, or a refusal no rule above covers.
         case refused(AccountError, during: Step)
     }
 
     /// What went wrong.
     public let cause: Cause
-    /// Whether the provider's own page is offered next: once per sign-in.
+    /// Whether the provider's own page is offered next: once per sign-in, and again after
+    /// ``Cause/notRemembered``, which only that page can put right.
     public let offersProviderPage: Bool
+    /// Whether starting again is offered: not after ``Cause/notRemembered``, which only the
+    /// provider's page can put right. A sign-in that began with the credentials reached that page
+    /// because they had failed.
+    public var offersRetry: Bool {
+        cause != .notRemembered
+    }
     /// The authorization offered next, when the card has one to fall back to.
     public let authorization: AccountSignInTarget?
 

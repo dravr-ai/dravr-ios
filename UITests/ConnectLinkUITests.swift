@@ -18,6 +18,9 @@ final class ConnectLinkUITests: XCTestCase {
     /// The title of the sign-in sheet while it shows the provider's own page.
     private static let garminPage = "Garmin sign-in page"
     private static let stravaPage = "Strava sign-in page"
+    /// What the sheet asks beside Garmin's page, whose session ends within hours without its box.
+    private static let rememberAsk =
+        "On Garmin's page, tick \"Remember Me\". If Garmin asks for a security code, tick \"Remember this browser\" too."
     /// The scripted provider page's route, counted for each load.
     private static let pageRoute = "GET \(ScriptedAthlete.providerPagePath)"
     /// How long a sheet that must not open is given to open anyway.
@@ -45,6 +48,9 @@ final class ConnectLinkUITests: XCTestCase {
 
         let page = app.navigationBars[Self.garminPage]
         assertPage(page, in: app)
+        XCTAssertTrue(
+            app.staticTexts[Self.rememberAsk].waitUntilHittable(),
+            "Garmin's page does not ask to tick its box: \(app.debugDescription)")
         XCTAssertFalse(app.secureTextFields.firstMatch.exists, "The credentials form showed on the way to the page.")
         XCTAssertEqual(athlete.count("POST /api/providers/sciotte/login"), 0, "Credentials were sent.")
         XCTAssertEqual(athlete.count("GET /api/providers/browser-signin"), 1, "The page was not looked up once.")
@@ -158,6 +164,8 @@ final class ConnectLinkUITests: XCTestCase {
         let page = app.navigationBars[Self.stravaPage]
         assertPage(page, in: app)
         XCTAssertEqual(athlete.count(Self.pageRoute), 1, "Strava's page did not load once.")
+        let asks = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Remember Me"))
+        XCTAssertEqual(asks.count, 0, "Strava's page asks for a box only Garmin's has.")
 
         try open(Self.stravaLink)
         XCTAssertTrue(

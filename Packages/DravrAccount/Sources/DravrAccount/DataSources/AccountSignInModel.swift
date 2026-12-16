@@ -11,11 +11,11 @@ public import Observation
 /// An account sign-in to one provider, from the sheet that opens on its credentials.
 ///
 /// The order is the platform's, the same on every surface: the person's credentials, which the
-/// server signs in with; when that fails, the provider's own page in the app's web view, offered
-/// once; then the card's authorization where it has one (``ConnectPlan/oauthFallbackTarget(for:)``).
-/// A refusal that is not the person's (``ConnectPlan/signInFallsBackToOAuth(reason:)``) moves on
-/// to the next step by itself; any other failure shows itself with a retry and the next step
-/// beside it.
+/// server signs in with; when that fails, the provider's own page in the app's web view
+/// (``ConnectPlan/offersProviderPage(tried:after:)``); then the card's authorization where it has
+/// one (``ConnectPlan/oauthFallbackTarget(for:)``). A refusal that is not the person's
+/// (``ConnectPlan/signInFallsBackToOAuth(reason:)``) moves on to the next step by itself; any
+/// other failure shows itself with the ways on it has (``AccountSignInFailure``).
 ///
 /// ```swift
 /// switch signIn.phase {   // @State private var signIn: AccountSignInModel
@@ -38,6 +38,11 @@ public final class AccountSignInModel {
     /// Whether the person asked to leave a number match for another method, which is sent once
     /// the poll in flight answers.
     public private(set) var anotherMethodAsked = false
+    /// Whether the provider's page opens again in the browser it was signed in with: only when the
+    /// hand-over's answer was lost, so the same session is handed over. After any answer the page
+    /// opens signed in nowhere, even one about the service and not the session: typing a password
+    /// again beats handing over a refused session with no form to leave it by.
+    public private(set) var keepsBrowser = false
 
     private let sources: DataSourcesModel
     private let consents: ConnectConsents
@@ -216,7 +221,7 @@ public final class AccountSignInModel {
 
     // MARK: - The provider's page
 
-    /// Opens the provider's own sign-in page: the step after the credentials, offered once.
+    /// Opens the provider's own sign-in page: the step after the credentials.
     public func openProviderPage() async {
         providerPageTried = true
         attemptID = nil
@@ -256,6 +261,7 @@ public final class AccountSignInModel {
         guard let entry else {
             return
         }
+        keepsBrowser = false
         let step: AccountSignInStep?
         do {
             step = try await sources.handOverBrowserSignIn(
@@ -264,10 +270,12 @@ public final class AccountSignInModel {
             guard !Task.isCancelled, !error.isCancellation else {
                 return
             }
-            if ConnectPlan.signInFallsBackToOAuth(reason: error.apiError?.serverReason) {
+            keepsBrowser = SignInServiceTerms.answerLost(error)
+            let reason = error.apiError?.serverReason
+            if ConnectPlan.signInFallsBackToOAuth(reason: reason) {
                 await moveOn(.unavailable)
             } else {
-                fail(.providerPageFailed)
+                fail(reason == SignInServiceTerms.notRememberedReason ? .notRemembered : .providerPageFailed)
             }
             return
         }
@@ -438,7 +446,7 @@ public final class AccountSignInModel {
     /// The next step of a sign-in that could not complete: the provider's page while it has not
     /// been tried, then the card's authorization, else the failure.
     private func moveOn(_ cause: AccountSignInFailure.Cause) async {
-        if ConnectPlan.offersProviderPage(tried: providerPageTried) {
+        if ConnectPlan.offersProviderPage(tried: providerPageTried, after: cause) {
             await openProviderPage()
         } else if let authorization {
             phase = .authorize(authorization)
@@ -464,7 +472,8 @@ public final class AccountSignInModel {
     private func fail(_ cause: AccountSignInFailure.Cause) {
         phase = .failed(
             AccountSignInFailure(
-                cause: cause, offersProviderPage: ConnectPlan.offersProviderPage(tried: providerPageTried),
+                cause: cause,
+                offersProviderPage: ConnectPlan.offersProviderPage(tried: providerPageTried, after: cause),
                 authorization: authorization))
     }
 }

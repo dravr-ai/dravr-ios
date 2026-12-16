@@ -262,6 +262,8 @@ shell.sciotteEnterCodeFrom
 shell.sciotteGarminAccount
 shell.sciotteLogIn
 shell.sciotteLoginFailed
+shell.sciotteNotRemembered
+shell.sciotteRememberPrompt
 shell.sciotteStravaAccount
 shell.sciotteTakeoverEnded
 shell.sciotteTakeoverPrompt

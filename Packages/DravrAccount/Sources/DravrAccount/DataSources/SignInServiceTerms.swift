@@ -22,6 +22,9 @@ enum SignInServiceTerms {
     static let expiredReason = "login_flow_expired"
     /// `details.reason` of a step a cancel stopped (`LOGIN_CANCELLED`).
     static let cancelledReason = "login_cancelled"
+    /// `details.reason` of a session handed over without the provider's "Remember Me" cookie
+    /// (``BrowserSignIn/rememberCookie``): it would end within hours, so the server keeps none.
+    static let notRememberedReason = "sign_in_not_remembered"
     /// `details.reason` of the `409` a step gets while another step runs on the same sign-in
     /// (`SCIOTTE_STEP_IN_PROGRESS`): nothing failed, and the same step can be sent again shortly.
     static let stepInProgressReason = "sign_in_step_in_progress"
@@ -37,10 +40,10 @@ enum SignInServiceTerms {
     /// What a number the provider shows looks like: two or three digits.
     private static let matchNumberLengths = 2...3
 
-    /// Whether a step that waits on the person's phone lost its answer rather than failed: the
-    /// request never got one (the phone drops it when the person leaves the app to answer the
-    /// prompt), a hop in front of the API gave up waiting, or the server said another step still
-    /// runs on the sign-in. The step may still be running, or have ended, on the server; the
+    /// Whether a step that waits on the person's phone, or the hand-over of the provider's page,
+    /// lost its answer rather than failed: the request never got one (the phone drops it when the
+    /// person leaves the app to answer the prompt), a hop in front of the API gave up waiting, or
+    /// the server said another step still runs on the sign-in. The step may still be running, or have ended, on the server; the
     /// sign-in looks again to find out. A cancelled request is not a loss: whoever cancelled it
     /// is gone. Mirrors the web's `signInAnswerLost`.
     static func answerLost(_ error: AccountError) -> Bool {

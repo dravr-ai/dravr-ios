@@ -891,6 +891,8 @@
     "sciotteGarminAccount": "Compte Garmin",
     "sciotteLogIn": "Se connecter",
     "sciotteLoginFailed": "La connexion a échoué",
+    "sciotteNotRemembered": "Cette connexion à {{provider}} aurait cessé de fonctionner en quelques heures, alors Dravr ne l'a pas gardée. Reconnecte-toi en cochant « Remember Me ». Si {{provider}} demande un code de sécurité, coche aussi « Remember this browser ».",
+    "sciotteRememberPrompt": "Sur la page de {{provider}}, coche « Remember Me ». Si {{provider}} demande un code de sécurité, coche aussi « Remember this browser ».",
     "sciotteStravaAccount": "Compte Strava",
     "sciotteTakeoverEnded": "La fenêtre de connexion {{provider}} s'est fermée. Réessaie de te connecter.",
     "sciotteTakeoverPrompt": "{{provider}} veut vérifier que tu n'es pas un robot. Complète la vérification ci-dessous, puis appuie sur Se connecter.",

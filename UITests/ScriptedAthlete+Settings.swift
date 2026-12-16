@@ -109,6 +109,7 @@ extension ScriptedAthlete {
         """
 
     /// The sign-in catalogue, the recorded Garmin entry and a Strava one, each page on this server.
+    /// Garmin's names the cookie its "Remember Me" box sets, as the platform does for it alone.
     private func providerPageCatalogue() -> Data {
         var document = Recorded.object("browser-signin")
         let recorded = document["providers"] as? [[String: Any]] ?? []
@@ -116,6 +117,7 @@ extension ScriptedAthlete {
             var garmin = entry
             garmin["login_url"] = issuer + Self.providerPagePath
             var strava = garmin
+            garmin["remember_cookie"] = "CASRMC"
             strava["provider"] = "strava"
             strava["cookie_domain"] = "strava.com"
             return [garmin, strava]

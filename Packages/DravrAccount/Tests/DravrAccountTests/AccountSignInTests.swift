@@ -428,5 +428,6 @@ struct AccountSignInTests {
         #expect(model.landed(at: try #require(URL(string: "https://connect.garmin.com/app/home"))))
         await model.handOver([])
         #expect(model.phase == failure(.handOverRefused, page: false))
+        #expect(!model.keepsBrowser)
     }
 }

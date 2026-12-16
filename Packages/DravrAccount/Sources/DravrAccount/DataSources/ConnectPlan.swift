@@ -253,17 +253,19 @@ public enum ConnectPlan {
     /// which a retry would meet again. The next step is the provider's own page while it has not
     /// been tried, then the card's authorization (``oauthFallbackTarget(for:)``). Every other
     /// failure shows itself with a retry and, beside it, the same next step for the person to
-    /// start: a sign-in never dead-ends.
+    /// start, or with the provider's page in the retry's place when only that page helps
+    /// (``AccountSignInFailure/offersRetry``): a sign-in never dead-ends.
     public static func signInFallsBackToOAuth(reason: String?) -> Bool {
         reason == signInUnavailableReason || reason == signInChallengeReason
     }
 
     /// Whether a failed sign-in offers the provider's own page next. The app's web view is always
-    /// there, so it is offered once per sign-in: a run of it that failed is never offered again,
-    /// and the card's authorization comes next. `signInExtensionStep` in `connect-plan.ts` with
-    /// the extension installed and no browser, as the mobile app asks it.
-    public static func offersProviderPage(tried: Bool) -> Bool {
-        !tried
+    /// there, so it is offered once per sign-in: a run of it that failed is not offered again, and
+    /// the card's authorization comes next. `signInExtensionStep` in `connect-plan.ts` with the
+    /// extension installed and no browser, as the mobile app asks it. The one `cause` that offers
+    /// it again is ``AccountSignInFailure/Cause/notRemembered``: the box to tick is on that page.
+    public static func offersProviderPage(tried: Bool, after cause: AccountSignInFailure.Cause) -> Bool {
+        !tried || cause == .notRemembered
     }
 
     private static func historyState(of card: ProviderCard) -> HistoryState {

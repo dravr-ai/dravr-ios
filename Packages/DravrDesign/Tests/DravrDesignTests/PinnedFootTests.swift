@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
-import CoreGraphics
 import SwiftUI
 import Testing
 
@@ -46,53 +45,6 @@ import Testing
                         "(\(column), \(row)) is \(pixel), not the surface \(surface)")
                 }
             }
-        }
-    }
-
-    /// A view drawn once, at one pixel a point, into 8-bit sRGB bytes this value owns.
-    @MainActor
-    private struct Drawing {
-        private static let bytesPerPixel = 4
-        private static let opaque: UInt8 = 255
-
-        let width: Int
-        let height: Int
-        private let bytes: [UInt8]
-
-        /// The colour at a pixel, or nil where no opaque ink was drawn.
-        func pixel(column: Int, row: Int) -> ResolvedColor? {
-            let start = (row * width + column) * Self.bytesPerPixel
-            guard bytes[start + 3] == Self.opaque else { return nil }
-            return ResolvedColor(
-                red: Int(bytes[start]), green: Int(bytes[start + 1]), blue: Int(bytes[start + 2]),
-                alphaThousandths: 1000)
-        }
-    }
-
-    extension Drawing {
-        init(of renderer: ImageRenderer<some View>) throws {
-            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-            var drawn: Self?
-            renderer.render { size, draw in
-                let width = Int(size.width)
-                let height = Int(size.height)
-                var bytes = [UInt8](repeating: 0, count: width * height * Self.bytesPerPixel)
-                let isDrawn = bytes.withUnsafeMutableBytes { buffer in
-                    guard
-                        let context = CGContext(
-                            data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
-                            bytesPerRow: width * Self.bytesPerPixel, space: space,
-                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-                    else { return false }
-                    draw(context)
-                    context.flush()
-                    return true
-                }
-                if isDrawn {
-                    drawn = Self(width: width, height: height, bytes: bytes)
-                }
-            }
-            self = try #require(drawn)
         }
     }
 #endif

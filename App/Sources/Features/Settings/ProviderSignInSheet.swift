@@ -27,6 +27,11 @@ enum ProviderSignInResult: Equatable {
 /// `/sign-in-check` page in the same web view, which tells the sheet how it ended
 /// (``SignInCheckBridge``).
 struct ProviderSignInSheet: View {
+    /// The largest text size the banner over the provider's page is drawn at. The page's form
+    /// shares the sheet with it and the keyboard: past this size the banner would leave the form no
+    /// room. A long press shows the words larger, as on any bar.
+    private static let largestBannerSize = DynamicTypeSize.accessibility1
+
     let provider: String
     let finish: (ProviderSignInResult) -> Void
 
@@ -34,6 +39,8 @@ struct ProviderSignInSheet: View {
     @State private var page: WebPage
     /// The web view's store: in memory only, so nothing of the provider's session outlives the sheet.
     @State private var store: WKWebsiteDataStore
+    /// What every page of this sheet is made from, beside its store: the robot check's handler.
+    @State private var contentController: WKUserContentController
     /// Counts the landings handed over; each one starts a hand-over the sheet cancels when it closes.
     @State private var landings = 0
     /// What the robot check's page posts as it ends.
@@ -53,12 +60,18 @@ struct ProviderSignInSheet: View {
                 sources: model, target: target, card: card, consents: consents, start: start))
         let store = WKWebsiteDataStore.nonPersistent()
         let bridge = SignInCheckBridge()
-        var configuration = WebPage.Configuration()
-        configuration.websiteDataStore = store
-        configuration.userContentController = bridge.contentController()
+        let controller = bridge.contentController()
         _store = State(initialValue: store)
         _checkBridge = State(initialValue: bridge)
-        _page = State(initialValue: WebPage(configuration: configuration))
+        _contentController = State(initialValue: controller)
+        _page = State(initialValue: Self.page(store: store, contentController: controller))
+    }
+
+    private static func page(store: WKWebsiteDataStore, contentController: WKUserContentController) -> WebPage {
+        var configuration = WebPage.Configuration()
+        configuration.websiteDataStore = store
+        configuration.userContentController = contentController
+        return WebPage(configuration: configuration)
     }
 
     var body: some View {
@@ -72,7 +85,6 @@ struct ProviderSignInSheet: View {
                         Button(role: .close) { finish(.closed) }
                     }
                 }
-                .safeAreaBar(edge: .top) { banner }
         }
         .tint(BorealTokens.Colors.primary)
         .task { await signIn.begin() }
@@ -126,17 +138,22 @@ struct ProviderSignInSheet: View {
                 number: number, useAnotherMethod: { signIn.useAnotherMethod() },
                 anotherMethodAsked: signIn.anotherMethodAsked)
         case .providerPage, .takeover, .handingOver:
-            WebView(page)
-                .overlay {
-                    if signIn.phase == .handingOver {
-                        LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
-                            .background(BorealTokens.Colors.surface)
+            // The banner sits above the page, not over it: the page scrolls the field being typed in
+            // to the top of its own frame, which a bar over it would cover.
+            VStack(spacing: 0) {
+                banner
+                WebView(page)
+                    .overlay {
+                        if signIn.phase == .handingOver {
+                            LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
+                                .background(BorealTokens.Colors.surface)
+                        }
                     }
-                }
-                // The page keeps the provider's own colours, often white, in the dark appearance
-                // too: the bar draws its own surface, so its title never lies on the page's.
-                .toolbarBackground(BorealTokens.Colors.surface, for: .navigationBar)
-                .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            }
+            // The page keeps the provider's own colours, often white, in the dark appearance
+            // too: the bar draws its own surface, so its title never lies on the page's.
+            .toolbarBackground(BorealTokens.Colors.surface, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         case .signingIn, .verifying, .connected, .authorize:
             LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
         case .failed(let failure):
@@ -160,13 +177,28 @@ struct ProviderSignInSheet: View {
     }
 
     @ViewBuilder private var banner: some View {
-        if case .takeover = signIn.phase {
-            Text(L10n.Shell.sciotteTakeoverPrompt(provider: provider))
+        if let ask = pageAsk {
+            Text(ask)
                 .borealText(.footnote)
+                .dynamicTypeSize(...Self.largestBannerSize)
+                .accessibilityShowsLargeContentViewer()
                 .foregroundStyle(BorealTokens.Colors.onSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(BorealTokens.Spacing.smMd)
                 .background(BorealTokens.Colors.surfaceContainer)
+        }
+    }
+
+    /// What the page on screen needs from the person beyond its own form: the robot check's
+    /// answer, or the "Remember Me" box a lasting session depends on.
+    private var pageAsk: LocalizedStringResource? {
+        switch signIn.phase {
+        case .takeover:
+            L10n.Shell.sciotteTakeoverPrompt(provider: provider)
+        case .providerPage(let entry) where entry.rememberCookie != nil:
+            L10n.Shell.sciotteRememberPrompt(provider: provider)
+        default:
+            nil
         }
     }
 
@@ -178,6 +210,14 @@ struct ProviderSignInSheet: View {
             guard let login = URL(string: entry.loginURL) else {
                 return
             }
+            // The browser of an earlier landing is still signed in and would land again at once,
+            // with no form to fill in. When the hand-over's answer was lost that is the point: the
+            // same session is handed over, and nobody types a password again.
+            if !signIn.keepsBrowser {
+                store = .nonPersistent()
+            }
+            // A new page each time: its address starts empty, so the same landing is seen again.
+            page = Self.page(store: store, contentController: contentController)
             // The navigation events are not read: the landing is recognised from the page's address.
             _ = page.load(URLRequest(url: login))
         case .takeover(let url):

@@ -891,6 +891,8 @@
     "sciotteGarminAccount": "Cuenta de Garmin",
     "sciotteLogIn": "Iniciar sesión",
     "sciotteLoginFailed": "No se pudo iniciar sesión",
+    "sciotteNotRemembered": "Este inicio de sesión en {{provider}} habría dejado de funcionar en unas horas, así que Dravr no lo ha guardado. Vuelve a iniciar sesión marcando «Remember Me». Si {{provider}} te pide un código de seguridad, marca también «Remember this browser».",
+    "sciotteRememberPrompt": "En la página de {{provider}}, marca «Remember Me». Si {{provider}} te pide un código de seguridad, marca también «Remember this browser».",
     "sciotteStravaAccount": "Cuenta de Strava",
     "sciotteTakeoverEnded": "La ventana de inicio de sesión de {{provider}} se cerró. Intenta conectarte de nuevo.",
     "sciotteTakeoverPrompt": "{{provider}} quiere comprobar que no eres un robot. Completa la verificación de abajo y luego pulsa Iniciar sesión.",

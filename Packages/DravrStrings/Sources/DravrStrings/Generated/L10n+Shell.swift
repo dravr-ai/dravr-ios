@@ -235,6 +235,22 @@ extension L10n {
             L10n.text("shell.sciotteLoginFailed")
         }
 
+        /// This {{provider}} sign-in would have stopped working within hours, so Dravr didn't keep it. Sign in again
+        /// with "Remember Me" ticked. If {{provider}} asks for a security code, tick "Remember this browser" too.
+        ///
+        /// Catalogue key `shell.sciotteNotRemembered`.
+        public static func sciotteNotRemembered(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteNotRemembered", "\(provider)")
+        }
+
+        /// On {{provider}}'s page, tick "Remember Me". If {{provider}} asks for a security code, tick "Remember this
+        /// browser" too.
+        ///
+        /// Catalogue key `shell.sciotteRememberPrompt`.
+        public static func sciotteRememberPrompt(provider: String) -> LocalizedStringResource {
+            L10n.text("shell.sciotteRememberPrompt", "\(provider)")
+        }
+
         /// Strava Account
         ///
         /// Catalogue key `shell.sciotteStravaAccount`.

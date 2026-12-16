@@ -24481,6 +24481,78 @@
         }
       }
     },
+    "shell.sciotteNotRemembered": {
+      "comment": "Generated from the catalogue key shell.sciotteNotRemembered; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung bei %1$@ hätte nach wenigen Stunden nicht mehr funktioniert, deshalb hat Dravr sie nicht behalten. Melde dich mit angekreuztem „Remember Me“ noch einmal an. Fragt %1$@ nach einem Sicherheitscode, kreuze auch „Remember this browser“ an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This %1$@ sign-in would have stopped working within hours, so Dravr didn't keep it. Sign in again with \"Remember Me\" ticked. If %1$@ asks for a security code, tick \"Remember this browser\" too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión en %1$@ habría dejado de funcionar en unas horas, así que Dravr no lo ha guardado. Vuelve a iniciar sesión marcando «Remember Me». Si %1$@ te pide un código de seguridad, marca también «Remember this browser»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion à %1$@ aurait cessé de fonctionner en quelques heures, alors Dravr ne l'a pas gardée. Reconnecte-toi en cochant « Remember Me ». Si %1$@ demande un code de sécurité, coche aussi « Remember this browser »."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão em %1$@ deixaria de funcionar em poucas horas, por isso o Dravr não o guardou. Inicia sessão de novo com «Remember Me» assinalado. Se %1$@ pedir um código de segurança, assinala também «Remember this browser»."
+          }
+        }
+      }
+    },
+    "shell.sciotteRememberPrompt": {
+      "comment": "Generated from the catalogue key shell.sciotteRememberPrompt; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreuze auf der Seite von %1$@ „Remember Me“ an. Fragt %1$@ nach einem Sicherheitscode, kreuze auch „Remember this browser“ an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On %1$@'s page, tick \"Remember Me\". If %1$@ asks for a security code, tick \"Remember this browser\" too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la página de %1$@, marca «Remember Me». Si %1$@ te pide un código de seguridad, marca también «Remember this browser»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur la page de %1$@, coche « Remember Me ». Si %1$@ demande un code de sécurité, coche aussi « Remember this browser »."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na página de %1$@, assinala «Remember Me». Se %1$@ pedir um código de segurança, assinala também «Remember this browser»."
+          }
+        }
+      }
+    },
     "shell.sciotteStravaAccount": {
       "comment": "Generated from the catalogue key shell.sciotteStravaAccount; edit it in dravr-contremaitre.",
       "extractionState": "manual",

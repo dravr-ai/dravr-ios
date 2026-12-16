@@ -137,7 +137,11 @@ same `act` a tap runs. A link naming any other provider, or none, opens the data
 data source is not offered; a card already connected says so in the same notice line. The same link opened again restarts in the sheet it
 opened, its consents or its sign-in included, and a Retry after a page that could not be found tries
 the page again, never the credentials. A web page offers the link when the server's own sign-in was stopped (Garmin's robot check),
-so the athlete signs in on the provider's page in the app. A link opened before sign-in waits for the
+so the athlete signs in on the provider's page in the app. A provider whose `browser-signin` entry
+names a `remember_cookie` (Garmin) has its page shown with the ask to tick "Remember Me"; a session
+the server refuses as `sign_in_not_remembered` says so and offers the page again. The page
+opens again in a web view signed in nowhere, unless the hand-over's answer was lost: then the Retry
+of a sign-in this link started hands the same session over. A link opened before sign-in waits for the
 account's shell, as `dravr://check-in` does; a coach's account opens it too.
 
 ### Push

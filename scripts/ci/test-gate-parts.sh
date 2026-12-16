@@ -257,9 +257,10 @@ echo '{"hang":true}' > "$relay_dir/hung.apns"
 PATH="$relay_bin:$PATH" "$SCRIPT_DIR/push-relay.sh" SIM "$relay_dir" ai.dravr.app "$relay_gate" "$WORK/relay.log" 3 \
     > "$WORK/relay.out" &
 relay_pid=$!
+# The relay logs a push after it renames its payload, so the last push's line is waited for too.
 for _ in $(seq 1 200); do
     [ -f "$relay_dir/taken.sent" ] && [ -f "$relay_dir/refused.failed" ] && [ -f "$relay_dir/hung.failed" ] \
-        && [ -f "$relay_dir/retried.sent" ] && break
+        && [ -f "$relay_dir/retried.sent" ] && grep -q "taken: sent" "$WORK/relay.log" && break
     sleep 0.1
 done
 CASES=$((CASES + 1))

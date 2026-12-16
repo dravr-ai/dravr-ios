@@ -191,7 +191,7 @@ struct PhonePromptView: View {
 }
 
 /// A failed sign-in: what happened, then the ways on: the provider's own page while it was not
-/// tried, the card's authorization where it has one, and a retry of the credentials.
+/// tried or when only it helps, the card's authorization where it has one, and a retry.
 struct SignInFailureView: View {
     let failure: AccountSignInFailure
     let provider: String
@@ -218,10 +218,12 @@ struct SignInFailureView: View {
                     }
                     .buttonStyle(BorealPillButtonStyle(failure.offersProviderPage ? .tonal : .filled))
                 }
-                Button(action: retry) {
-                    Text(L10n.Common.retry).frame(maxWidth: .infinity)
+                if failure.offersRetry {
+                    Button(action: retry) {
+                        Text(L10n.Common.retry).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(BorealPillButtonStyle(.tonal))
                 }
-                .buttonStyle(BorealPillButtonStyle(.tonal))
             }
         }
     }
@@ -262,12 +264,7 @@ enum AccountSignInWording {
     static func failure(_ failure: AccountSignInFailure, provider: String) -> String {
         switch failure.cause {
         case .turnedDown(let reason):
-            let advice = String(localized: L10n.Shell.sciotteTurnedDownAdvice)
-            guard let quoted = reason?.trimmingCharacters(in: .whitespacesAndNewlines), !quoted.isEmpty else {
-                return advice
-            }
-            return String(localized: L10n.Shell.sciotteTurnedDownReason(provider: provider, reason: quoted)) + " "
-                + advice
+            return turnedDown(reason: reason, provider: provider)
         case .verificationRefused:
             return String(localized: L10n.App.verificationFailed)
         case .codeRefused:
@@ -280,6 +277,8 @@ enum AccountSignInWording {
             return String(localized: L10n.Shell.sciotteTakeoverEnded(provider: provider))
         case .handOverRefused:
             return String(localized: L10n.Auth.loginFailed)
+        case .notRemembered:
+            return String(localized: L10n.Shell.sciotteNotRemembered(provider: provider))
         case .unavailable, .providerPageFailed:
             return String(localized: L10n.Companion.Sources.connectFailed(provider: provider))
         case .refused(let error, let step):
@@ -288,6 +287,16 @@ enum AccountSignInWording {
                 ? L10n.Companion.Sources.connectFailed(provider: provider) : L10n.Shell.sciotteVerificationFailed
             return String(localized: SettingsWording.failure(error, otherwise: fallback))
         }
+    }
+
+    /// What a sign-in the provider turned down says: the provider's own words when it gave some,
+    /// then what to do about it.
+    private static func turnedDown(reason: String?, provider: String) -> String {
+        let advice = String(localized: L10n.Shell.sciotteTurnedDownAdvice)
+        guard let quoted = reason?.trimmingCharacters(in: .whitespacesAndNewlines), !quoted.isEmpty else {
+            return advice
+        }
+        return String(localized: L10n.Shell.sciotteTurnedDownReason(provider: provider, reason: quoted)) + " " + advice
     }
 }
 
@@ -305,6 +314,12 @@ enum AccountSignInWording {
 
 #Preview("Number match") {
     PhonePromptView(number: "42", useAnotherMethod: {}, anotherMethodAsked: false)
+}
+
+#Preview("Not remembered") {
+    SignInFailureView(
+        failure: AccountSignInFailure(cause: .notRemembered, offersProviderPage: true, authorization: .garmin),
+        provider: "Garmin", openProviderPage: {}, authorize: {}, retry: {})
 }
 
 #Preview("Failure with every way on") {

@@ -39,6 +39,9 @@ public struct LoadingState: View {
 
 /// The state of a screen with nothing to show, or with a failure to show.
 ///
+/// It is centred while it fits and scrolls when it does not, as a long message at the largest text
+/// sizes: its button can be reached at every size.
+///
 /// ```swift
 /// ContentState(.empty, symbol: "bubble.left", title: emptyTitle, message: emptyMessage)
 /// ContentState(.failure, symbol: "wifi.slash", title: errorTitle, message: errorMessage) {
@@ -80,6 +83,17 @@ public struct ContentState<Action: View>: View {
 
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
     public var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: BorealTokens.Spacing.medium) {
             VStack(spacing: BorealTokens.Spacing.small) {
                 Image(systemName: symbol)
@@ -104,7 +118,6 @@ public struct ContentState<Action: View>: View {
                 .buttonStyle(BorealPillButtonStyle(.filled))
         }
         .padding(BorealTokens.Spacing.large)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

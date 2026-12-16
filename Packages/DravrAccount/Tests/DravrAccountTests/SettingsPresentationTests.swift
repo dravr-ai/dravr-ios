@@ -114,7 +114,8 @@ struct SourceRowTests {
 struct BrowserSignInLandingTests {
     private let garmin = BrowserSignIn(
         provider: "garmin", loginURL: "https://sso.garmin.com/portal/sso/en-US/sign-in",
-        successPatterns: ["connect.garmin.com/app", "connect.garmin.com/modern"], cookieDomain: "garmin.com")
+        successPatterns: ["connect.garmin.com/app", "connect.garmin.com/modern"], cookieDomain: "garmin.com",
+        rememberCookie: "CASRMC")
 
     @Test(
         "a page is the landing only over https, under the cookie domain, with a pattern in its host and path",

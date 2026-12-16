@@ -891,6 +891,8 @@
     "sciotteGarminAccount": "Garmin-Konto",
     "sciotteLogIn": "Anmelden",
     "sciotteLoginFailed": "Anmeldung fehlgeschlagen",
+    "sciotteNotRemembered": "Diese Anmeldung bei {{provider}} hätte nach wenigen Stunden nicht mehr funktioniert, deshalb hat Dravr sie nicht behalten. Melde dich mit angekreuztem „Remember Me“ noch einmal an. Fragt {{provider}} nach einem Sicherheitscode, kreuze auch „Remember this browser“ an.",
+    "sciotteRememberPrompt": "Kreuze auf der Seite von {{provider}} „Remember Me“ an. Fragt {{provider}} nach einem Sicherheitscode, kreuze auch „Remember this browser“ an.",
     "sciotteStravaAccount": "Strava-Konto",
     "sciotteTakeoverEnded": "Das {{provider}}-Anmeldefenster wurde geschlossen. Versuche erneut, dich zu verbinden.",
     "sciotteTakeoverPrompt": "{{provider}} möchte prüfen, dass du kein Roboter bist. Schließe die Prüfung unten ab und tippe dann auf Anmelden.",

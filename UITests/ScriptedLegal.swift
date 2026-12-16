@@ -16,16 +16,18 @@ enum ScriptedLegal {
     /// The Terms and Privacy Policy versions in force on the scripted servers.
     static let version = "2026-12-01"
 
-    /// What every account must accept: the versions, the age and the two documents' pages.
+    /// What every account must accept: the versions, the age, the two documents' pages and the day
+    /// the versions took effect.
     static var required: [String: Any] {
         [
             "terms_version": version, "privacy_version": version, "min_age": 16,
             "terms_url": "https://dravr.ai/terms", "privacy_url": "https://dravr.ai/privacy",
+            "effective_at": version,
         ]
     }
 
-    /// An account's status: one that owes its first acceptance, or one that accepted the
-    /// versions in force.
+    /// A new account's status: one that owes its first acceptance, and is refused until it gives
+    /// it, or one that accepted the versions in force.
     static func status(outstanding: Bool) -> [String: Any] {
         [
             "required": required,
@@ -33,6 +35,8 @@ enum ScriptedLegal {
                 ? NSNull()
                 : ["terms_version": version, "privacy_version": version, "accepted_at": "2026-12-08T15:00:00Z"],
             "outstanding": outstanding,
+            "blocking": outstanding,
+            "ask_only": false,
         ]
     }
 
@@ -52,6 +56,7 @@ enum ScriptedLegal {
             ],
             "outstanding": true,
             "blocking": false,
+            "ask_only": false,
         ]
     }
 

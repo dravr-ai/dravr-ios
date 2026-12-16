@@ -114,10 +114,12 @@ struct ConnectFallbackTests {
         #expect(ConnectPlan.signInFallsBackToOAuth(reason: reason) == expected)
     }
 
-    @Test("the provider's page is offered once: never again once it was tried")
+    @Test("the provider's page is offered once, and again only after a sign-in it did not remember")
     func providerPageOnce() {
-        #expect(ConnectPlan.offersProviderPage(tried: false))
-        #expect(!ConnectPlan.offersProviderPage(tried: true))
+        #expect(ConnectPlan.offersProviderPage(tried: false, after: .unavailable))
+        #expect(!ConnectPlan.offersProviderPage(tried: true, after: .unavailable))
+        #expect(!ConnectPlan.offersProviderPage(tried: true, after: .providerPageFailed))
+        #expect(ConnectPlan.offersProviderPage(tried: true, after: .notRemembered))
     }
 
     @Test(

@@ -891,6 +891,8 @@
     "sciotteGarminAccount": "Garmin Account",
     "sciotteLogIn": "Log In",
     "sciotteLoginFailed": "Login Failed",
+    "sciotteNotRemembered": "This {{provider}} sign-in would have stopped working within hours, so Dravr didn't keep it. Sign in again with \"Remember Me\" ticked. If {{provider}} asks for a security code, tick \"Remember this browser\" too.",
+    "sciotteRememberPrompt": "On {{provider}}'s page, tick \"Remember Me\". If {{provider}} asks for a security code, tick \"Remember this browser\" too.",
     "sciotteStravaAccount": "Strava Account",
     "sciotteTakeoverEnded": "The {{provider}} sign-in window closed. Try connecting again.",
     "sciotteTakeoverPrompt": "{{provider}} wants to check you're not a robot. Complete the check below, then press Sign In.",

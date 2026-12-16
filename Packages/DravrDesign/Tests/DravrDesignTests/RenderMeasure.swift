@@ -25,13 +25,13 @@ func measure(_ view: some View, width: CGFloat? = nil) throws -> CGSize {
     return size
 }
 
-/// What a view measures when SwiftUI offers it `width` and lets it choose its own: a view that
-/// cannot fit the offer comes back wider than it.
+/// What a view measures when SwiftUI offers it `width`, and `height` when one is given, and lets it
+/// choose its own: a view that cannot fit the offer comes back larger than it.
 @MainActor
-func measure(_ view: some View, offering width: CGFloat) throws -> CGSize {
+func measure(_ view: some View, offering width: CGFloat, height: CGFloat? = nil) throws -> CGSize {
     var measured: CGSize?
     let renderer = ImageRenderer(content: view)
-    renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+    renderer.proposedSize = ProposedViewSize(width: width, height: height)
     renderer.render { size, _ in
         measured = size
     }

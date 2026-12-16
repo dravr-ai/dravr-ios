@@ -17,12 +17,17 @@ public struct BrowserSignIn: Decodable, Equatable, Sendable {
     public let successPatterns: [String]
     /// The domain whose cookies make the session.
     public let cookieDomain: String
+    /// The cookie the provider sets only when its "Remember Me" box is ticked, for a provider
+    /// whose session ends within hours without it; `nil` for one whose session lasts either way.
+    /// The server refuses a session that lacks it, so the page is shown with the ask to tick the box.
+    public let rememberCookie: String?
 
     enum CodingKeys: String, CodingKey {
         case provider
         case loginURL = "login_url"
         case successPatterns = "success_patterns"
         case cookieDomain = "cookie_domain"
+        case rememberCookie = "remember_cookie"
     }
 }
 

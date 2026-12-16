@@ -317,6 +317,8 @@ extension L10nSamples {
         L10n.Shell.sciotteGarminAccount,
         L10n.Shell.sciotteLogIn,
         L10n.Shell.sciotteLoginFailed,
+        L10n.Shell.sciotteNotRemembered(provider: "<provider>"),
+        L10n.Shell.sciotteRememberPrompt(provider: "<provider>"),
         L10n.Shell.sciotteStravaAccount,
         L10n.Shell.sciotteTakeoverEnded(provider: "<provider>"),
         L10n.Shell.sciotteTakeoverPrompt(provider: "<provider>"),
