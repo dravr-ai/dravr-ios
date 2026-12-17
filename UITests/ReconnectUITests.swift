@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of the reconnect card under a reply: its label, its one sentence, and no written-out link.
-// ABOUTME: Runs a turn for each shape the server sends: prose that repeats the block, prose of its own, and no prose.
+// ABOUTME: Prose that repeats the block, and prose of its own whose card is the button alone; ReconnectCardTests has the rest.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -18,19 +18,9 @@ final class ReconnectUITests: XCTestCase {
         let app = try openThread(content: Self.sentence)
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        assertCard(in: app, sentences: 1)
+        assertCard(in: app)
         auditScreen("Thread, reconnect card under a repeated sentence", in: app)
         XCTAssertTrue(app.element(Self.after).exists, "The card does not say what to do once reconnected.")
-    }
-
-    /// The server left the prose empty: the reply still lands, and its card says why.
-    @MainActor
-    func testAReplyWithNoProseIsItsCard() throws {
-        let app = try openThread(content: "")
-        defer { app.signOut(timeout: UITestTimeout.step) }
-
-        assertCard(in: app, sentences: 1)
-        auditScreen("Thread, reconnect card with no prose", in: app)
     }
 
     /// The prose says why in its own words: the card is the button alone.
@@ -39,14 +29,14 @@ final class ReconnectUITests: XCTestCase {
         let app = try openThread(content: "\(Self.why). Ask me again after.")
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        assertCard(in: app, sentences: 1)
+        assertCard(in: app)
         auditScreen("Thread, reconnect button under its own prose", in: app)
         XCTAssertFalse(app.element(Self.after).exists, "The card repeats what the prose says.")
     }
 
-    /// Asserts the button's label, that `why` is drawn as `sentences` texts, and that no link is written.
+    /// Asserts the button's label, that `why` is drawn once, and that no link is written.
     @MainActor
-    private func assertCard(in app: XCUIApplication, sentences: Int) {
+    private func assertCard(in app: XCUIApplication) {
         let button = app.element(Self.label)
         XCTAssertTrue(button.waitForExistence(timeout: UITestTimeout.step), "No \"\(Self.label)\" under the reply.")
         XCTAssertTrue(button.waitUntilHittable(), "The reconnect button cannot be tapped.")
@@ -55,7 +45,7 @@ final class ReconnectUITests: XCTestCase {
             app.element(containing: ScriptedPierre.reconnectLink).exists, "The link the button opens is written out.")
         XCTAssertEqual(
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", Self.why)).count,
-            sentences, "The reply does not say why exactly once")
+            1, "The reply does not say why exactly once")
     }
 
     /// Signs in to a thread and runs the turn whose reply is `content` with the reconnect block.

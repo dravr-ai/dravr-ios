@@ -16,35 +16,6 @@ final class RootSheetsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// The check-in a notification's link asks for while the notice is up waits behind the notice,
-    /// and opens once the athlete closes it.
-    @MainActor
-    func testTheCheckInAskedForUnderTheNoticeOpensOnceTheNoticeCloses() throws {
-        _ = try serveAthlete(standing: .legalNotice)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
-        XCTAssertTrue(
-            app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
-            "An account in its notice period was not offered the notice: \(app.debugDescription)")
-        auditScreen("Legal notice", in: app)
-
-        try openCheckInLink()
-        XCTAssertFalse(
-            app.navigationBars["Check-in"].waitForExistence(timeout: Self.settle),
-            "The check-in opened over the notice: \(app.debugDescription)")
-        XCTAssertTrue(app.element(Self.noticeHeading).exists, "The check-in link took the notice away.")
-        closeNotice(app)
-
-        XCTAssertTrue(
-            app.navigationBars["Check-in"].waitForExistence(timeout: UITestTimeout.step),
-            "The check-in asked for under the notice never opened: \(app.debugDescription)")
-        auditScreen("Check-in sheet as a root sheet", in: app)
-        XCTAssertFalse(app.element(Self.noticeHeading).exists, "The notice came back over the check-in.")
-        closeCheckIn(app)
-    }
-
     /// A connect link opened while the notice is up waits behind it, and opens the data sources on
     /// the provider's consents once the athlete closes it.
     @MainActor
@@ -149,6 +120,7 @@ final class RootSheetsUITests: XCTestCase {
         defer { app.signOut(timeout: UITestTimeout.step) }
         let heading = app.element(Self.noticeHeading)
         XCTAssertTrue(heading.waitForExistence(timeout: UITestTimeout.launch))
+        auditScreen("Legal notice", in: app)
 
         try openCheckInLink()
         XCTAssertFalse(
@@ -166,6 +138,7 @@ final class RootSheetsUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Check-in"].waitForExistence(timeout: UITestTimeout.step),
             "The check-in that waited under the notice never opened: \(app.debugDescription)")
+        auditScreen("Check-in sheet as a root sheet", in: app)
         closeCheckIn(app)
     }
 
