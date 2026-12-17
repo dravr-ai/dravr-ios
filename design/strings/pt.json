@@ -247,10 +247,12 @@
     },
     "coach": {
       "athletes": {
+        "all": "Todos os teus atletas",
         "empty": "Ainda não tens atletas nos teus grupos.",
         "loadFailed": "Não foi possível carregar os teus atletas.",
         "loadMore": "Mostrar mais",
         "notSharing": "Não partilha contigo",
+        "unreadRow": "Mensagens não lidas",
         "unread_one": "{{count}} atleta com mensagens não lidas",
         "unread_other": "{{count}} atletas com mensagens não lidas"
       },
@@ -274,6 +276,7 @@
         "subtitleRoom": "tu, {{name}} e {{agent}}"
       },
       "tabAthletes": "Atletas",
+      "tabMe": "Eu",
       "tabToday": "Hoje",
       "today": {
         "allAnswered": "Todos responderam.",
@@ -298,7 +301,8 @@
         "proposalOn": "{{date}}: {{proposed}} em vez de {{planned}}",
         "validated": "{{name}}: validado",
         "waiting": "Ainda não: {{names}}"
-      }
+      },
+      "waiting": "Há algo à tua espera"
     },
     "deletion": {
       "blockerOther": "Há outra coisa que ainda depende da tua conta: {{detail}}",
@@ -386,9 +390,13 @@
       "storageUnavailable": "Não foi possível ler a tua sessão neste iPhone. Desbloqueia-o e abre o Dravr de novo."
     },
     "settings": {
+      "answerNo": "Não",
+      "answerYes": "Sim",
       "briefWithheld": "Retida {{when}}: uma verificação encontrou algo que não conseguiu confirmar",
       "languageHint": "O Dravr segue a língua do teu iPhone. O teu agente também te responde nela.",
       "signedInAs": "Sessão iniciada como {{email}}",
+      "trains": "Eu também treino",
+      "trainsHint": "O teu plano, o teu dia e o teu check-in aparecem então em «Eu».",
       "version": "Versão {{version}}"
     },
     "sources": {
@@ -698,6 +706,21 @@
       "privacyPolicy": "Política de privacidade",
       "terms": "Termos"
     }
+  },
+  "onboarding": {
+    "continueButton": "Continuar",
+    "parq": {
+      "answerEach": "Responde a cada uma. As que não te dizem respeito são um «Não».",
+      "backToNone": "Voltar a «Nenhuma destas situações»",
+      "intro": "Sete perguntas padrão (PAR-Q+). Um sim não bloqueia nada: diz ao teu agente onde ter mais cuidado.",
+      "loadFailed": "Não foi possível carregar as perguntas.",
+      "noneApply": "Nenhuma destas situações",
+      "saveFailed": "Não foi possível guardar as tuas respostas. Tenta outra vez.",
+      "someApply": "Algumas aplicam-se",
+      "yesNote": "Anotado: o teu agente vai ter isso em conta. Nada te impede de treinar, e vale a pena falares com o teu médico antes de puxares a fundo."
+    },
+    "parqAnswerAll": "Responde a tudo para continuares",
+    "parqHeading": "Uma verificação rápida de saúde"
   },
   "plan": {
     "card": {

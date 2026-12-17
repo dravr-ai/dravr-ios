@@ -264,25 +264,23 @@ struct CoachDeskTests {
         #expect(!model.isLoadingMore)
     }
 
-    @Test("the unread read counts what the server counts and names the room of each athlete")
+    @Test("the unread read names who the server counts, each with their room")
     func unread() async throws {
         let harness = try AccountHarness(routes: [Self.unreadRoute: try .capture(200, .coachUnread)])
         let model = CoachUnreadModel(session: harness.session)
-        #expect(model.badge == 0)
+        #expect(model.groupID(of: Self.lea) == nil)
 
         await model.load()
 
         let unread = try #require(model.unread.value)
-        #expect(unread.unreadAthletes == 2)
-        #expect(model.badge == 2)
         #expect(unread.athletes.map(\.userID) == [Self.lea, "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a104"])
         #expect(model.groupID(of: Self.lea) == "e3a7c9d2-1111-4c55-9a00-00000000a001")
         #expect(model.groupID(of: "not-unread") == nil)
         #expect(harness.server.routes == [Self.unreadRoute])
     }
 
-    @Test("an unread read that fails keeps the count the server last gave, and a refusal leaves none")
-    func unreadFailureKeepsTheCount() async throws {
+    @Test("an unread read that fails keeps who the server last named, and a refusal names nobody")
+    func unreadFailureKeepsTheAnswer() async throws {
         let answers = AnswerQueue([try .capture(200, .coachUnread), .status(503)])
         let harness = try AccountHarness { _ in answers.next() }
         let model = CoachUnreadModel(session: harness.session)
@@ -291,13 +289,13 @@ struct CoachDeskTests {
         await model.load()
 
         #expect(model.unread.error != nil)
-        #expect(model.badge == 2)
+        #expect(model.groupID(of: Self.lea) != nil)
 
         let refused = try AccountHarness(routes: [Self.unreadRoute: try .capture(403, .coachRosterRefused)])
         let stranger = CoachUnreadModel(session: refused.session)
         await stranger.load()
         #expect(stranger.unread.error?.apiError?.refusal != nil)
-        #expect(stranger.badge == 0)
+        #expect(stranger.groupID(of: Self.lea) == nil)
     }
 
     @Test("the next page appends at the offset the last one named, each athlete once")

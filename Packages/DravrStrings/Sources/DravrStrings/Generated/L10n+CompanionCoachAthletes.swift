@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.Companion.Coach {
     /// The strings under `Athletes`.
     public enum Athletes {
+        /// All your athletes
+        ///
+        /// Catalogue key `companion.coach.athletes.all`.
+        public static var all: LocalizedStringResource {
+            L10n.text("companion.coach.athletes.all")
+        }
+
         /// You don't have any athletes in your groups yet.
         ///
         /// Catalogue key `companion.coach.athletes.empty`.
@@ -42,6 +49,13 @@ extension L10n.Companion.Coach {
         /// Catalogue key `companion.coach.athletes.unread`.
         public static func unread(count: Int) -> LocalizedStringResource {
             L10n.text("companion.coach.athletes.unread", "\(count)")
+        }
+
+        /// Unread messages
+        ///
+        /// Catalogue key `companion.coach.athletes.unreadRow`.
+        public static var unreadRow: LocalizedStringResource {
+            L10n.text("companion.coach.athletes.unreadRow")
         }
     }
 }

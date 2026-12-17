@@ -17,9 +17,10 @@ of it, one local Swift package per layer.
 
 | Piece | Where | What it does |
 |---|---|---|
-| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`, `LegalAcceptanceModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
+| `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PersonalThreadStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`, `LegalAcceptanceModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
 | Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting, suspended or legal accept screen, or the shell. Restores at launch, checks again when the app returns to the foreground. During a notice period for new Terms or Privacy versions (`user.legal` outstanding, not `blocking`) the shell stays usable under a dismissible accept prompt that comes back at the next session check |
 | Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore`, `TodayStore`, `PlanStore` and `CheckInStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings, Today and the check-in as sheets |
+| Coach's shell | `App/Sources/Shell/CoachShell.swift` | Two pages a swipe apart for an account that coaches, named by the control at the bar's centre (`PagesControl`, DravrDesign): « Athlètes », the morning digest with the roster under it and a dot on each athlete with unread words, and « Moi » (`CoachOwnPage`), the coach's own thread (`PersonalThreadStore`, DravrChat). « Athlètes » carries a red mark while the digest holds an alert or a decision. A coach who trains (`trains` of `GET /api/me/onboarding-status`) has the Today strip, the plan button and the check-in on « Moi »; one who does not has the thread alone. An athlete's link in the morning brief (`AthleteRoomLink`) opens their room in the app. The page last shown is kept in `UserDefaults` (`CoachPageMemory`) and reopened |
 | Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayStripButton` and `TodaySheet`, `SettingsScreen` |
 
 ## Requirements
@@ -91,7 +92,7 @@ package per layer.
 | `DravrAPI` | HTTP transport, hosted sign-in, App Attest evidence, the session and its Keychain store (and why it ended, a deleted account's receipt included), the Server-Sent-Events decoder, a push's routing fields and taps (`PushRouting`, `NotificationTap`) ([README](Packages/DravrAPI/README.md)) | `DravrFoundation` | the app |
 | `DravrDesign` | Generated Boreal tokens (`BorealTokens`, 60 light and dark colours, spacing, radius), the bundled JetBrains Mono and Schibsted Grotesk faces, the type rules (`borealText`, `borealNumber`, `borealWordmark`), and the SwiftUI components the screens are built from (message bubbles, agent turns, session cards, the composer, the Today strip, room rows, content states, the sheet scaffold, the pinned foot of a page or a sheet, the symbol row label of a settings row, the chart, table and route cards of a reply and the blocks of its plan card), the scene models and the `Canvas` renderer that draws a chart the server laid out, driven by plain values | nothing | the app, the widget, the watch app (tokens, faces, type rules); the notification content extension (type rules) |
 | `DravrStrings` | Generated String Catalog (five locales) and typed `L10n` accessors; a namespace of plain strings with nothing below it also gets `named(_:)`, which resolves a full key the server sends (a turn step, a channel) or returns `nil` | nothing | the app |
-| `DravrAccount` | The account layer, no UI: profile and onboarding facts, data sources (provider cards, connect plan and its fallbacks, the `dravr://connect/<provider>` link (`ConnectLink`), authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), the Terms and Privacy Policy acceptance and its notice-period prompt (`LegalAcceptanceModel`, `LegalNotice`), account deletion, and this install's APNs device (`PushRegistration`) | `DravrAPI`, `DravrFoundation` | the app |
+| `DravrAccount` | The account layer, no UI: profile and onboarding facts, whether a coach trains too (`ProfileModel.setTrains`) and the health check that leaves to answer (`HealthCheckModel`), data sources (provider cards, connect plan and its fallbacks, the `dravr://connect/<provider>` link (`ConnectLink`), authorization, Intervals.icu key, the account sign-in in its order: credentials and their second factor (a number match or a phone approval whose answer the phone dropped stays on screen and is looked at again for six minutes), a provider's robot check answered on the platform's `/sign-in-check` page and how it ended (`TakeoverEnd`), then the provider's page and its hand-over, then the authorization; consents, disconnect), the athlete's human-coach relationship and its writes (coach sharing, the AI tools, missed-session and routine detection consents, and the answers to the one-time notices: the writes the web's Group info → Sharing sends, with the line confirming each), notification preferences, check-in cadence, the coach's morning brief, the coach's desk (the morning digest and its Valider / Garder, the roster, and whether an account coaches: `CoachTodayModel`, `CoachRosterModel`), the account's standing and the routes it may call, the screen a session state opens (`AccountGate`), the Terms and Privacy Policy acceptance and its notice-period prompt (`LegalAcceptanceModel`, `LegalNotice`), account deletion, and this install's APNs device (`PushRegistration`) | `DravrAPI`, `DravrFoundation` | the app |
 | `DravrChat` | The thread domain, no UI: conversation, message, transcript and turn models, the chat routes (`ChatService`, `LiveChatService`), a send's typed turn events over the event stream or a single document, the room thread composition, where a coach's tap on an athlete leads (their room of one athlete with the coach's private lane, or the coach's own thread about them: `AthleteRoomRoute`, `AthleteRoomModel`), a reply's blocks (`ReplyBlock`, and the charts, tables, routes and plan card of its `scene_blocks`, `RenderBlock`, and the figures of a route, `RouteFigures`), the live-update policy, the observable `ThreadStore`, and home: which threads a person has, the room it opens in every group the person is a member of and holds no room row in (`POST /api/chat/groups/{id}/room`, the groups from `GET /api/groups/mine`), whether the shell opens on one or on the list, the personal thread a topic opens for a person with none, and the conversation a turn moved them to (`HomeStore`, `HomeLayout`), and the check-in: its answers, the day's state, the outbox that keeps an answer until the server holds it, the store the sheet and the thread read, and the notification's four actions (`CheckInOutbox`, `CheckInStore`, `CheckInNotification`) | `DravrAPI`, `DravrDesign`, `DravrPlan` | the app |
 | `DravrPlan` | The athlete's plan reads (`GET /api/me/training-plan`, `GET /api/me/calendar`) and Today (`GET /api/me/today`, revalidated by its `ETag`; `TodayStore`, `TodayWords`, the bars of a session's chart), their models, what a date and a day hold, the week around the athlete's today, the words the Today surfaces and the plan card of a reply show (`PlanWords`, `PlanCardWords`), the observable `PlanStore`, and a coach's draft of an athlete's plan: the subject-plan read, publish and date revert of the coach's thread about them (`PlanDrafting`, `PlanDraftClient`), the dates it changes (`SubjectPlan`), the private lane's card model and its words (`PlanDraftModel`, `PlanDraftWords`) ([README](Packages/DravrPlan/README.md)) | `DravrAPI`, `DravrFoundation`, `DravrStrings` | the app |
 
@@ -164,10 +165,12 @@ logged. Permission is asked only when a check-in is turned on, never at launch.
 
 A push carries a `dravr` object of strings (`v` `1`, `notification_id`, `event`, the route's
 `screen` / `action` / `id`, and `check_in_date` or `athlete_user_id` / `proposal`), read by
-`DravrAPI`'s `NotificationTap`. A tap opens the check-in for a check-in push, Aujourd'hui for a
+`DravrAPI`'s `NotificationTap`. A tap opens the check-in for a check-in push, the coach's day for a
 coach's decision push, and the conversation the route names otherwise; one home does not list leaves
-the athlete where they are, an open sheet included. A coach's shell lists no conversation of its own, so a coach's tap on a
-conversation push opens Athlètes, whose badge counts the rooms with unread words. The check-in's
+the athlete where they are, an open sheet included. A coach's shell opens the page that holds what
+was tapped: « Moi » for the check-in, a plan their own coach published and a push about their own
+thread, « Athlètes » for the decision push and any other conversation, where a dot marks the athlete
+whose room has unread words. The check-in's
 actions answer for the day the push named (`for_date`); a day that is no longer today is refused
 `409 stale_check_in` and dropped, and the athlete is told the day is over
 (`companion.notification.checkIn.dayOver`); yesterday's push never replaces an answer for today
@@ -178,7 +181,7 @@ notice that names nobody, since it can sit on the lock screen
 (`companion.notification.coachDecision.conflict`, `.notCoached`). An action that cannot run before
 the phone's first unlock after a restart says so (`companion.notification.checkIn.notSent`).
 
-`UITests/PushUITests` (the check-in) and `UITests/CoachPushUITests` (the coach's decision) deliver a
+`UITests/PushUITests` (the check-in) and `UITests/CoachPushUITests` (the coach's decision, and the page each other push opens) deliver a
 real push to the simulator with `xcrun simctl push` and tap it or its actions. XCTest
 cannot push, so the test writes the payload into the directory named by the UI test bundle's
 `DravrPushRelayDirectory` (from `DRAVR_PUSH_RELAY_DIR`), and `scripts/ci/push-relay.sh`, which the gate
@@ -253,11 +256,11 @@ one of the rejections, so the log names the Info.plist key and the defect, not t
 
 ### Privacy manifest
 
-`App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking and no
-required-reason API, and three collected data types, all linked to the person and used for app
-functionality only: the email address and the user id that signing in stores on the device
+`App/Resources/PrivacyInfo.xcprivacy` ships in the app bundle. It declares no tracking, one
+required-reason API (`UserDefaults`, reason `CA92.1`: the coach's page last shown, which the app reopens on), and four collected data types, all linked to the person and used for app
+functionality only: health data (the check-in's answers and a coach's health check, sent to the server), the email address and the user id that signing in stores on the device
 (`DravrAPI`'s `UserInfo`), and the device ID: the install's `identifierForVendor` and its APNs token,
-which the server keeps to push to this device. A change that starts using a required-reason API (`UserDefaults`, file
+which the server keeps to push to this device. A change that starts using another required-reason API (file
 timestamps, …) or collecting another data type updates it in the same change; see `AGENTS.md`,
 "Privacy manifest".
 
@@ -330,7 +333,8 @@ tier. Two routers script it:
   tests read the Today strip, open the sheet, flick it, and switch to the week, with a plan and
   without one.
 - `UITests/ScriptedCoach.swift` (with `ScriptedCoachBodies` and `ScriptedCoachRoster`), for
-  `CoachUITests`: a coach with Léa's room of one athlete and a marathon group. Aujourd'hui lists Inès
+  `CoachUITests`: a coach with Léa's room of one athlete and a marathon group. The roster
+  follows the day's first answer, so its rows never move down under a finger. Aujourd'hui lists Inès
   in pain, Léa's and Tom's proposals and who has not answered; Valider sends the call and the row gives
   way to its confirmation; a digest that cannot be read offers Retry; Léa's room draws the agent's
   private note in the lane, keeps its end above the composer when the keyboard rises (at the largest
@@ -340,14 +344,21 @@ tier. Two routers script it:
   `terms_pending`, is listed with the Terms line, opens nothing, and nothing is read about her. Its read
   marker refuses with 404, as the server does, a message id the conversation does not hold and an
   entry of another room, so a marker sent to the room for a row of the private lane fails the room
-  test. `GET /api/coach/unread` counts Léa until the room's marker passes her newest words: Athlètes
-  is badged, reading her room sends `up_to_entry_id`, and back on the roster the badge is gone. With
+  test. `GET /api/coach/unread` counts Léa until the room's marker passes her newest words: her
+  row carries the unread dot, reading her room sends `up_to_entry_id`, and back on the roster the dot is
+  gone. With `ScriptedCoach+Own`, for `CoachPagesUITests`: the coach's own thread, listed or not there
+  yet, whose morning brief ends with the server's links to the athletes to handle (one of whom stopped
+  sharing since), and their own Today.
+  With
   `ScriptedCoach+Draft`, for `CoachDraftUITests`: the agent's draft of Léa's plan rewrites her
   Thursday and adds a Friday session, and her lane draws the draft card; opening the room writes
   nothing; « Propose to Léa » publishes without overwriting and the card says she was told and that
   her calendar was not written; « Later » writes nothing (no publish and no revert) and keeps the
   draft; a publish answered 503 says nothing reached her and why, keeping both
-  answers; at the largest text size both answers stay on screen.
+  answers; at the largest text size both answers stay on screen. With `ScriptedCoach+Training`, for
+  `CoachTrainingUITests`: a coach who joined by an invitation is recorded as not training and was
+  never asked the health check; `PUT /api/me/trains` and the health check's routes change what
+  `GET /api/me/onboarding-status` answers next.
 - `UITests/ScriptedSignIn.swift`: the sign-in routes `ScriptedPierre`, `ScriptedAccount` and `ScriptedCoach` share (the
   authorize redirect, the token, the session read, sign-out). `ScriptedAthlete` keeps its own, which
   scripts the hosted page, a refused refresh and an ended session.
@@ -410,6 +421,22 @@ ever excused. CI uploads every UI part's result bundles, green or red, as `gate-
 | | `testARefusedAnswerIsSaidAndItsNoticeStays` | An answer the server refuses (403 `PermissionDenied`) is said under the notices, sent once, confirmed never, and its notice stays answerable |
 | | `testTheSharingSwitchesWriteWhatTheWebWrites` | The routine detection switch sends `routine_detection: true` alone and holds on with "Sharing updated"; coach sharing turned off sends `consent: false`, says "Sharing off", and the notices the server no longer owes are gone |
 | | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the address to type is said until it is typed; the server's `password_incorrect` is said under the form and scrolled into view with the field it is about, the refused password kept in its field under its visible name; each line is scrolled to, so the walk holds at any text size; the deletion that goes through ends signed out with the server's receipt |
+| `CoachPagesUITests` | `testACoachWhoTrainsSwipesToTheirOwnSideAndBack` | A swipe and a tap on a label each change page; « Athletes » says something waits and « Me » carries no mark; « Me » holds the brief, the Today strip and the plan button; the brief, read ahead of the swipe as a `peek`, is marked read only once it is on screen |
+| | `testTheStripOpensTheCoachsOwnToday` | The strip on « Me » opens the Today sheet, with the week and the steps of the coach's own session |
+| | `testACoachWhoDoesNotTrainHasTheirThreadAlone` | « Me » is the thread and its composer, with no strip and no plan button |
+| | `testTheTrainingSettingDecidesWhatTheirSideHolds` | « I train too » turned on in Settings brings the strip and the plan button to « Me » with no relaunch; turned off, both go and the thread stays |
+| | `testTheBriefsLinkOpensTheAthletesRoom` | A name in the brief opens that athlete's room in the app, the server is told, and back returns to « Me » |
+| | `testTheBriefsLinkToSomeoneNotSharingOpensTheWeb` | The brief's link to an athlete who stopped sharing opens their page in the browser, and the server is told of no opening |
+| | `testAThreadIsOpenedOnlyOnceTheCoachIsOnTheirSide` | A coach with no thread of their own gets one on going to « Me », once, and not before |
+| | `testTheAppReopensOnTheLastPageAndACheckInOpensOnTheirSide` | A relaunch reopens the page last shown; `dravr://check-in` opens the check-in over « Me » |
+| | `testACheckInLinkThatLaunchesTheAppOpensItOnTheirSide` | The same link, opening the app from nothing after « Athletes » was shown last, opens the check-in over « Me », and the page under it is « Me » |
+| | `testACheckInLinkAsksNothingOfACoachWhoDoesNotTrain` | For a coach who does not train the link opens « Me » and no check-in |
+| | `testACreatedGroupOpensOverTheirSide` | A reply on « Me » that creates a group opens the group's thread over it |
+| | `testAReplyOnTheirSideLeavesTheRoomTheCoachOpened` | The same reply, landing once the coach opened an athlete's room, leaves them in that room |
+| | `testThePagesHoldInLandscape` | Turned on its side from either page, the phone stays on that page, which fills the screen with its composer inside, and turned back it is still there |
+| `CoachTrainingUITests` | `testAnInvitedCoachSaysTheyTrainAndAnswersTheHealthCheck` | Settings asks a coach whether they train too; an invited coach reads as not training and is offered no health check; turning it on sends `trains: true` and opens the health check, which cannot be sent before every question has an answer, says what a yes changes, posts the answers and is not offered again |
+| | `testAHealthCheckPutOffStaysOfferedInSettings` | Closing the health check sends nothing and keeps the setting on, and Settings offers the check; turning the setting off takes the offer away; back on, « None of these apply » answers it in one tap and completes the step |
+| | `testAnAthleteIsNotAskedWhetherTheyTrain` | An athlete's Settings has no such switch |
 | `TodayZoneUITests` | `testTodayFollowsTheAccountZoneAndTurnsWithItsDay` | With the device (`TZ=Pacific/Kiritimati`) a day ahead of the account (`Pacific/Honolulu`), the strip, the sheet and the week read the account's today; when the server's today turns, the return to the app reads the new day, the week holding it included |
 | | `testABrokenPlanBodyReadsAsAFailureNotAsNoPlan` | A training-plan body without its `plan` key reads as "couldn't be loaded", never "No plan yet", and the next good answer is read |
 | `TodayStatesUITests` | `testTheEveningShowsTomorrowAndTheMorningShowsTodayAgain`, `testAnUnchangedDayIsRevalidatedWithItsTag`, `testARestDayReadsAsRest`, `testAFailedSyncIsOnTheStripAndTheSheet` | The strip and the sheet read `GET /api/me/today`: the server picks the day, a `304` keeps the day held, a failed provider refresh puts a warning on the strip and the sheet |
@@ -526,7 +553,7 @@ The tests, by class:
 | `LiveCoachedAthleteTests.testSettingsShowsOnlyWhatTheServerBacks` | Settings has its rows, and none the React Native app once drew with nothing behind them (health export, email updates, made-up totals) |
 | `LiveCoachedAthleteTests.testDataSourcesListEveryProviderTheServerOffers` | Data sources lists every card of `/api/providers` with its description, connected or not as the server says |
 | `LiveRoomsTests.testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt` | A member of a coached group lands on the list with the room home opened for them beside their personal thread, and the server then holds that room; a row opens its thread and back returns to the list. What the list leaves out is held by `HomeLayoutTests` |
-| `LiveRoomsTests.testACoachLandsOnTheirTabsAndARosterRowOpensTheAthletesRoom` | A coach lands on Today and Athletes, never the list; the roster's sharing athlete opens their room with a composer, and back returns to the tabs |
+| `LiveRoomsTests.testACoachLandsOnTheirPagesAndARosterRowOpensTheAthletesRoom` | A coach lands on Athletes and Me, never the list; the roster's sharing athlete opens their room with a composer, and back returns to the pages |
 | `LivePostbackTests.testAWelcomeButtonPostsItsValueAndTheCommandAnswers` | A welcome's "What can you see?" posts its value, not its label, as the next message; the server runs it as a command (`finish_reason` `command`) and the thread draws the reply with the command's own buttons. No model is involved, so it runs in every mode |
 | `LiveProviderNoticeTests.testConnectStatesTheNoticeAndHoldsContinueUntilItIsTicked` | Connecting TrainingPeaks or COROS states the notice first and holds Continue until it is ticked; closing it connects nothing |
 | `LiveFailedTurnTests.testATurnNoModelAnswersKeepsTheQuestionAndShowsTheServersReply` | No model: the question stays once, the reply the server files for the failed turn is shown, and no Retry offers to send a question the server holds (no-model runs only) |
@@ -669,7 +696,7 @@ app does not have, with the carnet issue that brings it when one exists.
 | jest `seeded-session` | An E2E-only link redeems a minted session and lands on Home; a keychain holding a session is left alone | Code redemption to home: scripted `SessionUITests.testSignInReachesHomeAndSignsOut`. The session kept across a relaunch: live `LiveAthleteTests.testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession` (the gate's unsigned build has no Keychain, see "What is not here"). The seeded-session route itself: n/a by design, every native suite signs in through the hosted page |
 | jest `home` | Today from the server's today; a plan body without its `plan` key or a 5xx is a failure, never "no plan"; recent activities, map, sync failure and retry | Server's today: scripted `TodayUITests`, `TodayZoneUITests.testTodayFollowsTheAccountZoneAndTurnsWithItsDay`; live `LiveAthleteTests.testTodayAndTheWeekRaiseTheServersToday`. Broken body: scripted `TodayZoneUITests.testABrokenPlanBodyReadsAsAFailureNotAsNoPlan` (it found the app reading the body as "no plan", fixed in `TrainingPlanResponse`). Activities, map and sync status: n/a, the native home is the thread (carnet#1861) and recorded workouts appear only in Today (carnet#1862) |
 | jest `activity-view` | An activity's own screen from a Home row | n/a: no activity screen; the thread's debrief card is carnet#1861 |
-| jest `conversation-list-read` | One row per conversation, unread badges, opening an unread thread posts the read marker and clears its badge | Scripted `RoomsUITests.testRoomsListOpensARoomAndClearsItsUnread` (it found the return read cancelled and reported as offline, fixed in `HomeStore`); live `LiveRoomsTests`. The tab badge: n/a, the native shell has no tab bar (carnet#1861) |
+| jest `conversation-list-read` | One row per conversation, unread badges, opening an unread thread posts the read marker and clears its badge | Scripted `RoomsUITests.testRoomsListOpensARoomAndClearsItsUnread` (it found the return read cancelled and reported as offline, fixed in `HomeStore`); live `LiveRoomsTests`. The tab badge: n/a, neither shell has a tab bar (carnet#1861, carnet#2059) |
 | jest `group-admin-controls` | Group info: agent and coach, consent switch, roles, invites, respond mode, weekly report | n/a: no group info sheet yet (carnet#1861 header sheet, carnet#1868 coach shell). The member's coach screen (Settings → coach) holds the Sharing part (carnet#1993): the three one-time notices, and the coach sharing, AI tools, missed-session and routine detection switches, each sending the web's write with its toast's words as a line under it, a failure said there; wellness and health records shown held, as the web grants them in their own block. Scripted `SettingsUITests`, `CoachSharingUITests`; live `LiveCoachedAthleteTests.testSettingsNamesTheCoachTheServerHasAndOpensTheirScreen`, `testTheMissedSessionAnswerIsStoredAndEndsItsNotice`. Roles, invites, respond mode and the weekly report: n/a, as above |
 | jest `mcp-token-revocation` | List and revoke MCP tokens | n/a: no token screen, and no carnet issue brings one |
 | jest `memory-review` | Keep or discard the agent's memory drafts | n/a: no memory screen, and no carnet issue brings one |

@@ -193,10 +193,10 @@ final class RootSheetsUITests: XCTestCase {
         closeCheckIn(app)
     }
 
-    /// A coach in a notice period is offered the notice over their tabs once the roster is read,
+    /// A coach in a notice period is offered the notice over their pages once the roster is read,
     /// and Settings opens once it is closed: the coach's shell presents through the same root.
     @MainActor
-    func testACoachIsOfferedTheNoticeOverTheirTabsAndSettingsOpenAfterIt() throws {
+    func testACoachIsOfferedTheNoticeOverTheirPagesAndSettingsOpenAfterIt() throws {
         _ = try serveCoach(noticeOwed: true)
         let app = XCUIApplication.english()
         app.launch()
@@ -206,14 +206,14 @@ final class RootSheetsUITests: XCTestCase {
             app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
             "A coach in their notice period was not offered the notice: \(app.debugDescription)")
         XCTAssertTrue(
-            app.tabBars.buttons["Athletes"].waitForExistence(timeout: UITestTimeout.step),
-            "The notice is not over the coach's tabs: \(app.debugDescription)")
-        auditScreen("Legal notice over coach tabs", in: app)
+            app.coachPage("Athletes").waitForExistence(timeout: UITestTimeout.step),
+            "The notice is not over the coach's pages: \(app.debugDescription)")
+        auditScreen("Legal notice over coach pages", in: app)
         closeNotice(app)
 
         let profile = app.buttons["Profile and settings"].firstMatch
         XCTAssertTrue(profile.waitUntilHittable(), "Aujourd'hui offers no profile: \(app.debugDescription)")
-        auditScreen("Coach, Aujourd'hui tab", in: app)
+        auditScreen("Coach, pages after the notice", in: app)
         profile.tap()
         let settings = app.navigationBars["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: UITestTimeout.step), "Settings never opened.")

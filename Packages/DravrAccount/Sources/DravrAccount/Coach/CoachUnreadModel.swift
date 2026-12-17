@@ -1,4 +1,4 @@
-// ABOUTME: The observable count behind the coach's Athlètes badge: the athletes whose room words the coach has not read.
+// ABOUTME: The observable answer behind the roster's unread dots: the athletes whose room words the coach has not read.
 // ABOUTME: Read from GET /api/coach/unread on appear, on foreground and on each return from a room; never recounted here.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -7,18 +7,18 @@
 public import DravrAPI
 public import Observation
 
-/// What the Athlètes tab badges, and which room a tap on an unread athlete opens.
+/// Which athletes' rows carry the unread dot, and which room a tap on one opens.
 ///
 /// ```swift
 /// @State private var unread = app.makeCoachUnreadModel()
-/// Tab(...) { ... }.badge(unread.badge)
+/// RoomRow(..., hasUnread: unread.groupID(of: athlete.userID) != nil)
 /// .task { await unread.load() }
 /// ```
 @MainActor
 @Observable
 public final class CoachUnreadModel {
-    /// The server's last answer. A read that fails keeps the answer before it: the badge stays
-    /// what the server last said rather than vanishing on a dropped connection.
+    /// The server's last answer. A read that fails keeps the answer before it: the dots stay what
+    /// the server last said rather than vanishing on a dropped connection.
     public private(set) var unread = Loadable<CoachUnread>()
 
     private let endpoints: CoachDeskEndpoints
@@ -28,17 +28,12 @@ public final class CoachUnreadModel {
         self.endpoints = CoachDeskEndpoints(session: session)
     }
 
-    /// How many athletes have unread room words, as the server counts them; 0 before it answers.
-    public var badge: Int {
-        unread.value?.unreadAthletes ?? 0
-    }
-
     /// The room holding `athleteUserID`'s unread words, or `nil` when the server counts none.
     public func groupID(of athleteUserID: String) -> String? {
         unread.value?.groupID(of: athleteUserID)
     }
 
-    /// Reads the count. Call it again to refresh.
+    /// Reads who is unread. Call it again to refresh.
     public func load() async {
         let ticket = unread.begin()
         do {

@@ -28,27 +28,19 @@ public struct UnreadAthlete: Decodable, Equatable, Sendable {
 ///
 /// The server counts an athlete when their one-athlete room holds at least one of their own words
 /// the coach may read, newer than the coach's read marker in that room (or in a room the coach has
-/// never opened). The agent's replies and rooms of several athletes are not counted. The count is
-/// the server's single source: the Athlètes tab badges it as it is.
+/// never opened). The agent's replies and rooms of several athletes are not counted. The roster
+/// dots the athletes it names, as they are.
 public struct CoachUnread: Decodable, Equatable, Sendable {
-    /// How many athletes have unread room words.
-    public let unreadAthletes: Int
     /// Who they are, each once, with the room to open.
     public let athletes: [UnreadAthlete]
 
     /// Creates an answer.
-    public init(unreadAthletes: Int, athletes: [UnreadAthlete]) {
-        self.unreadAthletes = unreadAthletes
+    public init(athletes: [UnreadAthlete]) {
         self.athletes = athletes
     }
 
     /// The room holding `athleteUserID`'s unread words, or `nil` when the server counts none for them.
     public func groupID(of athleteUserID: String) -> String? {
         athletes.first { $0.userID == athleteUserID }?.groupID
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case unreadAthletes = "unread_athletes"
-        case athletes
     }
 }

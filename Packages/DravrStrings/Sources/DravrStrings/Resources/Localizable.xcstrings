@@ -6985,6 +6985,42 @@
         }
       }
     },
+    "companion.coach.athletes.all": {
+      "comment": "Generated from the catalogue key companion.coach.athletes.all; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle deine Athleten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your athletes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos tus atletas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous tes athlètes"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os teus atletas"
+          }
+        }
+      }
+    },
     "companion.coach.athletes.empty": {
       "comment": "Generated from the catalogue key companion.coach.athletes.empty; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -7233,6 +7269,42 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "companion.coach.athletes.unreadRow": {
+      "comment": "Generated from the catalogue key companion.coach.athletes.unreadRow; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungelesene Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unread messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages non lus"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagens não lidas"
           }
         }
       }
@@ -7809,6 +7881,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atletas"
+          }
+        }
+      }
+    },
+    "companion.coach.tabMe": {
+      "comment": "Generated from the catalogue key companion.coach.tabMe; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eu"
           }
         }
       }
@@ -8709,6 +8817,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não: %1$@"
+          }
+        }
+      }
+    },
+    "companion.coach.waiting": {
+      "comment": "Generated from the catalogue key companion.coach.waiting; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas wartet auf dich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something is waiting for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo te espera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelque chose t'attend"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há algo à tua espera"
           }
         }
       }
@@ -11089,6 +11233,78 @@
         }
       }
     },
+    "companion.settings.answerNo": {
+      "comment": "Generated from the catalogue key companion.settings.answerNo; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não"
+          }
+        }
+      }
+    },
+    "companion.settings.answerYes": {
+      "comment": "Generated from the catalogue key companion.settings.answerYes; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim"
+          }
+        }
+      }
+    },
     "companion.settings.briefWithheld": {
       "comment": "Generated from the catalogue key companion.settings.briefWithheld; edit it in dravr-contremaitre. %1$@ is when.",
       "extractionState": "manual",
@@ -11193,6 +11409,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessão iniciada como %1$@"
+          }
+        }
+      }
+    },
+    "companion.settings.trains": {
+      "comment": "Generated from the catalogue key companion.settings.trains; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich trainiere auch selbst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I train too"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo también entreno"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je m'entraîne aussi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eu também treino"
+          }
+        }
+      }
+    },
+    "companion.settings.trainsHint": {
+      "comment": "Generated from the catalogue key companion.settings.trainsHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan, dein Tag und dein Check-in erscheinen dann unter „Ich“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan, your day and your check-in then show under Me."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan, tu día y tu check-in aparecen entonces en «Yo»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton plan, ta journée et ton check-in s'affichent alors dans « Moi »."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plano, o teu dia e o teu check-in aparecem então em «Eu»."
           }
         }
       }
@@ -19293,6 +19581,402 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termos"
+          }
+        }
+      }
+    },
+    "onboarding.continueButton": {
+      "comment": "Generated from the catalogue key onboarding.continueButton; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        }
+      }
+    },
+    "onboarding.parq.answerEach": {
+      "comment": "Generated from the catalogue key onboarding.parq.answerEach; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beantworte jede. Was dich nicht betrifft, ist ein „Nein“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer each one. The ones that don't concern you are a \"No\"."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a cada una. Las que no te afectan son un «No»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponds à chacune. Celles qui ne te concernent pas, c'est « Non »."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a cada uma. As que não te dizem respeito são um «Não»."
+          }
+        }
+      }
+    },
+    "onboarding.parq.backToNone": {
+      "comment": "Generated from the catalogue key onboarding.parq.backToNone; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zu „Nichts davon trifft zu“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to \"None of these apply\""
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a «Ninguna de estas situaciones»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à « Aucune de ces situations »"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar a «Nenhuma destas situações»"
+          }
+        }
+      }
+    },
+    "onboarding.parq.intro": {
+      "comment": "Generated from the catalogue key onboarding.parq.intro; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieben Standardfragen (PAR-Q+). Ein Ja blockiert nichts: Es sagt deinem Agenten, wo er besonders vorsichtig sein soll."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seven standard questions (PAR-Q+). A yes blocks nothing: it tells your agent where to take extra care."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siete preguntas estándar (PAR-Q+). Un sí no bloquea nada: le dice a tu agente dónde tener más cuidado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sept questions standard (PAR-Q+). Un oui ne bloque rien : il dit à ton agent où redoubler de prudence."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sete perguntas padrão (PAR-Q+). Um sim não bloqueia nada: diz ao teu agente onde ter mais cuidado."
+          }
+        }
+      }
+    },
+    "onboarding.parq.loadFailed": {
+      "comment": "Generated from the catalogue key onboarding.parq.loadFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Fragen konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The questions couldn't be loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las preguntas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les questions n'ont pas pu être chargées."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar as perguntas."
+          }
+        }
+      }
+    },
+    "onboarding.parq.noneApply": {
+      "comment": "Generated from the catalogue key onboarding.parq.noneApply; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts davon trifft zu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None of these apply"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna de estas situaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune de ces situations"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma destas situações"
+          }
+        }
+      }
+    },
+    "onboarding.parq.saveFailed": {
+      "comment": "Generated from the catalogue key onboarding.parq.saveFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Antworten konnten nicht gespeichert werden. Versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answers couldn't be saved. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron guardar tus respuestas. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes réponses n'ont pas pu être enregistrées. Réessaie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar as tuas respostas. Tenta outra vez."
+          }
+        }
+      }
+    },
+    "onboarding.parq.someApply": {
+      "comment": "Generated from the catalogue key onboarding.parq.someApply; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manches trifft zu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some apply"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas me aplican"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines s'appliquent"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas aplicam-se"
+          }
+        }
+      }
+    },
+    "onboarding.parq.yesNote": {
+      "comment": "Generated from the catalogue key onboarding.parq.yesNote; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiert: Dein Agent berücksichtigt das. Nichts hält dich vom Training ab, und ein Wort mit deiner Ärztin oder deinem Arzt lohnt sich, bevor du dich voll forderst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted: your agent will take it into account. Nothing stops you from training, and it's worth a word with your doctor before you push hard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado: tu agente lo tendrá en cuenta. Nada te impide entrenar, y vale la pena hablarlo con tu médico antes de exigirte a fondo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noté : ton agent en tiendra compte. Rien ne t'empêche de t'entraîner, et ça vaut un mot à ton médecin avant de forcer."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado: o teu agente vai ter isso em conta. Nada te impede de treinar, e vale a pena falares com o teu médico antes de puxares a fundo."
+          }
+        }
+      }
+    },
+    "onboarding.parqAnswerAll": {
+      "comment": "Generated from the catalogue key onboarding.parqAnswerAll; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beantworte alles, um fortzufahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer all to continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a todo para continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponds à tout pour continuer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a tudo para continuares"
+          }
+        }
+      }
+    },
+    "onboarding.parqHeading": {
+      "comment": "Generated from the catalogue key onboarding.parqHeading; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzer Gesundheits-Check"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quick health check"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un chequeo rápido de salud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bilan de santé rapide"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma verificação rápida de saúde"
           }
         }
       }

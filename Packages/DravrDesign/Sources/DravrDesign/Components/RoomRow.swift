@@ -16,6 +16,7 @@ public import SwiftUI
 public struct RoomRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption) private var badgeSide = ComponentMetrics.badgeSide
+    @ScaledMetric(relativeTo: .caption) private var dotSide = ComponentMetrics.unreadDot
     private let name: String
     private let avatar: BorealAvatar.Content
     private let shape: BorealAvatar.Shape
@@ -23,6 +24,7 @@ public struct RoomRow: View {
     private let showsWholePreview: Bool
     private let time: String?
     private let unreadCount: Int
+    private let hasUnread: Bool
     private let unreadLabel: String?
 
     /// Creates a row.
@@ -36,10 +38,13 @@ public struct RoomRow: View {
     ///     says why the row opens nothing. A message is cut short: opening its room shows the rest.
     ///   - time: When that message was written, already formatted.
     ///   - unreadCount: How many messages the reader has not seen. Zero hides the badge.
-    ///   - unreadLabel: The unread count in words, for VoiceOver.
+    ///   - hasUnread: Whether the reader has not seen some, for a row that is not told how many: a dot
+    ///     takes the badge's place.
+    ///   - unreadLabel: What the badge or the dot says, for VoiceOver.
     public init(
         name: String, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle, preview: String? = nil,
-        showsWholePreview: Bool = false, time: String? = nil, unreadCount: Int = 0, unreadLabel: String? = nil
+        showsWholePreview: Bool = false, time: String? = nil, unreadCount: Int = 0, hasUnread: Bool = false,
+        unreadLabel: String? = nil
     ) {
         self.name = name
         self.avatar = avatar
@@ -48,6 +53,7 @@ public struct RoomRow: View {
         self.showsWholePreview = showsWholePreview
         self.time = time
         self.unreadCount = unreadCount
+        self.hasUnread = hasUnread
         self.unreadLabel = unreadLabel
     }
 
@@ -95,7 +101,7 @@ public struct RoomRow: View {
                     name: name, unreadLabel: isUnread ? unreadLabel : nil, preview: preview, time: time)))
     }
 
-    private var isUnread: Bool { unreadCount > 0 }
+    private var isUnread: Bool { unreadCount > 0 || hasUnread }
 
     private var nameText: some View {
         Text(verbatim: name)
@@ -124,13 +130,17 @@ public struct RoomRow: View {
     }
 
     @ViewBuilder private var badge: some View {
-        if isUnread {
+        if unreadCount > 0 {
             Text(verbatim: unreadCount.formatted())
                 .borealNumber(.caption)
                 .foregroundStyle(BorealTokens.Colors.onPrimary)
                 .padding(.horizontal, BorealTokens.Spacing.xsPlus)
                 .frame(minWidth: badgeSide, minHeight: badgeSide)
                 .background(BorealTokens.Colors.primary, in: Capsule())
+        } else if hasUnread {
+            Circle()
+                .fill(BorealTokens.Colors.primary)
+                .frame(width: dotSide, height: dotSide)
         }
     }
 

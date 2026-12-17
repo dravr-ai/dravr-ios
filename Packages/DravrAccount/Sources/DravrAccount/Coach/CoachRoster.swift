@@ -1,4 +1,4 @@
-// ABOUTME: The coach's roster as the Athletes tab lists it: each athlete's name, groups and whether they share.
+// ABOUTME: The coach's roster as the coach's page « Athlètes » lists it: each athlete's name, groups and whether they share.
 // ABOUTME: Mirrors the parts of RosterResponse in dravr-platform `crates/pierre-server/src/routes/coach_roster.rs` this app reads.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0

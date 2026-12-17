@@ -1,4 +1,4 @@
-// ABOUTME: The observable roster of the coach's Athlètes tab, read a page at a time, and whether the account coaches at all.
+// ABOUTME: The observable roster of the coach's page « Athlètes », read a page at a time, and whether the account coaches at all.
 // ABOUTME: The roster route refuses a person who coaches no active group with 403, which the shell reads as "not a coach".
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -19,7 +19,7 @@ public enum CoachStanding: Equatable, Sendable {
     case unreadable(AccountError)
 }
 
-/// What the coach's Athlètes tab renders from, and what the shell asks whether the account
+/// What the roster on the coach's page « Athlètes » renders from, and what the shell asks whether the account
 /// coaches.
 ///
 /// An account the server does not flag `manages_roster` never reaches this model: it is an
@@ -70,6 +70,32 @@ public final class CoachRosterModel {
         } catch {
             roster.fail(error, for: ticket)
         }
+    }
+
+    /// The athlete `userID` names: among those held, else on the pages after them, read for this
+    /// lookup alone so the list on screen does not grow under the coach's finger. `nil` when the
+    /// roster does not list them, or could not be read that far.
+    public func athlete(_ userID: String) async -> RosterAthlete? {
+        if roster.value == nil {
+            await load()
+        }
+        if let held = roster.value?.athletes.first(where: { $0.userID == userID }) {
+            return held
+        }
+        var next = roster.value?.nextOffset
+        while let offset = next {
+            do {
+                let page = try await endpoints.roster(offset: offset)
+                if let found = page.athletes.first(where: { $0.userID == userID }) {
+                    return found
+                }
+                // An offset that does not move forward would read the same page for ever.
+                next = page.nextOffset.flatMap { $0 > offset ? $0 : nil }
+            } catch {
+                return nil
+            }
+        }
+        return nil
     }
 
     /// Reads the page after the athletes held. Does nothing before the first page, past the last,

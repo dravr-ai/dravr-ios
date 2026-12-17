@@ -347,3 +347,9 @@ legal.gateUpdatedIntro
 # A coach's athlete who has not agreed to the Terms: the roster line, and why their plan stays closed.
 coachHome.detail.hiddenTermsPending
 coachHome.roster.noShareTermsPending
+
+# The health check (PAR-Q+), asked when a coach says they train too. The questions come from the server.
+onboarding.continueButton
+onboarding.parq.
+onboarding.parqAnswerAll
+onboarding.parqHeading

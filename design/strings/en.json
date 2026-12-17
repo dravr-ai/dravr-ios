@@ -247,10 +247,12 @@
     },
     "coach": {
       "athletes": {
+        "all": "All your athletes",
         "empty": "You don't have any athletes in your groups yet.",
         "loadFailed": "Your athletes couldn't be loaded.",
         "loadMore": "Show more",
         "notSharing": "Doesn't share with you",
+        "unreadRow": "Unread messages",
         "unread_one": "{{count}} athlete with unread messages",
         "unread_other": "{{count}} athletes with unread messages"
       },
@@ -274,6 +276,7 @@
         "subtitleRoom": "you, {{name}} and {{agent}}"
       },
       "tabAthletes": "Athletes",
+      "tabMe": "Me",
       "tabToday": "Today",
       "today": {
         "allAnswered": "Everyone answered.",
@@ -298,7 +301,8 @@
         "proposalOn": "{{date}}: {{proposed}} instead of {{planned}}",
         "validated": "{{name}}: validated",
         "waiting": "Not yet: {{names}}"
-      }
+      },
+      "waiting": "Something is waiting for you"
     },
     "deletion": {
       "blockerOther": "Something else still relies on your account: {{detail}}",
@@ -386,9 +390,13 @@
       "storageUnavailable": "Your sign-in couldn't be read on this iPhone. Unlock it, then open Dravr again."
     },
     "settings": {
+      "answerNo": "No",
+      "answerYes": "Yes",
       "briefWithheld": "Held back {{when}}: a check found something it couldn't confirm",
       "languageHint": "Dravr follows your iPhone's language. Your agent replies in it too.",
       "signedInAs": "Signed in as {{email}}",
+      "trains": "I train too",
+      "trainsHint": "Your plan, your day and your check-in then show under Me.",
       "version": "Version {{version}}"
     },
     "sources": {
@@ -698,6 +706,21 @@
       "privacyPolicy": "Privacy policy",
       "terms": "Terms"
     }
+  },
+  "onboarding": {
+    "continueButton": "Continue",
+    "parq": {
+      "answerEach": "Answer each one. The ones that don't concern you are a \"No\".",
+      "backToNone": "Back to \"None of these apply\"",
+      "intro": "Seven standard questions (PAR-Q+). A yes blocks nothing: it tells your agent where to take extra care.",
+      "loadFailed": "The questions couldn't be loaded.",
+      "noneApply": "None of these apply",
+      "saveFailed": "Your answers couldn't be saved. Try again.",
+      "someApply": "Some apply",
+      "yesNote": "Noted: your agent will take it into account. Nothing stops you from training, and it's worth a word with your doctor before you push hard."
+    },
+    "parqAnswerAll": "Answer all to continue",
+    "parqHeading": "A quick health check"
   },
   "plan": {
     "card": {

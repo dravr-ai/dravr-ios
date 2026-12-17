@@ -196,6 +196,26 @@ struct StackedControl<Control: View, Words: View>: View {
     }
 }
 
+/// A switch's label, and what it does under it when the switch writes, each whole at
+/// every text size and read as one element, the switch's name.
+struct SwitchLabel: View {
+    let label: LocalizedStringResource
+    let hint: LocalizedStringResource?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+            Text(label)
+                .borealText(.subheadline)
+                .foregroundStyle(BorealTokens.Colors.onSurface)
+                .fixedSize(horizontal: false, vertical: true)
+            if let hint {
+                SettingsFooter(hint)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #if DEBUG
     #Preview("Rows") {
         Form {

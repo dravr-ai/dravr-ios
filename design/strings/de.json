@@ -247,10 +247,12 @@
     },
     "coach": {
       "athletes": {
+        "all": "Alle deine Athleten",
         "empty": "Du hast noch keine Athleten in deinen Gruppen.",
         "loadFailed": "Deine Athleten konnten nicht geladen werden.",
         "loadMore": "Mehr anzeigen",
         "notSharing": "Teilt nicht mit dir",
+        "unreadRow": "Ungelesene Nachrichten",
         "unread_one": "{{count}} Athlet mit ungelesenen Nachrichten",
         "unread_other": "{{count}} Athleten mit ungelesenen Nachrichten"
       },
@@ -274,6 +276,7 @@
         "subtitleRoom": "du, {{name}} und {{agent}}"
       },
       "tabAthletes": "Athleten",
+      "tabMe": "Ich",
       "tabToday": "Heute",
       "today": {
         "allAnswered": "Alle haben geantwortet.",
@@ -298,7 +301,8 @@
         "proposalOn": "{{date}}: {{proposed}} statt {{planned}}",
         "validated": "{{name}}: bestätigt",
         "waiting": "Noch nicht: {{names}}"
-      }
+      },
+      "waiting": "Etwas wartet auf dich"
     },
     "deletion": {
       "blockerOther": "Etwas anderes hängt noch an deinem Konto: {{detail}}",
@@ -386,9 +390,13 @@
       "storageUnavailable": "Deine Anmeldung konnte auf diesem iPhone nicht gelesen werden. Entsperre es und öffne Dravr dann erneut."
     },
     "settings": {
+      "answerNo": "Nein",
+      "answerYes": "Ja",
       "briefWithheld": "Zurückgehalten {{when}}: Eine Prüfung hat etwas gefunden, das sie nicht bestätigen konnte",
       "languageHint": "Dravr folgt der Sprache deines iPhones. Dein Agent antwortet dir auch darin.",
       "signedInAs": "Angemeldet als {{email}}",
+      "trains": "Ich trainiere auch selbst",
+      "trainsHint": "Dein Plan, dein Tag und dein Check-in erscheinen dann unter „Ich“.",
       "version": "Version {{version}}"
     },
     "sources": {
@@ -698,6 +706,21 @@
       "privacyPolicy": "Datenschutzerklärung",
       "terms": "Nutzungsbedingungen"
     }
+  },
+  "onboarding": {
+    "continueButton": "Weiter",
+    "parq": {
+      "answerEach": "Beantworte jede. Was dich nicht betrifft, ist ein „Nein“.",
+      "backToNone": "Zurück zu „Nichts davon trifft zu“",
+      "intro": "Sieben Standardfragen (PAR-Q+). Ein Ja blockiert nichts: Es sagt deinem Agenten, wo er besonders vorsichtig sein soll.",
+      "loadFailed": "Die Fragen konnten nicht geladen werden.",
+      "noneApply": "Nichts davon trifft zu",
+      "saveFailed": "Deine Antworten konnten nicht gespeichert werden. Versuch es noch einmal.",
+      "someApply": "Manches trifft zu",
+      "yesNote": "Notiert: Dein Agent berücksichtigt das. Nichts hält dich vom Training ab, und ein Wort mit deiner Ärztin oder deinem Arzt lohnt sich, bevor du dich voll forderst."
+    },
+    "parqAnswerAll": "Beantworte alles, um fortzufahren",
+    "parqHeading": "Ein kurzer Gesundheits-Check"
   },
   "plan": {
     "card": {

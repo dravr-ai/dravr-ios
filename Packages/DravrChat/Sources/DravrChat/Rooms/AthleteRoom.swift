@@ -53,7 +53,7 @@ public enum AthleteRoomRoute: Equatable, Sendable {
     /// yet) is looked for in `list` itself: a room naming them, then a work thread about them.
     ///
     /// `unreadGroupID` is the room `GET /api/coach/unread` names for the athlete. It is looked at
-    /// first, so the tap opens the room whose words the badge counts, and it is opened even when
+    /// first, so the tap opens the room whose words the dot marks, and it is opened even when
     /// the list holds no copy of it for the coach: a tap on an unread athlete always reads what
     /// made them unread. `nil` when no group is known for the athlete.
     public static func of(

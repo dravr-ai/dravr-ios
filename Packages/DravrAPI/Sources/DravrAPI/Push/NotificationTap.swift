@@ -126,7 +126,8 @@ public struct NotificationTap: Equatable, Sendable {
     ///
     /// The category or the event decides first: the day's check-in and the coach's digest both
     /// name the conversation they landed in, but the check-in opens its sheet and the digest the
-    /// coach's Aujourd'hui. Any other push that names a conversation opens it. Everything else
+    /// coach's Aujourd'hui. A plan a human coach published is the person's own, whatever screen the
+    /// push names for the web. Any other push that names a conversation opens it. Everything else
     /// (another screen, another version, no routing at all) opens the app where it is.
     public var destination: PushDestination {
         if category == Category.checkIn || routing?.event == Event.checkIn {
@@ -134,6 +135,9 @@ public struct NotificationTap: Equatable, Sendable {
         }
         if category == Category.coachDecision || routing?.event == Event.coachDigest {
             return .coachToday
+        }
+        if routing?.event == Event.coachPlanPublished {
+            return .ownPlan
         }
         if let routing, routing.action == Route.chatAction, let conversation = routing.id, !conversation.isEmpty {
             return .thread(conversationID: conversation)
@@ -153,6 +157,7 @@ public struct NotificationTap: Equatable, Sendable {
     private enum Event {
         static let checkIn = "check_in"
         static let coachDigest = "coach_digest"
+        static let coachPlanPublished = "coach_plan_published"
     }
 
     /// The route values the routing reads.
@@ -167,6 +172,8 @@ public enum PushDestination: Equatable, Sendable {
     case checkIn
     /// The coach's Aujourd'hui, where the digest's decisions are.
     case coachToday
+    /// The person's own plan, which their human coach published.
+    case ownPlan
     /// The conversation the push named.
     case thread(conversationID: String)
     /// The data sources, running the connect of the card `cardKey` names: what a connect link

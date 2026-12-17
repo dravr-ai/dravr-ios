@@ -180,7 +180,9 @@ Follow Apple's current guidance. Where two APIs do the same job, use the newer o
 
 - `App/Resources/PrivacyInfo.xcprivacy` declares what the app collects and which required-reason
   APIs it calls: the email address and the user id sign-in collects, the device id push
-  registration sends, and no required-reason API.
+  registration sends, the health answers of the check-in and of a coach's health check, and one
+  required-reason API, `UserDefaults` (`CA92.1`), where the app keeps the
+  coach's page it showed last.
 - The first use of a required-reason API (`UserDefaults`, including `UserDefaults(suiteName:)` for
   the App Group, file timestamps, system boot time, disk space, the active keyboard list) adds its
   `NSPrivacyAccessedAPITypes` entry with an approved reason **in the same change**. So does any new

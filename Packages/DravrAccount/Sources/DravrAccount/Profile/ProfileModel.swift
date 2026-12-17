@@ -102,6 +102,28 @@ public final class ProfileModel {
         return stored
     }
 
+    /// Whether to show the person's own training. Until the server says they do not train, they do:
+    /// nothing of theirs is taken away before the read answers, or when it fails.
+    public var servesTraining: Bool {
+        onboarding.value?.servesTraining ?? true
+    }
+
+    /// Records whether the person, a coach, trains too. The answer the write returns is in
+    /// ``onboarding`` at once, so a read that then fails does not show the old one again; the read
+    /// brings the steps the write changed. Returns whether it was stored.
+    @discardableResult
+    public func setTrains(_ trains: Bool) async -> Bool {
+        var answer: Bool?
+        let stored = await save(republishingUser: false) { endpoints throws(AccountError) in
+            answer = try await endpoints.setTrains(trains)
+        }
+        if stored {
+            onboarding.store { $0.trains = answer }
+            await load()
+        }
+        return stored
+    }
+
     /// Stores the device's IANA time zone, so the server dates this person's days as they live
     /// them. Returns whether it was stored.
     @discardableResult

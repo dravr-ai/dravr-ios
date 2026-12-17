@@ -257,26 +257,6 @@ private struct RequestedSwitch: Equatable {
     let value: Bool
 }
 
-/// A switch's label, and the web's description under it when the switch writes, each whole at
-/// every text size and read as one element, the switch's name.
-private struct SwitchLabel: View {
-    let label: LocalizedStringResource
-    let hint: LocalizedStringResource?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-            Text(label)
-                .borealText(.subheadline)
-                .foregroundStyle(BorealTokens.Colors.onSurface)
-                .fixedSize(horizontal: false, vertical: true)
-            if let hint {
-                SettingsFooter(hint)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// The person's record of what their coach read.
 private struct ReadLogSection: View {
     let reads: Loadable<CoachReads>

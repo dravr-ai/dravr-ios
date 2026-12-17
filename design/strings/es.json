@@ -247,10 +247,12 @@
     },
     "coach": {
       "athletes": {
+        "all": "Todos tus atletas",
         "empty": "Todavía no tienes atletas en tus grupos.",
         "loadFailed": "No se pudieron cargar tus atletas.",
         "loadMore": "Mostrar más",
         "notSharing": "No comparte contigo",
+        "unreadRow": "Mensajes sin leer",
         "unread_one": "{{count}} atleta con mensajes sin leer",
         "unread_other": "{{count}} atletas con mensajes sin leer"
       },
@@ -274,6 +276,7 @@
         "subtitleRoom": "tú, {{name}} y {{agent}}"
       },
       "tabAthletes": "Atletas",
+      "tabMe": "Yo",
       "tabToday": "Hoy",
       "today": {
         "allAnswered": "Todos respondieron.",
@@ -298,7 +301,8 @@
         "proposalOn": "{{date}}: {{proposed}} en lugar de {{planned}}",
         "validated": "{{name}}: validado",
         "waiting": "Aún no: {{names}}"
-      }
+      },
+      "waiting": "Algo te espera"
     },
     "deletion": {
       "blockerOther": "Hay algo más que todavía depende de tu cuenta: {{detail}}",
@@ -386,9 +390,13 @@
       "storageUnavailable": "No se pudo leer tu sesión en este iPhone. Desbloquéalo y vuelve a abrir Dravr."
     },
     "settings": {
+      "answerNo": "No",
+      "answerYes": "Sí",
       "briefWithheld": "Retenida {{when}}: una comprobación encontró algo que no pudo confirmar",
       "languageHint": "Dravr usa el idioma de tu iPhone. Tu agente también te responde en él.",
       "signedInAs": "Sesión iniciada como {{email}}",
+      "trains": "Yo también entreno",
+      "trainsHint": "Tu plan, tu día y tu check-in aparecen entonces en «Yo».",
       "version": "Versión {{version}}"
     },
     "sources": {
@@ -698,6 +706,21 @@
       "privacyPolicy": "Política de privacidad",
       "terms": "Condiciones"
     }
+  },
+  "onboarding": {
+    "continueButton": "Continuar",
+    "parq": {
+      "answerEach": "Responde a cada una. Las que no te afectan son un «No».",
+      "backToNone": "Volver a «Ninguna de estas situaciones»",
+      "intro": "Siete preguntas estándar (PAR-Q+). Un sí no bloquea nada: le dice a tu agente dónde tener más cuidado.",
+      "loadFailed": "No se pudieron cargar las preguntas.",
+      "noneApply": "Ninguna de estas situaciones",
+      "saveFailed": "No se pudieron guardar tus respuestas. Inténtalo de nuevo.",
+      "someApply": "Algunas me aplican",
+      "yesNote": "Anotado: tu agente lo tendrá en cuenta. Nada te impide entrenar, y vale la pena hablarlo con tu médico antes de exigirte a fondo."
+    },
+    "parqAnswerAll": "Responde a todo para continuar",
+    "parqHeading": "Un chequeo rápido de salud"
   },
   "plan": {
     "card": {

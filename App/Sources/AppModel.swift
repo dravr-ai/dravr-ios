@@ -37,10 +37,17 @@ final class AppModel {
     /// Where the person asked the app to open (a tapped notification, a notification action, a
     /// link): the shell on screen goes there and clears it.
     var destination: PushDestination?
+    /// Counts the stored answers to whether a coach trains. Settings writes the answer, and may be
+    /// closed before it is stored; the coach's shell reads the account again at each one.
+    var trainingAnswers = 0
     /// The system's notification center, which asks for the person's permission.
     let notifications: any NotificationCentering
     /// What the check-in sheet and the lock-screen actions send through.
     let networkPath: any NetworkPathWatching
+    /// The coach's page this device showed last.
+    let coachPages: any CoachPageMemory
+    /// The server this build talks to, which a link in a thread is told apart from any other by.
+    let server: URL
 
     let manager: SessionManager
     let remote: any RemoteNotificationRegistering
@@ -74,14 +81,16 @@ final class AppModel {
     ///   - remote: the system's APNs registration.
     ///   - pushRegistration: the server's record of this install's device.
     ///   - networkPath: the device's network path.
+    ///   - coachPages: where the coach's page last shown is remembered.
+    ///   - server: the server this build talks to.
     ///   - version: the version Settings shows.
     ///   - uiLocale: the language the app is displayed in, which an acceptance of the Terms records.
     init(
         session: SessionModel, manager: SessionManager, chat: any ChatService, plans: any PlanReading,
         drafts: any PlanDrafting, checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
         notifications: any NotificationCentering, remote: any RemoteNotificationRegistering,
-        pushRegistration: PushRegistration, networkPath: any NetworkPathWatching, version: String,
-        uiLocale: String?
+        pushRegistration: PushRegistration, networkPath: any NetworkPathWatching,
+        coachPages: any CoachPageMemory, server: URL, version: String, uiLocale: String?
     ) {
         self.uiLocale = uiLocale
         self.session = session
@@ -95,6 +104,8 @@ final class AppModel {
         self.checkInOutbox = CheckInOutbox(service: checkIn, storage: checkInStorage)
         self.notifications = notifications
         self.networkPath = networkPath
+        self.coachPages = coachPages
+        self.server = server
         self.version = version
     }
 
@@ -127,6 +138,7 @@ final class AppModel {
             checkIn: LiveCheckInService(session: manager),
             checkInStorage: FileCheckInOutboxStorage(url: checkInOutboxURL),
             notifications: center, remote: remote, pushRegistration: registration, networkPath: NWPathMonitorWatcher(),
+            coachPages: DefaultsCoachPageMemory(), server: configuration.baseURL,
             version: bundle.object(forInfoDictionaryKey: versionKey) as? String ?? "",
             uiLocale: locale.uiLocale)
     }
@@ -155,6 +167,11 @@ final class AppModel {
                 throw sent
             }
         }
+    }
+
+    /// A store of the signed-in coach's own thread, whatever rooms of their athletes they hold.
+    func makePersonalThreadStore() -> PersonalThreadStore {
+        PersonalThreadStore(service: chat)
     }
 
     /// A store of the signed-in person's plan, read by the week of the Today sheet.
@@ -187,7 +204,7 @@ final class AppModel {
         CoachTodayModel(session: manager)
     }
 
-    /// The athletes whose room words the coach has not read: the Athlètes tab's badge.
+    /// The athletes whose room words the coach has not read: the dots of the roster.
     func makeCoachUnreadModel() -> CoachUnreadModel {
         CoachUnreadModel(session: manager)
     }
@@ -222,6 +239,11 @@ final class AppModel {
     /// The account's onboarding facts and the writes that change its profile, for Settings.
     func makeProfileModel() -> ProfileModel {
         ProfileModel(session: manager)
+    }
+
+    /// The health check a coach answers when they say they train too.
+    func makeHealthCheckModel() -> HealthCheckModel {
+        HealthCheckModel(session: manager)
     }
 
     /// The provider cards and the connects this app runs, for Settings' data sources.

@@ -157,7 +157,7 @@ extension ScriptedCoach {
         }
         athletes.append(
             row(
-                fields(revokedRowFields), id: "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a107", name: "Maude", group: teamGroupID,
+                fields(revokedRowFields), id: maudeID, name: "Maude", group: teamGroupID,
                 status: "no_coach_consent"))
         athletes.append(
             row(["attention": [Any]()], id: elsaID, name: "Elsa", group: teamGroupID, status: "terms_pending"))
@@ -171,6 +171,8 @@ extension ScriptedCoach {
         ]
     }
 
+    /// The athlete of the team who stopped sharing.
+    static let maudeID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a107"
     /// The athlete of the team who has not agreed to the Terms.
     static let elsaID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a108"
 

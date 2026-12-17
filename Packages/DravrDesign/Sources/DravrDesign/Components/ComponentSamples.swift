@@ -217,9 +217,24 @@
                 SectionHeader("Threads", trailing: "3")
                 RoomRow(name: agentName, avatar: .mark, preview: roomPreview, time: "09:55")
                 RoomRow(name: groupName, avatar: .initials("RG"), shape: .roundedSquare, time: "09:57")
-                RoomRow(name: "Adam Thibault", avatar: .initials("AT"), time: "09:57")
+                RoomRow(
+                    name: "Adam Thibault", avatar: .initials("AT"), preview: groupName, hasUnread: true,
+                    unreadLabel: "Unread messages")
             }
         }
+
+        #if !os(watchOS)
+            static var pagesControl: some View {
+                VStack(spacing: BorealTokens.Spacing.medium) {
+                    ForEach([0, 0.5, 1], id: \.self) { position in
+                        PagesControl(
+                            [.init(0, title: "Athletes", mark: "Something is waiting for you"), .init(1, title: "Me")],
+                            selection: position < 1 ? 0 : 1, position: position
+                        ) { _ in }
+                    }
+                }
+            }
+        #endif
 
         // A status command's controls and a reconnect prompt, from captures of the send route.
         static let choicesTitle = "Your profile"

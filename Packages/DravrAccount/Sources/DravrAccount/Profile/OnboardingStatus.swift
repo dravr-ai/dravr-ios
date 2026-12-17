@@ -6,8 +6,9 @@
 
 /// The answer of `GET /api/me/onboarding-status`.
 ///
-/// It carries the two account facts the session's `UserInfo` does not: whether the person said
-/// they coach others, and whether they still have no real data source.
+/// It carries the account facts the session's `UserInfo` does not: whether the person said they
+/// coach others, whether they train, whether they own their plan, and whether they still have no
+/// real data source.
 public struct OnboardingStatus: Decodable, Equatable, Sendable {
     /// Whether the account has no real provider connection. A started or finished import counts
     /// as one; a demo connection does not.
@@ -26,6 +27,33 @@ public struct OnboardingStatus: Decodable, Equatable, Sendable {
     public let coachesOthers: Bool
     /// Whether a coach-seat invitation settled the role and the seat before onboarding began.
     public let settledByInvite: Bool
+    /// Whether the person trains: `false` for a coach who does not, `nil` while the server holds
+    /// no answer. The server decides it from the steps; nothing here derives it from ``steps``.
+    /// Read it through ``servesTraining``, which says what an unknown answer means.
+    public internal(set) var trains: Bool?
+    /// Whether the person owns their plan: `false` while they share with a group's coach who is
+    /// someone else, `nil` when the server could not tell. It says nothing of whether they train.
+    /// Read it through ``ownsPlan``, which says what an unknown answer means.
+    public let selfCoached: Bool?
+
+    /// Whether to show the person's own training: their plan, their day and the check-in. Only a
+    /// stated « I do not train » takes it away, never a missing answer.
+    public var servesTraining: Bool {
+        trains != false
+    }
+
+    /// Whether the person's plan is theirs to write. A missing answer reads as coached, so the
+    /// screens that write a plan never open on a guess.
+    public var ownsPlan: Bool {
+        selfCoached == true
+    }
+
+    /// Whether the health check is still to answer: the person said they train and the server holds no
+    /// completed one, as the web asks for it before a first plan. An answer the server does not hold
+    /// asks nothing: answering the check would overwrite the step it reads « I do not train » from.
+    public var owesHealthCheck: Bool {
+        trains == true && !steps.contains { $0.stepID == HealthCheckEndpoints.stepID && $0.status == .complete }
+    }
 
     enum CodingKeys: String, CodingKey {
         case needsProviderConnection = "needs_provider_connection"
@@ -36,6 +64,8 @@ public struct OnboardingStatus: Decodable, Equatable, Sendable {
         case chosenChannel = "chosen_channel"
         case coachesOthers = "coaches_others"
         case settledByInvite = "settled_by_invite"
+        case trains
+        case selfCoached = "self_coached"
     }
 }
 

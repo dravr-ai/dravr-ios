@@ -28,6 +28,8 @@ struct ThreadScreen<Strip: View>: View {
     /// The coach's draft of the athlete's plan, for a thread with a private lane or a coach's own
     /// thread about an athlete; `nil` for any other thread.
     var planDraft: PlanDraftModel?
+    /// Whether the bar's centre names the thread; false where it belongs to the screen around it.
+    var showsTitle = true
     @ViewBuilder let strip: Strip
     @State private var draft = ""
     @State private var position = ScrollPosition(edge: .bottom)
@@ -35,6 +37,7 @@ struct ThreadScreen<Strip: View>: View {
     @FocusState private var isComposing: Bool
     @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isPageShown) private var isPageShown
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.readerReconnect) private var readerReconnect
@@ -60,20 +63,16 @@ struct ThreadScreen<Strip: View>: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let athlete = coachedAthlete {
-                        RoomTitle(
-                            name: athlete, subtitle: coachSubtitle(athlete), avatar: .initials(Initial.of(athlete)))
-                    } else if address.isRoom {
-                        RoomHeader(
-                            address: address, group: group?.group.value, agentName: agentName,
-                            memberCount: store.members.count)
-                    } else {
-                        RoomTitle(name: title, subtitle: subtitle, avatar: .mark)
-                    }
+                if showsTitle {
+                    title
                 }
             }
-            .task { await store.load() }
+            // The store is told whether the thread is watched before its first read, which marks the
+            // thread read on the server only when it is.
+            .task {
+                await store.setForeground(isWatched)
+                await store.load()
+            }
             .task { await group?.load() }
             // The card of an answer the server took is in the thread: read it.
             .onChange(of: checkIn?.deliveredCount) {
@@ -81,8 +80,14 @@ struct ThreadScreen<Strip: View>: View {
             }
             // From the first value too: a thread opened while the scene is not active, such as
             // from a notification, must not start out polling as if it were on screen.
-            .onChange(of: scenePhase, initial: true) { _, phase in
-                Task { await store.setForeground(phase == .active) }
+            .onChange(of: isWatched, initial: true) { _, watched in
+                Task { await store.setForeground(watched) }
+            }
+            // The keyboard would otherwise stay over the page the person went to.
+            .onChange(of: isPageShown) { _, shown in
+                if !shown {
+                    isComposing = false
+                }
             }
             // A reply that streamed here is not marked read by the server, nor is what other members
             // wrote in the room: mark the newest of them once it is on screen, in the foreground,
@@ -101,6 +106,27 @@ struct ThreadScreen<Strip: View>: View {
                 }
                 await planDraft?.load(conversationID: draftRead.conversationID)
             }
+    }
+
+    /// What the bar's centre names: the athlete a coach's thread is with, the room, or the thread.
+    private var title: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            if let athlete = coachedAthlete {
+                RoomTitle(name: athlete, subtitle: coachSubtitle(athlete), avatar: .initials(Initial.of(athlete)))
+            } else if address.isRoom {
+                RoomHeader(
+                    address: address, group: group?.group.value, agentName: agentName,
+                    memberCount: store.members.count)
+            } else {
+                RoomTitle(name: threadTitle, subtitle: subtitle, avatar: .mark)
+            }
+        }
+    }
+
+    /// Whether the person is looking at the thread: the app is active, and the page the thread is on
+    /// is the one shown.
+    private var isWatched: Bool {
+        scenePhase == .active && isPageShown
     }
 
     /// When the draft is read again: the coach's thread the draft is read through, and the newest
@@ -279,7 +305,7 @@ struct ThreadScreen<Strip: View>: View {
 
     /// The row the read marker should reach, or `nil` while nothing should be marked.
     private var readMarker: String? {
-        guard store.loadState == .loaded, store.reply == nil, scenePhase == .active else {
+        guard store.loadState == .loaded, store.reply == nil, isWatched else {
             return nil
         }
         return RoomThread.readMarkerRowID(in: store.rows)
@@ -290,7 +316,7 @@ struct ThreadScreen<Strip: View>: View {
         ThreadWording.subtitle(ThreadSubtitle(address: address, agentName: agentName, memberCount: 0))
     }
 
-    private var title: String {
+    private var threadTitle: String {
         address.title.isEmpty ? String(localized: L10n.Chat.untitledChat) : address.title
     }
 
@@ -300,6 +326,12 @@ struct ThreadScreen<Strip: View>: View {
         ThreadAgent.title(groupAgentTitle: group?.group.value?.agentTitle, conversationAgentTitle: address.agentTitle)
             ?? String(localized: "brand.name")
     }
+}
+
+extension EnvironmentValues {
+    /// Whether the page this view sits on is the one shown. A paged view keeps its other page alive
+    /// beside it, and a thread there must not count as read, nor poll, until the person is on it.
+    @Entry var isPageShown = true
 }
 
 /// What the draft card's read follows: the coach's thread and its newest private row.

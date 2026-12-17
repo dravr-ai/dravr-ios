@@ -23,11 +23,25 @@ extension L10n.Companion {
             L10n.text("companion.coach.tabAthletes")
         }
 
+        /// Me
+        ///
+        /// Catalogue key `companion.coach.tabMe`.
+        public static var tabMe: LocalizedStringResource {
+            L10n.text("companion.coach.tabMe")
+        }
+
         /// Today
         ///
         /// Catalogue key `companion.coach.tabToday`.
         public static var tabToday: LocalizedStringResource {
             L10n.text("companion.coach.tabToday")
+        }
+
+        /// Something is waiting for you
+        ///
+        /// Catalogue key `companion.coach.waiting`.
+        public static var waiting: LocalizedStringResource {
+            L10n.text("companion.coach.waiting")
         }
     }
 }

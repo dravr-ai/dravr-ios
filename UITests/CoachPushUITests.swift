@@ -22,6 +22,28 @@ final class CoachPushUITests: XCTestCase {
         ]
     }
 
+    /// A push that names a conversation, in the words of the digest's so one banner is looked for.
+    private static func conversationPush(_ conversationID: String) -> [String: Any] {
+        [
+            "aps": ["alert": ["title": "Dravr", "body": digestBody]],
+            "dravr": [
+                "v": "1", "notification_id": UUID().uuidString.lowercased(), "event": "coach_message",
+                "screen": "coach", "action": "chat", "id": conversationID,
+            ],
+        ]
+    }
+
+    /// The push of a plan the coach's own coach published, which names the web's screen for it.
+    private static var publishedPlanPush: [String: Any] {
+        [
+            "aps": ["alert": ["title": "Dravr", "body": digestBody]],
+            "dravr": [
+                "v": "1", "notification_id": UUID().uuidString.lowercased(), "event": "coach_plan_published",
+                "screen": "activities",
+            ],
+        ]
+    }
+
     /// Signs the coach in, then lets the app notify: turning their check-in on asks the system once
     /// per install, and the first test to meet the prompt allows it. Returns on Aujourd'hui.
     @MainActor
@@ -39,8 +61,8 @@ final class CoachPushUITests: XCTestCase {
         NotificationPermission.allow()
         app.closeSettings(from: "Check-ins")
         XCTAssertTrue(
-            app.tabBars.buttons["Athletes"].waitUntilHittable(), "Settings did not close: \(app.debugDescription)")
-        auditScreen("Coach, Athletes tab", in: app)
+            app.coachPage("Athletes").waitUntilHittable(), "Settings did not close: \(app.debugDescription)")
+        auditScreen("Coach, Athletes, check-ins on", in: app)
         return app
     }
 
@@ -68,7 +90,7 @@ final class CoachPushUITests: XCTestCase {
         approve.tap()
     }
 
-    /// Tapped from Athlètes, the push opens Aujourd'hui; « Approve » on the next one decides Léa's
+    /// Tapped from « Moi », the push opens the coach's day on « Athlètes »; « Approve » on the next one decides Léa's
     /// proposal with the version the push named, and Aujourd'hui, read again, no longer lists it.
     @MainActor
     func testADecisionPushOpensTodayAndApprovesTheVersionItNamed() throws {
@@ -76,13 +98,14 @@ final class CoachPushUITests: XCTestCase {
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchCoachAllowingNotifications(coach)
         defer { app.signOut(timeout: UITestTimeout.step) }
-        app.tabBars.buttons["Athletes"].tap()
+        app.coachPage("Me").tap()
+        waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "Me did not open.")
 
         try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         banner().tap()
-        XCTAssertTrue(
-            app.navigationBars["Today"].waitForExistence(timeout: UITestTimeout.step),
-            "The tapped push did not open Aujourd'hui: \(app.debugDescription)")
+        waitFor(
+            app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app,
+            "The tapped push did not open the coach's day.")
 
         try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         let reads = coach.count("GET /api/coach/brief/digest")
@@ -99,6 +122,41 @@ final class CoachPushUITests: XCTestCase {
         XCTAssertTrue(
             app.buttons["Valider 3 × 8"].waitForNonExistence(timeout: UITestTimeout.step),
             "Léa's decided proposal stayed on Aujourd'hui: \(app.debugDescription)")
+    }
+
+    /// A push naming the coach's own thread opens « Moi », out of an athlete's room too; one naming an
+    /// athlete's room opens « Athlètes », and a plan their own coach published opens « Moi ».
+    @MainActor
+    func testAConversationPushOpensThePageTheConversationIsOn() throws {
+        let coach = try serveCoach()
+        let relay = try PushRelay(bundle: Bundle(for: Self.self))
+        let app = launchCoachAllowingNotifications(coach)
+        defer { app.signOut(timeout: UITestTimeout.step) }
+
+        // From inside an athlete's room, which the tap leaves.
+        openAthlete(app, "Léa")
+        XCTAssertTrue(
+            app.navigationBars.buttons["BackButton"].waitForExistence(timeout: UITestTimeout.step), "No room opened.")
+        try relay.push(Self.conversationPush(ScriptedCoach.ownThreadID), timeout: UITestTimeout.push)
+        banner().tap()
+        waitFor(
+            app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app,
+            "A push about the coach's own thread did not open Me.")
+        XCTAssertTrue(
+            app.element(containing: ScriptedCoach.briefText).waitUntilHittable(),
+            "The bar says Me over another page: \(app.debugDescription)")
+
+        try relay.push(Self.conversationPush(ScriptedCoach.leaRoomID), timeout: UITestTimeout.push)
+        banner().tap()
+        waitFor(
+            app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app,
+            "A push about an athlete's room did not open Athletes.")
+
+        try relay.push(Self.publishedPlanPush, timeout: UITestTimeout.push)
+        banner().tap()
+        waitFor(
+            app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app,
+            "A plan their own coach published did not open Me.")
     }
 
     /// « Approve » on a push whose version was saved again since is refused `409 proposal_changed`:

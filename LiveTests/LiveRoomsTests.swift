@@ -1,5 +1,5 @@
 // ABOUTME: A member of a coached group lands on the list, the room home opened for them beside their personal thread.
-// ABOUTME: A row opens its thread and back returns to the list; a coach lands on their tabs and a roster row opens a room.
+// ABOUTME: A row opens its thread and back returns to the list; a coach lands on their pages and a roster row opens a room.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -19,7 +19,7 @@ final class LiveRoomsTests: XCTestCase {
     /// in the group holds no room row until home opens it (`POST /api/chat/groups/{id}/room`), so
     /// the room row on the list is the app's doing. What the list leaves out (a coach's thread
     /// about an athlete, an archived thread) is held by `HomeLayoutTests` in DravrChat. The account
-    /// is an athlete's: a coach lands on their tabs.
+    /// is an athlete's: a coach lands on their pages.
     func testTheListHasARowPerRoomAndThePersonalThreadAndARowOpensIt() async throws {
         let account = try LiveAccount.of(.member)
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
@@ -75,7 +75,7 @@ final class LiveRoomsTests: XCTestCase {
 
     /// An account that coaches lands on Aujourd'hui and Athlètes rather than the list, and the
     /// roster's athlete who shares opens their room with a composer.
-    func testACoachLandsOnTheirTabsAndARosterRowOpensTheAthletesRoom() async throws {
+    func testACoachLandsOnTheirPagesAndARosterRowOpensTheAthletesRoom() async throws {
         let account = try LiveAccount.of(.rooms)
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
@@ -92,14 +92,14 @@ final class LiveRoomsTests: XCTestCase {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
-            let athletesTab = app.tabBars.buttons["Athletes"]
+            let athletesPage = app.navigationBars.buttons["Athletes"].firstMatch
             XCTAssertTrue(
-                athletesTab.waitForExistence(timeout: LiveTiming.launch),
-                "A coach did not land on their tabs; the app shows: \(app.debugDescription)")
-            XCTAssertTrue(app.tabBars.buttons["Today"].exists, "The coach's tabs have no Today.")
+                athletesPage.waitForExistence(timeout: LiveTiming.launch),
+                "A coach did not land on their pages; the app shows: \(app.debugDescription)")
+            XCTAssertTrue(app.navigationBars.buttons["Me"].firstMatch.exists, "The coach's pages have no Me.")
             XCTAssertFalse(app.navigationBars["Threads"].exists, "A coach landed on the list.")
 
-            athletesTab.tap()
+            athletesPage.tap()
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "\(name) is not on the roster.")
             row.tap()
@@ -112,7 +112,7 @@ final class LiveRoomsTests: XCTestCase {
                 field.waitForExistence(timeout: LiveTiming.step),
                 "\(name)'s room opened no composer: \(app.debugDescription)")
             app.navigationBars.buttons["BackButton"].tap()
-            XCTAssertTrue(athletesTab.waitForExistence(timeout: LiveTiming.step), "The way back left the tabs.")
+            XCTAssertTrue(athletesPage.waitForExistence(timeout: LiveTiming.step), "The way back left the pages.")
             app.endLiveTest()
         }
     }

@@ -151,6 +151,12 @@ public struct CoachDigest: Decodable, Equatable, Sendable {
         decisions.compactMap(\.decideBy).min()
     }
 
+    /// Whether something waits on the coach: an athlete who reported pain, illness or a pause, or
+    /// a proposal to decide. A check-in not answered yet waits on the athlete, not on the coach.
+    public var waitsOnCoach: Bool {
+        !checkIns.alerted.isEmpty || !decisions.isEmpty
+    }
+
     enum CodingKeys: String, CodingKey {
         case checkIns = "check_ins"
         case decisions

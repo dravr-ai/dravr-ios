@@ -46,6 +46,8 @@ public enum ComponentMetrics {
     static let roomRowHeight: CGFloat = 72
     /// The smallest side of an unread badge.
     static let badgeSide: CGFloat = 20
+    /// The diameter of the dot of an unread row that is not told how many messages it holds.
+    static let unreadDot: CGFloat = BorealTokens.Spacing.smPlus
     /// The side of a marker in the day's timeline (the canvas's 20 pt circle).
     static let timelineMarker: CGFloat = 20
     /// The stroke of the hollow ring that marks a timeline item still to come (the canvas's 2 pt border).

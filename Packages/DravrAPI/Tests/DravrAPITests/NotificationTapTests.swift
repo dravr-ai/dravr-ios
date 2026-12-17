@@ -89,6 +89,14 @@ struct NotificationTapTests {
         #expect(NotificationTap(category: "", choice: .open, routing: routing).destination == .coachToday)
     }
 
+    @Test("a plan the coach published opens the person's own plan, whatever screen the web opens")
+    func publishedPlanDestination() {
+        let routing = PushRouting(fields: [
+            "v": "1", "notification_id": "n-5", "event": "coach_plan_published", "screen": "activities",
+        ])
+        #expect(NotificationTap(category: "", choice: .open, routing: routing).destination == .ownPlan)
+    }
+
     @Test("any other push with a chat route opens its conversation, and one without opens the app")
     func otherDestinations() {
         let message = PushRouting(fields: [

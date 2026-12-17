@@ -50,18 +50,36 @@ final class CoachUITests: XCTestCase {
     @MainActor
     func testTodayThatCannotBeReadOffersRetry() throws {
         let coach = try serveCoach(digest: .unavailable)
-        let app = launchCoach(waitForToday: false)
+        let app = launchCoach()
         defer { app.signOut(timeout: UITestTimeout.step) }
 
         XCTAssertTrue(
             app.element("Today's check-ins couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
             "The failure is not shown: \(app.debugDescription)")
+        XCTAssertTrue(
+            app.element("All your athletes").waitForExistence(timeout: UITestTimeout.step),
+            "A day that cannot be read takes the roster with it: \(app.debugDescription)")
         auditScreen("Coach Today, failed", in: app)
         let before = coach.count("GET /api/coach/brief/digest")
         app.buttons["Retry"].tap()
         waitUntil("Retry did not read the digest again.") {
             coach.count("GET /api/coach/brief/digest") > before
         }
+    }
+
+    /// The roster waits for the day: shown before it, the rows would move down as the day arrived, under
+    /// a finger already on its way to one.
+    @MainActor
+    func testTheRosterWaitsForTheDay() throws {
+        let coach = try serveCoach(digest: .held)
+        let app = launchCoach()
+        defer { app.signOut(timeout: UITestTimeout.step) }
+        waitUntil("The day was never asked for.") { coach.count("GET /api/coach/brief/digest") > 0 }
+        let roster = app.element("All your athletes")
+        XCTAssertFalse(roster.waitForExistence(timeout: Self.wayDownSettle), "The roster shows before the day.")
+        coach.digestAnswer.open()
+        XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "The day never showed.")
+        XCTAssertTrue(roster.waitForExistence(timeout: UITestTimeout.step), "The roster never followed the day.")
     }
 
     /// Léa's room opens from Athlètes, which tells the server the coach opened her, with the
@@ -117,19 +135,20 @@ final class CoachUITests: XCTestCase {
             app.element(containing: "temporarily unavailable").exists, "A refused read marker reads as an outage.")
     }
 
-    /// Léa's words in her room are unread, so Athlètes carries the server's count. Opening her room
-    /// marks it read up to its newest entry, and back on the roster the count is read again and the
-    /// badge is gone.
+    /// Léa's words in her room are unread, so her row carries a dot. Opening her room marks it read up
+    /// to its newest entry, and back on the roster the server is asked again and the dot is gone.
     @MainActor
-    func testAthletesBadgeClearsOnceTheRoomIsRead() throws {
+    func testTheUnreadDotClearsOnceTheRoomIsRead() throws {
         let coach = try serveCoach()
         let app = launchCoach()
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        let tab = app.tabBars.buttons["Athletes"]
+        let row = athleteRow(app, "Léa")
+        app.scroll(app.topList, to: row)
         waitFor(
-            tab, NSPredicate(format: "value CONTAINS '1 athlete with unread messages'"), in: app,
-            "Athletes does not carry the unread count.")
+            row, NSPredicate(format: "label CONTAINS 'Unread messages'"), in: app, "Léa's row carries no unread dot.")
+        XCTAssertFalse(athleteRow(app, "Tom").label.contains("Unread"), "Tom's row carries a dot with nothing unread.")
+        auditScreen("Athletes roster, unread", in: app)
 
         openAthlete(app, "Léa")
         waitUntil("Reading Léa's room never moved the marker up to its newest entry.") {
@@ -139,12 +158,12 @@ final class CoachUITests: XCTestCase {
         XCTAssertEqual(coach.refusedMarks, 0, "The room's read marker named an entry of another room.")
         let reads = coach.count("GET /api/coach/unread")
         app.navigationBars.buttons["BackButton"].tap()
-        waitUntil("Coming back from the room did not read the count again.") {
+        waitUntil("Coming back from the room did not ask who is unread again.") {
             coach.count("GET /api/coach/unread") > reads
         }
         waitFor(
-            tab, NSPredicate(format: "NOT (value CONTAINS 'unread')"), in: app,
-            "Athletes is still badged after the room was read; requests: \(coach.requests.suffix(8))")
+            row, NSPredicate(format: "NOT (label CONTAINS 'Unread')"), in: app,
+            "Léa's row is still dotted after the room was read; requests: \(coach.requests.suffix(8))")
         auditScreen("Athletes roster", in: app)
     }
 
@@ -156,11 +175,8 @@ final class CoachUITests: XCTestCase {
         let app = launchCoach()
         defer { app.signOut(timeout: UITestTimeout.step) }
 
-        app.tabBars.buttons["Athletes"].tap()
         let line = app.element(containing: "agreed to Dravr")
-        for _ in 0..<Self.rosterSwipes where !line.exists {
-            app.swipeUp()
-        }
+        app.scroll(app.topList, to: line)
         XCTAssertTrue(
             line.waitForExistence(timeout: UITestTimeout.step),
             "The roster does not say the athlete owes the Terms: \(app.debugDescription)")
@@ -173,9 +189,6 @@ final class CoachUITests: XCTestCase {
             coach.requests.contains { $0.contains(ScriptedCoach.elsaID) },
             "The app read the athlete who owes the Terms: \(coach.requests.suffix(8))")
     }
-
-    /// How many swipes the roster is given to bring its last rows into view.
-    private static let rosterSwipes = 3
 
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the
     /// screen: the audience pill wraps over the field instead of widening the composer past it.
@@ -266,7 +279,7 @@ final class CoachUITests: XCTestCase {
             coach.count("GET /api/chat/conversations") >= 1
         }
         app.waitForAthleteHome()
-        XCTAssertFalse(app.tabBars.buttons["Athletes"].exists, "An account that coaches no one has the coach's tabs.")
+        XCTAssertFalse(app.coachPage("Athletes").exists, "An account that coaches no one has the coach's pages.")
         XCTAssertEqual(coach.count("GET /api/coach/brief/digest"), 0, "The digest was read for a non-coach.")
         app.signOut(timeout: UITestTimeout.step)
     }
@@ -280,8 +293,7 @@ final class CoachUITests: XCTestCase {
         app.signInThroughHostedPage()
         app.waitForAthleteHome()
         auditScreen("Athlete home", in: app)
-        XCTAssertFalse(app.tabBars.buttons["Athletes"].exists, "An athlete has the coach's tabs.")
-        XCTAssertFalse(app.tabBars.buttons["Today"].exists, "An athlete has the coach's tabs.")
+        XCTAssertFalse(app.coachPage("Athletes").exists, "An athlete has the coach's pages.")
         XCTAssertFalse(athlete.requests.contains { $0.contains("/api/coach/") }, "An athlete asked a coach route.")
         app.signOut(timeout: UITestTimeout.step)
     }
@@ -325,29 +337,31 @@ final class CoachUITests: XCTestCase {
 }
 
 extension XCTestCase {
-    /// Signs the coach in, launched with `arguments` added, and waits for Aujourd'hui.
+    /// Signs the coach in, launched on `page` with `arguments` added, and waits for their pages. The
+    /// app keeps the page it showed last, so a run says where it starts; `nil` leaves it to the app.
     @MainActor
-    func launchCoach(waitForToday: Bool = true, arguments: [String] = []) -> XCUIApplication {
+    func launchCoach(on page: CoachStart? = .athletes, arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication.english()
-        app.launchArguments += arguments
+        app.launchArguments += arguments + (page.map { ["-coachPage", $0.rawValue] } ?? [])
         app.launch()
         app.signInThroughHostedPage()
         XCTAssertTrue(
-            app.tabBars.buttons["Athletes"].waitForExistence(timeout: UITestTimeout.launch),
-            "The coach's tabs did not open: \(app.debugDescription)")
-        if waitForToday {
-            XCTAssertTrue(
-                app.navigationBars["Today"].waitForExistence(timeout: UITestTimeout.step),
-                "Aujourd'hui did not open: \(app.debugDescription)")
-        }
+            app.coachPage("Athletes").waitForExistence(timeout: UITestTimeout.launch),
+            "The coach's pages did not open: \(app.debugDescription)")
         return app
     }
 
-    /// Opens `name` from the Athlètes tab.
+    /// The row of `name` on the roster, under the coach's day.
+    @MainActor
+    func athleteRow(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(name), ")).firstMatch
+    }
+
+    /// Opens `name` from the roster.
     @MainActor
     func openAthlete(_ app: XCUIApplication, _ name: String) {
-        app.tabBars.buttons["Athletes"].tap()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        let row = athleteRow(app, name)
+        app.scroll(app.topList, to: row)
         XCTAssertTrue(row.waitUntilHittable(), "\(name) is not on the roster: \(app.debugDescription)")
         row.tap()
     }
@@ -356,13 +370,21 @@ extension XCTestCase {
     /// server when the test ends.
     func serveCoach(
         access: ScriptedCoach.Access = .coach, digest: ScriptedCoach.DigestAnswer = .morning,
-        publish: ScriptedCoach.PublishAnswer = .lands, noticeOwed: Bool = false
+        publish: ScriptedCoach.PublishAnswer = .lands, noticeOwed: Bool = false,
+        training: ScriptedCoach.Training = .init(), ownThread: ScriptedCoach.OwnThread = .listed
     ) throws -> ScriptedCoach {
         let address = try ScriptedAddress(bundle: Bundle(for: CoachUITests.self))
         let coach = ScriptedCoach(
-            access: access, digest: digest, publish: publish, noticeOwed: noticeOwed, issuer: address.baseURL)
+            access: access, digest: digest, publish: publish, noticeOwed: noticeOwed, training: training,
+            ownThread: ownThread, issuer: address.baseURL)
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: coach.answer)
         addTeardownBlock { server.stop() }
         return coach
     }
+}
+
+/// The coach's page a run starts on, as the app's own defaults spell it.
+enum CoachStart: String {
+    case athletes
+    case own
 }

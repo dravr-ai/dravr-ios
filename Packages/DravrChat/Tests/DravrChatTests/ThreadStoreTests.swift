@@ -25,6 +25,21 @@ struct ThreadStoreTests {
         #expect(harness.service.calls == [.messages(window: .newest)])
     }
 
+    @Test("a thread nobody is looking at is read as a peek, which leaves it unread, and read in full once they are")
+    func unwatchedRead() async throws {
+        let harness = StoreHarness(page: try emptyPage())
+
+        await harness.store.setForeground(false)
+        await harness.store.load()
+        await harness.store.refresh()
+        #expect(harness.store.loadState == .loaded)
+        let peek = ScriptedChatService.Call.messages(window: MessageWindow(peek: true))
+        #expect(harness.service.calls == [peek, peek])
+
+        await harness.store.setForeground(true)
+        #expect(harness.service.calls == [peek, peek, .messages(window: .newest)])
+    }
+
     @Test("a room's first read weaves the room's entries through the caller's own rows")
     func roomRead() async throws {
         let harness = StoreHarness(

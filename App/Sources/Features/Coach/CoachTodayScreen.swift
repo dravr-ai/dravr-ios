@@ -9,36 +9,70 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// The coach's day, in the canvas's order: urgent first, then decisions, then who has not answered.
+/// The coach's page « Athlètes »: their day, in the canvas's order (urgent first, then decisions,
+/// then who has not answered), then every athlete. The page heads itself, because the bar over it
+/// belongs to both of the coach's pages and stays still while they slide.
 struct CoachTodayScreen: View {
     let model: CoachTodayModel
+    let roster: CoachRosterModel
+    let unread: CoachUnreadModel
     /// Opens an athlete's room, by their id and name.
     let open: (_ athleteUserID: String, _ name: String) -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Whether the digest has answered once, read or refused. The roster waits for it: drawn before, its
+    /// rows would slide down under the coach's finger as the day arrived above them.
+    @State private var dayAnswered = false
 
     var body: some View {
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(BorealTokens.Colors.surface)
-            .navigationTitle(Text(L10n.Companion.Coach.tabToday))
-            // The bar cuts a subtitle short at the accessibility sizes; there it heads the content.
-            .navigationSubtitle(dynamicTypeSize.isAccessibilitySize ? "" : subtitle)
-            .navigationBarTitleDisplayMode(.large)
+        ScrollView {
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
+                heading
+                day
+                if dayAnswered {
+                    CoachRosterSection(roster: roster, unread: unread) { open($0.userID, $0.name) }
+                }
+            }
+            .padding(.horizontal, BorealTokens.Spacing.medium)
+            .padding(.bottom, BorealTokens.Spacing.large)
+        }
+        .refreshable {
+            async let digest: Void = model.load()
+            async let athletes: Void = roster.load()
+            async let words: Void = unread.load()
+            _ = await (digest, athletes, words)
+        }
+        .background(BorealTokens.Colors.surface)
+        .onChange(of: model.digest.value != nil || model.digest.error != nil, initial: true) { _, answered in
+            if answered {
+                dayAnswered = true
+            }
+        }
     }
 
-    @ViewBuilder private var content: some View {
+    /// « Aujourd'hui », the date and how many athletes share.
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+            Text(L10n.Companion.Coach.tabToday)
+                .borealText(.largeTitle)
+                .fontWeight(BorealTokens.Weight.bold)
+                .foregroundStyle(BorealTokens.Colors.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            if let digest = model.digest.value {
+                Text(verbatim: CoachWording.subtitle(day: .now, sharing: digest.checkIns.sharing))
+                    .borealText(.subheadline)
+                    .foregroundStyle(BorealTokens.Colors.outline)
+            }
+        }
+        .padding(.horizontal, BorealTokens.Spacing.extraSmall)
+    }
+
+    /// The digest. Its own failure and its emptiness leave the roster under it in reach.
+    @ViewBuilder private var day: some View {
         if let digest = model.digest.value {
             if digest.checkIns.sharing == 0, digest.decisions.isEmpty {
                 ContentState(
                     .empty, symbol: "person.2", title: String(localized: L10n.Companion.Coach.Today.empty))
             } else {
-                ScrollView {
-                    sections(digest)
-                        .padding(.horizontal, BorealTokens.Spacing.medium)
-                        .padding(.bottom, BorealTokens.Spacing.large)
-                }
-                .refreshable { await model.load() }
+                sections(digest)
             }
         } else if model.digest.error != nil {
             ContentState(
@@ -57,11 +91,6 @@ struct CoachTodayScreen: View {
 
     private func sections(_ digest: CoachDigest) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
-            if dynamicTypeSize.isAccessibilitySize {
-                Text(verbatim: subtitle)
-                    .borealText(.subheadline)
-                    .foregroundStyle(BorealTokens.Colors.outline)
-            }
             if !digest.checkIns.alerted.isEmpty {
                 section(String(localized: L10n.Companion.Coach.Today.now)) {
                     ForEach(digest.checkIns.alerted) { athlete in
@@ -137,12 +166,5 @@ struct CoachTodayScreen: View {
             SectionHeader(title)
             rows()
         }
-    }
-
-    private var subtitle: String {
-        guard let digest = model.digest.value else {
-            return ""
-        }
-        return CoachWording.subtitle(day: .now, sharing: digest.checkIns.sharing)
     }
 }

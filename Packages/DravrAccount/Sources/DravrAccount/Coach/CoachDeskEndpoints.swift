@@ -6,7 +6,7 @@
 
 public import DravrAPI
 
-/// The reads and writes of the coach's two tabs. Each refuses with 403 a person who coaches no
+/// The reads and writes of the coach's day and roster. Each refuses with 403 a person who coaches no
 /// active group, which is how the shell learns that an account is not a coach's.
 public struct CoachDeskEndpoints: Sendable {
     private enum Path {
@@ -77,7 +77,7 @@ public struct CoachDeskEndpoints: Sendable {
             RosterPage.self, APIRequest(.get, Path.roster, query: query), admission: .activeOnly, through: session)
     }
 
-    /// Reads which athletes have room words the coach has not read: the Athlètes tab's badge.
+    /// Reads which athletes have room words the coach has not read: the dots of the roster.
     ///
     /// - Throws: ``AccountError``; 403 for a person who coaches no one.
     public func unread() async throws(AccountError) -> CoachUnread {

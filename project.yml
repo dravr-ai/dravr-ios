@@ -277,6 +277,8 @@ targets:
       - path: UITests/ScriptedPush.swift
       - path: UITests/ScriptedCoach.swift
       - path: UITests/ScriptedCoach+Draft.swift
+      - path: UITests/ScriptedCoach+Own.swift
+      - path: UITests/ScriptedCoach+Training.swift
       - path: UITests/ScriptedCoachBodies.swift
       - path: UITests/ScriptedCoachRoster.swift
       - path: UITests/SignOut.swift

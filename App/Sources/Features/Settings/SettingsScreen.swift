@@ -52,6 +52,8 @@ private struct SettingsList: View {
     @State private var brief: CoachBriefModel
     @State private var groups: MemberGroupsModel
     @State private var isConfirmingSignOut = false
+    /// Whether the health check is on screen: once a coach says they train, or opens it themselves.
+    @State private var isCheckingHealth = false
     @Environment(\.dismiss) private var dismiss
 
     init(app: AppModel, email: String, version: String, signOut: @escaping () -> Void) {
@@ -69,6 +71,7 @@ private struct SettingsList: View {
         NavigationStack {
             Form {
                 profileSection
+                trainingSection
                 routinesSection
                 coachSection
                 languageSection
@@ -92,6 +95,14 @@ private struct SettingsList: View {
                     Text(L10n.Account.signOut)
                 }
             }
+            .sheet(isPresented: $isCheckingHealth) {
+                HealthCheckSheet(app: app) { stored in
+                    isCheckingHealth = false
+                    if stored {
+                        Task { await profile.load() }
+                    }
+                }
+            }
             .task { await profile.load() }
             .task { await checkIn.load() }
             .task { await brief.load() }
@@ -110,6 +121,18 @@ private struct SettingsList: View {
         Section {
             NavigationLink(value: SettingsRoute.profile) {
                 ProfileRow(name: user?.displayName, email: user?.email ?? email)
+            }
+        }
+    }
+
+    /// A coach's own training. The account coaches by its access or by the role the person stated,
+    /// which are the two the server takes the setting from.
+    @ViewBuilder private var trainingSection: some View {
+        if let status = profile.onboarding.value, user?.managesRoster == true || status.coachesOthers {
+            TrainingSection(profile: profile, status: status) {
+                app.trainingAnswers += 1
+            } openHealthCheck: {
+                isCheckingHealth = true
             }
         }
     }

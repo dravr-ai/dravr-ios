@@ -247,10 +247,12 @@
     },
     "coach": {
       "athletes": {
+        "all": "Tous tes athlètes",
         "empty": "Tu n'as pas encore d'athlète dans tes groupes.",
         "loadFailed": "Tes athlètes n'ont pas pu être chargés.",
         "loadMore": "Afficher plus",
         "notSharing": "Ne partage pas avec toi",
+        "unreadRow": "Messages non lus",
         "unread_one": "{{count}} athlète avec des messages non lus",
         "unread_other": "{{count}} athlètes avec des messages non lus"
       },
@@ -274,6 +276,7 @@
         "subtitleRoom": "toi, {{name}} et {{agent}}"
       },
       "tabAthletes": "Athlètes",
+      "tabMe": "Moi",
       "tabToday": "Aujourd'hui",
       "today": {
         "allAnswered": "Tout le monde a répondu.",
@@ -298,7 +301,8 @@
         "proposalOn": "{{date}} : {{proposed}} au lieu de {{planned}}",
         "validated": "{{name}} : validé",
         "waiting": "Pas encore : {{names}}"
-      }
+      },
+      "waiting": "Quelque chose t'attend"
     },
     "deletion": {
       "blockerOther": "Autre chose dépend encore de ton compte : {{detail}}",
@@ -386,9 +390,13 @@
       "storageUnavailable": "Ta connexion n'a pas pu être lue sur cet iPhone. Déverrouille-le, puis rouvre Dravr."
     },
     "settings": {
+      "answerNo": "Non",
+      "answerYes": "Oui",
       "briefWithheld": "Retenue {{when}} : une vérification a relevé un point qu’elle n’a pas pu confirmer",
       "languageHint": "Dravr suit la langue de ton iPhone. Ton agent te répond aussi dans cette langue.",
       "signedInAs": "Connecté en tant que {{email}}",
+      "trains": "Je m'entraîne aussi",
+      "trainsHint": "Ton plan, ta journée et ton check-in s'affichent alors dans « Moi ».",
       "version": "Version {{version}}"
     },
     "sources": {
@@ -698,6 +706,21 @@
       "privacyPolicy": "Politique de confidentialité",
       "terms": "Conditions d’utilisation"
     }
+  },
+  "onboarding": {
+    "continueButton": "Continuer",
+    "parq": {
+      "answerEach": "Réponds à chacune. Celles qui ne te concernent pas, c'est « Non ».",
+      "backToNone": "Revenir à « Aucune de ces situations »",
+      "intro": "Sept questions standard (PAR-Q+). Un oui ne bloque rien : il dit à ton agent où redoubler de prudence.",
+      "loadFailed": "Les questions n'ont pas pu être chargées.",
+      "noneApply": "Aucune de ces situations",
+      "saveFailed": "Tes réponses n'ont pas pu être enregistrées. Réessaie.",
+      "someApply": "Certaines s'appliquent",
+      "yesNote": "Noté : ton agent en tiendra compte. Rien ne t'empêche de t'entraîner, et ça vaut un mot à ton médecin avant de forcer."
+    },
+    "parqAnswerAll": "Réponds à tout pour continuer",
+    "parqHeading": "Un bilan de santé rapide"
   },
   "plan": {
     "card": {

@@ -300,7 +300,11 @@ extension ThreadStore {
     func read() async {
         let generation = readGeneration
         do {
-            let page = try await service.messages(conversationID: conversationID, window: .newest)
+            // Reading the newest window marks the thread read on the server. One nobody is looking at
+            // (the app in the background, a page beside the one shown) is read as a peek, and
+            // ``markRead()`` moves the marker once the person sees it.
+            let page = try await service.messages(
+                conversationID: conversationID, window: isForeground ? .newest : MessageWindow(peek: true))
             guard generation == readGeneration else {
                 return
             }

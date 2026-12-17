@@ -51,7 +51,7 @@ final class ScriptedAccount: Sendable {
             // A person in no group: home opens no room.
             return Self.json(#"{"groups": []}"#)
         case ("GET", ScriptedToday.path):
-            return ScriptedToday.answer(today, to: request)
+            return ScriptedToday.answer(ScriptedToday.sunday(hasPlan: plan == .week), to: request)
         case ("GET", "/api/me/training-plan"):
             return Self.json(plan == .week ? Self.trainingPlanWithWeek : Self.trainingPlanWithout)
         case ("GET", "/api/me/calendar"):
@@ -78,28 +78,6 @@ final class ScriptedAccount: Sendable {
         default:
             nil
         }
-    }
-
-    /// The day the strip and the sheet read: Sunday in Toronto, 08:42 being 13:42Z. With a plan, the
-    /// check-in, the coach's publish, the session on Garmin and the ride; without one, the check-in
-    /// and the ride, and nothing the plan could say.
-    private var today: [String: Any] {
-        let hasPlan = plan == .week
-        let ride = ScriptedToday.ride(startingAt: "2026-11-29T14:05:00+00:00")
-        let checkIn: [String: Any] = [
-            "kind": "check_in", "at": "2026-11-29T13:00:00+00:00", "cadence": "daily", "local_hour": 8,
-        ]
-        let published: [String: Any] = [
-            "kind": "plan_published", "at": "2026-11-29T13:41:00+00:00", "coach": "Marc",
-        ]
-        let session: [String: Any] = ["kind": "session", "position": 0]
-        return [
-            "time_zone": "America/Toronto", "today": "2026-11-29",
-            "day": ["date": "2026-11-29", "shows": "today"], "has_plan": hasPlan, "rest_day": false,
-            "sessions": hasPlan ? [ScriptedToday.thresholdSession(placed: "2026-11-29T13:42:00+00:00")] : [],
-            "timeline": hasPlan ? [checkIn, published, session, ride] : [checkIn, ride],
-            "sync": ScriptedToday.sync(failed: false, asOf: "2026-11-29T13:30:00+00:00"),
-        ]
     }
 
     private static func json(_ text: String) -> ServedResponse {

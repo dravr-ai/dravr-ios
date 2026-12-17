@@ -1,4 +1,4 @@
-// ABOUTME: Chooses the signed-in shell: the coach's two tabs for an account that coaches, the athlete's threads otherwise.
+// ABOUTME: Chooses the signed-in shell: the coach's two pages for an account that coaches, the athlete's threads otherwise.
 // ABOUTME: An account the server does not flag manages_roster is an athlete's and is never asked; a coach is, by the roster.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -80,7 +80,8 @@ private struct CoachGate: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(BorealTokens.Colors.surface)
                 .rootSheets($sheets, user: user, app: app) { sheet, close in
-                    CoachShell.sheet(sheet, app: app, user: user, close: close)
+                    ShellSheetContent(
+                        sheet: sheet, app: app, user: user, stores: nil, agentTitle: nil, close: close)
                 }
             }
         }

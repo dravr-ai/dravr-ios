@@ -9,6 +9,20 @@ public import Foundation
 extension L10n.Companion {
     /// The strings under `Settings`.
     public enum Settings {
+        /// No
+        ///
+        /// Catalogue key `companion.settings.answerNo`.
+        public static var answerNo: LocalizedStringResource {
+            L10n.text("companion.settings.answerNo")
+        }
+
+        /// Yes
+        ///
+        /// Catalogue key `companion.settings.answerYes`.
+        public static var answerYes: LocalizedStringResource {
+            L10n.text("companion.settings.answerYes")
+        }
+
         /// Held back {{when}}: a check found something it couldn't confirm
         ///
         /// Catalogue key `companion.settings.briefWithheld`.
@@ -28,6 +42,20 @@ extension L10n.Companion {
         /// Catalogue key `companion.settings.signedInAs`.
         public static func signedInAs(email: String) -> LocalizedStringResource {
             L10n.text("companion.settings.signedInAs", "\(email)")
+        }
+
+        /// I train too
+        ///
+        /// Catalogue key `companion.settings.trains`.
+        public static var trains: LocalizedStringResource {
+            L10n.text("companion.settings.trains")
+        }
+
+        /// Your plan, your day and your check-in then show under Me.
+        ///
+        /// Catalogue key `companion.settings.trainsHint`.
+        public static var trainsHint: LocalizedStringResource {
+            L10n.text("companion.settings.trainsHint")
         }
 
         /// Version {{version}}

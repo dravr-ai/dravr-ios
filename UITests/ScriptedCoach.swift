@@ -28,6 +28,8 @@ final class ScriptedCoach: Sendable {
         case morning
         /// 503: the digest cannot be read.
         case unavailable
+        /// The canvas's morning, once the test opens ``ScriptedCoach/digestAnswer``.
+        case held
     }
 
     struct State {
@@ -48,6 +50,8 @@ final class ScriptedCoach: Sendable {
         /// Where Léa's draft stands, and how its publish answers.
         var draftStage = DraftStage()
         var publishAnswer: PublishAnswer
+        /// Whether the coach trains too, and where their health check stands.
+        var training: Training
     }
 
     let state: Mutex<State>
@@ -56,19 +60,26 @@ final class ScriptedCoach: Sendable {
     let noticeOwed: Bool
     /// The APNs device routes, which a coach's sign-in reaches as an athlete's does.
     let push = ScriptedPush()
+    /// Holds a digest that answers as ``DigestAnswer/held`` until the test opens it.
+    let digestAnswer = Gate()
+    /// Holds the reply that creates a group until the test opens it.
+    let groupReply = Gate()
     /// The coach's own check-in, whose turning on is where the app asks to notify.
     let checkIn = ScriptedCheckIn(conversationID: ScriptedCoach.leaWorkThreadID)
 
     /// Creates the coach; `issuer` is the base URL the app was built against.
     init(
         access: Access = .coach, digest: DigestAnswer = .morning, publish: PublishAnswer = .lands,
-        noticeOwed: Bool = false, issuer: String
+        noticeOwed: Bool = false, training: Training = Training(), ownThread: OwnThread = .listed,
+        issuer: String
     ) {
         self.noticeOwed = noticeOwed
+        var rows: [String: [ScriptedPierre.Row]] = [Self.leaRoomID: [], Self.leaWorkThreadID: [Self.privateNote]]
+        if case .listed = ownThread {
+            rows[Self.ownThreadID] = Self.ownRows(issuer: issuer)
+        }
         state = Mutex(
-            State(
-                access: access, digest: digest,
-                rows: [Self.leaRoomID: [], Self.leaWorkThreadID: [Self.privateNote]], publishAnswer: publish))
+            State(access: access, digest: digest, rows: rows, publishAnswer: publish, training: training))
         self.issuer = issuer
     }
 
@@ -102,10 +113,13 @@ final class ScriptedCoach: Sendable {
             state.requests.append(request)
             return state
         }
+        if current.digest == .held, request.method == "GET", request.path == "/api/coach/brief/digest" {
+            await digestAnswer.wait()
+        }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user(noticeOwed: noticeOwed))
             ?? desk(request, current) ?? push.answer(request) ?? checkIn.answer(request) ?? routine(request)
-            ?? providers(request)
-            ?? draft(request) ?? chat(request)
+            ?? providers(request) ?? training(request)
+            ?? draft(request) ?? own(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
     }
 
@@ -117,7 +131,7 @@ final class ScriptedCoach: Sendable {
             }
             return json(Self.roster)
         case ("GET", "/api/coach/brief/digest"):
-            guard current.digest == .morning else {
+            guard current.digest != .unavailable else {
                 return json(["code": "ResourceUnavailable", "message": "unavailable"], status: Self.unavailable)
             }
             return json(Self.digest(decided: current.decided))
@@ -200,9 +214,6 @@ final class ScriptedCoach: Sendable {
         case ("GET", "/api/groups/mine"):
             // The coach is a member of no group: a coach is attached to a group, not enrolled in it.
             return json(["groups": [Any?]()])
-        case ("GET", "/api/chat/conversations"):
-            let rows = [Self.leaRoomRow, Self.leaWorkThreadRow]
-            return json(["conversations": rows, "total": rows.count])
         case ("GET", "/api/groups/\(Self.leaGroupID)"):
             return json(Self.leaGroup)
         case ("GET", "/api/chat/groups/\(Self.leaGroupID)/transcript"):
@@ -307,7 +318,7 @@ final class ScriptedCoach: Sendable {
         guard let (asked, answered) = stored else {
             return nil
         }
-        let envelope: [String: Any?] = [
+        var envelope: [String: Any?] = [
             "turn_id": "coach-turn-\(asked.id)", "user_message": asked.json,
             "assistant": [
                 "message": answered.json, "blocks": [ScriptedPierre.prose(Self.answer)], "finish_reason": "STOP",
@@ -318,6 +329,9 @@ final class ScriptedCoach: Sendable {
                 "tool_steps": [Any?](), "execution_time_ms": 1,
             ] as [String: Any?],
         ]
+        if question == Self.createGroup {
+            return createsGroup(envelope: &envelope)
+        }
         return .eventStream([
             .frame(event: "delta", data: ScriptedPierre.encode(["delta": Self.answer])),
             .frame(event: "block", data: ScriptedPierre.encode(ScriptedPierre.prose(Self.answer))),
@@ -330,7 +344,7 @@ final class ScriptedCoach: Sendable {
         path.split(separator: "/").dropLast().last.map(String.init) ?? ""
     }
 
-    private func json(_ object: [String: Any?], status: Int = 200) -> ServedResponse {
+    func json(_ object: [String: Any?], status: Int = 200) -> ServedResponse {
         .json(status, Data(ScriptedPierre.encode(object).utf8))
     }
 

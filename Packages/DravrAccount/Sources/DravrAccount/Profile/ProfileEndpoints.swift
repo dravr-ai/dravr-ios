@@ -44,6 +44,15 @@ private struct CoachingRoleBody: Codable {
     }
 }
 
+private struct TrainsBody: Encodable {
+    let trains: Bool
+}
+
+/// The answer of `PUT /api/me/trains`: `nil` only when another write took the answer back.
+private struct TrainsAnswer: Decodable {
+    let trains: Bool?
+}
+
 private struct AnalyticsConsentBody: Encodable {
     let enabled: Bool
 }
@@ -70,6 +79,7 @@ public struct ProfileEndpoints: Sendable {
         static let coachingRole = "/api/user/coaching-role"
         static let analyticsConsent = "/api/user/analytics-consent"
         static let timeZone = "/api/users/me/timezone"
+        static let trains = "/api/me/trains"
     }
 
     private let session: SessionManager
@@ -127,6 +137,15 @@ public struct ProfileEndpoints: Sendable {
             .put, Path.coachingRole, body: try Wire.body(CoachingRoleBody(coachesOthers: coachesOthers)))
         return try await Wire.read(CoachingRoleBody.self, request, admission: .anyStanding, through: session)
             .coachesOthers
+    }
+
+    /// Records whether a coach trains too (`PUT /api/me/trains`) and returns the answer as the
+    /// server then reads it. An account that coaches nobody is refused with a 403.
+    ///
+    /// - Throws: ``AccountError``.
+    public func setTrains(_ trains: Bool) async throws(AccountError) -> Bool? {
+        let request = APIRequest(.put, Path.trains, body: try Wire.body(TrainsBody(trains: trains)))
+        return try await Wire.read(TrainsAnswer.self, request, admission: .activeOnly, through: session).trains
     }
 
     /// Gives or withdraws the consent to usage analytics (`PUT /api/user/analytics-consent`).

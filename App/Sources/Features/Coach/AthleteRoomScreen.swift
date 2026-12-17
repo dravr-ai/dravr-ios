@@ -39,8 +39,6 @@ struct AthleteRoomScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(BorealTokens.Colors.surface)
-            // The room is the canvas's full-height thread: the tabs step aside while it is open.
-            .toolbar(.hidden, for: .tabBar)
             .task { await room.open() }
     }
 
