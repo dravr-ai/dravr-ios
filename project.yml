@@ -269,6 +269,7 @@ targets:
           - Info.plist
       - path: UITests/ScriptedServer.swift
       - path: UITests/ScriptedPierre.swift
+      - path: UITests/ScriptedPierre+Starters.swift
       - path: UITests/ScriptedPierreBodies.swift
       - path: UITests/ScriptedAccount.swift
       - path: UITests/ScriptedToday.swift

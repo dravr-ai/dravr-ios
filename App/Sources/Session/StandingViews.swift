@@ -1,5 +1,5 @@
 // ABOUTME: The two standing screens: an account waiting to be activated, which can check again, and a suspended one.
-// ABOUTME: Both keep a way out; neither calls a route the server answers a waiting account 401.
+// ABOUTME: Both keep a way out and a way to write to Dravr support; neither calls a route the server answers a waiting account 401.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -7,6 +7,7 @@
 import DravrAPI
 import DravrAccount
 import DravrDesign
+import DravrFoundation
 import DravrStrings
 import SwiftUI
 
@@ -51,9 +52,23 @@ struct PendingView: View {
 
     var body: some View {
         StandingLayout(
-            symbol: "hourglass", title: L10n.App.pendingApprovalTitle, message: message,
+            symbol: "hourglass", title: L10n.App.pendingApprovalTitle, message: String(localized: message),
             failure: failure?.failureMessage
         ) {
+            // Waiting is the normal case, so support is a quiet way out under the message, not a
+            // third pill competing with the check.
+            SupportMailButton(subject: L10n.Companion.Support.subjectPending) {
+                Label {
+                    Text(L10n.Companion.Support.pendingAction)
+                } icon: {
+                    Image(systemName: "envelope")
+                        .accessibilityHidden(true)
+                }
+                .borealText(.subheadline)
+                .frame(minHeight: ComponentMetrics.minimumHitTarget)
+            }
+            .buttonStyle(.borderless)
+        } actions: {
             Button(action: checkAgain) {
                 Text(isChecking ? L10n.App.checking : L10n.Companion.Session.pendingCheckAgain)
                     .frame(maxWidth: .infinity)
@@ -72,16 +87,26 @@ struct PendingView: View {
     }
 }
 
-/// A suspended account, its session kept: it offers to sign out. Once the suspension is lifted,
-/// the session check the app runs on returning to the foreground resumes it.
+/// A suspended account, its session kept: it says who can lift the suspension and offers to
+/// write to them, or to sign out. Once the suspension is lifted, the session check the app runs on
+/// returning to the foreground resumes it.
 struct SuspendedView: View {
     let signOut: () -> Void
 
     var body: some View {
         StandingLayout(
-            symbol: "nosign", title: L10n.Shell.accountSuspendedTitle, message: L10n.Shell.accountSuspendedBody,
+            symbol: "nosign", title: L10n.Shell.accountSuspendedTitle,
+            message: String(localized: L10n.Companion.Support.suspendedBody(address: SupportContact.address)),
             failure: nil
         ) {
+        } actions: {
+            // Writing to support is the one thing that can change this screen, so it is the call
+            // to action.
+            SupportMailButton(subject: L10n.Companion.Support.subjectSuspended) {
+                Text(L10n.Companion.Support.email)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(BorealPillButtonStyle(.filled))
             Button(action: signOut) {
                 Text(L10n.Account.signOut)
                     .frame(maxWidth: .infinity)
@@ -91,13 +116,16 @@ struct SuspendedView: View {
     }
 }
 
-/// The frame both standing screens share: a symbol, a heading and a message on the page, the
-/// actions pinned at the foot.
-private struct StandingLayout<Actions: View>: View {
+/// The frame both standing screens share: a symbol, a heading, a message and anything that goes
+/// with it on the page, the actions pinned at the foot.
+private struct StandingLayout<Extra: View, Actions: View>: View {
     let symbol: String
     let title: LocalizedStringResource
-    let message: LocalizedStringResource
+    /// The message, already resolved: as a resource, Text reads it as Markdown and turns an
+    /// address in it into a mail link with no subject, beside the button that writes one.
+    let message: String
     let failure: LocalizedStringResource?
+    @ViewBuilder let extra: Extra
     @ViewBuilder let actions: Actions
 
     var body: some View {
@@ -112,14 +140,17 @@ private struct StandingLayout<Actions: View>: View {
                     .fontWeight(BorealTokens.Weight.semibold)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                     .accessibilityAddTraits(.isHeader)
-                Text(message)
+                // Selectable, so an address in it can be copied into any mail app.
+                Text(verbatim: message)
                     .borealText(.callout)
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                    .textSelection(.enabled)
                 if let failure {
                     Text(failure)
                         .borealText(.footnote)
                         .foregroundStyle(BorealTokens.Colors.error)
                 }
+                extra
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, BorealTokens.Spacing.large)

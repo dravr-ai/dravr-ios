@@ -9,7 +9,7 @@ public import Foundation
 extension L10n {
     /// The strings under `Profile`.
     public enum Profile {
-        /// Display Name
+        /// Display name
         ///
         /// Catalogue key `profile.displayName`.
         public static var displayName: LocalizedStringResource {

@@ -116,14 +116,47 @@ public enum PlanWords {
         }
     }
 
-    /// The line the week shows under its title when it holds nothing to list, or `nil` for a week
-    /// the plan covers.
-    public static func note(for week: WeekPlan) -> LocalizedStringResource? {
+    /// What a week the plan does not cover says, once, in place of its seven rows: a title and
+    /// the sentence under it.
+    public struct EmptyWeek: Equatable, Sendable {
+        /// What the week is: no plan, or nothing planned.
+        public let title: LocalizedStringResource
+        /// What it means, or what to do about it.
+        public let message: LocalizedStringResource
+    }
+
+    /// The empty state of a week the plan does not cover, or `nil` for a week it covers: an
+    /// athlete with no plan is told where to ask for one; a plan that says nothing about the
+    /// week says so.
+    public static func emptyWeek(_ week: WeekPlan) -> EmptyWeek? {
         switch week {
-        case .noPlan: L10n.Companion.Today.noPlan
-        case .silent: L10n.Companion.Today.Week.empty
+        case .noPlan: EmptyWeek(title: L10n.Companion.Today.noPlan, message: L10n.Companion.Today.Week.noPlanHint)
+        case .silent:
+            EmptyWeek(title: L10n.Companion.Today.nothingPlanned, message: L10n.Companion.Today.Week.empty)
         case .covered: nil
         }
+    }
+
+    /// The muted line a listed day of an uncovered week shows when nothing was recorded on it:
+    /// only today is listed so.
+    public static var nothingRecorded: LocalizedStringResource {
+        L10n.Companion.Today.Week.nothingRecorded
+    }
+
+    /// The heading of the week starting on `span`'s Monday, named by where it sits from the week
+    /// holding `today`: "This week · Nov 23 – 29", "Next week · …", "Last week · …", and the
+    /// days alone for any other week.
+    public static func weekTitle(_ span: CalendarSpan, today: CivilDate, locale: Locale) -> String {
+        let range = PlanFormat.span(span, locale: locale)
+        let weeks = today.mondayOfWeek.days(until: span.first.mondayOfWeek) / WeekPaging.daysPerWeek
+        let title: LocalizedStringResource? =
+            switch weeks {
+            case 0: L10n.Companion.Today.Week.title(range: range)
+            case 1: L10n.Companion.Today.Week.nextTitle(range: range)
+            case -1: L10n.Companion.Today.Week.lastTitle(range: range)
+            default: nil
+            }
+        return title.map { resolve($0, locale: locale) } ?? range
     }
 
     /// The muted line a week row shows for a day the plan keeps free or says nothing about, or
@@ -137,10 +170,15 @@ public enum PlanWords {
         }
     }
 
-    /// What a week row says for a day before the first one the server keeps workouts for: such a
-    /// day is unknown, not empty; `nil` for any other day.
-    public static func historyNote(_ day: CalendarDay) -> LocalizedStringResource? {
-        day.isBeforeHistory ? L10n.Home.Calendar.notKept : nil
+    /// What the week says once when it reaches before the first day the server keeps workouts
+    /// for, naming that day: the days before it are unknown, not days without training. `nil`
+    /// for a week wholly inside the history.
+    public static func historyLine(_ snapshot: PlanSnapshot, locale: Locale) -> String? {
+        guard snapshot.reachesBeforeHistory else {
+            return nil
+        }
+        let date = PlanFormat.date(snapshot.calendar.historyStart, .dateTime.month(.wide).day(), locale: locale)
+        return resolve(L10n.Home.Calendar.historyStart(date: date), locale: locale)
     }
 
     /// `resource` resolved in `locale`.

@@ -80,6 +80,36 @@ struct ComponentSpeechTests {
         #expect(empty == "Dravr, agent, Writing")
     }
 
+    @Test("a turn signed with the product's name is spoken with no role between the name and the time")
+    func productTurnSpeech() {
+        let spoken = AgentMessage<EmptyView>.spokenLabel(
+            name: "Dravr", role: nil, time: "9:55 AM", text: "Rest on Sunday.", phase: .complete)
+        #expect(spoken == "Dravr, 9:55 AM, Rest on Sunday.")
+    }
+
+    @Test("a byline sets the role after the name and the time after a dot, or the time after the name alone")
+    func bylineText() {
+        let tagged = AgentMessage<EmptyView>.bylineText(name: "Club Agent", role: "agent", time: "09:57")
+        #expect(String(tagged.characters) == "Club Agent\u{2002}agent · 09:57")
+        let product = AgentMessage<EmptyView>.bylineText(name: "Dravr", role: nil, time: "09:54")
+        #expect(String(product.characters) == "Dravr\u{2002}09:54")
+        #expect(String(AgentMessage<EmptyView>.bylineText(name: "Dravr", role: "", time: nil).characters) == "Dravr")
+    }
+
+    @Test("a time in the thread is SF with tabular digits, never the mono face of compared numbers")
+    func timesAreSystemFace() throws {
+        let byline = AgentMessage<EmptyView>.bylineText(name: "Dravr", role: nil, time: "09:54")
+        let bylineTime = try #require(byline.runs.last)
+        #expect(String(byline[bylineTime.range].characters) == "09:54")
+        #expect(bylineTime.font == BorealTextStyle.caption.font.monospacedDigit())
+        for isOwn in [true, false] {
+            let bubble = MessageBubble.content("On my way.", time: "09:55", isOwn: isOwn, isEmphasised: false)
+            let bubbleTime = try #require(bubble.runs.last)
+            #expect(String(bubble[bubbleTime.range].characters) == "\u{2002}09:55")
+            #expect(bubbleTime.font == BorealTextStyle.bubbleTimestamp.font.monospacedDigit())
+        }
+    }
+
     @Test("a room row says it is unread only when it is given the words for it")
     func roomSpeech() {
         #expect(
@@ -184,12 +214,26 @@ struct ComponentSpeechTests {
         #expect(MessageBubble.columnWidth(isOwn: false, isAccessibilitySize: true)(thread) == thread - 16)
     }
 
-    @Test("the Today strip caps each line at two, at the accessibility sizes only")
-    func stripLineLimits() {
-        #expect(TodayStrip.lineLimit(at: .accessibility1) == 2)
-        #expect(TodayStrip.lineLimit(at: .accessibility5) == 2)
-        #expect(TodayStrip.lineLimit(at: .xxxLarge) == nil)
-        #expect(TodayStrip.lineLimit(at: .large) == nil)
+    @Test("the Today strip keeps to one line at the accessibility sizes only")
+    func stripIsCompact() {
+        #expect(TodayStrip.isCompact(at: .accessibility1))
+        #expect(TodayStrip.isCompact(at: .accessibility5))
+        #expect(!TodayStrip.isCompact(at: .xxxLarge))
+        #expect(!TodayStrip.isCompact(at: .large))
+    }
+
+    @Test("the composer keeps to one line at the accessibility sizes until the person writes, then grows to three")
+    func composerSize() {
+        let standard = ComposerBar.Size(fieldLines: 1...5, placeholderLines: nil)
+        for (focused, draft) in [(false, false), (true, false), (false, true), (true, true)] {
+            #expect(ComposerBar.size(isAccessibilitySize: false, isFocused: focused, hasDraft: draft) == standard)
+        }
+        #expect(
+            ComposerBar.size(isAccessibilitySize: true, isFocused: false, hasDraft: false)
+                == ComposerBar.Size(fieldLines: 1...1, placeholderLines: 1))
+        let writing = ComposerBar.Size(fieldLines: 1...3, placeholderLines: 3)
+        #expect(ComposerBar.size(isAccessibilitySize: true, isFocused: true, hasDraft: false) == writing)
+        #expect(ComposerBar.size(isAccessibilitySize: true, isFocused: false, hasDraft: true) == writing)
     }
 
     @Test(

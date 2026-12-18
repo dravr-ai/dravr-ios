@@ -23,6 +23,13 @@ extension L10n.Companion.CheckIn {
             L10n.text("companion.checkIn.pain.none")
         }
 
+        /// Pick a pain level to send.
+        ///
+        /// Catalogue key `companion.checkIn.pain.required`.
+        public static var required: LocalizedStringResource {
+            L10n.text("companion.checkIn.pain.required")
+        }
+
         /// Strong
         ///
         /// Catalogue key `companion.checkIn.pain.strong`.
@@ -43,6 +50,7 @@ extension L10n.Companion.CheckIn {
             [
                 "companion.checkIn.pain.light": Self.light,
                 "companion.checkIn.pain.none": Self.none,
+                "companion.checkIn.pain.required": Self.required,
                 "companion.checkIn.pain.strong": Self.strong,
                 "companion.checkIn.pain.title": Self.title,
             ][key]

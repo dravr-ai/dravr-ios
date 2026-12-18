@@ -70,6 +70,24 @@ public final class CheckInStore {
         return changeable != nil || today.asksAgain
     }
 
+    /// Whether the server says it told the human coach of the answer `answerID` (`coach_alerted`).
+    ///
+    /// Known for the day's answer, the one the store reads; `false` for any other, and before the
+    /// day is read. The answer's words alone never say it: the server tells the coach once a day,
+    /// and only when the athlete shares their training with one.
+    public func toldCoach(answerID: String) -> Bool {
+        guard let answer = today?.answer, answer.id == answerID else {
+            return false
+        }
+        return answer.coachAlerted
+    }
+
+    /// Whether `answer`, once the server holds it, tells the human coach: it reports pain, an
+    /// illness or a pause, and the coach was not already told today, which the server does once.
+    public func tellsCoach(_ answer: CheckInAnswer) -> Bool {
+        answer.alertsCoach && today?.answer?.coachAlerted != true
+    }
+
     /// Reads the day and the waiting answer, then sends the waiting answer.
     public func load() async {
         pending = await outbox.pending(for: userID)
@@ -120,21 +138,13 @@ public final class CheckInStore {
     private func apply(_ outcome: CheckInOutcome) async {
         switch outcome {
         case .delivered(let stored):
-            today = today.map { day in
-                CheckInToday(
-                    date: day.date, answer: stored, answeredOnChat: day.answeredOnChat, pause: day.pause,
-                    lastNight: day.lastNight)
-            }
+            await hold(stored)
             pending = nil
             deliveredCount += 1
         case .queued:
             pending = await outbox.pending(for: userID)
         case .settled(let existing):
-            today = today.map { day in
-                CheckInToday(
-                    date: day.date, answer: existing, answeredOnChat: day.answeredOnChat, pause: day.pause,
-                    lastNight: day.lastNight)
-            }
+            await hold(existing)
             pending = nil
         case .expired:
             pending = nil
@@ -143,5 +153,19 @@ public final class CheckInStore {
             pending = nil
             rejection = error
         }
+    }
+
+    /// Makes `answer` the day's. A day that was never read (the read failed offline, as it does
+    /// for an answer that waited) is read now that the server answers: the thread's card says from
+    /// it whether the coach was told, and only the day's read carries its pause and its night.
+    private func hold(_ answer: StoredCheckIn) async {
+        guard let day = today else {
+            // A failed read leaves the day unknown, as at launch: nothing is shown in its place.
+            today = try? await service.today()
+            return
+        }
+        today = CheckInToday(
+            date: day.date, answer: answer, answeredOnChat: day.answeredOnChat, pause: day.pause,
+            lastNight: day.lastNight)
     }
 }

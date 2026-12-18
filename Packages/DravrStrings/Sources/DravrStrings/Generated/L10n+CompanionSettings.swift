@@ -30,11 +30,19 @@ extension L10n.Companion {
             L10n.text("companion.settings.briefWithheld", "\(when)")
         }
 
-        /// Dravr follows your iPhone's language. Your agent replies in it too.
+        /// Dravr follows your iPhone's language, and your agent replies in it. To use another language in Dravr only,
+        /// choose it on Dravr's page in your iPhone's Settings.
         ///
         /// Catalogue key `companion.settings.languageHint`.
         public static var languageHint: LocalizedStringResource {
             L10n.text("companion.settings.languageHint")
+        }
+
+        /// Opens Dravr's page in your iPhone's Settings.
+        ///
+        /// Catalogue key `companion.settings.languageRowHint`.
+        public static var languageRowHint: LocalizedStringResource {
+            L10n.text("companion.settings.languageRowHint")
         }
 
         /// Signed in as {{email}}

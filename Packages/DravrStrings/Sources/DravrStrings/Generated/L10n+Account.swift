@@ -9,7 +9,7 @@ public import Foundation
 extension L10n {
     /// The strings under `Account`.
     public enum Account {
-        /// Sign Out
+        /// Sign out
         ///
         /// Catalogue key `account.signOut`.
         public static var signOut: LocalizedStringResource {

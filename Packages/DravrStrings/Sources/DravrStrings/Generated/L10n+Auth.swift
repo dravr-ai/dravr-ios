@@ -9,13 +9,6 @@ public import Foundation
 extension L10n {
     /// The strings under `Auth`.
     public enum Auth {
-        /// Sign-in failed
-        ///
-        /// Catalogue key `auth.loginFailed`.
-        public static var loginFailed: LocalizedStringResource {
-            L10n.text("auth.loginFailed")
-        }
-
         /// You are signed out of Dravr.
         ///
         /// Catalogue key `auth.logoutSuccess`.
@@ -26,10 +19,7 @@ extension L10n {
         /// The string the full catalogue key `key` under `auth` names, or `nil` for a key
         /// this build does not carry: for a key the server sends.
         public static func named(_ key: String) -> LocalizedStringResource? {
-            [
-                "auth.loginFailed": Self.loginFailed,
-                "auth.logoutSuccess": Self.logoutSuccess,
-            ][key]
+            ["auth.logoutSuccess": Self.logoutSuccess][key]
         }
     }
 }

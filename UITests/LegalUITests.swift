@@ -25,7 +25,7 @@ final class LegalUITests: XCTestCase {
             "An account that owes an acceptance did not land on the gate: \(app.debugDescription)")
         XCTAssertTrue(app.element(containing: "To use Dravr, read its Terms").exists, "The gate does not say why.")
         XCTAssertFalse(app.composer.exists, "The thread was reachable behind the gate.")
-        XCTAssertTrue(app.buttons["Sign Out"].exists, "Sign-out is not reachable from the gate.")
+        XCTAssertTrue(app.buttons["Sign out"].exists, "Sign-out is not reachable from the gate.")
 
         let accept = app.buttons["Agree and continue"]
         XCTAssertTrue(accept.waitUntilHittable(), "The accept button stayed covered after the hosted page closed.")

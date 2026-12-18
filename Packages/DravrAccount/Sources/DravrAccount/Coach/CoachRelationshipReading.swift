@@ -1,8 +1,10 @@
 // ABOUTME: How the athlete's settings read one coach relationship: whose it is, what the coach may do, what a read was.
-// ABOUTME: Pure readings of the group, sharing, consents and read log, its due notices and writable rows included.
+// ABOUTME: Pure readings of the group, sharing, consents, read log and refusals; due notices and writable rows too.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
+
+import DravrAPI
 
 /// One thing the person lets their coach do beyond reading their training, as settings lists it.
 public enum CoachConsentKind: Equatable, Sendable, CaseIterable {
@@ -105,5 +107,27 @@ public enum CoachReadClass: Equatable, Sendable {
             case "wellness": .wellness
             default: .other
             }
+    }
+}
+
+/// Why the server refused a write of the coach relationship, when its refusal names a cause the
+/// coach's screen can say and offer a way past.
+public enum CoachWriteRefusal: Equatable, Sendable {
+    /// A grant the server takes only from Dravr's own app (`require_app_for_grant` in dravr-platform
+    /// `pierre-services/src/coach_consents.rs`): the request did not reach it as the app, so nothing
+    /// was stored. A revoke goes through from anywhere, and the web app grants.
+    case grantNeedsApp
+
+    /// `details.reason` of ``grantNeedsApp``, as the server writes it (`GRANT_NEEDS_APP`).
+    static let grantNeedsAppReason = "consent_grant_needs_app"
+
+    /// The cause `error` names; `nil` for any other failure, which the screen words generically.
+    public init?(_ error: AccountError) {
+        guard case .server(let server) = error.apiError, server.refusal == .permissionDenied,
+            server.reason == Self.grantNeedsAppReason
+        else {
+            return nil
+        }
+        self = .grantNeedsApp
     }
 }

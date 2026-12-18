@@ -18,6 +18,7 @@ common.cancel
 common.close
 common.email
 common.emailOrUsername
+common.help
 common.loading
 common.password
 common.retry
@@ -49,9 +50,7 @@ account.signOutHint
 app.checking
 app.pendingApprovalTitle
 app.signingInTo
-auth.loginFailed
 auth.logoutSuccess
-shell.accountSuspendedBody
 shell.accountSuspendedTitle
 
 # The thread: rooms, turns, streaming steps, verdicts, charts and fuel.
@@ -150,8 +149,6 @@ humanCoach.readLog.loadFailed
 humanCoach.readLog.servedToAssistant
 humanCoach.readLog.supportRead
 humanCoach.readLog.title
-humanCoach.readLog.training
-humanCoach.readLog.wellness
 humanCoach.routineDetection.hint
 humanCoach.routineDetection.label
 humanCoach.routineDetectionNotice.body
@@ -162,20 +159,19 @@ humanCoach.shareTraining
 humanCoach.shareTrainingHint
 humanCoach.sharingOffNotice
 humanCoach.sharingOnNotice
+humanCoach.sharingScreen.
 humanCoach.threadByline
 humanCoach.threadHeader
 humanCoach.whoSees.notSharing
-humanCoach.whoSees.sharing
 
 # The plan: phases, goal race, evidence sheet and Garmin attribution.
 garminAttribution.part
 garminAttribution.sole
 home.activities.mapLoading
 home.activities.routeFailed
-home.calendar.notKept
-home.gettingStarted.rows.checkIn.hintDaily
-home.gettingStarted.rows.checkIn.hintThreePerWeek
-home.gettingStarted.rows.checkIn.hintWeekly
+home.calendar.historyStart
+home.calendar.nextWeek
+home.calendar.previousWeek
 home.plan.phaseWeek
 plan.card.alsoRacing
 plan.card.approach
@@ -227,7 +223,6 @@ providers.transferConsent.label
 providers.transferConsent.title
 providers.transferConsent.withdrawn
 providers.whoopNotice.
-app.continueWithProvider
 app.signInOnProviderPage
 app.verificationFailed
 hosted.common.signInChallenged
@@ -235,7 +230,6 @@ hosted.common.signInExpired
 shell.connectBannerAction
 shell.connectBannerBody
 shell.connectBannerTitle
-shell.intervalsApiKeyLabel
 shell.intervalsApiKeyPlaceholder
 shell.intervalsAthleteId
 shell.intervalsAuthorizeAction
@@ -256,28 +250,21 @@ shell.sciotteCheckPhone
 shell.sciotteChooseVerification
 shell.sciotteCodeRejected
 shell.sciotteConnectedDataReady
-shell.sciotteCorosAccount
 shell.sciotteEncrypted
 shell.sciotteEnterCodeFrom
-shell.sciotteGarminAccount
-shell.sciotteLogIn
-shell.sciotteLoginFailed
 shell.sciotteNotRemembered
 shell.sciotteRememberPrompt
-shell.sciotteStravaAccount
 shell.sciotteTakeoverEnded
 shell.sciotteTakeoverPrompt
 shell.sciotteTakeoverViewAria
 shell.sciotteTapMatchingNumber
 shell.sciotteTapNumber
 shell.sciotteTapYes
-shell.sciotteTrainingPeaksAccount
 shell.sciotteTurnedDownAdvice
 shell.sciotteTurnedDownReason
 shell.sciotteUseAnotherMethod
 shell.sciotteVerificationCode
 shell.sciotteVerificationFailed
-shell.sciotteVerificationRequired
 shell.sciotteVerify
 shell.sciotteWaitingForTap
 shell.stravaEmail

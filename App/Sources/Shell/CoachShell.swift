@@ -22,8 +22,9 @@ enum CoachPush: Hashable {
 
 /// The shell of an account that coaches.
 ///
-/// The bar stays still while the pages slide under it: the avatar, the control « Athlètes · Moi », and on
-/// Moi the plan button of a coach who trains. The app reopens on the page this device showed last.
+/// The bar stays still while the pages slide under it: the avatar and the control « Athlètes · Moi ». A
+/// coach who trains reaches their own Today from the strip on Moi. The app reopens on the page this
+/// device showed last.
 struct CoachShell: View {
     let app: AppModel
     let user: UserInfo
@@ -122,7 +123,8 @@ struct CoachShell: View {
         }
         .rootSheets($sheets, user: user, app: app) { sheet, close in
             ShellSheetContent(
-                sheet: sheet, app: app, user: user, stores: stores, agentTitle: ownThread?.agentTitle, close: close)
+                sheet: sheet, app: app, user: user, stores: stores,
+                openCheckIn: { sheets.replaceRequests(with: .checkIn) }, close: close)
         }
     }
 
@@ -154,7 +156,9 @@ struct CoachShell: View {
                     .pageOfCoach(.athletes, shown: page, screen: screen, clear: clear, scrolled: $scrolled)
                 CoachOwnPage(
                     app: app, thread: thread,
-                    strip: trains ? TodayStripButton(store: stores.today) { sheets.request(.today) } : nil,
+                    strip: trains
+                        ? TodayStripButton(store: stores.today, checkIn: stores.checkIn) { sheets.request(.today) }
+                        : nil,
                     isShown: page == .own && path.isEmpty
                 ) { follow($0, from: []) }
                 .ownThreadActions(stores, hasCheckIn: trains, sheets: $sheets)
@@ -200,11 +204,6 @@ struct CoachShell: View {
                 selection: page, position: position
             ) { chosen in
                 withAnimation(reduceMotion ? nil : .default) { page = chosen }
-            }
-        }
-        if page == .own, trains {
-            ToolbarItem(placement: .topBarTrailing) {
-                PlanButton { sheets.request(.today) }
             }
         }
     }

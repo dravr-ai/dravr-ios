@@ -10,8 +10,8 @@ final class SettingsUITests: XCTestCase {
     /// The most a field's name may sit above the field and still name its row: a 44 pt target's height.
     private static let nameGap: CGFloat = 44
 
-    /// Settings shows the account, the coach the server names from `/api/groups/mine`, the
-    /// language hint and nothing the server does not back. The coach's screen reads who sees what,
+    /// Settings shows the account, the coach the server names from `/api/groups/mine`, and
+    /// nothing the server does not back. The coach's screen reads who sees what,
     /// the coach's permissions as switches (those the web's Sharing writes can be flipped), and the
     /// read log.
     /// Data sources lists the connected source apart from the others; a source whose card says a
@@ -40,13 +40,56 @@ final class SettingsUITests: XCTestCase {
             coach, NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.coachedGroupName), in: app,
             "The coach's group is not named.")
         auditScreen("Settings", in: app)
-        let hint = app.element("Dravr follows your iPhone's language. Your agent replies in it too.")
-        app.scroll(app.topList, to: hint)
-        XCTAssertTrue(hint.exists, "The language hint is missing.")
 
         coach.tap()
         readCoachRelationship(app, athlete)
         readDataSources(app, athlete)
+    }
+
+    /// Settings names the language the app is shown in, on a row that opens Dravr's page in the
+    /// Settings app, with what follows the language said under it; Help links the help centre on
+    /// dravr.ai and writes to support, whose address the row shows and the fallback gives when no
+    /// mail app takes the email.
+    @MainActor
+    func testSettingsOffersTheLanguageTheHelpCenterAndSupport() throws {
+        let app = openSettings(try serveAthlete())
+
+        let language = app.links.matching(NSPredicate(format: "label == 'Language'")).firstMatch
+        app.scroll(app.topList, to: language)
+        XCTAssertTrue(language.exists, "Language is not a row: \(app.debugDescription)")
+        waitFor(language, NSPredicate(format: "value == 'English'"), in: app, "The row does not name the language.")
+        let footer = app.element(containing: "To use another language in Dravr only")
+        app.scroll(app.topList, to: footer)
+        XCTAssertTrue(footer.exists, "Nothing says where another language is chosen.")
+
+        let help = app.links.matching(NSPredicate(format: "label == 'Help center'")).firstMatch
+        app.scroll(app.topList, to: help)
+        XCTAssertTrue(help.exists, "Settings has no help centre: \(app.debugDescription)")
+        waitFor(help, NSPredicate(format: "value == 'dravr.ai/docs'"), in: app, "The help centre is not dravr.ai/docs.")
+        let support = app.buttons.matching(NSPredicate(format: "label == 'Email support'")).firstMatch
+        app.scroll(app.topList, to: support)
+        waitFor(
+            support, NSPredicate(format: "value == %@", Self.supportAddress), in: app,
+            "The support row does not show its address.")
+        auditScreen("Settings, Language and Help", in: app)
+        assertSupportMailFallsBackToTheAddress(from: support, in: app)
+
+        app.scroll(app.topList, to: language, whenAbsent: .towardsStart)
+        language.tap()
+        let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(
+            preferences.wait(for: .runningForeground, timeout: UITestTimeout.launch),
+            "The language row did not open the Settings app.")
+        // Where the row leads is the system's to draw: kept as a screenshot, not audited.
+        _ = preferences.navigationBars.firstMatch.waitForExistence(timeout: UITestTimeout.step)
+        let page = XCTAttachment(screenshot: preferences.screenshot())
+        page.name = "screen: The Settings app, opened from the language row"
+        page.lifetime = .keepAlways
+        add(page)
+        app.activate()
+        XCTAssertTrue(
+            app.navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step),
+            "Settings is not where the language row left it.")
     }
 
     /// Settings links the privacy policy and the terms under Legal documents, each row carrying
@@ -90,8 +133,12 @@ final class SettingsUITests: XCTestCase {
 
         let email = openDeletionForm(app)
         typeTheAccountEmail(into: email, in: app)
-        let password = app.secureTextFields.matching(NSPredicate(format: "placeholderValue == 'Password'")).firstMatch
+        // The form's one secure field: its name is drawn over it, its placeholder says it is required.
+        let password = app.secureTextFields.firstMatch
         app.scroll(app.topList, to: password)
+        XCTAssertEqual(
+            password.placeholderValue, "Required",
+            "The field does not say the password is required, or says its name twice.")
         password.tap()
         password.typeText("not-the-password")
         confirmDeletion(app)
@@ -185,39 +232,46 @@ final class SettingsUITests: XCTestCase {
             "The password's name \(name.frame) is not on its field's row \(password.frame).")
     }
 
-    /// The coach's screen: who sees what, the coach's permissions, and the read log. The switches
-    /// the web's Group info → Sharing writes can be flipped; wellness and health records are held
-    /// still. The notices the member has not answered lead it, so each row is scrolled to.
+    /// The coach's screen: the summary of what the coach gets, the coach's permissions, and the
+    /// read log. The switches the web's Group info → Sharing writes can be flipped; wellness and
+    /// health records are shown as they stand, not as switches. The notices the member has not
+    /// answered sit under the summary, so each row is scrolled to.
     @MainActor
     private func readCoachRelationship(_ app: XCUIApplication, _ athlete: ScriptedAthlete) {
         XCTAssertTrue(
             app.element("Your coach's AI tools").waitForExistence(timeout: UITestTimeout.step),
             "The coach's screen did not load: \(app.debugDescription)")
         auditScreen("Settings, Coach relationship", in: app)
-        let sees = app.element("\(ScriptedAthlete.coachName) sees your training, your plan and your messages here.")
-        app.scroll(app.topList, to: sees)
+        let sees = app.element(containing: "\(ScriptedAthlete.coachName) sees: your training, your plan")
+        app.scroll(app.topList, to: sees, whenAbsent: .towardsStart)
         XCTAssertTrue(sees.exists, "The coach's screen does not say what the coach sees: \(app.debugDescription)")
         let heading = app.element("What your human coach can do")
         app.scroll(app.topList, to: heading)
         let permissions = app.switches
         XCTAssertTrue(heading.exists, "The coach's permissions have no heading.")
         XCTAssertGreaterThan(permissions.count, 0, "The coach's permissions are not listed.")
-        let coach = ScriptedAthlete.coachName
         let written = [
-            "Share my training with my coach", "Let the AI tools \(coach) connects to Dravr",
-            "Tell \(coach) when planned sessions are missed", "Tell \(coach) when a break is unusual for you",
+            "Share my training with my coach", "Group overview in AI tools", "Missed planned sessions",
+            "Unusual breaks",
         ]
         // A switch carries its row's label; the system's own switch inside it has none.
         for permission in permissions.allElementsBoundByIndex where !permission.label.isEmpty {
-            let writes = written.contains { permission.label.hasPrefix($0) }
+            XCTAssertTrue(
+                written.contains { permission.label.hasPrefix($0) },
+                "\(permission.label) is a switch, though the web grants it in its own block.")
             waitFor(
-                permission, NSPredicate(format: "isEnabled == %@", NSNumber(value: writes)), in: app,
-                "\(permission.label) is \(writes ? "held still, though the web's Sharing writes it" : "writable")")
+                permission, NSPredicate(format: "isEnabled == true"), in: app,
+                "\(permission.label) is held still, though the web's Sharing writes it")
         }
         let values = { permissions.allElementsBoundByIndex.compactMap { $0.value as? String } }
         waitFor(
             permissions.firstMatch, NSPredicate { _, _ in values().contains("1") && values().contains("0") }, in: app,
             "The permissions do not show the server's mix of granted and not granted: \(values())")
+        for held in ["Wellness data", "Health records"] {
+            let row = app.element(held)
+            app.scroll(app.topList, to: row)
+            XCTAssertEqual(row.value as? String, "Off", "\(held) does not show the server's answer as it stands.")
+        }
         let readLog = app.element("What your coach read")
         app.scroll(app.topList, to: readLog)
         XCTAssertTrue(readLog.exists, "The read log is missing.")

@@ -50,7 +50,7 @@ public enum DayPlan: Equatable, Sendable {
     }
 }
 
-/// What the plan says about the seven days of the week holding today.
+/// What the plan says about the seven days of the week shown.
 public enum WeekPlan: Equatable, Sendable {
     /// The athlete has no active plan.
     case noPlan
@@ -61,7 +61,7 @@ public enum WeekPlan: Equatable, Sendable {
 }
 
 extension PlanSnapshot {
-    /// What the plan says about the week holding today, read from the same days ``week`` lists.
+    /// What the plan says about the week shown, read from the same days ``week`` lists.
     public var weekPlan: WeekPlan {
         guard calendar.planWeeks != nil else {
             return .noPlan
@@ -75,8 +75,12 @@ extension PlanSnapshot {
         return isCovered ? .covered : .silent
     }
 
-    /// The Monday-to-Sunday span of ``week``.
-    public var weekSpan: CalendarSpan {
-        CalendarSpan.week(containing: today)
+    /// The days a week the plan does not cover lists under its one empty state: those a workout
+    /// was recorded on, and today, so the week still shows where the athlete stands in it.
+    ///
+    /// Seven rows holding only their dates read as a broken screen; a day with nothing planned
+    /// and nothing recorded has nothing to say, and the week's empty state says why once.
+    public var recordedDays: [CalendarDay] {
+        week.filter { $0.isToday || !$0.activities.isEmpty }
     }
 }

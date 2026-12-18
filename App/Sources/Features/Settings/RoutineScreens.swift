@@ -30,10 +30,10 @@ struct CheckInScreen: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     .settingsRow()
-                } header: {
-                    SectionHeader(String(localized: L10n.Settings.selectCheckIn))
                 } footer: {
-                    footer(preference)
+                    // The screen's one explanation: the title and the rows already say what is
+                    // chosen, so the section has no header to say it again.
+                    footer
                 }
                 if CheckInChoice.hour(of: preference) != nil {
                     Section {
@@ -92,12 +92,10 @@ struct CheckInScreen: View {
         }
     }
 
-    @ViewBuilder private func footer(_ preference: CheckInPreference) -> some View {
+    private var footer: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
+            // The checked cadence and the Time row below say when it goes out: no line repeats them.
             SettingsFooter(L10n.Settings.checkInDescription)
-            if let hint = SettingsWording.hint(for: preference) {
-                SettingsFooter(hint)
-            }
             if model.saving.error != nil {
                 FailureLine(text: L10n.Settings.checkInSaveFailed)
             }

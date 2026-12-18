@@ -102,18 +102,50 @@ struct PlanWordsTests {
         #expect(resolved(.noPlan, .noPlan) == nil)
         #expect(resolved(.uncovered, .silent) == nil)
         #expect(resolved(.sessions([try entry(#""intensity": "Z2""#)]), .covered) == nil)
-        #expect(PlanWords.note(for: WeekPlan.noPlan).map { PlanWords.resolve($0, locale: english) } == "No plan yet")
-        #expect(PlanWords.note(for: WeekPlan.covered) == nil)
     }
 
-    @Test("a day before the server's workout history says so; a day inside it says nothing")
+    @Test("a week the plan does not cover says why once, and where to ask for a plan when there is none")
+    func emptyWeek() throws {
+        func resolved(_ week: WeekPlan, _ locale: Locale = english) -> [String]? {
+            PlanWords.emptyWeek(week).map {
+                [PlanWords.resolve($0.title, locale: locale), PlanWords.resolve($0.message, locale: locale)]
+            }
+        }
+        #expect(resolved(.noPlan) == ["No plan yet", "Ask Dravr for one in your thread."])
+        #expect(resolved(.silent) == ["Nothing planned", "The plan says nothing for these days."])
+        #expect(resolved(.noPlan, french) == ["Pas encore de plan", "Demande-en un à Dravr dans ton fil."])
+        #expect(resolved(.covered) == nil)
+        #expect(PlanWords.resolve(PlanWords.nothingRecorded, locale: english) == "Nothing recorded yet")
+    }
+
+    @Test("a week reaching before the server's workout history says so once, naming the first day it keeps")
     func history() throws {
-        let calendar = try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("calendar"))
-        let before = calendar.day(on: try #require(CivilDate("2026-06-01")))
-        let inside = calendar.day(on: try #require(CivilDate("2026-11-25")))
+        func snapshot(historyStart: String) throws -> PlanSnapshot {
+            let body = try Fixture.replacing(
+                key: "history_start", in: try Fixture.capture("calendar"), with: historyStart)
+            return PlanSnapshot(season: nil, calendar: try Fixture.decode(CalendarResponse.self, from: body))
+        }
         #expect(
-            PlanWords.historyNote(before).map { PlanWords.resolve($0, locale: english) }
-                == "This day is older than your stored activities.")
-        #expect(PlanWords.historyNote(inside) == nil)
+            PlanWords.historyLine(try snapshot(historyStart: "2026-11-24"), locale: english)
+                == "Dravr has no activities synced before November 24.")
+        #expect(
+            PlanWords.historyLine(try snapshot(historyStart: "2026-11-24"), locale: french)
+                == "Dravr n'a aucune activité synchronisée avant le 24 novembre.")
+        #expect(PlanWords.historyLine(try snapshot(historyStart: "2026-11-23"), locale: english) == nil)
+        #expect(PlanWords.historyLine(try snapshot(historyStart: "2026-06-02"), locale: english) == nil)
+    }
+
+    @Test("a week's heading names this week, the next and the last, and gives any other its days")
+    func weekTitle() throws {
+        let today = try #require(CivilDate("2026-11-28"))
+        func title(_ monday: String, _ locale: Locale = english) throws -> String {
+            PlanWords.weekTitle(.week(containing: try #require(CivilDate(monday))), today: today, locale: locale)
+        }
+        #expect(try title("2026-11-23").hasPrefix("This week · Nov 23"))
+        #expect(try title("2026-11-30").hasPrefix("Next week · Nov 30"))
+        #expect(try title("2026-11-16").hasPrefix("Last week · Nov 16"))
+        let later = CalendarSpan.week(containing: try #require(CivilDate("2026-12-07")))
+        #expect(try title("2026-12-07") == PlanFormat.span(later, locale: english))
+        #expect(try title("2026-11-30", french).hasPrefix("Semaine prochaine · "))
     }
 }

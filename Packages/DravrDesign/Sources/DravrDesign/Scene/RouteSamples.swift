@@ -39,6 +39,7 @@
             spokenLabel: "Map of the recorded route: Tour du Mont-Royal. Distance: 5.7 km. 1 climb",
             openHint: "Opens the route on a full-screen map",
             privacy: "Apple Maps draws this map and receives the area shown. Dravr never asks for your location.",
+            about: "About this map",
             loading: "Loading the map…", failed: "The map couldn't be loaded.", climbsHeading: "Climbs",
             profile: "Elevation profile", elevationLow: "76 m", elevationHigh: "228 m",
             climbs: [

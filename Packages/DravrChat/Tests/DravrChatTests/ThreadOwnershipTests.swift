@@ -35,7 +35,8 @@ struct ThreadOwnershipTests {
     func home() throws {
         let threads = try Fixture.athleteRoomsList.decode(ConversationList.self)
         let layout = try #require(ThreadHome.layout(list: threads))
-        #expect(layout.personalThread?.isCallersOwn == true)
+        let personal = try #require(threads.conversations.first { $0.personal })
+        #expect(ThreadAddress(personal).isCallersOwn)
         #expect(!layout.rooms.isEmpty)
         #expect(layout.rooms.allSatisfy { !$0.isCallersOwn })
     }

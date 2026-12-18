@@ -153,6 +153,14 @@ public protocol ChatService: Sendable {
     /// - Throws: ``APIError``; 404 when `mark` names a row of another conversation or an entry of
     ///   another group's room.
     func markRead(conversationID: String, upTo mark: ReadMark?) async throws(APIError)
+
+    /// The starters an empty thread of the caller's own offers (`GET /api/chat/starters`): at most
+    /// three, in slot order, ranked for the agent their thread is bound to and worded in their
+    /// language. The server counts each read as one showing of them, so the app reads them once
+    /// each time it shows an empty thread.
+    ///
+    /// - Throws: ``APIError`` when the read fails.
+    func starters() async throws(APIError) -> [ChatStarter]
 }
 
 /// The room a group thread shows: its roster and its entries.

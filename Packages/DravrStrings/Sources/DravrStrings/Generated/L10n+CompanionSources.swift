@@ -79,6 +79,13 @@ extension L10n.Companion {
             L10n.text("companion.sources.disconnectConfirm", "\(provider)")
         }
 
+        /// API key
+        ///
+        /// Catalogue key `companion.sources.intervalsApiKeyLabel`.
+        public static var intervalsApiKeyLabel: LocalizedStringResource {
+            L10n.text("companion.sources.intervalsApiKeyLabel")
+        }
+
         /// One source is enough to get started. It's where Dravr reads your sleep and your sessions, and where your
         /// plan arrives.
         ///

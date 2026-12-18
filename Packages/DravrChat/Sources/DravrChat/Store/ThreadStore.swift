@@ -89,6 +89,8 @@ public final class ThreadStore {
     public internal(set) var laneError: APIError?
     /// Whether a stop has been asked of the turn running here.
     public internal(set) var isStopping = false
+    /// The starters the server offers while the thread is empty, once ``loadStarters()`` read them.
+    public internal(set) var starters: [ChatStarter] = []
 
     let service: any ChatService
     private let policy: LiveUpdatePolicy

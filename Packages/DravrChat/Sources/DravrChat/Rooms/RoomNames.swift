@@ -1,15 +1,15 @@
-// ABOUTME: The names a room goes by: the agent answering its thread, and the initials its avatar shows.
-// ABOUTME: Pure readings of the group's and the conversation's titles; the views draw them.
+// ABOUTME: The names a thread goes by: the agent answering it, as the product or by its title, and a room's initials.
+// ABOUTME: Pure readings of the group's, the conversation's and a reply's titles; the views draw them.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
 public import Foundation
 
-/// The title the agent answering a thread goes by.
+/// The title the agent answering a thread goes by, as the server names it.
 ///
-/// One answer for the whole thread: its header, every reply, the "is writing" line and the
-/// composer name the same agent.
+/// One answer for the whole thread; ``AgentNaming`` decides whether the thread shows it or the
+/// product's name.
 ///
 /// ```swift
 /// let agent = ThreadAgent.title(groupAgentTitle: group?.agentTitle, conversationAgentTitle: address.agentTitle)
@@ -32,19 +32,69 @@ public enum ThreadAgent {
     }
 }
 
-extension ThreadAgent {
-    /// The title a reply is headed with: the agent that answered it when its row says so, else the
-    /// thread's agent.
+/// How a thread names the agent that answers it, to the person reading it.
+///
+/// In the reader's own thread the agent speaks as the product. Whichever specialist the server
+/// routes a turn to, the reader is talking to Dravr there, so the header, every byline, the "is
+/// replying" line and the composer give the product's name with no role tag after it, and the
+/// specialist that answered a reply is told on demand, from its byline. In a room people speak
+/// beside the agent, so it goes by its own title with its role tag, which sets it apart from them;
+/// a coach's thread about an athlete names it the same way.
+///
+/// ```swift
+/// let naming = AgentNaming(address: address, groupAgentTitle: group?.agentTitle, productName: brandName)
+/// AgentMessage(prose, name: naming.signature(answeredByTitle: row.answeredByTitle), role: naming.showsRole ? role : nil)
+/// ```
+public struct AgentNaming: Equatable, Sendable {
+    /// The name the thread gives its agent: in its header, on its composer and in its "is replying" line.
+    public let name: String
+    /// Whether the agent's role tag follows its name.
+    public let showsRole: Bool
+
+    /// The naming of `address`'s agent.
+    ///
+    /// - Parameters:
+    ///   - address: the thread.
+    ///   - groupAgentTitle: the room's group's agent, from `GET /api/groups/{id}`; `nil` for a
+    ///     thread that is not a room, or before the group is read.
+    ///   - productName: the product's name, which the reader's own thread gives its agent, and any
+    ///     other thread whose agent the server does not name.
+    public init(address: ThreadAddress, groupAgentTitle: String?, productName: String) {
+        let speaksAsProduct = address.isCallersOwn
+        let title = ThreadAgent.title(groupAgentTitle: groupAgentTitle, conversationAgentTitle: address.agentTitle)
+        name = speaksAsProduct ? productName : title ?? productName
+        showsRole = !speaksAsProduct
+    }
+
+    /// The name a reply is signed with: the product's in the reader's own thread; elsewhere the
+    /// agent that answered it when its row says so, else the thread's.
     ///
     /// An `@mention` hands one turn to another agent than the thread's, and the server stores who
     /// answered on that row and serves its title in the reader's locale.
     ///
-    /// - Parameters:
-    ///   - answeredByTitle: the row's `answered_by_title`.
-    ///   - threadTitle: the thread's agent, from ``title(groupAgentTitle:conversationAgentTitle:)``.
-    /// - Returns: `answeredByTitle` unless it is absent or empty.
-    public static func reply(answeredByTitle: String?, threadTitle: String) -> String {
-        guard let answeredByTitle, !answeredByTitle.isEmpty else { return threadTitle }
+    /// - Parameter answeredByTitle: the row's `answered_by_title`.
+    /// - Returns: ``name`` in the reader's own thread; elsewhere `answeredByTitle` unless it is
+    ///   absent or empty, else ``name``.
+    public func signature(answeredByTitle: String?) -> String {
+        guard showsRole, let answeredByTitle, !answeredByTitle.isEmpty else {
+            return name
+        }
+        return answeredByTitle
+    }
+
+    /// The specialist a reply signed with the product's name reveals on demand, or `nil` when there
+    /// is none to reveal: the byline already names the agent, or the row names no agent.
+    ///
+    /// Only the row's own `answered_by_title` is revealed, never the thread's agent in its place:
+    /// the server files it on every reply a model turn wrote, and a row without it (a welcome, a
+    /// command's answer, a row from before the field) was not written by a specialist.
+    ///
+    /// - Parameter answeredByTitle: the row's `answered_by_title`.
+    /// - Returns: `answeredByTitle` in the reader's own thread when it is not empty; `nil` otherwise.
+    public func specialist(answeredByTitle: String?) -> String? {
+        guard !showsRole, let answeredByTitle, !answeredByTitle.isEmpty else {
+            return nil
+        }
         return answeredByTitle
     }
 }

@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.Companion.Today {
     /// The strings under `Strip`.
     public enum Strip {
+        /// Check-in to answer
+        ///
+        /// Catalogue key `companion.today.strip.a11yCheckIn`.
+        public static var a11yCheckIn: LocalizedStringResource {
+            L10n.text("companion.today.strip.a11yCheckIn")
+        }
+
         /// Today: {{session}}. Open Today.
         ///
         /// Catalogue key `companion.today.strip.a11yToday`.
@@ -21,6 +28,13 @@ extension L10n.Companion.Today {
         /// Catalogue key `companion.today.strip.a11yTomorrow`.
         public static func a11yTomorrow(weekday: String, session: String) -> LocalizedStringResource {
             L10n.text("companion.today.strip.a11yTomorrow", "\(weekday) \(session)")
+        }
+
+        /// {{when}} · check-in to answer
+        ///
+        /// Catalogue key `companion.today.strip.checkIn`.
+        public static func checkIn(when: String) -> LocalizedStringResource {
+            L10n.text("companion.today.strip.checkIn", "\(when)")
         }
 
         /// {{when}} · on {{places}}

@@ -22,6 +22,7 @@ enum RouteWording {
             spokenLabel: spoken(route, figures),
             openHint: String(localized: L10n.Companion.Thread.Route.open),
             privacy: String(localized: L10n.Companion.Thread.Route.privacy),
+            about: String(localized: L10n.Companion.Thread.Route.about),
             loading: String(localized: L10n.Home.Activities.mapLoading),
             failed: String(localized: L10n.Home.Activities.routeFailed),
             climbsHeading: String(localized: L10n.Chat.routeClimbs),

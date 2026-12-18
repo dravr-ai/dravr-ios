@@ -32,14 +32,14 @@ extension XCUIApplication {
             return
         }
         profile.tap()
-        let signOut = buttons["Sign Out"].firstMatch
+        let signOut = buttons["Sign out"].firstMatch
         XCTAssertTrue(
             navigationBars["Settings"].waitForExistence(timeout: timeout), "The avatar did not open Settings.")
         // At the larger text sizes the row is below the fold, and a list draws only what is on screen.
         scroll(topList, to: signOut)
         XCTAssertTrue(signOut.waitForExistence(timeout: timeout), "Settings offer no sign-out.")
         signOut.tap()
-        let confirm = buttons.matching(identifier: "Sign Out")
+        let confirm = buttons.matching(identifier: "Sign out")
         let deadline = Date.now.addingTimeInterval(timeout)
         while Date.now < deadline, confirm.count < 2 {
             _ = confirm.element(boundBy: 1).waitForExistence(timeout: 1)

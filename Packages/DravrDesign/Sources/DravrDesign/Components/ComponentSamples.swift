@@ -27,6 +27,7 @@
         // personal thread's turn, a group's transcript, the rooms list and an activity week.
         static let agentName = "Ultra-Trail Agent"
         static let agentRole = "agent"
+        static let productName = "Dravr"
         static let coach = MessageBubble.Sender.other(name: "Félix Morin", role: "coach", initials: "FM")
         static let groupCoach = MessageBubble.Sender.other(name: "Coach Home", role: "coach", initials: "CH")
         static let own = MessageBubble.Sender.own(spokenName: you)
@@ -52,7 +53,8 @@
         static let stop = "Stop this reply"
         static let groupPrompt = "Message the group"
         static let groupField = "Message to the group"
-        static let replying = "Ultra-Trail Agent is replying…"
+        static let replying = "Dravr is replying…"
+        static let answeredBy = SpecialistReveal(sentence: "Answered by Ultra-Trail Agent", actionName: "Who answered")
         static let queued = "Not sent yet · it will go on its own as soon as you're back online"
         static let notSent = "Message not sent"
         static let offline = "Offline · your plan stays readable"
@@ -83,15 +85,15 @@
 
         static var agentTurns: some View {
             VStack(spacing: BorealTokens.Spacing.mdMinus) {
-                AgentMessage(AttributedString(reply), name: agentName, role: agentRole, time: "09:54")
+                AgentMessage(AttributedString(reply), name: productName, time: "09:54", reveal: answeredBy)
                 AgentMessage(
-                    AttributedString("Hello! Dravr's Ultra-Trail Agent here."), name: agentName, role: agentRole,
-                    time: "09:55", phase: .streaming(spokenStatus: replying)
+                    AttributedString("Hello! Dravr's Ultra-Trail Agent here."), name: productName, time: "09:55",
+                    phase: .streaming(spokenStatus: replying)
                 ) {
                     ProgressNote("dispatch", state: .running)
                 }
-                AgentMessage(
-                    AttributedString(), name: agentName, role: agentRole, phase: .streaming(spokenStatus: replying))
+                AgentMessage(AttributedString(), name: productName, phase: .streaming(spokenStatus: replying))
+                AgentMessage(AttributedString(groupAnswer), name: agentName, role: agentRole, time: "09:57")
             }
         }
 
@@ -180,21 +182,36 @@
                 accessibilityLabel: "Structure: warm-up, 3 × 8 min on, 4 min off, cool-down")
         }
 
+        static var timeline: some View {
+            VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
+                TimelineRow(
+                    "Answer today's check-in", time: "08:00", state: .upcoming,
+                    accessibilityLabel: "Answer today's check-in"
+                ) {}
+                TimelineRow(
+                    "Marc updated your plan", time: "08:41", state: .noted, accessibilityLabel: "Marc updated your plan"
+                )
+                TimelineRow(
+                    "Threshold · 3 × 8 min", time: nil, state: .upcoming,
+                    accessibilityLabel: "Coming up: Threshold · 3 × 8 min")
+                TimelineRow(activityLine, time: "07:12", accessibilityLabel: "Done: \(activityLine)")
+                TimelineRow(
+                    "Check-in answered", time: "08:12", accessibilityLabel: "Check-in answered",
+                    accessibilityHint: "Edit your check-in answer"
+                ) {}
+            }
+        }
+
         static var planDay: some View {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
-                VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
-                    TimelineRow(activityLine, time: "07:12", accessibilityLabel: "Done: \(activityLine)")
-                    TimelineRow(
-                        "Threshold · 3 × 8 min", time: nil, state: .upcoming,
-                        accessibilityLabel: "Coming up: Threshold · 3 × 8 min")
-                    TimelineRow("Check-in", time: "08:00", state: .noted, accessibilityLabel: "Check-in")
-                }
+                timeline
                 SessionSection(title: "Threshold · 3 × 8 min", detail: "57 min · Z4") {
                     MetricRow("Warm-up", value: "15 min · Z2")
                     MetricRow(
                         "3 × Interval", value: "8 min · Threshold", detail: "Recovery · 4 min · Z1", isEmphasised: true)
                     MetricRow("Cool-down", value: "10 min · Z1")
                 }
+                SessionSection(title: "Rest", symbol: "sofa.fill", detail: "A planned day off training.")
                 VStack(spacing: 0) {
                     WeekDayRow(
                         weekday: "Fri", day: "27", spokenDate: "Friday, November 27",
@@ -215,7 +232,7 @@
                     name: groupName, subtitle: "Félix Morin, coach · Laurence Caron, coach",
                     avatar: .symbol("person.2"), shape: .roundedSquare)
                 SectionHeader("Threads", trailing: "3")
-                RoomRow(name: agentName, avatar: .mark, preview: roomPreview, time: "09:55")
+                RoomRow(name: productName, avatar: .mark, preview: roomPreview, time: "09:55")
                 RoomRow(name: groupName, avatar: .initials("RG"), shape: .roundedSquare, time: "09:57")
                 RoomRow(
                     name: "Adam Thibault", avatar: .initials("AT"), preview: groupName, hasUnread: true,
@@ -288,7 +305,7 @@
                     MessageBubble(question, sender: own, footnote: "via mobile · 09:54")
                     ProgressNote("prompt_assembly", state: .finished)
                     ProgressNote("dispatch", state: .finished)
-                    AgentMessage(AttributedString(reply), name: agentName, role: agentRole, time: "09:54")
+                    AgentMessage(AttributedString(reply), name: productName, time: "09:54", reveal: answeredBy)
                 }
                 .padding(.horizontal, BorealTokens.Spacing.medium)
             }
@@ -342,7 +359,7 @@
 
             var body: some View {
                 ComponentSamples.thread.sheet(isPresented: $isPresented) {
-                    SheetScaffold(title: "Today", onConfirm: close) {
+                    SheetScaffold(title: "Today", onClose: close) {
                         ViewSwitcher(
                             "View", selection: $pane, options: [.init(.today, "Today"), .init(.week, "Week")])
                     } content: {

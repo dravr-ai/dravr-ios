@@ -73,7 +73,7 @@ final class LiveAthleteTests: XCTestCase {
 
     /// The strip and the week raise the day the server calls today, in the athlete's time zone,
     /// on a device whose own clock is on another day, and the week lists the seven days of the
-    /// athlete's week.
+    /// athlete's week, or, when the plan does not cover it, says so once over the days it lists.
     func testTodayAndTheWeekRaiseTheServersToday() async throws {
         let account = try LiveAccount.of(.athlete)
         let server = try await liveSession()
@@ -107,7 +107,14 @@ final class LiveAthleteTests: XCTestCase {
             let days = app.descendants(matching: .any).matching(
                 NSPredicate(
                     format: "label MATCHES %@", "^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), .*"))
-            XCTAssertEqual(days.count, 7, "The week does not list seven days.")
+            let uncovered = app.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "label CONTAINS %@ OR label CONTAINS %@", "The plan says nothing for these days.",
+                    "Ask Dravr for one in your thread.")
+            ).firstMatch
+            XCTAssertTrue(
+                days.count == 7 || uncovered.exists,
+                "The week lists neither its seven days nor the one empty state of a week the plan does not cover.")
             app.endLiveTest()
         }
     }

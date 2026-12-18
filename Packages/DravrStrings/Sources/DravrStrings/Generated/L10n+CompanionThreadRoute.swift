@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.Companion.Thread {
     /// The strings under `Route`.
     public enum Route {
+        /// About this map
+        ///
+        /// Catalogue key `companion.thread.route.about`.
+        public static var about: LocalizedStringResource {
+            L10n.text("companion.thread.route.about")
+        }
+
         /// Climb {{number}}
         ///
         /// Catalogue key `companion.thread.route.climb`.

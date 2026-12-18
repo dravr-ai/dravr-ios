@@ -51,16 +51,36 @@ struct CheckInSheet: View {
                     rejection: store.rejection != nil)
             },
             footer: {
-                Button {
-                    Task { await send() }
-                } label: {
-                    Text(L10n.Companion.CheckIn.sendTo(names: recipients.names))
-                        .frame(maxWidth: .infinity, minHeight: ComponentMetrics.minimumHitTarget)
+                VStack(spacing: BorealTokens.Spacing.small) {
+                    if needsPain {
+                        Text(L10n.Companion.CheckIn.Pain.required)
+                            .borealText(.footnote)
+                            .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                    }
+                    Button {
+                        Task { await send() }
+                    } label: {
+                        Text(L10n.Companion.CheckIn.sendTo(names: recipients.names))
+                            .frame(maxWidth: .infinity, minHeight: ComponentMetrics.minimumHitTarget)
+                    }
+                    .environment(\.isEnabled, form.canSend && !store.isSending)
+                    // Said on the control too, for a VoiceOver user who reaches the send without
+                    // passing the line over it; the line stays readable, since hints can be off.
+                    .accessibilityHint(needsPain ? Text(L10n.Companion.CheckIn.Pain.required) : Text(verbatim: ""))
                 }
-                .environment(\.isEnabled, form.canSend && !store.isSending)
             }
         )
         .presentationDetents([.large])
+    }
+
+    /// Whether the send waits on the pain, the one answer the form never picks for the athlete:
+    /// a strong pain tells the coach, so « None » is theirs to say too. Until then the sheet says
+    /// why the send is off.
+    private var needsPain: Bool {
+        form.pain == nil
     }
 
     private func send() async {
@@ -83,6 +103,7 @@ struct CheckInFormView: View {
     let recipients: CheckInRecipients
     let rejection: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @FocusState private var isWritingNote: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
@@ -138,19 +159,44 @@ struct CheckInFormView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The note: its name over a field drawn as the app's forms draw one, the card fill with its
+    /// hairline, two lines tall so it reads as room to write and not as a label with a grey word.
     private var note: some View {
-        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-            Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent))
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
+            Text(noteName)
                 .borealText(.subheadline)
                 .fontWeight(BorealTokens.Weight.semibold)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                // The field carries the same words as its name: VoiceOver reads them once, on it.
+                .accessibilityHidden(true)
             TextField(text: $form.note, prompt: .fieldPrompt(L10n.Companion.CheckIn.notePlaceholder), axis: .vertical) {
-                Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent))
+                Text(noteName)
             }
             .borealText(.body)
-            .frame(minHeight: ComponentMetrics.minimumHitTarget)
-            .accessibilityLabel(Text(L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent)))
+            .lineLimit(CheckInMetrics.noteLines...)
+            .focused($isWritingNote)
+            // A vertical field is a text view, which does not take its label view as its name.
+            .accessibilityLabel(Text(noteName))
+            .padding(.horizontal, BorealTokens.Spacing.smMd)
+            .padding(.vertical, BorealTokens.Spacing.smPlus)
+            .frame(maxWidth: .infinity, minHeight: ComponentMetrics.minimumHitTarget, alignment: .topLeading)
+            .background {
+                // The margin around the words is the field's too: a tap anywhere on it writes.
+                // VoiceOver has the field itself, so this second way in is hidden from it.
+                Button {
+                    isWritingNote = true
+                } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+            }
+            .borealCard()
         }
+    }
+
+    private var noteName: LocalizedStringResource {
+        L10n.Companion.CheckIn.noteFor(name: recipients.coach ?? recipients.agent)
     }
 
     private var pauses: some View {

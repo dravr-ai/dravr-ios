@@ -1,4 +1,4 @@
-// ABOUTME: Profile and settings, behind the avatar: the profile, data sources, what Dravr sends first, the coach, the legal documents, the account.
+// ABOUTME: Profile and settings, behind the avatar: the profile, data sources, what Dravr sends first, the coach, language, help, the legal documents, the account.
 // ABOUTME: A system form in a sheet; each row pushes its own screen, and signing out asks once before it ends the session.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -74,7 +74,8 @@ private struct SettingsList: View {
                 trainingSection
                 routinesSection
                 coachSection
-                languageSection
+                LanguageSection()
+                HelpSection()
                 LegalSection()
                 accountSection
             }
@@ -177,16 +178,6 @@ private struct SettingsList: View {
                     }
                 }
             }
-        }
-    }
-
-    private var languageSection: some View {
-        Section {
-            Text(L10n.Companion.Settings.languageHint)
-                .borealText(.footnote)
-                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-        } header: {
-            SectionHeader(String(localized: L10n.Settings.language))
         }
     }
 

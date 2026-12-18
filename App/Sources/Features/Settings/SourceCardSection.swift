@@ -65,7 +65,7 @@ struct SourceCardSection: View {
 
     private var header: some View {
         AvatarRow {
-            SourceTile(provider: provider)
+            ProviderTile(mark: row.mark, provider: provider)
         } content: {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
                 Text(verbatim: provider)
@@ -100,7 +100,7 @@ struct SourceCardSection: View {
     }
 }
 
-/// A card with no connection: its tile, its name and one line, and a chevron. A tap opens the
+/// A card with no connection: its tile (``ProviderTile``), its name and one line, and a chevron. A tap opens the
 /// card's connect flow.
 struct SourceConnectRow: View {
     let row: SourceRow
@@ -131,7 +131,7 @@ struct SourceConnectRow: View {
 
     private var content: some View {
         AvatarRow {
-            SourceTile(provider: provider)
+            ProviderTile(mark: row.mark, provider: provider)
         } content: {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
                 Text(verbatim: provider)
@@ -149,14 +149,5 @@ struct SourceConnectRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A provider's rounded tile with its initial.
-private struct SourceTile: View {
-    let provider: String
-
-    var body: some View {
-        BorealAvatar(.initials(Initial.of(provider)), shape: .roundedSquare, size: .list)
     }
 }

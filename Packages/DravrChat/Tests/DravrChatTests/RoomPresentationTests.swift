@@ -133,13 +133,6 @@ struct RoomNamesTests {
         #expect(ThreadAgent.title(groupAgentTitle: nil, conversationAgentTitle: nil) == nil)
     }
 
-    @Test("a reply is headed with the agent its row names, else the thread's")
-    func replyAgent() throws {
-        #expect(ThreadAgent.reply(answeredByTitle: "Recovery Coach", threadTitle: "Tempo Coach") == "Recovery Coach")
-        #expect(ThreadAgent.reply(answeredByTitle: nil, threadTitle: "Tempo Coach") == "Tempo Coach")
-        #expect(ThreadAgent.reply(answeredByTitle: "", threadTitle: "Tempo Coach") == "Tempo Coach")
-    }
-
     @Test("a stored reply decodes the agent that answered it, and a row without the field decodes nil")
     func answeredByWire() throws {
         let decoder = WireCoding.makeDecoder()
@@ -167,7 +160,7 @@ struct ThreadSearchTests {
     @Test("a blank query keeps every thread, in the server's order")
     func blankQuery() throws {
         let threads = try Fixture.athleteRoomsList.decode(ConversationList.self).conversations
-        #expect(ThreadSearch.filter(threads, query: "  ") == threads)
+        #expect(ThreadSearch.filter(threads, query: "  ", productName: "Dravr") == threads)
     }
 
     @Test("a query finds a room by its name, ignoring case and accents")
@@ -176,15 +169,24 @@ struct ThreadSearchTests {
         let room = try #require(threads.first { $0.groupID != nil })
         let name = try #require(room.groupName)
         let query = String(name.prefix(4)).uppercased()
-        #expect(ThreadSearch.filter(threads, query: query).map(\.id).contains(room.id))
-        #expect(ThreadSearch.filter(threads, query: "zzqx").isEmpty)
+        #expect(ThreadSearch.filter(threads, query: query, productName: "Dravr").map(\.id).contains(room.id))
+        #expect(ThreadSearch.filter(threads, query: "zzqx", productName: "Dravr").isEmpty)
     }
 
     @Test("a query finds a thread by its last words")
     func byPreview() throws {
         let threads = try Fixture.roomsListAfterSend.decode(ConversationList.self).conversations
         let personal = try #require(threads.first { $0.personal })
-        #expect(ThreadSearch.filter(threads, query: "dravr status").map(\.id) == [personal.id])
+        #expect(ThreadSearch.filter(threads, query: "dravr status", productName: "Dravr").map(\.id) == [personal.id])
+    }
+
+    @Test("the reader's own thread is found by the product's name it goes by, and by its specialist's title")
+    func ownThreadByProductName() throws {
+        let threads = try Fixture.athleteRoomsList.decode(ConversationList.self).conversations
+        let personal = try #require(threads.first { $0.personal })
+        #expect(!personal.title.localizedStandardContains("dravr"))
+        #expect(ThreadSearch.filter(threads, query: "DRAVR", productName: "Dravr").map(\.id) == [personal.id])
+        #expect(ThreadSearch.filter(threads, query: "ultra", productName: "Dravr").map(\.id) == [personal.id])
     }
 
     @Test("a query finds a thread by its agent's title when neither its name nor its last words hold it")
@@ -194,7 +196,7 @@ struct ThreadSearchTests {
         let threads = [other, thread]
         #expect(!thread.title.localizedStandardContains("trail"))
         #expect(thread.lastMessage?.preview.localizedStandardContains("trail") == false)
-        #expect(ThreadSearch.filter(threads, query: "TRAIL").map(\.id) == [thread.id])
+        #expect(ThreadSearch.filter(threads, query: "TRAIL", productName: "Dravr").map(\.id) == [thread.id])
     }
 }
 

@@ -16,6 +16,41 @@ extension L10n.Companion.Today {
             L10n.text("companion.today.week.empty")
         }
 
+        /// Last week · {{range}}
+        ///
+        /// Catalogue key `companion.today.week.lastTitle`.
+        public static func lastTitle(range: String) -> LocalizedStringResource {
+            L10n.text("companion.today.week.lastTitle", "\(range)")
+        }
+
+        /// Next week · {{range}}
+        ///
+        /// Catalogue key `companion.today.week.nextTitle`.
+        public static func nextTitle(range: String) -> LocalizedStringResource {
+            L10n.text("companion.today.week.nextTitle", "\(range)")
+        }
+
+        /// Ask Dravr for one in your thread.
+        ///
+        /// Catalogue key `companion.today.week.noPlanHint`.
+        public static var noPlanHint: LocalizedStringResource {
+            L10n.text("companion.today.week.noPlanHint")
+        }
+
+        /// Nothing recorded yet
+        ///
+        /// Catalogue key `companion.today.week.nothingRecorded`.
+        public static var nothingRecorded: LocalizedStringResource {
+            L10n.text("companion.today.week.nothingRecorded")
+        }
+
+        /// This week
+        ///
+        /// Catalogue key `companion.today.week.showThisWeek`.
+        public static var showThisWeek: LocalizedStringResource {
+            L10n.text("companion.today.week.showThisWeek")
+        }
+
         /// This week · {{range}}
         ///
         /// Catalogue key `companion.today.week.title`.

@@ -57,19 +57,5 @@ extension L10n.HumanCoach {
         public static var title: LocalizedStringResource {
             L10n.text("humanCoach.readLog.title")
         }
-
-        /// training
-        ///
-        /// Catalogue key `humanCoach.readLog.training`.
-        public static var training: LocalizedStringResource {
-            L10n.text("humanCoach.readLog.training")
-        }
-
-        /// wellness
-        ///
-        /// Catalogue key `humanCoach.readLog.wellness`.
-        public static var wellness: LocalizedStringResource {
-            L10n.text("humanCoach.readLog.wellness")
-        }
     }
 }

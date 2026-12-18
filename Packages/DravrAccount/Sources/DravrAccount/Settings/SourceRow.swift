@@ -73,6 +73,9 @@ public struct SourceRow: Equatable, Identifiable, Sendable {
     /// The card's key.
     public var id: String { card.provider }
 
+    /// The provider's mark the row's tile draws; `nil` keeps the tile's initial.
+    public var mark: ProviderMark? { ProviderMark(cardKey: card.provider) }
+
     /// Whether the row offers the AI-use consent switch.
     public var offersAIConsent: Bool { card.connected && card.aiConsent != nil }
     /// Whether the row offers the workout-transfer consent switch.

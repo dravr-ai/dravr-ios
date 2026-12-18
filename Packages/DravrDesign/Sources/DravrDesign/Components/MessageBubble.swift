@@ -40,7 +40,6 @@ public struct MessageBubble: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.fontResolutionContext) private var fontContext
     private let text: String
     private let sender: Sender
     private let time: String?
@@ -153,19 +152,26 @@ public struct MessageBubble: View {
         }
     }
 
-    /// The message and, after it, its time: one text, so the time follows the last word and wraps with it.
     private var content: AttributedString {
+        Self.content(text, time: time, isOwn: isOwn, isEmphasised: isEmphasised)
+    }
+
+    /// The message and, after it, its time: one text, so the time follows the last word and wraps
+    /// with it. The time is SF with tabular digits, read on its own and not against other figures,
+    /// which is what the mono face is for.
+    static func content(_ text: String, time: String?, isOwn: Bool, isEmphasised: Bool) -> AttributedString {
+        let words = Self.ink(isOwn: isOwn)
         var parts = [
             StyledLine.Part(
-                text, color: ink, style: .callout,
+                text, color: words, style: .callout,
                 weight: isEmphasised ? BorealTokens.Weight.semibold : BorealTokens.Weight.normal)
         ]
         if let time, !time.isEmpty {
             parts.append(
                 StyledLine.Part(
                     ComponentMetrics.timeSeparator + time,
-                    color: isOwn ? ink : BorealTokens.Colors.outline,
-                    font: BorealTextStyle.bubbleTimestamp.numberFont(in: fontContext)))
+                    color: isOwn ? words : BorealTokens.Colors.outline,
+                    font: BorealTextStyle.bubbleTimestamp.font.monospacedDigit()))
         }
         return StyledLine.make(parts)
     }
@@ -203,7 +209,8 @@ public struct MessageBubble: View {
         return { width in width * share }
     }
 
-    private var ink: Color {
+    /// The ink of the message's words: on the tint for the reader's own, on the card for anyone else's.
+    private static func ink(isOwn: Bool) -> Color {
         isOwn ? BorealTokens.Colors.onPrimaryContainer : BorealTokens.Colors.onSurface
     }
 

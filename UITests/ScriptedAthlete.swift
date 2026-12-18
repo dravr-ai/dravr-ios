@@ -53,25 +53,12 @@ final class ScriptedAthlete: Sendable {
         case offline
     }
 
-    /// How the plan reads behind the Today strip answer.
-    enum PlanAnswer: Sendable {
-        /// The recorded athlete with no plan.
-        case none
-        /// The recorded plan week, dated around the account's today in `zone`, today being
-        /// `dayOffset` days after the real date there (``ScriptedAthlete+Plan``).
-        case zoned(TimeZone)
-        /// The same plan on a day it keeps free: Today answers a rest day.
-        case rest(TimeZone)
-        /// A broken answer, never "no plan": the training-plan body has no `plan` key and Today's
-        /// has no `sync`.
-        case broken
-    }
-
     /// The scripted person: a name and an email chosen here, the rest the recorded user.
     static let displayName = "Scripted Athlete"
     static let email = "athlete@scripted.invalid"
-    /// The personal thread, as the athlete's recorded rooms list names it.
-    static let personalTitle = "Ultra-Trail Agent"
+    /// The personal thread, as the app names it: the product its agent speaks as, though the
+    /// recorded rooms list titles it after its agent, "Ultra-Trail Agent".
+    static let personalTitle = "Dravr"
     /// The group room the tests open, and the other one listed under it.
     static let openedRoom = "Route — Gran Fondo"
     static let otherRoom = "Tri — longue distance"
@@ -97,21 +84,10 @@ final class ScriptedAthlete: Sendable {
         var providerPage = false
     }
 
-    /// Where the athlete's Strava card stands.
-    enum StravaCard: Sendable {
-        /// Connected and healthy, as recorded.
-        case connected
-        /// Its connection died: the card asks for a reconnect, an authorization seat is free, and
-        /// the sign-in service is down, so the sign-in cannot complete.
-        case needsReconnect
-        /// The authorization the reconnect fell back to went through.
-        case reauthorized
-    }
-
     private let state: Mutex<State>
     let issuer: String
     /// The check-in's routes and what the athlete answered on them.
-    let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID)
+    let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID, coached: true)
     /// The APNs device routes, which sign-in and sign-out reach.
     let push = ScriptedPush()
     /// The coach relationship's one-time notices and the answers given to them.

@@ -307,7 +307,7 @@ enum AccessorRenderer {
     /// the calls, in key order. They live in the test target: production code has no use for a
     /// list of its own strings.
     static func samplesFiles(_ entries: [CatalogEntry]) throws(GeneratorError) -> [GeneratedFile] {
-        let calls = entries.map { "        \(sampleCall($0))," }
+        let calls = entries.map { "        \(sampleCall($0))" }
         var files: [GeneratedFile] = []
         var partNames: [String] = []
         for (offset, start) in stride(from: 0, to: calls.count, by: samplesPerFile).enumerated() {
@@ -323,7 +323,7 @@ enum AccessorRenderer {
                     "",
                     "extension L10nSamples {",
                     "    static let \(partName): [LocalizedStringResource] = [",
-                ] + calls[start..<min(start + samplesPerFile, calls.count)] + ["    ]", "}"]
+                ] + elements(calls[start..<min(start + samplesPerFile, calls.count)]) + ["    ]", "}"]
             let name = "L10nSamples+Part\(number).swift"
             try requireWithinCap(lines, file: name)
             files.append(GeneratedFile(name: name, contents: lines.joined(separator: "\n") + "\n"))
@@ -345,6 +345,13 @@ enum AccessorRenderer {
             ]
         files.append(GeneratedFile(name: "L10nSamples.swift", contents: joined.joined(separator: "\n") + "\n"))
         return files
+    }
+
+    /// The calls of one part as the elements of its array literal. swift-format wants a comma after
+    /// every element of a literal of several, and none after a lone one: a catalogue one call past
+    /// a multiple of ``samplesPerFile`` leaves its last part a single call.
+    private static func elements(_ calls: ArraySlice<String>) -> [String] {
+        calls.count == 1 ? Array(calls) : calls.map { $0 + "," }
     }
 
     private static func requireWithinCap(_ lines: [String], file: String) throws(GeneratorError) {

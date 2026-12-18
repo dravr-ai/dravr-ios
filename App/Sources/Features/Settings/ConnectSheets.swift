@@ -206,11 +206,11 @@ struct IntervalsSheet: View {
                 Group {
                     if isKeyVisible {
                         TextField(text: $apiKey, prompt: .fieldPrompt(L10n.Shell.intervalsApiKeyPlaceholder)) {
-                            Text(L10n.Shell.intervalsApiKeyLabel)
+                            Text(L10n.Companion.Sources.intervalsApiKeyLabel)
                         }
                     } else {
                         SecureField(text: $apiKey, prompt: .fieldPrompt(L10n.Shell.intervalsApiKeyPlaceholder)) {
-                            Text(L10n.Shell.intervalsApiKeyLabel)
+                            Text(L10n.Companion.Sources.intervalsApiKeyLabel)
                         }
                     }
                 }

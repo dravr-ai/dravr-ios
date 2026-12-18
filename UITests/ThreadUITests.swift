@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of the thread on a simulator: send, the footnote, stop, the reply, a failed turn and its retry.
-// ABOUTME: Also reading back, the keyboard, a turn that moves to a new thread, and a reply's charts, table, plan and route.
+// ABOUTME: Also reading back, the keyboard, a turn that moves to a new thread, and a reply's charts, table and plan.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -167,59 +167,11 @@ final class ThreadUITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: Self.stepTimeout), "The evidence chip did not open the sheet.")
         auditScreen("Evidence sheet", in: app)
         XCTAssertTrue(
-            app.element(containing: "reaches this one through the transposition rules").exists,
+            app.element(containing: "Dravr adapts it to this one using fixed rules").exists,
             "The sheet does not say why the chip cites no study.")
-        sheet.buttons.firstMatch.tap()
+        sheet.buttons["Close"].tap()
         XCTAssertTrue(
-            sheet.waitForNonExistence(timeout: Self.stepTimeout), "The evidence sheet stayed after its confirm button.")
-    }
-
-    /// A reply with a route draws a map card that says what it shows and who draws it, keeps both
-    /// through a return to the foreground (where a failed map asks again), and a tap on the map
-    /// opens it full screen with a way back.
-    @MainActor
-    func testReplyDrawsItsRouteAndOpensItFullScreen() throws {
-        let url = try XCTUnwrap(
-            Bundle(for: Self.self).url(forResource: "photograveur.route-loop", withExtension: "json"),
-            "The captured route is not in the test bundle.")
-        let route = try XCTUnwrap(String(bytes: Data(contentsOf: url), encoding: .utf8))
-        _ = try serve(
-            rows: [
-                ScriptedPierre.Row(
-                    id: "route-q", role: "user", content: "Show me the loop.", createdAt: .now.addingTimeInterval(-120)),
-                ScriptedPierre.Row(
-                    id: "route-a", role: "assistant", content: "Here is the loop you rode.",
-                    createdAt: .now.addingTimeInterval(-60), sceneBlocks: "[\(route)]"),
-            ], turns: [])
-        let app = launchIntoThread()
-
-        let map = app.element(containing: "Map of the recorded route: Tour du Mont-Royal")
-        XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The reply's route is not on the screen.")
-        auditScreen("Thread, reply with a route map", in: app)
-        XCTAssertTrue(
-            app.element(containing: "Apple Maps draws this map and receives the area shown").exists,
-            "The card does not say who draws the map and what they receive.")
-        XCTAssertTrue(map.isHittable, "The map is not a control on the screen.")
-
-        // A return to the foreground is when a card whose map failed asks Apple Maps again; the
-        // card, its attribution line and its tap must come through it whatever the map did.
-        XCUIDevice.shared.press(.home)
-        waitFor(
-            app, NSPredicate(format: "state != %d", XCUIApplication.State.runningForeground.rawValue), in: app,
-            timeout: Self.stepTimeout, "The app did not leave the foreground.")
-        app.activate()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: Self.stepTimeout), "The app did not come back.")
-        XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The route left the screen after the return.")
-        XCTAssertTrue(
-            app.element(containing: "Apple Maps draws this map and receives the area shown").exists,
-            "The card lost who draws the map after the return to the foreground.")
-        map.tap()
-        let screen = app.navigationBars["Tour du Mont-Royal"]
-        XCTAssertTrue(screen.waitForExistence(timeout: Self.stepTimeout), "The map did not open full screen.")
-        auditScreen("Route map, full screen", in: app)
-        screen.buttons.firstMatch.tap()
-        XCTAssertTrue(
-            screen.waitForNonExistence(timeout: Self.stepTimeout), "The full-screen map stayed after its close button.")
+            sheet.waitForNonExistence(timeout: Self.stepTimeout), "The evidence sheet stayed after its close button.")
     }
 
     // MARK: - Driving the app
@@ -255,7 +207,7 @@ final class ThreadUITests: XCTestCase {
 
     @MainActor
     private func composer(_ app: XCUIApplication) -> XCUIElement {
-        let label = "Message to \(ScriptedPierre.agentName)"
+        let label = "Message to \(ScriptedPierre.productName)"
         return app.descendants(matching: .any)
             .matching(
                 NSPredicate(
@@ -275,7 +227,8 @@ final class ThreadUITests: XCTestCase {
 
     /// A turn that moves the person to another thread (`/group create`, which files the new
     /// group's chat beside the thread) is followed: the shell opens the new thread in place of the
-    /// one the turn ran in.
+    /// one the turn ran in. The scripted new thread is the athlete's own and empty, so it opens on
+    /// its start, named for Dravr as every own thread is, whatever its server title.
     @MainActor
     func testATurnThatRotatesOpensTheNewThread() throws {
         let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.rotate])
@@ -283,7 +236,7 @@ final class ThreadUITests: XCTestCase {
 
         send("/group create Fresh start", in: app)
         XCTAssertTrue(
-            app.element(containing: ScriptedPierre.rotatedTitle).waitForExistence(timeout: Self.stepTimeout),
+            app.element("Ask Dravr about your training").waitForExistence(timeout: Self.stepTimeout),
             "The shell stayed on the thread the turn left; it shows: \(app.debugDescription)")
         auditScreen("Thread, new group thread after a rotation", in: app)
         XCTAssertTrue(

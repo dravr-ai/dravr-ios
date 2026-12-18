@@ -181,10 +181,11 @@ struct AccountDeletionScreen: View {
         .settingsRow()
     }
 
-    /// The password, named over its field. The prompt alone names an empty field only, and a
-    /// filled one is a row of dots that the system keeps out of screenshots: a refused password's
-    /// line then pointed at a row that said nothing. The name and the field are paired, so
-    /// VoiceOver reads them as one field rather than the same word twice.
+    /// The password, named over its field. A prompt names an empty field only, and a filled one
+    /// is a row of dots that the system keeps out of screenshots: a refused password's line then
+    /// pointed at a row that said nothing. So the name sits over the field, and the prompt says
+    /// what the name does not, that the password is required, as the Settings app's own password
+    /// fields do. The name and the field are paired, so VoiceOver reads them as one field.
     private var password: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
             Text(L10n.AccountDeletion.passwordLabel)
@@ -192,7 +193,7 @@ struct AccountDeletionScreen: View {
                 .fontWeight(BorealTokens.Weight.semibold)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
                 .accessibilityLabeledPair(role: .label, id: Field.password, in: passwordPair)
-            SecureField(text: $form.password, prompt: .fieldPrompt(L10n.AccountDeletion.passwordLabel)) {
+            SecureField(text: $form.password, prompt: .fieldPrompt(L10n.Companion.Deletion.passwordPrompt)) {
                 Text(L10n.AccountDeletion.passwordLabel)
             }
             .borealText(.body)

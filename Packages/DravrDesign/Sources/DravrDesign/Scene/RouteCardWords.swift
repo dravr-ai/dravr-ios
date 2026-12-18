@@ -27,8 +27,11 @@ public struct RouteCardWords: Equatable, Sendable {
     public let spokenLabel: String
     /// What activating the map does.
     public let openHint: String
-    /// Who draws the map and what they receive.
+    /// Who draws the map and what they receive: the full-screen map's caption, and what the
+    /// card's info button shows.
     public let privacy: String
+    /// What VoiceOver calls the card's info button, which shows ``privacy``.
+    public let about: String
     /// Shown while the basemap is on its way.
     public let loading: String
     /// Shown when the basemap did not come.
@@ -46,12 +49,13 @@ public struct RouteCardWords: Equatable, Sendable {
 
     /// Creates the words of a card.
     public init(
-        spokenLabel: String, openHint: String, privacy: String, loading: String, failed: String,
+        spokenLabel: String, openHint: String, privacy: String, about: String, loading: String, failed: String,
         climbsHeading: String, profile: String, elevationLow: String?, elevationHigh: String?, climbs: [Climb]
     ) {
         self.spokenLabel = spokenLabel
         self.openHint = openHint
         self.privacy = privacy
+        self.about = about
         self.loading = loading
         self.failed = failed
         self.climbsHeading = climbsHeading

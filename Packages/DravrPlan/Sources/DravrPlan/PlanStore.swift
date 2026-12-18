@@ -1,5 +1,5 @@
 // ABOUTME: The observable plan for SwiftUI: the last snapshot and whether a read is under way or failed.
-// ABOUTME: Asks for the week of the device's day first, then follows the server's today and reads again at its midnight.
+// ABOUTME: Reads the week asked for, else the one holding the server's today, and reads again at the athlete's midnight.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -42,6 +42,10 @@ public enum PlanLoadState: Equatable, Sendable {
 /// A failed refresh keeps the snapshot it could not replace, so a view shows the plan it had and
 /// says the refresh failed, instead of emptying the screen.
 ///
+/// The week read is the one holding the athlete's today, until a view asks for another with
+/// ``show(week:)``: the Week view's pages, or the week a plan card's later weeks start on. Every
+/// later read, a refresh or the athlete's midnight, reads the week asked for.
+///
 /// The store reads only when asked, so a snapshot's today stays the day it was read on. The view
 /// that shows it keeps it current two ways: ``followMidnight()`` reads again when the athlete's
 /// day turns, at midnight in the zone the server computes it in, and ``follow(_:on:)`` reads
@@ -59,6 +63,9 @@ public final class PlanStore {
     public private(set) var snapshot: PlanSnapshot?
     /// Whether a read is under way, succeeded or failed.
     public private(set) var state = PlanLoadState.idle
+    /// The Monday of the week asked for with ``show(week:)``; `nil` asks for the week holding the
+    /// athlete's today, which a read follows to the server's today.
+    public private(set) var askedWeek: CivilDate?
 
     private let reader: any PlanReading
     private let clock: any PlanClock
@@ -96,6 +103,17 @@ public final class PlanStore {
     public func refresh() async {
         let read = inFlight ?? startRead()
         await read.value
+    }
+
+    /// Reads the week starting on the Monday of `week`, or the week holding the athlete's today
+    /// for `nil`, and returns once it has answered. Every later read reads that week too.
+    ///
+    /// Asking while a read is under way waits for it: the read then reads the week asked last
+    /// before it answers, so paging through several weeks quickly shows the last one, never a
+    /// week passed over on the way.
+    public func show(week: CivilDate?) async {
+        askedWeek = week?.mondayOfWeek
+        await refresh()
     }
 
     /// Reads the plan again after each notification named in `triggers`, until the calling task is
@@ -166,12 +184,17 @@ public final class PlanStore {
     }
 
     private func complete() async {
-        let outcome: Result<PlanSnapshot, APIError>
-        do {
-            outcome = .success(try await read())
-        } catch {
-            outcome = .failure(error)
-        }
+        var outcome: Result<PlanSnapshot, APIError>
+        var asked: CivilDate?
+        // A week asked for while the read was under way is read before the read answers.
+        repeat {
+            asked = askedWeek
+            do {
+                outcome = .success(try await read(week: asked))
+            } catch {
+                outcome = .failure(error)
+            }
+        } while asked != askedWeek
         inFlight = nil
         switch outcome {
         case .success(let next):
@@ -193,9 +216,10 @@ public final class PlanStore {
         Log.logger(.plan).error("plan read failed: \(error.logLabel, privacy: .public)")
     }
 
-    /// Reads the season and the week holding today, together.
-    private func read() async throws(APIError) -> PlanSnapshot {
-        let span = CalendarSpan.week(containing: snapshot?.today ?? clock.today())
+    /// Reads the season and the week starting on `week`, together; for `nil`, the week holding
+    /// the athlete's today.
+    private func read(week: CivilDate?) async throws(APIError) -> PlanSnapshot {
+        let span = CalendarSpan.week(containing: week ?? snapshot?.today ?? clock.today())
         let reader = reader
         let (season, calendar) = await withTaskGroup(of: Part.self) { group in
             group.addTask {
@@ -218,8 +242,11 @@ public final class PlanStore {
         guard let season, let calendar else {
             throw .transport(.cancelled)
         }
+        // A week asked by its Monday is that week whatever the server's today; only the week
+        // holding today follows it.
+        let days = try calendar.get()
         return PlanSnapshot(
-            season: try season.get().plan, calendar: try await anchored(try calendar.get(), asked: span))
+            season: try season.get().plan, calendar: week == nil ? try await anchored(days, asked: span) : days)
     }
 
     /// `calendar` when it covers the week of the server's today, otherwise that week read again.

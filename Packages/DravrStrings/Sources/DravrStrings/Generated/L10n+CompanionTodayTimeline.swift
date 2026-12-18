@@ -16,6 +16,27 @@ extension L10n.Companion.Today {
             L10n.text("companion.today.timeline.checkIn")
         }
 
+        /// Check-in answered
+        ///
+        /// Catalogue key `companion.today.timeline.checkInAnswered`.
+        public static var checkInAnswered: LocalizedStringResource {
+            L10n.text("companion.today.timeline.checkInAnswered")
+        }
+
+        /// Check-in answered, not sent yet
+        ///
+        /// Catalogue key `companion.today.timeline.checkInUnsent`.
+        public static var checkInUnsent: LocalizedStringResource {
+            L10n.text("companion.today.timeline.checkInUnsent")
+        }
+
+        /// Answer today's check-in
+        ///
+        /// Catalogue key `companion.today.timeline.checkInWaiting`.
+        public static var checkInWaiting: LocalizedStringResource {
+            L10n.text("companion.today.timeline.checkInWaiting")
+        }
+
         /// {{coach}} updated your plan
         ///
         /// Catalogue key `companion.today.timeline.planUpdated`.

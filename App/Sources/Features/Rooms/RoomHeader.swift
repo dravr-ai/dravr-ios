@@ -34,10 +34,11 @@ struct RoomHeader: View {
         return initials.isEmpty ? .symbol("person.2.fill") : .initials(initials)
     }
 
-    private var subtitle: String {
-        ThreadWording.subtitle(
-            ThreadSubtitle(
-                address: address, agentName: agentName, memberCount: memberCount, coachName: group?.coachDisplayName))
+    /// The room's voices or its size; a room always has a line, so this is `nil` for no room.
+    private var subtitle: String? {
+        ThreadSubtitle(
+            address: address, agentName: agentName, memberCount: memberCount, coachName: group?.coachDisplayName
+        ).map(ThreadWording.subtitle)
     }
 }
 

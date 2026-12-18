@@ -42,16 +42,18 @@ final class LiveCoachedAthleteTests: XCTestCase {
                 "Settings does not name \(coach) as the coach of \(group); it shows: \(app.debugDescription)")
             row.tap()
             XCTAssertTrue(
-                app.navigationBars[group].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
-            // The notices the member has not answered yet lead the screen, so the rows below them
-            // may be drawn only once scrolled to.
-            let sees = app.element(containing: "\(coach) sees your training, your plan and your messages here.")
+                app.navigationBars[coach].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
+            // The summary leads the screen; the notices the member has not answered yet come next,
+            // so the rows below them may be drawn only once scrolled to.
+            let sees = app.element(containing: "\(coach) sees: your training")
             app.scroll(app.topList, to: sees)
             XCTAssertTrue(sees.exists, "The coach screen does not say what \(coach) sees.")
+            XCTAssertTrue(
+                app.element(containing: "Your coach in \(group)").exists, "The summary does not name \(group).")
             let permissions = app.staticTexts["What your human coach can do"]
             app.scroll(app.topList, to: permissions)
             XCTAssertTrue(permissions.exists, "The coach screen does not say what the coach can do.")
-            app.navigationBars[group].buttons.firstMatch.tap()
+            app.navigationBars[coach].buttons.firstMatch.tap()
             app.endLiveTest()
         }
     }
@@ -95,11 +97,11 @@ final class LiveCoachedAthleteTests: XCTestCase {
             XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "Settings does not list \(coach).")
             row.tap()
             XCTAssertTrue(
-                app.navigationBars[group].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
+                app.navigationBars[coach].waitForExistence(timeout: LiveTiming.step), "The coach row opened no screen.")
             if due {
                 app.answerMissedSessionNotice()
             } else {
-                let check = "Tell \(coach) when planned sessions are missed"
+                let check = "Missed planned sessions"
                 app.flipCheck(check, to: "0")
                 app.flipCheck(check, to: "1")
             }
@@ -108,7 +110,7 @@ final class LiveCoachedAthleteTests: XCTestCase {
             _ = confirmed.waitForExistence(timeout: LiveTiming.step)
             app.scroll(app.topList, to: confirmed)
             XCTAssertTrue(confirmed.exists, "The stored answer is not confirmed: \(app.debugDescription)")
-            app.navigationBars[group].buttons.firstMatch.tap()
+            app.navigationBars[coach].buttons.firstMatch.tap()
             app.endLiveTest()
         }
 
@@ -139,7 +141,11 @@ final class LiveCoachedAthleteTests: XCTestCase {
             let unbackedRows = [
                 "Apple Health", "Export Data", "Push Notifications", "Email Updates", "127", "89", "12",
             ]
-            for row in ["Data sources", "Notifications", "Check-ins", "Language", "Delete account", "Sign Out"] {
+            let rows = [
+                "Data sources", "Notifications", "Check-ins", "Language", "Help center", "Email support",
+                "Delete account", "Sign out",
+            ]
+            for row in rows {
                 let element = app.element(containing: row)
                 app.scroll(app.topList, to: element)
                 XCTAssertTrue(element.exists, "Settings has no \(row) row.")
@@ -209,7 +215,11 @@ private struct ProviderRow {
 
 /// The coach screen's steps the missed-session test takes, on the app under test.
 extension XCUIApplication {
-    /// Taps the notice's Keep on and waits for the notice to go.
+    /// The consent sheet's answer that grants (`CoachConsentSheet.allowIdentifier`).
+    static let consentAllow = "coach-consent-allow"
+
+    /// Taps the notice's Keep on, allows it on the consent sheet that shows the notice's whole
+    /// text, and waits for the notice to go.
     @MainActor
     func answerMissedSessionNotice() {
         let notice = element(labelled: "Missed planned sessions")
@@ -219,6 +229,7 @@ extension XCUIApplication {
         let keepOn = buttons["Keep on"]
         scroll(topList, to: keepOn)
         keepOn.tap()
+        allowOnConsentSheet()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: notice)
         XCTAssertEqual(
             XCTWaiter.wait(for: [gone], timeout: LiveTiming.step), .completed,
@@ -226,9 +237,10 @@ extension XCUIApplication {
     }
 
     /// Flips the switch whose label starts with `label` and waits until it shows `value` and takes
-    /// a tap again. The switch shows the value asked for as soon as it is tapped, and stays
-    /// disabled until the server stored it and the relationship was read again; only then is the
-    /// value the server's, and the next flip lands on an enabled switch.
+    /// a tap again. Turning it on asks first, on the consent sheet, which is allowed. The switch
+    /// shows the value asked for as soon as it is written, and stays disabled until the server
+    /// stored it and the relationship was read again; only then is the value the server's, and the
+    /// next flip lands on an enabled switch.
     @MainActor
     func flipCheck(_ label: String, to value: String) {
         let check = switches.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
@@ -236,10 +248,23 @@ extension XCUIApplication {
         XCTAssertTrue(check.isEnabled, "\(label) cannot be flipped: \(debugDescription)")
         // The switch is drawn at the row's trailing edge; a tap on the row's middle lands on its words.
         check.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        if value == "1" {
+            allowOnConsentSheet()
+        }
         let held = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == %@ AND enabled == true", value), object: check)
         XCTAssertEqual(
             XCTWaiter.wait(for: [held], timeout: LiveTiming.step), .completed,
             "\(label) did not hold \(value) with its write ended: \(debugDescription)")
+    }
+
+    /// Allows the answer the consent sheet asks about, once the sheet shows it.
+    @MainActor
+    func allowOnConsentSheet() {
+        let allow = buttons[Self.consentAllow]
+        XCTAssertTrue(
+            allow.waitForExistence(timeout: LiveTiming.step),
+            "The answer did not ask first on the consent sheet: \(debugDescription)")
+        allow.tap()
     }
 }

@@ -15,7 +15,9 @@ struct PendingReplyView: View {
     let reply: StreamingReply?
     /// Since when the server has been writing a reply that does not stream here.
     let awaitingSince: Date?
-    let agentName: String
+    /// How the thread names its agent. The stream does not say which specialist answers, so the
+    /// turn reveals none until its row is stored.
+    let naming: AgentNaming
     let postback: (_ value: String, _ label: String) -> Void
 
     var body: some View {
@@ -23,7 +25,8 @@ struct PendingReplyView: View {
         let trail = TurnTrail(progress: reply?.progress ?? [], hasProse: !prose.isEmpty)
         let status = reply == nil ? awaiting : String(localized: ThreadWording.step(trail.currentKey))
         AgentMessage(
-            ReplyProse.attributed(prose), name: agentName, role: String(localized: L10n.Companion.Thread.agentByline),
+            ReplyProse.attributed(prose), name: naming.name,
+            role: naming.showsRole ? String(localized: L10n.Companion.Thread.agentByline) : nil,
             phase: .streaming(spokenStatus: status)
         ) {
             VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
@@ -40,7 +43,7 @@ struct PendingReplyView: View {
     }
 
     private var awaiting: String {
-        String(localized: L10n.Companion.Thread.awaitingReply(name: agentName))
+        String(localized: L10n.Companion.Thread.awaitingReply(name: naming.name))
     }
 }
 
@@ -75,7 +78,13 @@ struct TurnStatusView: View {
 }
 
 #Preview("Awaited reply") {
-    PendingReplyView(reply: nil, awaitingSince: .now.addingTimeInterval(-50), agentName: "Dravr") { _, _ in }
-        .padding()
-        .background(BorealTokens.Colors.surface)
+    let own = ThreadAddress(
+        conversationID: "preview", groupID: nil, title: "Ultra-Trail Agent", agentTitle: "Ultra-Trail Agent",
+        isPersonal: true, isOutsideApp: false)
+    PendingReplyView(
+        reply: nil, awaitingSince: .now.addingTimeInterval(-50),
+        naming: AgentNaming(address: own, groupAgentTitle: nil, productName: "Dravr")
+    ) { _, _ in }
+    .padding()
+    .background(BorealTokens.Colors.surface)
 }

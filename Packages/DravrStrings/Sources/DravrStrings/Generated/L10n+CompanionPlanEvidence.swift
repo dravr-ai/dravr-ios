@@ -44,7 +44,7 @@ extension L10n.Companion.Plan {
             L10n.text("companion.plan.evidence.no_basis_convention")
         }
 
-        /// Its trials ran in another sport; it reaches this one through the transposition rules.
+        /// Its trials were run in another sport; Dravr adapts it to this one using fixed rules.
         ///
         /// Catalogue key `companion.plan.evidence.no_basis_transposed`.
         public static var noBasisTransposed: LocalizedStringResource {

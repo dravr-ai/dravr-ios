@@ -16,14 +16,7 @@ extension L10n {
             L10n.text("app.checking")
         }
 
-        /// Continue with {{provider}}
-        ///
-        /// Catalogue key `app.continueWithProvider`.
-        public static func continueWithProvider(provider: String) -> LocalizedStringResource {
-            L10n.text("app.continueWithProvider", "\(provider)")
-        }
-
-        /// Account Pending Approval
+        /// Account pending approval
         ///
         /// Catalogue key `app.pendingApprovalTitle`.
         public static var pendingApprovalTitle: LocalizedStringResource {

@@ -151,6 +151,11 @@ public enum PlanCardWords {
             ? PlanWords.resolve(L10n.Plan.Card.moreWeeks(count: plan.weeksDeferred), locale: locale) : nil
     }
 
+    /// What VoiceOver adds after ``moreWeeks(_:locale:)`` where the line opens those weeks.
+    public static func moreWeeksHint(locale: Locale) -> String {
+        PlanWords.resolve(L10n.Companion.Plan.moreWeeksHint, locale: locale)
+    }
+
     /// A week's days grouped by date, in the plan's order: a date with two sessions is one group.
     public static func entries(of week: PlanWeek) -> [[PlanDay]] {
         var groups: [[PlanDay]] = []

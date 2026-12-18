@@ -6,6 +6,7 @@
 
 import DravrAPI
 import DravrAccount
+import DravrPlan
 import SwiftUI
 
 /// What the shell asks the root to present over its screens (``RootSheets``, which orders it after
@@ -14,9 +15,13 @@ import SwiftUI
 nonisolated enum ShellSheet: Identifiable, Equatable, Sendable {
     /// Profile and settings, behind the avatar.
     case settings
-    /// Today and the week, behind the strip and the plan button.
+    /// Today and the week, behind the strip.
     case today
-    /// The check-in, behind a notification or its action, a link or « Modifier » on its card.
+    /// The same sheet open on its Week view, on the week starting on the Monday given, or on the
+    /// week holding today for `nil`: behind a plan card's line about the plan's later weeks.
+    case week(CivilDate?)
+    /// The check-in, behind a notification or its action, a link, « Modifier » on its card, or its
+    /// row on Today.
     case checkIn
     /// The data sources, running the connect a reply's reconnect card or a connect link asks for.
     case reconnect(ConnectRequest)
@@ -25,6 +30,7 @@ nonisolated enum ShellSheet: Identifiable, Equatable, Sendable {
         switch self {
         case .settings: "settings"
         case .today: "today"
+        case .week: "week"
         case .checkIn: "checkIn"
         case .reconnect(let request): request.sheetID
         }
@@ -39,8 +45,8 @@ struct ShellSheetContent: View {
     /// The person's own training, which Today and the check-in show; `nil` on a screen with no
     /// shell under it yet, which asks for neither.
     let stores: AthleteStores?
-    /// The agent bound to the person's own thread, when it is known.
-    let agentTitle: String?
+    /// Opens the check-in in place of the sheet on screen, as its row on Today asks.
+    let openCheckIn: () -> Void
     let close: () -> Void
 
     var body: some View {
@@ -51,13 +57,19 @@ struct ShellSheetContent: View {
             ReconnectSheet(app: app, request: request, dismiss: close)
         case .today:
             if let stores {
-                TodaySheet(today: stores.today, plan: stores.plan)
+                TodaySheet(today: stores.today, plan: stores.plan, checkIn: stores.checkIn, openCheckIn: openCheckIn)
+            }
+        case .week(let monday):
+            if let stores {
+                TodaySheet(
+                    today: stores.today, plan: stores.plan, checkIn: stores.checkIn, openCheckIn: openCheckIn,
+                    pane: .week, week: monday)
             }
         case .checkIn:
             if let stores {
                 CheckInSheet(
                     store: stores.checkIn,
-                    recipients: stores.recipients(viewerID: user.userID, agentTitle: agentTitle),
+                    recipients: stores.recipients(viewerID: user.userID),
                     cards: stores.sources.cards.value ?? [], close: close)
             }
         }

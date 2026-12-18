@@ -14,7 +14,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Help Center"
+            "value": "Help center"
           }
         },
         "es": {
@@ -86,7 +86,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign Out"
+            "value": "Sign out"
           }
         },
         "es": {
@@ -1297,42 +1297,6 @@
         }
       }
     },
-    "app.continueWithProvider": {
-      "comment": "Generated from the catalogue key app.continueWithProvider; edit it in dravr-contremaitre. %1$@ is provider.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weiter mit %1$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue with %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar con %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer avec %1$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar com %1$@"
-          }
-        }
-      }
-    },
     "app.pendingApprovalTitle": {
       "comment": "Generated from the catalogue key app.pendingApprovalTitle; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -1346,7 +1310,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Account Pending Approval"
+            "value": "Account pending approval"
           }
         },
         "es": {
@@ -1473,42 +1437,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Falha na verificação"
-          }
-        }
-      }
-    },
-    "auth.loginFailed": {
-      "comment": "Generated from the catalogue key auth.loginFailed; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anmeldung fehlgeschlagen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign-in failed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo iniciar sesión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La connexion a échoué"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível entrar"
           }
         }
       }
@@ -5509,6 +5437,42 @@
         }
       }
     },
+    "common.help": {
+      "comment": "Generated from the catalogue key common.help; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda"
+          }
+        }
+      }
+    },
     "common.loading": {
       "comment": "Generated from the catalogue key common.loading; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -6045,6 +6009,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uma dor forte ou uma pausa avisa %1$@ logo."
+          }
+        }
+      }
+    },
+    "companion.checkIn.coachAlertQueued": {
+      "comment": "Generated from the catalogue key companion.checkIn.coachAlertQueued; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht gesendet · geht von selbst raus, sobald du wieder Netz hast, und benachrichtigt dann %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent yet · it will go on its own as soon as you're back online, and %1$@ will be told then"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no enviada · saldrá sola en cuanto tengas red y avisará a %1$@ en ese momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore envoyée · partira toute seule dès que tu as du réseau et préviendra %1$@ à ce moment-là"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não enviada · segue sozinha assim que tiveres rede e avisa %1$@ nesse momento"
+          }
+        }
+      }
+    },
+    "companion.checkIn.coachAlerted": {
+      "comment": "Generated from the catalogue key companion.checkIn.coachAlerted; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wurde benachrichtigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has been told"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha avisado a %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a prévenu %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso enviado a %1$@"
           }
         }
       }
@@ -6657,6 +6693,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenhuma"
+          }
+        }
+      }
+    },
+    "companion.checkIn.pain.required": {
+      "comment": "Generated from the catalogue key companion.checkIn.pain.required; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine Schmerzstufe, um zu senden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a pain level to send."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un nivel de dolor para enviar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un niveau de douleur pour envoyer."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhe um nível de dor para enviar."
           }
         }
       }
@@ -8965,6 +9037,42 @@
         }
       }
     },
+    "companion.deletion.passwordPrompt": {
+      "comment": "Generated from the catalogue key companion.deletion.passwordPrompt; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erforderlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatorio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatoire"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrigatório"
+          }
+        }
+      }
+    },
     "companion.deletion.receipt": {
       "comment": "Generated from the catalogue key companion.deletion.receipt; edit it in dravr-contremaitre. %1$@ is id.",
       "extractionState": "manual",
@@ -9476,31 +9584,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Studien liefen in einer anderen Sportart; in diese gelangt sie über die Übertragungsregeln."
+            "value": "Ihre Studien liefen in einer anderen Sportart; Dravr überträgt sie nach festen Regeln auf diese."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Its trials ran in another sport; it reaches this one through the transposition rules."
+            "value": "Its trials were run in another sport; Dravr adapts it to this one using fixed rules."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sus ensayos se hicieron en otro deporte; llega a este mediante las reglas de transposición."
+            "value": "Sus ensayos se hicieron en otro deporte; Dravr la adapta a este con reglas fijas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ses essais ont porté sur un autre sport ; elle arrive dans celui-ci par les règles de transposition."
+            "value": "Ses essais ont porté sur un autre sport ; Dravr l'adapte à celui-ci selon des règles fixes."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus ensaios decorreram noutro desporto; chega a este através das regras de transposição."
+            "value": "Os seus ensaios decorreram noutro desporto; o Dravr adapta-a a este com regras fixas."
           }
         }
       }
@@ -9609,6 +9717,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apenas ensaios sem grupo de controlo"
+          }
+        }
+      }
+    },
+    "companion.plan.more_weeks_hint": {
+      "comment": "Generated from the catalogue key companion.plan.more_weeks_hint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet sie in der Wochenansicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens them in the Week view."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las abre en la vista Semana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les ouvre dans la vue Semaine."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre-as na vista Semana."
           }
         }
       }
@@ -11348,31 +11492,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dravr folgt der Sprache deines iPhones. Dein Agent antwortet dir auch darin."
+            "value": "Dravr folgt der Sprache deines iPhones, und dein Agent antwortet dir darin. Für eine andere Sprache nur in Dravr wähle sie auf der Seite von Dravr in den Einstellungen deines iPhones."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dravr follows your iPhone's language. Your agent replies in it too."
+            "value": "Dravr follows your iPhone's language, and your agent replies in it. To use another language in Dravr only, choose it on Dravr's page in your iPhone's Settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dravr usa el idioma de tu iPhone. Tu agente también te responde en él."
+            "value": "Dravr usa el idioma de tu iPhone, y tu agente te responde en él. Para usar otro idioma solo en Dravr, elígelo en la página de Dravr en los Ajustes de tu iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dravr suit la langue de ton iPhone. Ton agent te répond aussi dans cette langue."
+            "value": "Dravr suit la langue de ton iPhone, et ton agent te répond dans cette langue. Pour utiliser une autre langue dans Dravr seulement, choisis-la sur la page de Dravr dans les Réglages de ton iPhone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Dravr segue a língua do teu iPhone. O teu agente também te responde nela."
+            "value": "O Dravr segue a língua do teu iPhone, e o teu agente responde-te nela. Para usares outra língua só no Dravr, escolhe-a na página do Dravr nas Definições do teu iPhone."
+          }
+        }
+      }
+    },
+    "companion.settings.languageRowHint": {
+      "comment": "Generated from the catalogue key companion.settings.languageRowHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Seite von Dravr in den Einstellungen deines iPhones."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Dravr's page in your iPhone's Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la página de Dravr en los Ajustes de tu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre la page de Dravr dans les Réglages de ton iPhone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a página do Dravr nas Definições do teu iPhone."
           }
         }
       }
@@ -11881,6 +12061,42 @@
         }
       }
     },
+    "companion.sources.intervalsApiKeyLabel": {
+      "comment": "Generated from the catalogue key companion.sources.intervalsApiKeyLabel; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de API"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé API"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave de API"
+          }
+        }
+      }
+    },
     "companion.sources.intro": {
       "comment": "Generated from the catalogue key companion.sources.intro; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -12133,6 +12349,366 @@
         }
       }
     },
+    "companion.sources.signIn.action": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.action; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar"
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.authorize": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.authorize; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit %1$@ autorisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorize with %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizar con %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser avec %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizar com %1$@"
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.authorizeHint": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.authorizeHint; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du meldest dich bei %1$@ an und gibst Dravr dort frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll sign in on %1$@ and approve Dravr there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicias sesión en %1$@ y autorizas a Dravr allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu te connectes sur %1$@ et tu y autorises Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicias sessão em %1$@ e autorizas o Dravr lá."
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.failedTitle": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.failedTitle; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung bei %1$@ fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't sign in to %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar sesión en %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de se connecter à %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível iniciar sessão em %1$@"
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.pageFailed": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.pageFailed; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldeseite von %1$@ ließ sich nicht verwenden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s sign-in page couldn't be used."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo usar la página de inicio de sesión de %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page de connexion de %1$@ n'a pas pu être utilisée."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível usar a página de início de sessão de %1$@."
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.pageRefused": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.pageRefused; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat die Anmeldung auf der eigenen Seite abgelehnt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ turned down the sign-in made on its page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rechazó el inicio de sesión hecho en su página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a refusé la connexion faite sur sa page."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ recusou o início de sessão feito na sua página."
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.retryPassword": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.retryPassword; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut mit deinem Passwort versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again with your password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar con tu contraseña"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer avec ton mot de passe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar de novo com a tua palavra-passe"
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.unavailable": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.unavailable; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung konnte nicht abgeschlossen werden. An deiner Eingabe lag es nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in couldn't be completed. It wasn't what you typed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo completar el inicio de sesión. No es por lo que escribiste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion n'a pas pu aboutir. Ce n'est pas dû à ce que tu as saisi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível concluir o início de sessão. O problema não está no que escreveste."
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.verificationRequired": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.verificationRequired; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigung erforderlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta verificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification requise"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificação necessária"
+          }
+        }
+      }
+    },
+    "companion.sources.signIn.why": {
+      "comment": "Generated from the catalogue key companion.sources.signIn.why; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um deine %1$@-Daten zu lesen, meldet sich Dravr mit den Zugangsdaten, die du unten eingibst, bei %1$@ an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To read your %1$@ data, Dravr signs in to %1$@ with the details you enter below."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para leer tus datos de %1$@, Dravr inicia sesión en %1$@ con las credenciales que introduces abajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour lire tes données %1$@, Dravr se connecte à %1$@ avec les identifiants que tu saisis ci-dessous."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ler os teus dados de %1$@, o Dravr inicia sessão em %1$@ com as credenciais que introduzes abaixo."
+          }
+        }
+      }
+    },
     "companion.sources.title": {
       "comment": "Generated from the catalogue key companion.sources.title; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -12169,6 +12745,366 @@
         }
       }
     },
+    "companion.support.email": {
+      "comment": "Generated from the catalogue key companion.support.email; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail an den Support"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email support"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir a soporte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire au support"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever ao suporte"
+          }
+        }
+      }
+    },
+    "companion.support.emailHint": {
+      "comment": "Generated from the catalogue key companion.support.emailHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet eine neue E-Mail an den Dravr-Support."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens a new email to Dravr support."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre un correo nuevo para el soporte de Dravr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre un nouvel e-mail adressé au support Dravr."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre um novo e-mail para o suporte do Dravr."
+          }
+        }
+      }
+    },
+    "companion.support.helpCenterHint": {
+      "comment": "Generated from the catalogue key companion.support.helpCenterHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Anleitungen von Dravr auf dravr.ai."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Dravr's guides on dravr.ai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre las guías de Dravr en dravr.ai."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre les guides de Dravr sur dravr.ai."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre os guias do Dravr em dravr.ai."
+          }
+        }
+      }
+    },
+    "companion.support.mailUnavailableBody": {
+      "comment": "Generated from the catalogue key companion.support.mailUnavailableBody; edit it in dravr-contremaitre. %1$@ is address.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreib dem Dravr-Support an %1$@, mit einer beliebigen E-Mail-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write to Dravr support at %1$@ from any email app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe al soporte de Dravr a %1$@ desde cualquier app de correo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris au support Dravr à l'adresse %1$@ depuis n'importe quelle app de messagerie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreve ao suporte do Dravr para %1$@ a partir de qualquer app de e-mail."
+          }
+        }
+      }
+    },
+    "companion.support.mailUnavailableTitle": {
+      "comment": "Generated from the catalogue key companion.support.mailUnavailableTitle; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail konnte nicht geöffnet werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't start an email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir un correo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'ouvrir un e-mail"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir um e-mail"
+          }
+        }
+      }
+    },
+    "companion.support.pendingAction": {
+      "comment": "Generated from the catalogue key companion.support.pendingAction; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brauchst du Hilfe? Schreib dem Support"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Need help? Email support"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Necesitas ayuda? Escribe a soporte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besoin d'aide ? Écris au support"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisas de ajuda? Escreve ao suporte"
+          }
+        }
+      }
+    },
+    "companion.support.subjectHelp": {
+      "comment": "Generated from the catalogue key companion.support.subjectHelp; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe zur Dravr-App"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help with the Dravr app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda con la app de Dravr"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide avec l'app Dravr"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda com a app Dravr"
+          }
+        }
+      }
+    },
+    "companion.support.subjectPending": {
+      "comment": "Generated from the catalogue key companion.support.subjectPending; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Dravr-Konto wartet auf Freigabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Dravr account is waiting for approval"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi cuenta de Dravr está pendiente de aprobación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon compte Dravr attend son approbation"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A minha conta Dravr está a aguardar aprovação"
+          }
+        }
+      }
+    },
+    "companion.support.subjectSuspended": {
+      "comment": "Generated from the catalogue key companion.support.subjectSuspended; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Dravr-Konto ist gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Dravr account is suspended"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi cuenta de Dravr está suspendida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon compte Dravr est suspendu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A minha conta Dravr está suspensa"
+          }
+        }
+      }
+    },
+    "companion.support.suspendedBody": {
+      "comment": "Generated from the catalogue key companion.support.suspendedBody; edit it in dravr-contremaitre. %1$@ is address.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um den Grund zu erfahren oder die Aufhebung der Sperre zu beantragen, schreib dem Dravr-Support an %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To find out why, or to ask for the suspension to be lifted, write to Dravr support at %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para saber por qué, o para pedir que se levante la suspensión, escribe al soporte de Dravr a %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour savoir pourquoi, ou pour demander la levée de la suspension, écris au support Dravr à l'adresse %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para saberes porquê, ou para pedires o levantamento da suspensão, escreve ao suporte do Dravr para %1$@."
+          }
+        }
+      }
+    },
     "companion.thread.agentByline": {
       "comment": "Generated from the catalogue key companion.thread.agentByline; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -12201,6 +13137,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "agente"
+          }
+        }
+      }
+    },
+    "companion.thread.answeredBy": {
+      "comment": "Generated from the catalogue key companion.thread.answeredBy; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort von %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered by %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta de %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse de %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta de %1$@"
           }
         }
       }
@@ -12853,42 +13825,6 @@
         }
       }
     },
-    "companion.thread.openPlan": {
-      "comment": "Generated from the catalogue key companion.thread.openPlan; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wochenplan"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This week's plan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan de la semana"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan de la semaine"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plano da semana"
-          }
-        }
-      }
-    },
     "companion.thread.queuedOffline": {
       "comment": "Generated from the catalogue key companion.thread.queuedOffline; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -12993,6 +13929,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "A ligação caiu enquanto a resposta chegava. Ainda pode chegar aqui."
+          }
+        }
+      }
+    },
+    "companion.thread.route.about": {
+      "comment": "Generated from the catalogue key companion.thread.route.about; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über diese Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About this map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de este mapa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de cette carte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre este mapa"
           }
         }
       }
@@ -13429,6 +14401,114 @@
         }
       }
     },
+    "companion.thread.start.body": {
+      "comment": "Generated from the catalogue key companion.thread.start.body; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ liest dein Training und antwortet hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reads your training and answers here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lee tu entrenamiento y te responde aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lit ton entraînement et te répond ici."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ lê o teu treino e responde aqui."
+          }
+        }
+      }
+    },
+    "companion.thread.start.starters": {
+      "comment": "Generated from the catalogue key companion.thread.start.starters; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder fang hier an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or start here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O empieza por aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou commence ici"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou começa por aqui"
+          }
+        }
+      }
+    },
+    "companion.thread.start.title": {
+      "comment": "Generated from the catalogue key companion.thread.start.title; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag %1$@ zu deinem Training"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask %1$@ about your training"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregúntale a %1$@ por tu entrenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pose tes questions d'entraînement à %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunta ao %1$@ sobre o teu treino"
+          }
+        }
+      }
+    },
     "companion.thread.stepFailed": {
       "comment": "Generated from the catalogue key companion.thread.stepFailed; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -13533,6 +14613,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "via %1$@"
+          }
+        }
+      }
+    },
+    "companion.thread.whoAnswered": {
+      "comment": "Generated from the catalogue key companion.thread.whoAnswered; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer geantwortet hat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who answered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién respondió"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui a répondu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem respondeu"
           }
         }
       }
@@ -14005,6 +15121,42 @@
         }
       }
     },
+    "companion.today.restDetail": {
+      "comment": "Generated from the catalogue key companion.today.restDetail; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein trainingsfreier Tag laut Plan."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A planned day off training."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un día sin entrenamiento, previsto en el plan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une journée sans entraînement, prévue au plan."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um dia sem treino, previsto no plano."
+          }
+        }
+      }
+    },
     "companion.today.session": {
       "comment": "Generated from the catalogue key companion.today.session; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -14257,6 +15409,42 @@
         }
       }
     },
+    "companion.today.strip.a11yCheckIn": {
+      "comment": "Generated from the catalogue key companion.today.strip.a11yCheckIn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in offen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in to answer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in por responder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in à remplir"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in por responder"
+          }
+        }
+      }
+    },
     "companion.today.strip.a11yToday": {
       "comment": "Generated from the catalogue key companion.today.strip.a11yToday; edit it in dravr-contremaitre. %1$@ is session.",
       "extractionState": "manual",
@@ -14325,6 +15513,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amanhã, %1$@: %2$@. Abrir o plano."
+          }
+        }
+      }
+    },
+    "companion.today.strip.checkIn": {
+      "comment": "Generated from the catalogue key companion.today.strip.checkIn; edit it in dravr-contremaitre. %1$@ is when.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Check-in offen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · check-in to answer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · check-in por responder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · check-in à remplir"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · check-in por responder"
           }
         }
       }
@@ -14761,6 +15985,114 @@
         }
       }
     },
+    "companion.today.timeline.checkInAnswered": {
+      "comment": "Generated from the catalogue key companion.today.timeline.checkInAnswered; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in beantwortet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in answered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in respondido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in envoyé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in respondido"
+          }
+        }
+      }
+    },
+    "companion.today.timeline.checkInUnsent": {
+      "comment": "Generated from the catalogue key companion.today.timeline.checkInUnsent; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in beantwortet, noch nicht gesendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in answered, not sent yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in respondido, aún no enviado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in pas encore envoyé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check-in respondido, ainda não enviado"
+          }
+        }
+      }
+    },
+    "companion.today.timeline.checkInWaiting": {
+      "comment": "Generated from the catalogue key companion.today.timeline.checkInWaiting; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutigen Check-in beantworten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer today's check-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde al check-in de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponds au check-in du jour"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde ao check-in de hoje"
+          }
+        }
+      }
+    },
     "companion.today.timeline.planUpdated": {
       "comment": "Generated from the catalogue key companion.today.timeline.planUpdated; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -14901,6 +16233,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plano não diz nada para estes dias."
+          }
+        }
+      }
+    },
+    "companion.today.week.lastTitle": {
+      "comment": "Generated from the catalogue key companion.today.week.lastTitle; edit it in dravr-contremaitre. %1$@ is range.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Woche · %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana pasada · %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine dernière · %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana passada · %1$@"
+          }
+        }
+      }
+    },
+    "companion.today.week.nextTitle": {
+      "comment": "Generated from the catalogue key companion.today.week.nextTitle; edit it in dravr-contremaitre. %1$@ is range.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Woche · %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima semana · %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine prochaine · %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima semana · %1$@"
+          }
+        }
+      }
+    },
+    "companion.today.week.noPlanHint": {
+      "comment": "Generated from the catalogue key companion.today.week.noPlanHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte Dravr in deinem Verlauf um einen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Dravr for one in your thread."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pídele uno a Dravr en tu hilo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande-en un à Dravr dans ton fil."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pede um ao Dravr na tua conversa."
+          }
+        }
+      }
+    },
+    "companion.today.week.nothingRecorded": {
+      "comment": "Generated from the catalogue key companion.today.week.nothingRecorded; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts aufgezeichnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recorded yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada registrado todavía"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d'enregistré pour l'instant"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda nada registado"
+          }
+        }
+      }
+    },
+    "companion.today.week.showThisWeek": {
+      "comment": "Generated from the catalogue key companion.today.week.showThisWeek; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Woche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
           }
         }
       }
@@ -16057,146 +17569,110 @@
         }
       }
     },
-    "home.calendar.notKept": {
-      "comment": "Generated from the catalogue key home.calendar.notKept; edit it in dravr-contremaitre.",
+    "home.calendar.historyStart": {
+      "comment": "Generated from the catalogue key home.calendar.historyStart; edit it in dravr-contremaitre. %1$@ is date.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Tag liegt vor deinen gespeicherten Aktivitäten."
+            "value": "Dravr hat keine synchronisierten Aktivitäten vor dem %1$@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This day is older than your stored activities."
+            "value": "Dravr has no activities synced before %1$@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este día es anterior a tus actividades guardadas."
+            "value": "Dravr no tiene actividades sincronizadas antes del %1$@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce jour est plus ancien que tes activités conservées."
+            "value": "Dravr n'a aucune activité synchronisée avant le %1$@."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dia é anterior às suas atividades guardadas."
+            "value": "O Dravr não tem atividades sincronizadas antes de %1$@."
           }
         }
       }
     },
-    "home.gettingStarted.rows.checkIn.hintDaily": {
-      "comment": "Generated from the catalogue key home.gettingStarted.rows.checkIn.hintDaily; edit it in dravr-contremaitre. %1$@ is time.",
+    "home.calendar.nextWeek": {
+      "comment": "Generated from the catalogue key home.calendar.nextWeek; edit it in dravr-contremaitre.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeden Morgen um %1$@"
+            "value": "Folgende Woche"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every morning at %1$@"
+            "value": "Following week"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada mañana a las %1$@"
+            "value": "Semana siguiente"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque matin à %1$@"
+            "value": "Semaine suivante"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as manhãs às %1$@"
+            "value": "Semana seguinte"
           }
         }
       }
     },
-    "home.gettingStarted.rows.checkIn.hintThreePerWeek": {
-      "comment": "Generated from the catalogue key home.gettingStarted.rows.checkIn.hintThreePerWeek; edit it in dravr-contremaitre. %1$@ is time.",
+    "home.calendar.previousWeek": {
+      "comment": "Generated from the catalogue key home.calendar.previousWeek; edit it in dravr-contremaitre.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drei Morgen pro Woche um %1$@"
+            "value": "Vorherige Woche"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three mornings a week at %1$@"
+            "value": "Previous week"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tres mañanas por semana a las %1$@"
+            "value": "Semana anterior"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trois matins par semaine à %1$@"
+            "value": "Semaine précédente"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Três manhãs por semana às %1$@"
-          }
-        }
-      }
-    },
-    "home.gettingStarted.rows.checkIn.hintWeekly": {
-      "comment": "Generated from the catalogue key home.gettingStarted.rows.checkIn.hintWeekly; edit it in dravr-contremaitre. %1$@ is time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal pro Woche um %1$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Once a week at %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una vez por semana a las %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une fois par semaine à %1$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma vez por semana às %1$@"
+            "value": "Semana anterior"
           }
         }
       }
@@ -17713,78 +19189,6 @@
         }
       }
     },
-    "humanCoach.readLog.training": {
-      "comment": "Generated from the catalogue key humanCoach.readLog.training; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Training"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "training"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "entrenamiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "entraînement"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "treino"
-          }
-        }
-      }
-    },
-    "humanCoach.readLog.wellness": {
-      "comment": "Generated from the catalogue key humanCoach.readLog.wellness; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wohlbefinden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "wellness"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bienestar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bien-être"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bem-estar"
-          }
-        }
-      }
-    },
     "humanCoach.routineDetection.hint": {
       "comment": "Generated from the catalogue key humanCoach.routineDetection.hint; edit it in dravr-contremaitre. %1$@ is coach.",
       "extractionState": "manual",
@@ -18145,6 +19549,1122 @@
         }
       }
     },
+    "humanCoach.sharingScreen.allow": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.allow; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.details": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.details; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was geteilt wird"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What this shares"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué se comparte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est partagé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que é partilhado"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.grantNeedsApp": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.grantNeedsApp; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts wurde geändert: Dravr konnte nicht bestätigen, dass diese Wahl aus seiner App kam. Triff sie in Dravr im Web."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing changed: Dravr couldn't confirm this choice came from its app. Make it in Dravr on the web."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cambió nada: Dravr no pudo confirmar que esta elección viniera de su app. Hazla en Dravr en la web."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’a changé : Dravr n’a pas pu confirmer que ce choix venait de son app. Fais-le dans Dravr sur le web."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada mudou: o Dravr não conseguiu confirmar que esta escolha veio da sua app. Faz esta escolha no Dravr na web."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.groupOverview": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.groupOverview; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deinen Platz in der Gruppenübersicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your place in the group overview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu lugar en el resumen del grupo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ta place dans l’aperçu du groupe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o teu lugar na visão geral do grupo"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.healthRecords": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.healthRecords; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deine Gesundheitsakten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your health records"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tus registros de salud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes dossiers de santé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os teus registos de saúde"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.messages": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.messages; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deine Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tus mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes messages"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as tuas mensagens"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.missedSessions": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.missedSessions; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geplante Einheiten, die du verpasst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "planned sessions you miss"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "las sesiones planificadas que no realizas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "les séances planifiées que tu manques"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as sessões planeadas que não fazes"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.plan": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.plan; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deinen Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ton plan"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o teu plano"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.training": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.training; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dein Training"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your training"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu entrenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ton entraînement"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o teu treino"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.unusualBreaks": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.unusualBreaks; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen, die für dich ungewöhnlich lang sind"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "breaks longer than usual for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "las pausas más largas de lo habitual para ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "les pauses plus longues que d’habitude pour toi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as pausas mais longas do que o habitual para ti"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.item.wellness": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.item.wellness; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deine Daten zum Wohlbefinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your wellness data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tus datos de bienestar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes données de bien-être"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os teus dados de bem-estar"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.notice.assistant": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.notice.assistant; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools von %1$@, etwa Claude, können dein Training und deinen Plan unter deinem Namen lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s AI tools, such as Claude, can read your training and your plan by name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas de IA de %1$@, como Claude, pueden leer tu entrenamiento y tu plan con tu nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils d’IA de %1$@, comme Claude, peuvent lire nominativement ton entraînement et ton plan."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de IA de %1$@, como o Claude, podem ler o teu treino e o teu plano com o teu nome."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.notice.missedSessions": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.notice.missedSessions; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr benachrichtigt %1$@, wenn du geplante Einheiten verpasst. Das ist eingeschaltet, solange du es nicht ausschaltest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is told when you miss planned sessions. This is on unless you turn it off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr avisa a %1$@ cuando no realizas sesiones planificadas. Está activado salvo que lo desactives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr prévient %1$@ quand tu manques des séances planifiées. C’est activé tant que tu ne le désactives pas."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr avisa %1$@ quando não fazes sessões planeadas. Está ligado a menos que o desligues."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.notice.routineDetection": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.notice.routineDetection; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr kann %1$@ benachrichtigen, wenn eine Pause für dich ungewöhnlich lang ist. Das bleibt ausgeschaltet, solange du es nicht einschaltest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr can tell %1$@ when a break is longer than usual for you. It stays off unless you turn it on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr puede avisar a %1$@ cuando una pausa es más larga de lo habitual para ti. Está desactivado salvo que lo actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr peut prévenir %1$@ quand une pause est plus longue que d’habitude pour toi. C’est désactivé tant que tu ne l’actives pas."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr pode avisar %1$@ quando uma pausa é mais longa do que o habitual para ti. Fica desligado a menos que o ligues."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.readLog.training": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.readLog.training; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat dein Training gelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read your training"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultó tu entrenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A consulté ton entraînement"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultou o teu treino"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.readLog.wellness": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.readLog.wellness; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat deine Daten zum Wohlbefinden gelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read your wellness data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultó tus datos de bienestar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A consulté tes données de bien-être"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultou os teus dados de bem-estar"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.assistantLabel": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.assistantLabel; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppenübersicht in KI-Tools"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group overview in AI tools"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen del grupo en herramientas de IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu du groupe dans les outils d’IA"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visão geral do grupo nas ferramentas de IA"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.assistantLine": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.assistantLine; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools deines Coaches erhalten deinen Aktivitätsverlauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Their AI tools get your activity history."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus herramientas de IA reciben tu historial de actividades."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses outils d’IA reçoivent ton historique d’activités."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de IA do teu coach recebem o teu histórico de atividades."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.healthRecordsLabel": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.healthRecordsLabel; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheitsakten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health records"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros de salud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers de santé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registos de saúde"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.heldLine": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.heldLine; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das änderst du in Dravr im Web."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You change this in Dravr on the web."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto se cambia en Dravr en la web."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu le modifies dans Dravr sur le web."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto muda-se no Dravr na web."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.sharingLine": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.sharingLine; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools deines Coaches können es auch lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Their AI tools can read it too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus herramientas de IA también pueden leerlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses outils d’IA peuvent aussi le lire."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de IA do teu coach também o podem ler."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.toldLine": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.toldLine; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Coach wird benachrichtigt, mit den Zahlen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach is told, with the counts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach recibe el aviso, con las cifras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach est prévenu, avec les chiffres."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coach é avisado, com os números."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.valueOff": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.valueOff; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desligado"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.valueOn": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.valueOn; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligado"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.row.wellnessLabel": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.row.wellnessLabel; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten zum Wohlbefinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wellness data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de bienestar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données de bien-être"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados de bem-estar"
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summary.notShared": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summary.notShared; edit it in dravr-contremaitre. %1$@ is items.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht geteilt: %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not shared: %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compartido: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non partagé : %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não partilhado: %1$@."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summary.sees": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summary.sees; edit it in dravr-contremaitre. %1$@ is coach. %2$@ is items.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sieht: %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sees: %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ve: %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ voit : %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vê: %2$@."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summary.told": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summary.told; edit it in dravr-contremaitre. %1$@ is coach. %2$@ is items.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr benachrichtigt %1$@ über: %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is told about: %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr avisa a %1$@ de: %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dravr signale à %1$@ : %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dravr avisa %1$@ sobre: %2$@."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summary.toolsOff": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summary.toolsOff; edit it in dravr-contremaitre. %1$@ is coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools von %1$@ auch nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neither do %1$@'s AI tools."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas de IA de %1$@ tampoco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils d’IA de %1$@ non plus."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem as ferramentas de IA de %1$@."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summary.toolsRead": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summary.toolsRead; edit it in dravr-contremaitre. %1$@ is coach. %2$@ is items.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Tools von %1$@ können lesen: %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s AI tools can read: %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas de IA de %1$@ pueden leer: %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils d’IA de %1$@ peuvent lire : %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de IA de %1$@ podem ler: %2$@."
+          }
+        }
+      }
+    },
+    "humanCoach.sharingScreen.summaryTitle": {
+      "comment": "Generated from the catalogue key humanCoach.sharingScreen.summaryTitle; edit it in dravr-contremaitre. %1$@ is group.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Coach in %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach in %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach en %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton coach dans %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coach em %1$@"
+          }
+        }
+      }
+    },
     "humanCoach.threadByline": {
       "comment": "Generated from the catalogue key humanCoach.threadByline; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -18249,42 +20769,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ não vê aqui o teu treino, o teu plano nem as tuas mensagens enquanto não partilhares."
-          }
-        }
-      }
-    },
-    "humanCoach.whoSees.sharing": {
-      "comment": "Generated from the catalogue key humanCoach.whoSees.sharing; edit it in dravr-contremaitre. %1$@ is coach.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ sieht hier dein Training, deinen Plan und deine Nachrichten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ sees your training, your plan and your messages here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ve tu entrenamiento, tu plan y tus mensajes aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ voit ton entraînement, ton plan et tes messages ici."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ vê aqui o teu treino, o teu plano e as tuas mensagens."
           }
         }
       }
@@ -21146,7 +23630,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Display Name"
+            "value": "Display name"
           }
         },
         "es": {
@@ -24013,42 +26497,6 @@
         }
       }
     },
-    "shell.accountSuspendedBody": {
-      "comment": "Generated from the catalogue key shell.accountSuspendedBody; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Konto wurde gesperrt. Wende dich an einen Administrator, um Hilfe zu erhalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your account has been suspended. Contact an administrator for help."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu cuenta ha sido suspendida. Contacta con un administrador para obtener ayuda."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton compte a été suspendu. Contacte un administrateur pour obtenir de l'aide."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A tua conta foi suspensa. Contacta um administrador para obteres ajuda."
-          }
-        }
-      }
-    },
     "shell.accountSuspendedTitle": {
       "comment": "Generated from the catalogue key shell.accountSuspendedTitle; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -24261,42 +26709,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-mail ou nome de utilizador Garmin"
-          }
-        }
-      }
-    },
-    "shell.intervalsApiKeyLabel": {
-      "comment": "Generated from the catalogue key shell.intervalsApiKeyLabel; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API-Schlüssel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API Key"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave de API"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clé API"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chave de API"
           }
         }
       }
@@ -24949,42 +27361,6 @@
         }
       }
     },
-    "shell.sciotteCorosAccount": {
-      "comment": "Generated from the catalogue key shell.sciotteCorosAccount; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COROS-Konto"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COROS Account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuenta de COROS"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compte COROS"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conta COROS"
-          }
-        }
-      }
-    },
     "shell.sciotteEncrypted": {
       "comment": "Generated from the catalogue key shell.sciotteEncrypted; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -25057,114 +27433,6 @@
         }
       }
     },
-    "shell.sciotteGarminAccount": {
-      "comment": "Generated from the catalogue key shell.sciotteGarminAccount; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garmin-Konto"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garmin Account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuenta de Garmin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compte Garmin"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conta Garmin"
-          }
-        }
-      }
-    },
-    "shell.sciotteLogIn": {
-      "comment": "Generated from the catalogue key shell.sciotteLogIn; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anmelden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log In"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar sesión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrar"
-          }
-        }
-      }
-    },
-    "shell.sciotteLoginFailed": {
-      "comment": "Generated from the catalogue key shell.sciotteLoginFailed; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anmeldung fehlgeschlagen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Login Failed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo iniciar sesión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La connexion a échoué"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível entrar"
-          }
-        }
-      }
-    },
     "shell.sciotteNotRemembered": {
       "comment": "Generated from the catalogue key shell.sciotteNotRemembered; edit it in dravr-contremaitre. %1$@ is provider.",
       "extractionState": "manual",
@@ -25233,42 +27501,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na página de %1$@, assinala «Remember Me». Se %1$@ pedir um código de segurança, assinala também «Remember this browser»."
-          }
-        }
-      }
-    },
-    "shell.sciotteStravaAccount": {
-      "comment": "Generated from the catalogue key shell.sciotteStravaAccount; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strava-Konto"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strava Account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuenta de Strava"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compte Strava"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conta Strava"
           }
         }
       }
@@ -25489,42 +27721,6 @@
         }
       }
     },
-    "shell.sciotteTrainingPeaksAccount": {
-      "comment": "Generated from the catalogue key shell.sciotteTrainingPeaksAccount; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TrainingPeaks-Konto"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TrainingPeaks Account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuenta de TrainingPeaks"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compte TrainingPeaks"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conta TrainingPeaks"
-          }
-        }
-      }
-    },
     "shell.sciotteTurnedDownAdvice": {
       "comment": "Generated from the catalogue key shell.sciotteTurnedDownAdvice; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -25701,42 +27897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esse código não funcionou. Inicia sessão de novo para receberes um código novo."
-          }
-        }
-      }
-    },
-    "shell.sciotteVerificationRequired": {
-      "comment": "Generated from the catalogue key shell.sciotteVerificationRequired; edit it in dravr-contremaitre.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bestätigung erforderlich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verification Required"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hace falta verificación"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification requise"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificação necessária"
           }
         }
       }

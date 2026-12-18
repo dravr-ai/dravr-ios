@@ -87,8 +87,9 @@ final class SessionUITests: XCTestCase {
         XCTAssertEqual(codeCount(athlete), redeemed + 1, "Signing in again redeemed no new code.")
     }
 
-    /// A pending account waits on its own screen; "Check again" asks the server, which still
-    /// says pending, and once the account is approved the same button opens home.
+    /// A pending account waits on its own screen, which offers a way to write to support; "Check
+    /// again" asks the server, which still says pending, and once the account is approved the same
+    /// button opens home.
     @MainActor
     func testPendingAccountChecksAgainAndOpensOnceActive() throws {
         let athlete = try serveAthlete(standing: .pending)
@@ -96,11 +97,12 @@ final class SessionUITests: XCTestCase {
         app.signInThroughHostedPage()
 
         XCTAssertTrue(
-            app.element("Account Pending Approval").waitForExistence(timeout: UITestTimeout.launch),
+            app.element("Account pending approval").waitForExistence(timeout: UITestTimeout.launch),
             "A pending account did not land on the waiting screen: \(app.debugDescription)")
         auditScreen("Account pending", in: app)
         XCTAssertTrue(app.element(containing: "Your account isn't active yet.").exists, "The waiting screen says why.")
         XCTAssertFalse(app.composer.exists, "A pending account reached the thread.")
+        assertSupportMailFallsBackToTheAddress(from: app.buttons["Need help? Email support"], in: app)
 
         // On the hosted runner a tap sent as soon as the waiting screen existed, just after the
         // hosted page closed, never reached the button: wait until it can be tapped.
@@ -122,8 +124,8 @@ final class SessionUITests: XCTestCase {
             "An approved account did not open home: \(app.debugDescription)")
     }
 
-    /// An account suspended mid-session is shown the suspended screen on the next check, and
-    /// its one action signs out.
+    /// An account suspended mid-session is shown the suspended screen on the next check, which
+    /// names Dravr support and its address, writes to it, and signs out.
     @MainActor
     func testSuspendedAccountShowsTheSuspendedScreenAndSignsOut() throws {
         let athlete = try serveAthlete()
@@ -137,10 +139,14 @@ final class SessionUITests: XCTestCase {
             app.element("Account suspended").waitForExistence(timeout: UITestTimeout.step),
             "A suspended account kept its home: \(app.debugDescription)")
         auditScreen("Account suspended", in: app)
-        XCTAssertTrue(app.element(containing: "Contact an administrator").exists, "The suspension is not explained.")
+        XCTAssertTrue(
+            app.element(containing: "write to Dravr support at \(Self.supportAddress)").exists,
+            "The suspension does not say who to contact: \(app.debugDescription)")
         XCTAssertFalse(app.composer.exists, "The thread stayed reachable behind the suspension.")
+        assertSupportMailFallsBackToTheAddress(
+            from: app.buttons["Email support"], in: app, audit: "Account suspended, no mail app")
 
-        app.buttons["Sign Out"].tap()
+        app.buttons["Sign out"].tap()
         XCTAssertTrue(
             app.buttons["Sign in"].waitForExistence(timeout: UITestTimeout.step), "Signing out did not reach sign-in.")
         XCTAssertEqual(athlete.count("POST /api/auth/logout"), 1, "The server was not asked to end the session.")
@@ -165,7 +171,7 @@ final class SessionUITests: XCTestCase {
             app.element("Account suspended").waitForExistence(timeout: UITestTimeout.step),
             "A refresh refused for suspension did not show the suspended screen: \(app.debugDescription)")
         XCTAssertGreaterThan(refreshCount(athlete), refreshes, "The lapsed token was never renewed.")
-        XCTAssertTrue(app.buttons["Sign Out"].exists, "The suspended screen does not keep the session.")
+        XCTAssertTrue(app.buttons["Sign out"].exists, "The suspended screen does not keep the session.")
 
         athlete.setStanding(.active)
         app.leaveAndReturn()
@@ -221,7 +227,7 @@ final class SessionUITests: XCTestCase {
             XCTAssertTrue(
                 app.composer.exists, "A refusal with reason \(reason ?? "none") left home: \(app.debugDescription)")
             XCTAssertFalse(app.element("Account suspended").exists, "An unknown refusal read as a suspension.")
-            XCTAssertFalse(app.element("Account Pending Approval").exists, "An unknown refusal read as pending.")
+            XCTAssertFalse(app.element("Account pending approval").exists, "An unknown refusal read as pending.")
             XCTAssertEqual(athlete.count("POST /api/auth/logout"), 0, "The kept session was revoked.")
         }
 

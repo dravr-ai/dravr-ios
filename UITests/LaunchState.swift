@@ -102,7 +102,7 @@ extension XCUIApplication {
 
     /// The labels of the buttons a launch can land on: sign-in's, the avatar of a signed-in shell,
     /// and the sign-out every standing screen (the legal gate, pending, suspended) offers.
-    private static let firstScreenButtons = ["Sign in", "Profile and settings", "Sign Out"]
+    private static let firstScreenButtons = ["Sign in", "Profile and settings", "Sign out"]
 
     /// Waits for the first screen past the wordmark, and says which kind it is.
     @MainActor
@@ -120,7 +120,7 @@ extension XCUIApplication {
     @MainActor
     private func firstScreenPastSignIn() -> Bool {
         let account = buttons.matching(
-            NSPredicate(format: "label IN %@", ["Profile and settings", "Sign Out"])
+            NSPredicate(format: "label IN %@", ["Profile and settings", "Sign out"])
         ).firstMatch
         return account.waitForExistence(timeout: UITestTimeout.launch)
     }
@@ -154,7 +154,7 @@ extension XCUIApplication {
             signOut(timeout: UITestTimeout.step)
             return
         }
-        let signOut = buttons["Sign Out"].firstMatch
+        let signOut = buttons["Sign out"].firstMatch
         XCTAssertTrue(signOut.waitUntilHittable(), "The screen offers no sign-out: \(debugDescription)")
         signOut.tap()
         XCTAssertTrue(

@@ -92,20 +92,6 @@ enum SettingsWording {
         }
     }
 
-    /// When a running cadence goes out, at the server's hour.
-    static func hint(for preference: CheckInPreference) -> LocalizedStringResource? {
-        guard let hour = CheckInChoice.hour(of: preference) else {
-            return nil
-        }
-        let time = timeOfDay(hour)
-        switch CheckInChoice.selected(preference) {
-        case .daily: return L10n.Home.GettingStarted.Rows.CheckIn.hintDaily(time: time)
-        case .threePerWeek: return L10n.Home.GettingStarted.Rows.CheckIn.hintThreePerWeek(time: time)
-        case .weekly: return L10n.Home.GettingStarted.Rows.CheckIn.hintWeekly(time: time)
-        default: return nil
-        }
-    }
-
     /// The brief's last run, in a sentence; `nil` for an outcome this build does not know.
     static func lastRun(
         of brief: CoachBrief, now: Date = .now, calendar: Calendar = .current
@@ -179,65 +165,6 @@ enum SettingsWording {
         }
     }
 
-    /// What a consent row lets the coach do.
-    static func consent(_ kind: CoachConsentKind, coach: String) -> LocalizedStringResource {
-        switch kind {
-        case .wellness: L10n.Delegation.wellnessAppsLabel(coach: coach)
-        case .assistant: L10n.HumanCoach.AssistantOptIn.label(coach: coach)
-        case .missedSessions: L10n.HumanCoach.MissedSessionCheck.label(coach: coach)
-        case .routineDetection: L10n.HumanCoach.RoutineDetection.label(coach: coach)
-        case .healthRecords: L10n.Delegation.sensitiveT2Label(coach: coach)
-        }
-    }
-
-    /// The web's description of a consent the coach's screen writes; `nil` for one it only shows.
-    static func consentHint(_ kind: CoachConsentKind, coach: String) -> LocalizedStringResource? {
-        switch kind {
-        case .assistant: L10n.HumanCoach.AssistantOptIn.hint(coach: coach)
-        case .missedSessions: L10n.HumanCoach.MissedSessionCheck.hint(coach: coach)
-        case .routineDetection: L10n.HumanCoach.RoutineDetection.hint(coach: coach)
-        case .wellness, .healthRecords: nil
-        }
-    }
-
-    /// The line confirming a stored write of the coach relationship: the web's toast, its title
-    /// and, for coach sharing, the sentence under it.
-    static func confirmation(_ confirmation: CoachWriteConfirmation) -> WriteConfirmationWords {
-        switch confirmation {
-        case .sharingOn:
-            WriteConfirmationWords(title: L10n.Groups.sharingOn, detail: L10n.HumanCoach.sharingOnNotice)
-        case .sharingOff:
-            WriteConfirmationWords(title: L10n.Groups.sharingOff, detail: L10n.HumanCoach.sharingOffNotice)
-        case .consentsSaved:
-            WriteConfirmationWords(title: L10n.Delegation.consentsSavedToast, detail: nil)
-        }
-    }
-
-    /// The words of a one-time coach notice: its title, its sentence naming the coach, and its two
-    /// answers, the one that keeps or turns on (`accept`) first, as the web orders them.
-    static func notice(_ notice: CoachNotice, coach: String) -> CoachNoticeWords {
-        switch notice {
-        case .assistant:
-            CoachNoticeWords(
-                title: L10n.HumanCoach.AssistantNotice.title,
-                message: L10n.HumanCoach.AssistantNotice.body(coach: coach),
-                accept: L10n.Delegation.wellnessWidenedKeep,
-                decline: L10n.Delegation.wellnessRevokeConfirm)
-        case .missedSessions:
-            CoachNoticeWords(
-                title: L10n.HumanCoach.MissedSessionNotice.title,
-                message: L10n.HumanCoach.MissedSessionNotice.body(coach: coach),
-                accept: L10n.HumanCoach.MissedSessionNotice.keepOn,
-                decline: L10n.HumanCoach.MissedSessionNotice.turnOff)
-        case .routineDetection:
-            CoachNoticeWords(
-                title: L10n.HumanCoach.RoutineDetectionNotice.title,
-                message: L10n.HumanCoach.RoutineDetectionNotice.body(coach: coach),
-                accept: L10n.HumanCoach.RoutineDetectionNotice.turnOn,
-                decline: L10n.HumanCoach.RoutineDetectionNotice.notNow)
-        }
-    }
-
     /// A failed write or read, worded from the failure: a refusal for the account's access, the
     /// network, or the screen's own sentence for anything else.
     static func failure(
@@ -260,24 +187,4 @@ enum SettingsWording {
             return fallback
         }
     }
-}
-
-/// The words of a one-time coach notice.
-struct CoachNoticeWords {
-    /// What the notice is about.
-    let title: LocalizedStringResource
-    /// The sentence naming the coach.
-    let message: LocalizedStringResource
-    /// The answer that keeps or turns on.
-    let accept: LocalizedStringResource
-    /// The other answer: stop, turn off, or not now.
-    let decline: LocalizedStringResource
-}
-
-/// The words of the line confirming a stored write.
-struct WriteConfirmationWords {
-    /// What is now true.
-    let title: LocalizedStringResource
-    /// What it means for the coach, when the web says it.
-    let detail: LocalizedStringResource?
 }

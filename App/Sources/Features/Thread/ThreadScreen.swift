@@ -16,7 +16,8 @@ import SwiftUI
 ///
 /// A room's group is read here, once per thread, because its agent's title names the agent in
 /// the header, on every reply, in the "is writing" line and on the composer alike, and its human
-/// coach's id marks that member's lines.
+/// coach's id marks that member's lines. In the reader's own thread the agent speaks as the
+/// product in all those places instead (``AgentNaming``).
 struct ThreadScreen<Strip: View>: View {
     let store: ThreadStore
     /// The room's group, for a thread that is a room; `nil` otherwise.
@@ -41,6 +42,7 @@ struct ThreadScreen<Strip: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.readerReconnect) private var readerReconnect
+    @Environment(\.readerOpenPlanWeek) private var readerOpenPlanWeek
 
     var body: some View {
         content
@@ -118,7 +120,7 @@ struct ThreadScreen<Strip: View>: View {
                     address: address, group: group?.group.value, agentName: agentName,
                     memberCount: store.members.count)
             } else {
-                RoomTitle(name: threadTitle, subtitle: subtitle, avatar: .mark)
+                RoomTitle(name: threadName, subtitle: subtitle, avatar: .mark)
             }
         }
     }
@@ -157,7 +159,12 @@ struct ThreadScreen<Strip: View>: View {
                 .buttonStyle(BorealPillButtonStyle(.filled))
             }
         case .loaded:
-            if store.rows.isEmpty, store.reply == nil, store.awaitingSince == nil {
+            if store.rows.isEmpty, store.reply == nil, store.awaitingSince == nil, offersStarters {
+                start
+                    // Read each time the empty thread is shown: the server counts each read as one
+                    // showing of its starters.
+                    .task { await store.loadStarters() }
+            } else if store.rows.isEmpty, store.reply == nil, store.awaitingSince == nil {
                 ContentState(.empty, symbol: "bubble.left", title: String(localized: L10n.Companion.Thread.empty))
                     .safeAreaInset(edge: .top) {
                         // A coach's own thread says who reads it before anything is written in it.
@@ -169,7 +176,7 @@ struct ThreadScreen<Strip: View>: View {
                     }
             } else {
                 ThreadTranscript(
-                    store: store, agentName: agentName, humanCoachID: group?.group.value?.coachUserID,
+                    store: store, naming: naming, humanCoachID: group?.group.value?.coachUserID,
                     workThreadAthlete: workThreadAthlete, planDraft: planDraft, position: $position,
                     isAtBottom: $isAtBottom,
                     postback: postback
@@ -177,6 +184,8 @@ struct ThreadScreen<Strip: View>: View {
                 // A reconnect connects the caller's account only in their own thread; in a room or
                 // a coach's thread about an athlete it may name someone else's, and opens its link.
                 .environment(\.reconnect, address.isCallersOwn ? readerReconnect : ReconnectAction())
+                // So does a plan card's line about later weeks open the reader's own Week view.
+                .environment(\.openPlanWeek, address.isCallersOwn ? readerOpenPlanWeek : OpenPlanWeekAction())
                 .safeAreaInset(edge: .top) {
                     if let error = store.refreshError {
                         RefreshFailureBar(error: error) {
@@ -186,6 +195,27 @@ struct ThreadScreen<Strip: View>: View {
                 }
             }
         }
+    }
+
+    /// Whether an empty thread offers the server's starters: the reader's own thread alone, whose
+    /// agent they are ranked for. A room's first line reaches every member, and a coach's thread
+    /// about an athlete or an outside app's thread starts no use case of the reader's.
+    private var offersStarters: Bool {
+        address.isCallersOwn && workThreadAthlete == nil && !address.isOutsideApp
+    }
+
+    /// The reader's own thread before its first message, with the starters the server offers; a
+    /// tap sends a starter's postback as a reply's chip does.
+    private var start: some View {
+        ThreadStart(
+            title: String(localized: L10n.Companion.Thread.Start.title(name: agentName)),
+            message: String(localized: L10n.Companion.Thread.Start.body(name: agentName)),
+            startersTitle: String(localized: L10n.Companion.Thread.Start.starters),
+            starters: store.starters.enumerated().map { index, starter in
+                ReplyChoices.Choice(id: index, label: starter.label, opensLink: false) {
+                    postback(starter.postback, label: starter.label)
+                }
+            })
     }
 
     /// Whether the transcript is what the screen shows, rather than a loading, failed or empty state.
@@ -311,20 +341,29 @@ struct ThreadScreen<Strip: View>: View {
         return RoomThread.readMarkerRowID(in: store.rows)
     }
 
-    /// The line under the title of a thread that is not a room: the agent, unless the title names it.
-    private var subtitle: String {
-        ThreadWording.subtitle(ThreadSubtitle(address: address, agentName: agentName, memberCount: 0))
+    /// The line under the title of a thread that is not a room: the agent, unless the title names
+    /// it; none in the reader's own thread.
+    private var subtitle: String? {
+        ThreadSubtitle(address: address, agentName: agentName, memberCount: 0).map(ThreadWording.subtitle)
     }
 
-    private var threadTitle: String {
-        address.title.isEmpty ? String(localized: L10n.Chat.untitledChat) : address.title
+    /// The thread's name: the product's for the reader's own thread, else the server's title.
+    private var threadName: String {
+        let name = address.name(productName: String(localized: "brand.name"))
+        return name.isEmpty ? String(localized: L10n.Chat.untitledChat) : name
     }
 
-    /// The agent's name, one for the whole thread: the room's group's agent, else the agent bound
-    /// to the conversation, else the product's.
+    /// How the thread names its agent: as the product in the reader's own thread; elsewhere the
+    /// room's group's agent, else the agent bound to the conversation, else the product's.
+    private var naming: AgentNaming {
+        AgentNaming(
+            address: address, groupAgentTitle: group?.group.value?.agentTitle,
+            productName: String(localized: "brand.name"))
+    }
+
+    /// The agent's name, one for the whole thread.
     private var agentName: String {
-        ThreadAgent.title(groupAgentTitle: group?.group.value?.agentTitle, conversationAgentTitle: address.agentTitle)
-            ?? String(localized: "brand.name")
+        naming.name
     }
 }
 

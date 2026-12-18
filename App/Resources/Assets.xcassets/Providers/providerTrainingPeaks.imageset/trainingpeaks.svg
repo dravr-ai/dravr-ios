@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TrainingPeaks' icon, its four bars, in one colour: the icon of the one-colour "dark" and
+     "white" logos its Logo Usage Guidelines (07.2025, trainingpeaks.com/media) offer. The bars are
+     those of TrainingPeaks_App_Icon.svg from that kit, without the app icon's navy square. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36.8175 31.4691 106.2425 106.2425">
+  <path fill="#000000" d="M67.6117 56.5393H47.98L36.8175 82.2821H56.4982L67.6117 56.5393Z"/>
+  <path fill="#000000" d="M123.379 50.2363L101.967 98.8328H121.598L143.06 50.2363H123.379Z"/>
+  <path fill="#000000" d="M101.63 33.6837H81.9981L47.3062 112.643H66.9869L101.63 33.6837Z"/>
+  <path fill="#000000" d="M96.2885 56.5393L61.6456 135.497H81.2773L115.969 56.5393H96.2885Z"/>
+</svg>

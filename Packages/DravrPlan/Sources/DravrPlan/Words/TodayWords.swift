@@ -29,6 +29,23 @@ public struct TodayRow: Equatable, Sendable, Identifiable {
     public let marker: TodayMarker
     /// The sentence VoiceOver reads, which says whether the row is done or to come.
     public let spoken: String
+    /// Whether a tap opens the day's check-in: to answer it, or to change the answer.
+    public let opensCheckIn: Bool
+    /// What VoiceOver says a tap does, when the row's own sentence does not say it.
+    public let hint: String?
+
+    init(
+        id: Int, text: String, time: String?, marker: TodayMarker, spoken: String, opensCheckIn: Bool = false,
+        hint: String? = nil
+    ) {
+        self.id = id
+        self.text = text
+        self.time = time
+        self.marker = marker
+        self.spoken = spoken
+        self.opensCheckIn = opensCheckIn
+        self.hint = hint
+    }
 }
 
 /// How the sync line is read.
@@ -54,14 +71,19 @@ public struct SyncLine: Equatable, Sendable {
 /// day under, so the hour shown falls on the day shown.
 ///
 /// ```swift
-/// TodayWords.stripLine(response, locale: locale)    // overline "Today · on Garmin Connect", title "Threshold run"
-/// TodayWords.rows(response, locale: locale)          // the day, as the server orders it
+/// TodayWords.stripLine(response, checkIn: nil, locale: locale)  // overline "Today · on Garmin Connect"
+/// TodayWords.rows(response, checkIn: .waiting, locale: locale)   // the day, as the server orders it
 /// ```
 public enum TodayWords {
     /// The strip's line for the day shown: when and where, the session with its length after it,
     /// the count of its sessions, or the note of a day with none; and the sentence VoiceOver reads.
-    public static func stripLine(_ response: TodayResponse, locale: Locale) -> PlanWords.StripLine {
+    /// While the day's check-in waits for an answer (``checkInWaits(_:checkIn:)``), the overline
+    /// says so in place of where the session lives, which the sheet still shows.
+    public static func stripLine(
+        _ response: TodayResponse, checkIn: TodayCheckIn?, locale: Locale
+    ) -> PlanWords.StripLine {
         let when = whenWord(response, locale: locale)
+        let waiting = checkInWaits(response, checkIn: checkIn)
         let sessions = response.sessions
         let title: String
         let suffix: String?
@@ -70,7 +92,7 @@ public enum TodayWords {
         if case .sessions = response.plan, sessions.count == 1, let session = sessions.first {
             title = session.title
             suffix = PlanWords.length(seconds: session.durationSeconds, locale: locale)
-            overline = placed(when, session.placements, locale: locale)
+            overline = waiting ? asking(when, locale: locale) : placed(when, session.placements, locale: locale)
             // The strip cuts the overline to two lines at accessibility sizes, so the spoken
             // sentence carries where the session lives as well.
             spoken = placed(
@@ -79,12 +101,12 @@ public enum TodayWords {
             title = PlanWords.resolve(note, locale: locale)
             suffix = nil
             spoken = title
-            overline = when
+            overline = waiting ? asking(when, locale: locale) : when
         } else {
             title = PlanWords.resolve(L10n.Companion.Today.sessions(count: sessions.count), locale: locale)
             suffix = nil
             spoken = title
-            overline = when
+            overline = waiting ? asking(when, locale: locale) : when
         }
         let sentence =
             response.showsTomorrow
@@ -108,10 +130,32 @@ public enum TodayWords {
             spoken: PlanWords.resolve(L10n.Companion.Today.Strip.a11yToday(session: String(spoken)), locale: locale))
     }
 
-    /// What VoiceOver adds to the strip when a provider refresh failed, or `nil` when none has.
-    public static func stripFailure(_ response: TodayResponse, locale: Locale) -> String? {
-        response.sync.failure.map {
-            PlanWords.resolve(L10n.Companion.Today.Sync.failedShort(provider: $0.providerName), locale: locale)
+    /// What VoiceOver adds after the strip's sentence: that the day's check-in waits for an answer,
+    /// and that a provider refresh failed; `nil` when neither is so.
+    public static func stripAttention(_ response: TodayResponse, checkIn: TodayCheckIn?, locale: Locale) -> String? {
+        var parts: [String] = []
+        if checkInWaits(response, checkIn: checkIn) {
+            parts.append(PlanWords.resolve(L10n.Companion.Today.Strip.a11yCheckIn, locale: locale))
+        }
+        if let failure = response.sync.failure {
+            parts.append(
+                PlanWords.resolve(L10n.Companion.Today.Sync.failedShort(provider: failure.providerName), locale: locale)
+            )
+        }
+        return parts.isEmpty ? nil : parts.formatted(.list(type: .and).locale(locale))
+    }
+
+    /// Whether the day shown asks a check-in, and it waits for the athlete's answer: what the strip
+    /// marks. A check-in the cadence does not ask on the day is not called for, whatever its state.
+    public static func checkInWaits(_ response: TodayResponse, checkIn: TodayCheckIn?) -> Bool {
+        guard checkIn == .waiting else {
+            return false
+        }
+        return response.timeline.contains {
+            if case .checkIn = $0 {
+                return true
+            }
+            return false
         }
     }
 
@@ -124,11 +168,13 @@ public enum TodayWords {
     }
 
     /// The day's timeline rows, in the order the server lives the day in. An entry this build does
-    /// not know, and a session the answer does not hold, leave no row.
-    public static func rows(_ response: TodayResponse, locale: Locale) -> [TodayRow] {
+    /// not know, and a session the answer does not hold, leave no row. The check-in's row says
+    /// where `checkIn` stands, the check-in's own state for the day shown; `nil` leaves it saying
+    /// only that the check-in is asked, as for a day the check-in's state is not about.
+    public static func rows(_ response: TodayResponse, checkIn: TodayCheckIn?, locale: Locale) -> [TodayRow] {
         var rows: [TodayRow] = []
         for entry in response.timeline {
-            if let row = row(entry, in: response, id: rows.count, locale: locale) {
+            if let row = row(entry, in: response, checkIn: checkIn, id: rows.count, locale: locale) {
                 rows.append(row)
             }
         }
@@ -203,13 +249,12 @@ public enum TodayWords {
 
     // MARK: - Pieces
 
-    private static func row(_ entry: TodayEntry, in response: TodayResponse, id: Int, locale: Locale) -> TodayRow? {
+    private static func row(
+        _ entry: TodayEntry, in response: TodayResponse, checkIn: TodayCheckIn?, id: Int, locale: Locale
+    ) -> TodayRow? {
         switch entry {
         case .checkIn(let when):
-            let text = PlanWords.resolve(L10n.Companion.Today.Timeline.checkIn, locale: locale)
-            return TodayRow(
-                id: id, text: text, time: when.map { time($0, in: response, locale: locale) }, marker: .noted,
-                spoken: text)
+            return checkInRow(due: when, state: checkIn, in: response, id: id, locale: locale)
         case .planPublished(let when, let coach):
             let text = PlanWords.resolve(
                 coach.map { L10n.Companion.Today.Timeline.planUpdated(coach: $0) }
@@ -234,6 +279,41 @@ public enum TodayWords {
         case .unrecognised:
             return nil
         }
+    }
+
+    /// The check-in's row: the hour it is due from while it waits or when its state is not known,
+    /// the hour it was answered once it was. A row the athlete can act on opens the check-in.
+    private static func checkInRow(
+        due: Date?, state: TodayCheckIn?, in response: TodayResponse, id: Int, locale: Locale
+    ) -> TodayRow {
+        let dueTime = due.map { time($0, in: response, locale: locale) }
+        let edit = PlanWords.resolve(L10n.Companion.CheckIn.editLabel, locale: locale)
+        let text: String
+        switch state {
+        case nil:
+            text = PlanWords.resolve(L10n.Companion.Today.Timeline.checkIn, locale: locale)
+            return TodayRow(id: id, text: text, time: dueTime, marker: .noted, spoken: text)
+        case .waiting:
+            text = PlanWords.resolve(L10n.Companion.Today.Timeline.checkInWaiting, locale: locale)
+            return TodayRow(id: id, text: text, time: dueTime, marker: .upcoming, spoken: text, opensCheckIn: true)
+        case .unsent(let given):
+            // Given, and not on the server yet: neither a check nor a task to do.
+            text = PlanWords.resolve(L10n.Companion.Today.Timeline.checkInUnsent, locale: locale)
+            return TodayRow(
+                id: id, text: text, time: time(given, in: response, locale: locale), marker: .noted, spoken: text,
+                opensCheckIn: true, hint: edit)
+        case .answered(let given, let changeableUntil):
+            text = PlanWords.resolve(L10n.Companion.Today.Timeline.checkInAnswered, locale: locale)
+            let opens = changeableUntil != nil
+            return TodayRow(
+                id: id, text: text, time: time(given, in: response, locale: locale), marker: .done, spoken: text,
+                opensCheckIn: opens, hint: opens ? edit : nil)
+        }
+    }
+
+    /// The strip's overline while the day's check-in waits: `when`, then that it waits.
+    private static func asking(_ when: String, locale: Locale) -> String {
+        PlanWords.resolve(L10n.Companion.Today.Strip.checkIn(when: when), locale: locale)
     }
 
     private static func whenWord(_ response: TodayResponse, locale: Locale) -> String {

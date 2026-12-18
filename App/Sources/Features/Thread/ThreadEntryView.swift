@@ -20,7 +20,8 @@ struct OwnMessageState: Equatable {
 /// One entry, drawn by who speaks it.
 struct ThreadEntryView: View {
     let entry: ThreadEntry
-    let agentName: String
+    /// How the thread names its agent: as the product in the reader's own thread, else by its title.
+    let naming: AgentNaming
     /// The cards hung under an agent's reply.
     let cards: [ReplyBlock]
     /// Set on the reader's message whose turn is being sent or has failed.
@@ -40,8 +41,8 @@ struct ThreadEntryView: View {
             }
         case .agent:
             AgentMessage(
-                prose, name: replyAgent, role: agentRole,
-                time: time, showsByline: entry.startsRun
+                prose, name: replyAgent, role: naming.showsRole ? agentRole : nil,
+                time: time, showsByline: entry.startsRun, reveal: specialist
             ) {
                 ReplyCardsView(cards: cards, postback: postback)
             }
@@ -54,9 +55,19 @@ struct ThreadEntryView: View {
         }
     }
 
-    /// The agent heading this reply: the one its row names, else the thread's.
+    /// The name heading this reply: the product's in the reader's own thread; elsewhere the agent
+    /// its row names, else the thread's.
     private var replyAgent: String {
-        ThreadAgent.reply(answeredByTitle: entry.row.message.answeredByTitle, threadTitle: agentName)
+        naming.signature(answeredByTitle: entry.row.message.answeredByTitle)
+    }
+
+    /// Which specialist wrote a reply signed with the product's name, told on a tap of its byline.
+    private var specialist: SpecialistReveal? {
+        naming.specialist(answeredByTitle: entry.row.message.answeredByTitle).map { title in
+            SpecialistReveal(
+                sentence: String(localized: L10n.Companion.Thread.answeredBy(name: title)),
+                actionName: String(localized: L10n.Companion.Thread.whoAnswered))
+        }
     }
 
     /// The agent's words, Markdown read as the reply's prose with what its cards draw left out.
@@ -90,13 +101,17 @@ struct ThreadEntryView: View {
         ThreadRow(
             message: ChatMessage(
                 id: "a", role: .assistant, content: "A **solid** 21.91 km.\n- Easy pace\n- 249 m of climbing",
-                createdAt: .now)),
+                createdAt: .now, answeredBy: "agent-1", answeredByTitle: "Ultra-Trail Agent")),
     ]
+    let own = ThreadAddress(
+        conversationID: "preview", groupID: nil, title: "Ultra-Trail Agent", agentTitle: "Ultra-Trail Agent",
+        isPersonal: true, isOutsideApp: false)
+    let naming = AgentNaming(address: own, groupAgentTitle: nil, productName: "Dravr")
     ScrollView {
         VStack(spacing: BorealTokens.Spacing.mdMinus) {
             ForEach(ThreadTimeline.items(for: rows, calendar: .current, now: .now)) { item in
                 if case .entry(let entry) = item {
-                    ThreadEntryView(entry: entry, agentName: "Dravr", cards: [], ownState: nil) { _, _ in }
+                    ThreadEntryView(entry: entry, naming: naming, cards: [], ownState: nil) { _, _ in }
                 }
             }
         }

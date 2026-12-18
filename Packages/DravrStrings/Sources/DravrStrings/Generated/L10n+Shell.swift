@@ -9,13 +9,6 @@ public import Foundation
 extension L10n {
     /// The strings under `Shell`.
     public enum Shell {
-        /// Your account has been suspended. Contact an administrator for help.
-        ///
-        /// Catalogue key `shell.accountSuspendedBody`.
-        public static var accountSuspendedBody: LocalizedStringResource {
-            L10n.text("shell.accountSuspendedBody")
-        }
-
         /// Account suspended
         ///
         /// Catalogue key `shell.accountSuspendedTitle`.
@@ -56,13 +49,6 @@ extension L10n {
         /// Catalogue key `shell.garminEmail`.
         public static var garminEmail: LocalizedStringResource {
             L10n.text("shell.garminEmail")
-        }
-
-        /// API Key
-        ///
-        /// Catalogue key `shell.intervalsApiKeyLabel`.
-        public static var intervalsApiKeyLabel: LocalizedStringResource {
-            L10n.text("shell.intervalsApiKeyLabel")
         }
 
         /// API key
@@ -193,13 +179,6 @@ extension L10n {
             L10n.text("shell.sciotteConnectedDataReady", "\(provider)")
         }
 
-        /// COROS Account
-        ///
-        /// Catalogue key `shell.sciotteCorosAccount`.
-        public static var sciotteCorosAccount: LocalizedStringResource {
-            L10n.text("shell.sciotteCorosAccount")
-        }
-
         /// Your credentials are encrypted at rest and used only to fetch your activity data.
         ///
         /// Catalogue key `shell.sciotteEncrypted`.
@@ -212,27 +191,6 @@ extension L10n {
         /// Catalogue key `shell.sciotteEnterCodeFrom`.
         public static func sciotteEnterCodeFrom(provider: String) -> LocalizedStringResource {
             L10n.text("shell.sciotteEnterCodeFrom", "\(provider)")
-        }
-
-        /// Garmin Account
-        ///
-        /// Catalogue key `shell.sciotteGarminAccount`.
-        public static var sciotteGarminAccount: LocalizedStringResource {
-            L10n.text("shell.sciotteGarminAccount")
-        }
-
-        /// Log In
-        ///
-        /// Catalogue key `shell.sciotteLogIn`.
-        public static var sciotteLogIn: LocalizedStringResource {
-            L10n.text("shell.sciotteLogIn")
-        }
-
-        /// Login Failed
-        ///
-        /// Catalogue key `shell.sciotteLoginFailed`.
-        public static var sciotteLoginFailed: LocalizedStringResource {
-            L10n.text("shell.sciotteLoginFailed")
         }
 
         /// This {{provider}} sign-in would have stopped working within hours, so Dravr didn't keep it. Sign in again
@@ -249,13 +207,6 @@ extension L10n {
         /// Catalogue key `shell.sciotteRememberPrompt`.
         public static func sciotteRememberPrompt(provider: String) -> LocalizedStringResource {
             L10n.text("shell.sciotteRememberPrompt", "\(provider)")
-        }
-
-        /// Strava Account
-        ///
-        /// Catalogue key `shell.sciotteStravaAccount`.
-        public static var sciotteStravaAccount: LocalizedStringResource {
-            L10n.text("shell.sciotteStravaAccount")
         }
 
         /// The {{provider}} sign-in window closed. Try connecting again.
@@ -300,13 +251,6 @@ extension L10n {
             L10n.text("shell.sciotteTapYes")
         }
 
-        /// TrainingPeaks Account
-        ///
-        /// Catalogue key `shell.sciotteTrainingPeaksAccount`.
-        public static var sciotteTrainingPeaksAccount: LocalizedStringResource {
-            L10n.text("shell.sciotteTrainingPeaksAccount")
-        }
-
         /// Check what you typed, then try again.
         ///
         /// Catalogue key `shell.sciotteTurnedDownAdvice`.
@@ -340,13 +284,6 @@ extension L10n {
         /// Catalogue key `shell.sciotteVerificationFailed`.
         public static var sciotteVerificationFailed: LocalizedStringResource {
             L10n.text("shell.sciotteVerificationFailed")
-        }
-
-        /// Verification Required
-        ///
-        /// Catalogue key `shell.sciotteVerificationRequired`.
-        public static var sciotteVerificationRequired: LocalizedStringResource {
-            L10n.text("shell.sciotteVerificationRequired")
         }
 
         /// Verify

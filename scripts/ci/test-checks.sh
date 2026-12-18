@@ -282,7 +282,7 @@ root=$(strings_copy clean)
 expect_output pass "Generated strings OK" "strings: an untouched copy passes" check-generated-strings.sh "$root"
 
 root=$(strings_copy edited-catalog)
-sed -i.bak 's/Sign Out/Edited by hand/' "$root/$STRINGS_CATALOG"
+sed -i.bak 's/Sign out/Edited by hand/' "$root/$STRINGS_CATALOG"
 rm "$root/$STRINGS_CATALOG.bak"
 expect_output fail "$STRINGS_DRIFT" "strings: a hand-edited String Catalog fails" check-generated-strings.sh "$root"
 
@@ -296,7 +296,7 @@ cp "$root/Packages/DravrStrings/Sources/DravrStrings/Generated/L10n+Common.swift
 expect_output fail "$STRINGS_DRIFT" "strings: an accessor file no key stands behind fails" check-generated-strings.sh "$root"
 
 root=$(strings_copy edited-vendored)
-sed -i.bak 's/Sign Out/Edited by hand/' "$root/design/strings/en.json"
+sed -i.bak 's/Sign out/Edited by hand/' "$root/design/strings/en.json"
 rm "$root/design/strings/en.json.bak"
 expect_output fail "the generator failed" "strings: a vendored locale edited after it was pinned fails" \
     check-generated-strings.sh "$root"

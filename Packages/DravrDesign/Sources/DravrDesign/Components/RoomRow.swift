@@ -33,7 +33,8 @@ public struct RoomRow: View {
     ///   - name: The room's name.
     ///   - avatar: What the avatar shows.
     ///   - shape: A circle for one counterpart, a rounded square for several people.
-    ///   - preview: The last message, already prefixed with its author, or a line about the room.
+    ///   - preview: The last message, prefixed with its author where the name does not already say
+    ///     who wrote it, or a line about the room.
     ///   - showsWholePreview: Whether `preview` wraps to as many lines as it needs, for a line that
     ///     says why the row opens nothing. A message is cut short: opening its room shows the rest.
     ///   - time: When that message was written, already formatted.
@@ -121,18 +122,25 @@ public struct RoomRow: View {
         }
     }
 
+    /// When the last message was written: SF with tabular digits, like the time in the thread. A
+    /// time or a date is read on its own here, not set against a column of figures, which is what
+    /// the mono face is for.
     @ViewBuilder private var timeText: some View {
         if let time, !time.isEmpty {
             Text(verbatim: time)
-                .borealNumber(.caption, weight: isUnread ? .medium : .regular)
+                .borealText(.caption)
+                .fontWeight(isUnread ? BorealTokens.Weight.medium : BorealTokens.Weight.normal)
+                .monospacedDigit()
                 .foregroundStyle(isUnread ? BorealTokens.Colors.primary : BorealTokens.Colors.outline)
         }
     }
 
+    /// How many messages wait: a count read on its own, in SF like the time over it.
     @ViewBuilder private var badge: some View {
         if unreadCount > 0 {
             Text(verbatim: unreadCount.formatted())
-                .borealNumber(.caption)
+                .borealText(.caption)
+                .monospacedDigit()
                 .foregroundStyle(BorealTokens.Colors.onPrimary)
                 .padding(.horizontal, BorealTokens.Spacing.xsPlus)
                 .frame(minWidth: badgeSide, minHeight: badgeSide)

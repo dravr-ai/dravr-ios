@@ -1,5 +1,5 @@
-// ABOUTME: The athlete's side of one group's human coach: who coaches, what they see, what they may do, what they read.
-// ABOUTME: Notices take an answer; sharing and the web's Sharing switches write; wellness and health records are shown.
+// ABOUTME: The athlete's side of one group's human coach: what the coach gets now, the choices that change it, the reads.
+// ABOUTME: Notices take an answer and the web's Sharing switches write; an answer that shares more asks first, in full.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -9,13 +9,20 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// One group's human coach.
+/// One group's human coach, titled with the coach's name: the row it opens from names the coach,
+/// and every sentence on it is about what that coach gets. The group it holds for heads the summary.
 ///
-/// It writes what the web's Group info → Sharing writes: the one-time notices' answers, coach
-/// sharing, and the assistant read, missed-session check and routine detection switches. The
-/// notices' copy says the answer can be changed "below", which holds only while those switches
-/// write. Wellness and health records stay shown and held: the web grants them in their own block,
-/// which asks before a revoke.
+/// It leads with a summary of what the coach and their AI tools get now, then the one-time notices,
+/// then the choices, each a name and one line with its whole text under "What this shares". It writes
+/// what the web's Group info → Sharing writes: the notices' answers, coach sharing, and the assistant
+/// read, missed-session check and routine detection switches. The notices' copy says the answer
+/// can be changed "below", which holds only while those switches write. Wellness and health
+/// records stay shown and held: the web grants them in their own block, which asks before a revoke.
+///
+/// An answer that turns a sharing on or keeps one is consent under Québec's Law 25 and the GDPR,
+/// and consent is given with the full information in view: it goes through ``CoachConsentSheet``,
+/// which shows the choice's whole text before its Allow, and nothing is written until then. An
+/// answer that turns something off is written at once.
 struct CoachRelationshipScreen: View {
     let model: CoachRelationshipModel
     let viewerID: String
@@ -28,6 +35,8 @@ struct CoachRelationshipScreen: View {
     /// Whether a tap's write has not ended, set at the tap: the model counts a write from when its
     /// task starts, which a second tap can beat.
     @State private var isSending = false
+    /// The answer that shares more, waiting on the consent sheet. Its switch stays off meanwhile.
+    @State private var asking: CoachWritePlace?
 
     var body: some View {
         Form {
@@ -35,10 +44,11 @@ struct CoachRelationshipScreen: View {
                 if let error = model.relationship.error {
                     readFailed(error)
                 }
-                notices(relationship, coach: coach)
-                whoSees(relationship, coach: coach)
+                CoachSharingSummarySection(summary: relationship.summary, coach: coach, group: relationship.group.name)
+                notices(coach: coach)
+                sharing(relationship)
                 consents(relationship, coach: coach)
-                ReadLogSection(reads: model.reads) { await model.loadReads() }
+                CoachReadLogSection(reads: model.reads) { await model.loadReads() }
             } else if let error = model.relationship.error {
                 LoadFailedRow(text: SettingsWording.failure(error, otherwise: L10n.Errors.unknown)) {
                     await model.load()
@@ -48,8 +58,15 @@ struct CoachRelationshipScreen: View {
             }
         }
         .settingsForm()
-        .navigationTitle(Text(verbatim: model.relationship.value?.group.name ?? ""))
+        .navigationTitle(Text(verbatim: model.relationship.value?.coachName(viewerID: viewerID) ?? ""))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $asking) { place in
+            if let coach = model.relationship.value?.coachName(viewerID: viewerID) {
+                CoachConsentSheet(
+                    words: SettingsWording.consentWords(place, coach: coach), allow: { grant(place) },
+                    cancel: { asking = nil })
+            }
+        }
         .task { await model.loadReads() }
         .refreshable {
             await model.load()
@@ -70,7 +87,7 @@ struct CoachRelationshipScreen: View {
         }
         .onChange(of: model.answering.error) { _, failure in
             if let failure {
-                announce([SettingsWording.failure(failure, otherwise: L10n.Groups.consentFailed)])
+                announce([SettingsWording.coachFailure(failure)])
             }
         }
         .onChange(of: model.relationship.error) { _, failure in
@@ -100,11 +117,11 @@ struct CoachRelationshipScreen: View {
     /// The notices the person is told once, in the web's order, until they answer each. A failed
     /// answer is said under its notice, which stays until the server stores one; a stored answer
     /// closes its notice and is confirmed under the ones left, where it stood.
-    @ViewBuilder private func notices(_ relationship: CoachRelationship, coach: String) -> some View {
+    @ViewBuilder private func notices(coach: String) -> some View {
         ForEach(model.dueNotices, id: \.self) { notice in
-            CoachNoticeSection(notice: notice, coach: coach, isAnswering: !isWritable) { accepting in
-                write(from: .notice(notice)) { await answer(notice, accepting: accepting) }
-            }
+            CoachNoticeSection(
+                notice: notice, coach: coach, isAnswering: !isWritable, accept: { asking = .notice(notice) },
+                decline: { write(from: .notice(notice)) { await send(false, from: .notice(notice)) } })
             if writtenFrom == .notice(notice), model.answering.error != nil {
                 Section { feedback }
                     .settingsRow()
@@ -116,32 +133,14 @@ struct CoachRelationshipScreen: View {
         }
     }
 
-    private func answer(_ notice: CoachNotice, accepting: Bool) async {
-        switch notice {
-        case .assistant: _ = await model.answerAssistantNotice(keepSharing: accepting)
-        case .missedSessions: _ = await model.answerMissedSessionNotice(keepOn: accepting)
-        case .routineDetection: _ = await model.answerRoutineDetectionNotice(turnOn: accepting)
-        }
-    }
-
-    private func whoSees(_ relationship: CoachRelationship, coach: String) -> some View {
+    private func sharing(_ relationship: CoachRelationship) -> some View {
         Section {
-            CoachRowLabel(coach: coach, group: relationship.group.name)
-            Text(
-                relationship.sharing.consent
-                    ? L10n.HumanCoach.WhoSees.sharing(coach: coach) : L10n.HumanCoach.WhoSees.notSharing(coach: coach)
+            CoachSwitchRow(
+                label: L10n.HumanCoach.shareTraining, line: L10n.HumanCoach.SharingScreen.Row.sharingLine,
+                isOn: writing(relationship.sharing.consent, from: .sharing)
             )
-            .borealText(.subheadline)
-            .foregroundStyle(BorealTokens.Colors.onSurface)
-            .fixedSize(horizontal: false, vertical: true)
-            let sharing = SwitchLabel(label: L10n.HumanCoach.shareTraining, hint: L10n.HumanCoach.shareTrainingHint)
-            let isSharing = writing(relationship.sharing.consent, from: .sharing) { await model.setCoachSharing($0) }
-            StackedControl {
-                Toggle(isOn: isSharing) { sharing }
-            } words: {
-                sharing
-            }
             .environment(\.isEnabled, isWritable)
+            CoachDetailsRow(text: SettingsWording.sharingText)
             if writtenFrom == .sharing, hasFeedback {
                 feedback
             }
@@ -154,7 +153,8 @@ struct CoachRelationshipScreen: View {
         if !rows.isEmpty {
             Section {
                 ForEach(rows) { row in
-                    consentRow(row, coach: coach)
+                    consentRow(row)
+                    CoachDetailsRow(text: SettingsWording.consentText(row.kind, coach: coach))
                     if writtenFrom == .consent(row.kind), hasFeedback {
                         feedback
                     }
@@ -169,32 +169,15 @@ struct CoachRelationshipScreen: View {
     }
 
     /// A consent the web's Sharing writes is a switch that writes, disabled while any write is in
-    /// flight; the others are the system's switch held still, shown here and granted in the group.
-    @ViewBuilder private func consentRow(_ row: CoachConsentRow, coach: String) -> some View {
+    /// flight; the others are shown as they stand, granted in the web's own block.
+    @ViewBuilder private func consentRow(_ row: CoachConsentRow) -> some View {
+        let label = SettingsWording.shortLabel(row.kind)
+        let line = SettingsWording.line(row.kind)
         if row.answer(granting: !row.granted) != nil {
-            let isOn = writing(row.granted, from: .consent(row.kind)) { granted in
-                guard let answer = row.answer(granting: granted) else {
-                    return false
-                }
-                return await model.setCoachConsent(answer)
-            }
-            let words = SwitchLabel(
-                label: SettingsWording.consent(row.kind, coach: coach),
-                hint: SettingsWording.consentHint(row.kind, coach: coach))
-            StackedControl {
-                Toggle(isOn: isOn) { words }
-            } words: {
-                words
-            }
-            .environment(\.isEnabled, isWritable)
+            CoachSwitchRow(label: label, line: line, isOn: writing(row.granted, from: .consent(row.kind)))
+                .environment(\.isEnabled, isWritable)
         } else {
-            let words = SwitchLabel(label: SettingsWording.consent(row.kind, coach: coach), hint: nil)
-            StackedControl {
-                Toggle(isOn: .constant(row.granted)) { words }
-            } words: {
-                words
-            }
-            .environment(\.isEnabled, false)
+            CoachHeldRow(label: label, line: line, isOn: row.granted)
         }
     }
 
@@ -205,18 +188,47 @@ struct CoachRelationshipScreen: View {
         !model.answering.isSaving && !isSending
     }
 
-    /// A switch's binding: it reads what the server stored and writes a change through `send`.
-    /// While that write is in flight it shows the value asked for; once it ends it shows what the
-    /// server stored, so a write the server refuses puts the switch back where it was.
-    private func writing(
-        _ stored: Bool, from place: CoachWritePlace, send: @escaping (Bool) async -> Bool
-    ) -> Binding<Bool> {
+    /// A switch's binding: it reads what the server stored. Turning it off writes at once;
+    /// turning it on asks first, through the consent sheet. While a write is in flight the switch
+    /// shows the value asked for; once it ends it shows what the server stored, so a write the
+    /// server refuses puts the switch back where it was.
+    private func writing(_ stored: Bool, from place: CoachWritePlace) -> Binding<Bool> {
         Binding(
             get: { requested?.place == place ? requested?.value ?? stored : stored },
             set: { value in
-                requested = RequestedSwitch(place: place, value: value)
-                write(from: place) { _ = await send(value) }
+                guard !value else {
+                    asking = place
+                    return
+                }
+                requested = RequestedSwitch(place: place, value: false)
+                write(from: place) { await send(false, from: place) }
             })
+    }
+
+    /// The person allowed `place` on the consent sheet: the sheet closes, and the grant is written.
+    private func grant(_ place: CoachWritePlace) {
+        asking = nil
+        requested = RequestedSwitch(place: place, value: true)
+        write(from: place) { await send(true, from: place) }
+    }
+
+    /// Writes the answer `place` gives: `granting` turns on or keeps, else turns off or declines.
+    private func send(_ granting: Bool, from place: CoachWritePlace) async {
+        switch place {
+        case .sharing:
+            _ = await model.setCoachSharing(granting)
+        case .consent(let kind):
+            let row = model.relationship.value?.consentRows.first { $0.kind == kind }
+            if let answer = row?.answer(granting: granting) {
+                _ = await model.setCoachConsent(answer)
+            }
+        case .notice(.assistant):
+            _ = await model.answerAssistantNotice(keepSharing: granting)
+        case .notice(.missedSessions):
+            _ = await model.answerMissedSessionNotice(keepOn: granting)
+        case .notice(.routineDetection):
+            _ = await model.answerRoutineDetectionNotice(turnOn: granting)
+        }
     }
 
     private func write(from place: CoachWritePlace, _ send: @escaping () async -> Void) {
@@ -236,119 +248,27 @@ struct CoachRelationshipScreen: View {
     /// The last write's failure, or the line confirming it, as the web's toasts word them.
     @ViewBuilder private var feedback: some View {
         if let error = model.answering.error {
-            FailureLine(text: SettingsWording.failure(error, otherwise: L10n.Groups.consentFailed))
+            FailureLine(text: SettingsWording.coachFailure(error))
         } else if let confirmation = model.confirmation {
             WriteConfirmationLine(words: SettingsWording.confirmation(confirmation))
         }
     }
 }
 
-/// Where on the coach's screen a write was given: its line is said right under it, where the
-/// person is looking, whatever the length of the screen.
-private enum CoachWritePlace: Equatable {
+/// Where on the coach's screen an answer was given: its line is said right under it, where the
+/// person is looking, whatever the length of the screen; and, while it waits on the consent sheet,
+/// which answer that sheet asks about.
+enum CoachWritePlace: Hashable, Identifiable {
     case notice(CoachNotice)
     case sharing
     case consent(CoachConsentKind)
+
+    /// The screen asks about one answer at a time.
+    var id: Self { self }
 }
 
 /// A switch set by the person whose write has not ended, and the value they set it to.
 private struct RequestedSwitch: Equatable {
     let place: CoachWritePlace
     let value: Bool
-}
-
-/// The person's record of what their coach read.
-private struct ReadLogSection: View {
-    let reads: Loadable<CoachReads>
-    let retry: () async -> Void
-
-    var body: some View {
-        Section {
-            if let log = reads.value {
-                if log.reads.isEmpty {
-                    Text(L10n.HumanCoach.ReadLog.empty(months: String(log.retentionMonths)))
-                        .borealText(.subheadline)
-                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    ForEach(Array(log.reads.enumerated()), id: \.offset) { _, read in
-                        ReadRow(read: read)
-                    }
-                }
-            } else if reads.error != nil {
-                FailureLine(text: L10n.HumanCoach.ReadLog.loadFailed)
-                Button(String(localized: L10n.Common.retry)) {
-                    Task { await retry() }
-                }
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(Text(L10n.Common.loading))
-            }
-        } header: {
-            SectionHeader(String(localized: L10n.HumanCoach.ReadLog.title))
-        } footer: {
-            if let months = reads.value?.retentionMonths {
-                SettingsFooter(L10n.HumanCoach.ReadLog.hint(months: String(months)))
-            }
-        }
-        .settingsRow()
-    }
-}
-
-/// One read: when, by whom, which data, and whether it left Dravr. The coach and the time share a
-/// line, or the time goes under the coach at the accessibility text sizes, where one line cannot
-/// hold both.
-private struct ReadRow: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let read: CoachRead
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-            let stacked = dynamicTypeSize.isAccessibilitySize
-            let layout =
-                stacked
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-            layout {
-                Text(verbatim: read.coachName ?? String(localized: L10n.HumanCoach.ReadLog.formerCoach))
-                    .borealText(.subheadline)
-                    .fontWeight(BorealTokens.Weight.semibold)
-                    .foregroundStyle(BorealTokens.Colors.onSurface)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !stacked {
-                    Spacer(minLength: BorealTokens.Spacing.small)
-                }
-                Text(read.readAt, format: .dateTime.month(.abbreviated).day().hour().minute())
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let dataClass {
-                SettingsFooter(dataClass)
-            }
-            if read.servedToAssistant {
-                line(L10n.HumanCoach.ReadLog.servedToAssistant)
-            }
-            if read.supportRead {
-                line(L10n.HumanCoach.ReadLog.supportRead)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func line(_ text: LocalizedStringResource) -> some View {
-        Text(text)
-            .borealText(.footnote)
-            .foregroundStyle(BorealTokens.Colors.onSurface)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var dataClass: LocalizedStringResource? {
-        switch CoachReadClass(read) {
-        case .training: L10n.HumanCoach.ReadLog.training
-        case .wellness: L10n.HumanCoach.ReadLog.wellness
-        case .other: nil
-        }
-    }
 }

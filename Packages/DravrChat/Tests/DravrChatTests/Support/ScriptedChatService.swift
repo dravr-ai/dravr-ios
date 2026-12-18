@@ -14,6 +14,11 @@ struct OpenedTopic: Decodable {
     let conversation: Conversation
 }
 
+/// The answer of `GET /api/chat/starters`, as its fixture holds it.
+struct OfferedStarters: Decodable {
+    let starters: [ChatStarter]
+}
+
 /// The chat routes, scripted.
 ///
 /// A test double. It exists because a thread store's behaviour depends on timing the server
@@ -35,6 +40,7 @@ final class ScriptedChatService: ChatService, Sendable {
         case openPersonalTopic
         case athleteThread(athleteUserID: String, groupID: String)
         case roomConversation(groupID: String)
+        case starters
     }
 
     private struct State {
@@ -49,6 +55,7 @@ final class ScriptedChatService: ChatService, Sendable {
         var personal: Result<Conversation?, APIError> = .success(nil)
         var openedTopic: Result<Conversation, APIError>?
         var athleteThread: Result<Conversation, APIError>?
+        var starters: Result<[ChatStarter], APIError>?
         var pagesByConversation: [String: [Result<MessagePage, APIError>]] = [:]
         var sendTargets: [String] = []
         var readTargets: [String] = []
@@ -165,6 +172,11 @@ final class ScriptedChatService: ChatService, Sendable {
     /// thread of the `personal-after-send` capture.
     func answerOpenTopic(_ answer: Result<Conversation, APIError>) {
         state.withLock { $0.openedTopic = answer }
+    }
+
+    /// What every read of the starters answers; until a test says, the `starters` capture.
+    func answerStarters(_ answer: Result<[ChatStarter], APIError>) {
+        state.withLock { $0.starters = answer }
     }
 
     /// Makes the next send refused before its turn begins.
@@ -297,6 +309,17 @@ final class ScriptedChatService: ChatService, Sendable {
             $0.stopTargets.append(conversationID)
         }
         return true
+    }
+
+    func starters() async throws(APIError) -> [ChatStarter] {
+        let answer = state.withLock { state in
+            state.calls.append(.starters)
+            return state.starters
+        }
+        if let answer {
+            return try answer.get()
+        }
+        return try Self.capture(.starters, as: OfferedStarters.self).starters
     }
 
     func markRead(conversationID: String, upTo mark: ReadMark?) async throws(APIError) {

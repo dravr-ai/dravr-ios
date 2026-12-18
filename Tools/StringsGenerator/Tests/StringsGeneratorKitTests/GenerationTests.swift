@@ -121,6 +121,19 @@ struct GenerationTests {
         #expect(joined.contents.contains("= part1 + part2 + part3\n"))
     }
 
+    @Test("a part holding a single call leaves it without the comma swift-format refuses after a lone element")
+    func loneSampleHasNoComma() throws {
+        let entries = (0...AccessorRenderer.samplesPerFile).map {
+            CatalogEntry(
+                key: "companion.many.key\($0)", sourceKeys: [], arguments: [], sourceText: "", localizations: [:])
+        }
+        let files = try AccessorRenderer.samplesFiles(entries)
+        let lone = try #require(files.first { $0.name == "L10nSamples+Part2.swift" })
+        #expect(lone.contents.contains("        L10n.Companion.Many.key350\n    ]"))
+        let full = try #require(files.first { $0.name == "L10nSamples+Part1.swift" })
+        #expect(full.contents.contains("        L10n.Companion.Many.key349,\n    ]"))
+    }
+
     @Test("a namespace of plain strings with nothing below it can be read by a key the server sends")
     func keyedLookup() throws {
         let (_, files) = try generated()

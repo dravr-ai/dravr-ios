@@ -9,17 +9,25 @@ public import Foundation
 extension L10n.Home {
     /// The strings under `Calendar`.
     public enum Calendar {
-        /// This day is older than your stored activities.
+        /// Dravr has no activities synced before {{date}}.
         ///
-        /// Catalogue key `home.calendar.notKept`.
-        public static var notKept: LocalizedStringResource {
-            L10n.text("home.calendar.notKept")
+        /// Catalogue key `home.calendar.historyStart`.
+        public static func historyStart(date: String) -> LocalizedStringResource {
+            L10n.text("home.calendar.historyStart", "\(date)")
         }
 
-        /// The string the full catalogue key `key` under `home.calendar` names, or `nil` for a key
-        /// this build does not carry: for a key the server sends.
-        public static func named(_ key: String) -> LocalizedStringResource? {
-            ["home.calendar.notKept": Self.notKept][key]
+        /// Following week
+        ///
+        /// Catalogue key `home.calendar.nextWeek`.
+        public static var nextWeek: LocalizedStringResource {
+            L10n.text("home.calendar.nextWeek")
+        }
+
+        /// Previous week
+        ///
+        /// Catalogue key `home.calendar.previousWeek`.
+        public static var previousWeek: LocalizedStringResource {
+            L10n.text("home.calendar.previousWeek")
         }
     }
 }

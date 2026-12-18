@@ -251,13 +251,18 @@ extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
-    /// The agent's rows of the thread whose line, after the agent's name and role, matches `line`
-    /// (a regular expression): "Ultra-Trail Agent, agent, 08:04, Hi!" for a reply,
-    /// "Ultra-Trail Agent, agent, Thinking" for one still running.
+    /// The agent's rows of the thread whose line, after the agent's name, matches `line` (a regular
+    /// expression). In the reader's own thread the agent speaks as the product, with no role:
+    /// "Dravr, 08:04, Hi!" for a reply, "Dravr, Thinking" for one still running. In a room it goes
+    /// by its title and its role: "Club Agent, agent, 08:04, Hi!".
     @MainActor
     func agentRows(matching line: String) -> XCUIElementQuery {
-        descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "^[^,]+, agent, " + line))
+        descendants(matching: .any).matching(
+            NSPredicate(format: "label MATCHES %@", "^(\(Self.productName)|[^,]+, agent), " + line))
     }
+
+    /// The product's name, which the agent of the reader's own thread speaks as.
+    private static let productName = "Dravr"
 
     /// The Today strip: the server shows today, and tomorrow from the evening on the athlete's
     /// clock (`shows: tomorrow`), so a run late in the athlete's day meets the second label.

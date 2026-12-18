@@ -15,8 +15,9 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
     public let conversationID: String
     /// The group whose room the thread is, or `nil` for a thread that is its conversation alone.
     public let groupID: String?
-    /// The name the thread goes by: the group's name for a room, the conversation's title
-    /// otherwise. Empty when the server holds none; the view words that case.
+    /// The server's name for the thread: the group's name for a room, the conversation's title
+    /// otherwise. Empty when the server holds none; the view words that case. The app shows
+    /// ``name(productName:)``, which is this for every thread but the reader's own.
     public let title: String
     /// The title of the agent bound to the conversation, when the server names one.
     public let agentTitle: String?
@@ -43,6 +44,19 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
     /// reply may be about someone else's account, so such a control opens the server's link.
     public var isCallersOwn: Bool {
         isPersonal && !isRoom
+    }
+
+    /// The name the thread goes by in the list and in its header.
+    ///
+    /// The reader's own thread is their thread with the product, whose agent speaks as the product
+    /// (``AgentNaming``): it goes by the product's name, whatever the server titles the
+    /// conversation (its agent's title, or the dated title of a thread with none). Any other
+    /// thread goes by ``title``, empty when the server holds none.
+    ///
+    /// - Parameter productName: the product's name.
+    /// - Returns: the product's name for the reader's own thread, ``title`` for any other.
+    public func name(productName: String) -> String {
+        isCallersOwn ? productName : title
     }
 
     /// Creates an address from its parts.

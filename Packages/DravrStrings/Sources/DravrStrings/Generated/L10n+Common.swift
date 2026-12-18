@@ -44,6 +44,13 @@ extension L10n {
             L10n.text("common.emailOrUsername")
         }
 
+        /// Help
+        ///
+        /// Catalogue key `common.help`.
+        public static var help: LocalizedStringResource {
+            L10n.text("common.help")
+        }
+
         /// Loading...
         ///
         /// Catalogue key `common.loading`.
@@ -102,6 +109,7 @@ extension L10n {
                 "common.close": Self.close,
                 "common.email": Self.email,
                 "common.emailOrUsername": Self.emailOrUsername,
+                "common.help": Self.help,
                 "common.loading": Self.loading,
                 "common.password": Self.password,
                 "common.retry": Self.retry,

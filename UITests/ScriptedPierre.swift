@@ -40,8 +40,11 @@ enum TurnScript: Sendable {
 final class ScriptedPierre: Sendable {
     /// The conversation the scripted thread is.
     static let conversationID = "c0a80000-0000-4000-8000-0000000000c1"
-    /// The agent's name, the thread's title and the name the composer prompt carries.
+    /// The agent's name and the thread's title, as the server sends them.
     static let agentName = "Ultra-Trail Agent"
+    /// The name the app gives the agent of the athlete's own thread, which this thread is: the
+    /// product it speaks as, in the header, on every reply and in the composer prompt.
+    static let productName = "Dravr"
     /// The thread's agent id, as the conversation and the replies it answered name it.
     static let agentID = "c0a80000-0000-4000-8000-0000000000b1"
     /// The thread a rotating turn moves the person to, and its title.
@@ -116,6 +119,8 @@ final class ScriptedPierre: Sendable {
         var rows: [Row]
         var turns: [TurnScript]
         var requests: [String] = []
+        /// The content of every message sent, as the app posted it.
+        var sent: [String] = []
         var serial = 0
         var rotated = false
     }
@@ -155,8 +160,14 @@ final class ScriptedPierre: Sendable {
         state.withLock { $0.requests }
     }
 
-    /// Answers one request: the session's routes, then the thread's, then the plan behind the
-    /// Today strip. Anything else is not scripted and answers 404.
+    /// The content of every message sent so far, in order, as the app posted it: a starter's
+    /// postback, not the label its row shows.
+    var sent: [String] {
+        state.withLock { $0.sent }
+    }
+
+    /// Answers one request: the session's routes, then the thread's and the starters an empty one
+    /// is offered, then the plan behind the Today strip. Anything else is not scripted and answers 404.
     @Sendable func answer(_ request: ServedRequest) async -> ServedResponse {
         state.withLock { $0.requests.append("\(request.method) \(request.path)") }
         if request.method == "POST", request.path.hasSuffix("/read"), markLatency > .zero {
@@ -164,7 +175,7 @@ final class ScriptedPierre: Sendable {
             try? await Task.sleep(for: markLatency)
         }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "ui-test", user: Self.user) ?? thread(request)
-            ?? plan(request)
+            ?? Self.starters(request) ?? plan(request)
             ?? json(["error": "not scripted", "code": "ResourceNotFound"], status: 404)
     }
 
@@ -192,7 +203,9 @@ final class ScriptedPierre: Sendable {
             let rows = state.withLock { $0.rows }.map(\.json)
             return json(["messages": rows, "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
         case ("POST", conversation + "/messages"):
-            return turn(question: request.json["content"] as? String ?? "")
+            let content = request.json["content"] as? String ?? ""
+            state.withLock { $0.sent.append(content) }
+            return turn(question: Self.question(content))
         case ("POST", conversation + "/stop"):
             return json(["stopped": true])
         case ("POST", conversation + "/read"):

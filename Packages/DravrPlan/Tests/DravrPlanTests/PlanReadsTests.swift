@@ -199,11 +199,12 @@ struct PlanSnapshotTests {
         #expect(week.filter(\.isToday).count == 1)
     }
 
-    @Test("the current week is the one the server marks, and a season without phases has no current phase")
+    @Test("the plan's week is the one starting on the week's Monday, and a season without phases has no current phase")
     func current() throws {
         let snapshot = try snapshot()
-        #expect(snapshot.currentWeek?.weekStart.text == "2026-11-23")
-        #expect(snapshot.currentWeek?.focus == "Aerobic base")
+        #expect(snapshot.planWeek?.weekStart.text == "2026-11-23")
+        #expect(snapshot.planWeek?.focus == "Aerobic base")
+        #expect(snapshot.isThisWeek)
         #expect(snapshot.currentPhase == nil)
     }
 
@@ -214,7 +215,7 @@ struct PlanSnapshotTests {
                 .plan,
             calendar: try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("athlete.calendar")))
         #expect(snapshot.currentPhase?.kind == .taper)
-        #expect(snapshot.currentWeek == nil)
+        #expect(snapshot.planWeek == nil)
     }
 
     @Test("with no plan nothing is current and every day has only its workouts")
@@ -223,21 +224,41 @@ struct PlanSnapshotTests {
             season: try Fixture.decode(TrainingPlanResponse.self, from: try Fixture.capture("training-plan")).plan,
             calendar: try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("calendar")))
         #expect(snapshot.season == nil)
-        #expect(snapshot.currentWeek == nil)
+        #expect(snapshot.planWeek == nil)
         #expect(snapshot.currentPhase == nil)
         #expect(snapshot.week.allSatisfy { $0.plan == nil })
         #expect(snapshot.week.map(\.activities.count) == [0, 0, 1, 2, 0, 0, 0])
     }
 
-    @Test("a week with no plan words its rows by date and recorded workouts alone: no note")
+    @Test("a week with no plan lists only the days with a workout, and today, each with no note")
     func noPlanRows() throws {
         let snapshot = PlanSnapshot(
             season: try Fixture.decode(TrainingPlanResponse.self, from: try Fixture.capture("training-plan")).plan,
             calendar: try Fixture.decode(CalendarResponse.self, from: try Fixture.capture("calendar")))
         #expect(snapshot.weekPlan == .noPlan)
-        #expect(snapshot.week.contains { !$0.activities.isEmpty })
+        #expect(snapshot.recordedDays.map(\.date.description) == ["2026-11-25", "2026-11-26", "2026-11-28"])
+        #expect(snapshot.recordedDays.map(\.activities.count) == [1, 2, 0], "today is listed with nothing recorded")
         for day in snapshot.week {
             #expect(PlanWords.dayNote(DayPlan(day), in: snapshot.weekPlan) == nil)
         }
+    }
+
+    @Test("the week shown is the one the calendar was read for, which need not hold today")
+    func anotherWeek() throws {
+        var body = try Fixture.capture("planathlete.calendar-next-week")
+        body = try Fixture.replacing(key: "history_start", in: body, with: "2026-12-01")
+        let season = try Fixture.decode(
+            TrainingPlanResponse.self, from: try Fixture.capture("planathlete.training-plan"))
+        let snapshot = PlanSnapshot(
+            season: season.plan, calendar: try Fixture.decode(CalendarResponse.self, from: body))
+        let monday = try day("2026-11-30")
+        #expect(snapshot.weekSpan.first == monday)
+        #expect(snapshot.week.map(\.date) == (0..<7).map { monday.adding(days: $0) })
+        #expect(!snapshot.isThisWeek)
+        #expect(snapshot.week.allSatisfy { !$0.isToday })
+        #expect(snapshot.planWeek == nil)
+        #expect(snapshot.weekPlan == .silent)
+        #expect(snapshot.reachesBeforeHistory, "Monday the 30th is before a history starting on Tuesday")
+        #expect(snapshot.recordedDays.isEmpty, "a week without today and without workouts lists no day")
     }
 }

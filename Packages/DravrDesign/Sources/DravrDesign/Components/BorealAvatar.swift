@@ -1,4 +1,4 @@
-// ABOUTME: The avatar of a speaker or of a room: initials, the Dravr mark or an SF Symbol, on a circle or a rounded square.
+// ABOUTME: The avatar of a speaker, a room or a data source: initials, a mark or an SF Symbol, on a circle or a rounded square.
 // ABOUTME: The shape says what the room is: a circle is one counterpart, a rounded square is several people.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -13,6 +13,7 @@ public import SwiftUI
 /// BorealAvatar(.mark)                                        // the agent
 /// BorealAvatar(.symbol("person.2"), shape: .roundedSquare, size: .row)   // a group room, in the list
 /// BorealAvatar(.initials("G"), shape: .roundedSquare, size: .list)       // a data source, in settings
+/// BorealAvatar(.image(.providerStrava), shape: .roundedSquare, size: .list)   // a provider's own mark
 /// ```
 public struct BorealAvatar: View {
     /// What the avatar shows.
@@ -23,6 +24,9 @@ public struct BorealAvatar: View {
         case mark
         /// An SF Symbol, by its system name.
         case symbol(String)
+        /// A single-colour mark from an asset catalog, such as a data provider's logo, drawn in the
+        /// text colour: a provider's brand rules allow its mark in black or white, never a tint.
+        case image(ImageResource)
     }
 
     /// The outline of the avatar.
@@ -109,20 +113,39 @@ public struct BorealAvatar: View {
                 .font(size.textStyle.font)
                 .foregroundStyle(ink)
                 .accessibilityHidden(true)
+        case .image(let resource):
+            let markSide = side * ComponentMetrics.markShare
+            // The asset keeps its vector data, so the mark stays sharp at every text size.
+            Image(resource)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: markSide, height: markSide)
+                .foregroundStyle(ink)
+                .accessibilityHidden(true)
         }
     }
 
-    /// The agent and a symbol sit on the tint; initials sit on a neutral surface.
+    /// The agent and a symbol sit on the tint; initials and a mark sit on a neutral surface.
     private var isTinted: Bool {
-        if case .initials = content { false } else { true }
+        switch content {
+        case .initials, .image: false
+        case .mark, .symbol: true
+        }
     }
 
     private var fill: Color {
         isTinted ? BorealTokens.Colors.primaryContainer : BorealTokens.Colors.surfaceContainerLow
     }
 
+    /// A mark takes the text colour itself: the grey of initials would change the tone of a brand
+    /// that allows only black or white.
     private var ink: Color {
-        isTinted ? BorealTokens.Colors.onPrimaryContainer : BorealTokens.Colors.onSurfaceVariant
+        switch content {
+        case .mark, .symbol: BorealTokens.Colors.onPrimaryContainer
+        case .initials: BorealTokens.Colors.onSurfaceVariant
+        case .image: BorealTokens.Colors.onSurface
+        }
     }
 
     private var outline: AnyShape {

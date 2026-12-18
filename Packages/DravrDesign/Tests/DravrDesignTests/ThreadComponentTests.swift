@@ -29,6 +29,30 @@ struct ThreadComponentTests {
         #expect(continuing.height < opening.height)
     }
 
+    @Test("a byline that reveals its specialist takes no more room than one that does not")
+    func revealKeepsTheLayout() throws {
+        let text = AttributedString("Rest on Sunday.")
+        let reveal = SpecialistReveal(sentence: "Answered by Ultra-Trail Agent", actionName: "Who answered")
+        let plain = try measure(AgentMessage(text, name: "Dravr", time: "09:54"), width: Self.phoneWidth)
+        let revealing = try measure(
+            AgentMessage(text, name: "Dravr", time: "09:54", reveal: reveal), width: Self.phoneWidth)
+        #expect(revealing == plain)
+    }
+
+    @Test("the popover's sentence keeps its one line, or wraps within the turn's width and grows to hold it")
+    func popoverSentenceWraps() throws {
+        let sentence = Text(verbatim: "Answered by Ultra-Trail Agent").borealText(.subheadline)
+        let line = try measure(sentence)
+        let roomy = try measure(WrappingWidth(limit: line.width * 2) { sentence })
+        #expect(roomy == line)
+        let narrow = line.width / 2
+        let wrapped = try measure(WrappingWidth(limit: narrow) { sentence })
+        #expect(wrapped.width <= narrow)
+        #expect(wrapped.height > line.height)
+        let unknown = try measure(WrappingWidth(limit: 0) { sentence })
+        #expect(unknown == line)
+    }
+
     @Test("someone else's message that continues their run leaves their name line out, not the indent")
     func bubbleContinuation() throws {
         let sender = MessageBubble.Sender.other(name: "Marc", role: "coach", initials: "M")
@@ -173,8 +197,8 @@ struct ThreadComponentTests {
     }
 
     #if os(iOS)
-        @Test("a placeholder too long for the field's line wraps at the accessibility sizes instead of being cut")
-        func composerPlaceholderWraps() throws {
+        @Test("an idle composer keeps to one line at the accessibility sizes, however long its placeholder")
+        func composerIdleAtAccessibilitySizes() throws {
             func composer(_ prompt: String) -> some View {
                 ComposerBar(
                     text: .constant(""), prompt: prompt, fieldLabel: "Message to Ultra-Trail Agent",
@@ -183,9 +207,43 @@ struct ThreadComponentTests {
                 .environment(\.dynamicTypeSize, .accessibility5)
             }
             let short = try measure(composer("Hi"), width: Self.phoneWidth)
-            let long = try measure(composer("Message Ultra-Trail Agent"), width: Self.phoneWidth)
+            let long = try measure(composer("Ask Ultra-Trail Agent · Léa won't see it"), width: Self.phoneWidth)
+            #expect(long.height == short.height)
+            #expect(long.width <= Self.phoneWidth)
+        }
+
+        @Test("below the accessibility sizes a long placeholder wraps instead of being cut")
+        func composerPlaceholderWraps() throws {
+            func composer(_ prompt: String) -> some View {
+                ComposerBar(
+                    text: .constant(""), prompt: prompt, fieldLabel: "Message to Ultra-Trail Agent",
+                    primary: .send(label: "Send") {}
+                )
+                .environment(\.dynamicTypeSize, .xxxLarge)
+            }
+            let short = try measure(composer("Hi"), width: Self.phoneWidth)
+            let long = try measure(
+                composer("Ask Ultra-Trail Agent · Léa won't see it, nor anyone else in the room"),
+                width: Self.phoneWidth)
             #expect(long.height > short.height)
             #expect(long.width <= Self.phoneWidth)
+        }
+
+        @Test("a draft grows the composer at the accessibility sizes, to three lines and no more")
+        func composerDraftGrowsBounded() throws {
+            func composer(_ draft: String) -> some View {
+                ComposerBar(
+                    text: .constant(draft), prompt: "Message Dravr", fieldLabel: "Message to Dravr",
+                    primary: .send(label: "Send") {}
+                )
+                .environment(\.dynamicTypeSize, .accessibility5)
+            }
+            let idle = try measure(composer(""), width: Self.phoneWidth)
+            let threeLines = try measure(composer("one\ntwo\nthree"), width: Self.phoneWidth)
+            let tenLines = try measure(
+                composer((1...10).map(String.init).joined(separator: "\n")), width: Self.phoneWidth)
+            #expect(threeLines.height > idle.height)
+            #expect(tenLines.height == threeLines.height)
         }
 
         @Test("choices stack one per line at the accessibility sizes")

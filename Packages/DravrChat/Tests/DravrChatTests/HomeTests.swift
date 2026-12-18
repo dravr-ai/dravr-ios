@@ -99,17 +99,6 @@ struct HomeLayoutTests {
         #expect(one?.rooms.count == 1)
     }
 
-    @Test("home names the personal thread, whether it is the only one or one of several")
-    func personalThread() throws {
-        let several = try Fixture.athleteRoomsList.decode(ConversationList.self)
-        let personal = try #require(several.conversations.first { $0.personal })
-        #expect(ThreadHome.layout(list: several)?.personalThread == ThreadAddress(personal))
-        let alone = try rewritten(.roomsListAfterSend) { row in row["group_id"] is String ? nil : row }
-        #expect(ThreadHome.layout(list: alone)?.personalThread?.isPersonal == true)
-        let room = ThreadHome.layout(list: try Fixture.roomsList.decode(ConversationList.self))
-        #expect(room?.personalThread == nil)
-    }
-
     @Test("a coach's thread about an athlete is not one of the person's threads")
     func subjectThreadLeftOut() throws {
         let coach = try Fixture.coachRoomsList.decode(ConversationList.self)
@@ -386,54 +375,5 @@ struct HomeStoreTests {
 
         #expect(home.state == .idle)
         #expect(service.calls.isEmpty)
-    }
-}
-
-@Suite("A thread's header names its room or its agent")
-struct ThreadSubtitleTests {
-    private func address(title: String, groupID: String?) -> ThreadAddress {
-        ThreadAddress(
-            conversationID: "c", groupID: groupID, title: title, agentTitle: nil, isPersonal: groupID == nil,
-            isOutsideApp: false)
-    }
-
-    @Test("a room names how many people are in it, once its roster is read")
-    func roomMembers() {
-        let room = address(title: "TrainingPeaks Squad", groupID: "g")
-        #expect(
-            ThreadSubtitle(address: room, agentName: "TrainingPeaks Squad Agent", memberCount: 15)
-                == .members(count: 15))
-        #expect(
-            ThreadSubtitle(address: room, agentName: "TrainingPeaks Squad Agent", memberCount: 0)
-                == .agent(name: "TrainingPeaks Squad Agent"))
-    }
-
-    @Test("a room with a human coach names the coach and the agent, whatever its size")
-    func roomCoach() {
-        let room = address(title: "TrainingPeaks Squad", groupID: "g")
-        #expect(
-            ThreadSubtitle(address: room, agentName: "Dravr", memberCount: 2, coachName: "Marc")
-                == .coachAndAgent(coach: "Marc", agent: "Dravr"))
-        #expect(
-            ThreadSubtitle(address: room, agentName: "Dravr", memberCount: 6, coachName: "") == .members(count: 6))
-        let personal = address(title: "Spring half", groupID: nil)
-        #expect(
-            ThreadSubtitle(address: personal, agentName: "Dravr", memberCount: 0, coachName: "Marc")
-                == .agent(name: "Dravr"))
-    }
-
-    @Test("a thread titled with its agent's name says only that it is an agent, never the name twice")
-    func titleIsTheAgent() {
-        let personal = address(title: "Ultra-Trail Agent", groupID: nil)
-        #expect(ThreadSubtitle(address: personal, agentName: "Ultra-Trail Agent", memberCount: 0) == .agentRole)
-        #expect(ThreadSubtitle(address: personal, agentName: " ultra-trail agent", memberCount: 0) == .agentRole)
-    }
-
-    @Test("a thread whose title is not its agent's name names the agent")
-    func namedAgent() {
-        let topic = address(title: "Spring half", groupID: nil)
-        #expect(
-            ThreadSubtitle(address: topic, agentName: "Ultra-Trail Agent", memberCount: 0)
-                == .agent(name: "Ultra-Trail Agent"))
     }
 }

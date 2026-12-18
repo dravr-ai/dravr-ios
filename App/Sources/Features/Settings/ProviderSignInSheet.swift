@@ -120,7 +120,7 @@ struct ProviderSignInSheet: View {
     @ViewBuilder private var content: some View {
         switch signIn.phase {
         case .credentials:
-            AccountCredentialsForm(target: signIn.target) { credentials in
+            AccountCredentialsForm(target: signIn.target, provider: provider) { credentials in
                 Task { await signIn.signIn(credentials) }
             }
         case .twoFactorChoice(let options):
@@ -158,7 +158,7 @@ struct ProviderSignInSheet: View {
             LoadingState(String(localized: L10n.App.signingInTo(provider: provider)))
         case .failed(let failure):
             SignInFailureView(
-                failure: failure, provider: provider,
+                failure: failure, provider: provider, retriesOnProviderPage: signIn.start == .providerPage,
                 openProviderPage: { Task { await signIn.openProviderPage() } },
                 authorize: { signIn.continueWithAuthorization() },
                 retry: { Task { await signIn.retry() } })

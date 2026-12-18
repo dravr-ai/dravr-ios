@@ -45,8 +45,8 @@ final class TodayUITests: XCTestCase {
     /// A week with a plan: the strip names today's session with its length; the sheet lists the day
     /// as the server orders it, with its structure chart and where the session lives, then the
     /// session's steps and the sync state; the week reads
-    /// each day in full, today raised, rest as rest, and the day before the history as unknown,
-    /// and marks no day done, as the strip does not.
+    /// each day in full, today raised, rest as rest, says once that its days before the history
+    /// are unknown, and marks no day done, as the strip does not.
     @MainActor
     func testPlannedWeekReadsOnTheStripTheSheetAndTheWeek() throws {
         let (app, account) = try signIn(plan: .week)
@@ -62,7 +62,8 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(app.element("3 × Interval, Recovery · 4m · Z1").exists, "The session's set is missing.")
 
         // The timeline keeps the server's order: the check-in, the coach's publish, the session, the ride.
-        let checkIn = app.element("Check-in")
+        // This server keeps no check-in, so the athlete's is still to answer, and its row opens it.
+        let checkIn = app.buttons["Answer today's check-in"]
         let published = app.element("Marc updated your plan")
         XCTAssertTrue(checkIn.exists && published.exists, "The check-in or the coach's publish is missing.")
         XCTAssertLessThan(checkIn.frame.minY, published.frame.minY, "The check-in comes after the publish.")
@@ -90,8 +91,12 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(app.element("Tuesday, November 24, Steady run, 50m").exists, "A session day is misread.")
         XCTAssertTrue(app.element("Saturday, November 28, Rest").exists, "The rest day is misread.")
         XCTAssertTrue(
-            app.element("Monday, November 23, Nothing planned, This day is older than your stored activities.")
-                .exists, "The day before the history reads like a day with nothing recorded.")
+            app.element("Monday, November 23, Nothing planned").exists, "The day before the history is misread.")
+        XCTAssertEqual(
+            app.staticTexts.matching(
+                NSPredicate(format: "label == %@", "Dravr has no activities synced before November 24.")
+            )
+            .count, 1, "The week does not say once that its Monday is before the history.")
 
         app.swipeUp()
         XCTAssertTrue(
@@ -101,7 +106,7 @@ final class TodayUITests: XCTestCase {
     }
 
     /// No plan: the strip and the sheet say so once, in muted text rather than as a session's
-    /// heading, and the week lists only what was recorded under its one "no plan yet" line.
+    /// heading, and the week lists only what was recorded, today marked, under its one empty state.
     @MainActor
     func testNoPlanSaysSoOnceAndListsOnlyWhatWasRecorded() throws {
         let (app, _) = try signIn(plan: .none)
@@ -119,14 +124,16 @@ final class TodayUITests: XCTestCase {
             "A day with no plan lists a session to come.")
 
         showWeek(app)
-        let wednesday = app.element("Wednesday, November 25")
+        let sunday = app.element("Sunday, November 29, Today, Morning ride, 1h")
         XCTAssertTrue(
-            wednesday.waitForExistence(timeout: Self.settleTimeout),
-            "A day with nothing recorded reads more than its date.")
+            sunday.waitForExistence(timeout: Self.settleTimeout),
+            "Today's row reads more than its date and its ride: with no plan, nothing was planned to be done.")
         auditScreen("Today sheet, Week pane with no plan", in: app)
         XCTAssertTrue(
-            app.element("Sunday, November 29, Today, Morning ride · 1h").exists,
-            "Today's row reads more than its date and its ride: with no plan, nothing was planned to be done.")
+            app.element(containing: "Ask Dravr for one in your thread.").exists,
+            "The week has no empty state saying there is no plan and where to ask for one.")
+        XCTAssertFalse(
+            app.element("Wednesday, November 25").exists, "A day with nothing recorded is listed by its date alone.")
         XCTAssertFalse(
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Nothing planned'"))
                 .firstMatch.exists, "The week repeats on every day what its one line already says.")

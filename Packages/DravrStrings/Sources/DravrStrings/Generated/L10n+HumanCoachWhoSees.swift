@@ -15,12 +15,5 @@ extension L10n.HumanCoach {
         public static func notSharing(coach: String) -> LocalizedStringResource {
             L10n.text("humanCoach.whoSees.notSharing", "\(coach)")
         }
-
-        /// {{coach}} sees your training, your plan and your messages here.
-        ///
-        /// Catalogue key `humanCoach.whoSees.sharing`.
-        public static func sharing(coach: String) -> LocalizedStringResource {
-            L10n.text("humanCoach.whoSees.sharing", "\(coach)")
-        }
     }
 }

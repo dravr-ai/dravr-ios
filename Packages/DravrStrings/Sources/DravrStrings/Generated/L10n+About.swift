@@ -9,7 +9,7 @@ public import Foundation
 extension L10n {
     /// The strings under `About`.
     public enum About {
-        /// Help Center
+        /// Help center
         ///
         /// Catalogue key `about.helpCenter`.
         public static var helpCenter: LocalizedStringResource {

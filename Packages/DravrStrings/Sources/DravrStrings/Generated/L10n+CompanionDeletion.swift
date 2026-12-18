@@ -30,6 +30,13 @@ extension L10n.Companion {
             L10n.text("companion.deletion.doneTitle")
         }
 
+        /// Required
+        ///
+        /// Catalogue key `companion.deletion.passwordPrompt`.
+        public static var passwordPrompt: LocalizedStringResource {
+            L10n.text("companion.deletion.passwordPrompt")
+        }
+
         /// Deletion receipt {{id}}
         ///
         /// Catalogue key `companion.deletion.receipt`.

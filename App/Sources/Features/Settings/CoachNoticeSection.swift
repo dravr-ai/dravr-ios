@@ -1,5 +1,5 @@
-// ABOUTME: A one-time notice about the person's human coach, atop the coach's screen, and the line confirming a write.
-// ABOUTME: Plain views: which notices are due and what an answer writes are DravrAccount's; the screen wires the tap.
+// ABOUTME: A one-time notice about the person's human coach, on the coach's screen, and the line confirming a write.
+// ABOUTME: Plain views: which notices are due and what an answer writes are DravrAccount's; the screen wires the taps.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -9,15 +9,19 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// One due notice, as the web's Group info shows it: its title, the sentence naming the coach, and
-/// two answers of the same weight. Both are disabled while any write of the screen is in flight.
+/// One due notice: its title, a short statement naming the coach, its whole text as the web shows
+/// it a tap away, and two answers of the same weight. The answer that keeps or turns on goes
+/// through the consent sheet, which shows that whole text first; the other is written at once.
+/// Both are disabled while any write of the screen is in flight.
 struct CoachNoticeSection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let notice: CoachNotice
     let coach: String
     let isAnswering: Bool
-    /// The person's answer: keep or turn on (`true`), or the other one (`false`).
-    let answer: (Bool) -> Void
+    /// Keep sharing, keep on or turn on: the screen asks first.
+    let accept: () -> Void
+    /// Stop sharing, turn off or not now.
+    let decline: () -> Void
 
     var body: some View {
         let words = SettingsWording.notice(notice, coach: coach)
@@ -28,12 +32,14 @@ struct CoachNoticeSection: View {
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(words.message)
+                Text(SettingsWording.statement(notice, coach: coach))
                     .borealText(.subheadline)
                     .foregroundStyle(BorealTokens.Colors.onSurface)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, BorealTokens.Spacing.extraSmall)
+            .carriesDetails()
+            CoachDetailsRow(text: SettingsWording.noticeText(notice, coach: coach))
             // Side by side, or one above the other at the accessibility text sizes, where each
             // label needs the row's whole width.
             let layout =
@@ -41,21 +47,19 @@ struct CoachNoticeSection: View {
                 ? AnyLayout(VStackLayout(spacing: BorealTokens.Spacing.small))
                 : AnyLayout(HStackLayout(spacing: BorealTokens.Spacing.small))
             layout {
-                choice(words.accept, accepting: true, kind: .neutral)
+                choice(words.accept, kind: .neutral, action: accept)
                 // Stopping sharing ends the coach's access, so it carries the error ink the web's
                 // `text-error` gives it; turning a check off or "Not now" stays neutral there too.
-                choice(words.decline, accepting: false, kind: notice == .assistant ? .destructive : .neutral)
+                choice(words.decline, kind: notice == .assistant ? .destructive : .neutral, action: decline)
             }
         }
         .settingsRow()
     }
 
     private func choice(
-        _ label: LocalizedStringResource, accepting: Bool, kind: BorealPillButtonStyle.Kind
+        _ label: LocalizedStringResource, kind: BorealPillButtonStyle.Kind, action: @escaping () -> Void
     ) -> some View {
-        Button {
-            answer(accepting)
-        } label: {
+        Button(action: action) {
             Text(label)
                 .frame(maxWidth: .infinity)
         }
@@ -91,7 +95,8 @@ struct WriteConfirmationLine: View {
     #Preview("Coach notices") {
         Form {
             ForEach(CoachNotice.allCases, id: \.self) { notice in
-                CoachNoticeSection(notice: notice, coach: "Marc", isAnswering: notice == .routineDetection) { _ in }
+                CoachNoticeSection(
+                    notice: notice, coach: "Marc", isAnswering: notice == .routineDetection, accept: {}, decline: {})
             }
             Section {
                 WriteConfirmationLine(words: SettingsWording.confirmation(.sharingOff))

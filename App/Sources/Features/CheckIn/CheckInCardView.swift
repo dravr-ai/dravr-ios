@@ -1,5 +1,5 @@
-// ABOUTME: The check-in answer in the thread: the reader's bubble with the answer's words, and « Modifier » for fifteen minutes.
-// ABOUTME: The window closes by itself: the view is redrawn at the instant the server says the answer stops being editable.
+// ABOUTME: The check-in answer in the thread: the reader's bubble, the line saying the coach was told, and « Modifier ».
+// ABOUTME: « Modifier » goes by itself at the instant the server says the answer stops being editable, fifteen minutes on.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -24,15 +24,21 @@ struct EditCheckInAction {
 
 extension EnvironmentValues {
     @Entry var editCheckIn = EditCheckInAction()
+    /// The human coach a check-in answer tells at once, as the check-in sheet names them; `nil` for
+    /// a person with none, whose answers say nothing of a coach.
+    @Entry var checkInCoach: String?
 }
 
-/// The card an answer posted, and the way to change it while the server allows.
+/// The card an answer posted, whether the human coach was told of it, and the way to change it
+/// while the server allows.
 struct CheckInCardView: View {
     let message: ChatMessage
     let card: CheckInCard
     let name: String
     let time: String
     @Environment(\.editCheckIn) private var edit
+    @Environment(\.checkInCoach) private var coach
+    @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @State private var isEditable: Bool
 
     init(message: ChatMessage, card: CheckInCard, name: String, time: String) {
@@ -45,7 +51,8 @@ struct CheckInCardView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
-            MessageBubble(message.content, sender: .own(spokenName: name), time: time, isEmphasised: true)
+            MessageBubble(
+                message.content, sender: .own(spokenName: name), time: time, footnote: coachLine, isEmphasised: true)
             if isEditable {
                 Button {
                     edit()
@@ -73,5 +80,14 @@ struct CheckInCardView: View {
             try? await Task.sleep(for: .seconds(remaining))
             isEditable = false
         }
+    }
+
+    /// The line under the bubble once the server says it told the human coach of this answer. It
+    /// sits in the bubble's footnote, so VoiceOver reads it with the answer as one message.
+    private var coachLine: String? {
+        guard let coach, checkIn?.toldCoach(answerID: card.answerID) == true else {
+            return nil
+        }
+        return String(localized: L10n.Companion.CheckIn.coachAlerted(name: coach))
     }
 }

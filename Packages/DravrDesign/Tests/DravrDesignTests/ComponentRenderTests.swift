@@ -28,6 +28,9 @@ struct ComponentRenderTests {
     /// The height a metric row adds to its text when its figure sits under its label: the padding
     /// above and below, and the gap between the two lines.
     private static let metricRowPadding = 2 * BorealTokens.Spacing.small + BorealTokens.Spacing.extraSmall
+    /// A mark no catalog of this bundle holds: the side of the avatar is measured, never the mark,
+    /// and the package ships no provider artwork to draw.
+    private static let absentMark = ImageResource(name: "absent-mark", bundle: .main)
 
     init() throws {
         try BorealFonts.register()
@@ -49,7 +52,7 @@ struct ComponentRenderTests {
         "an avatar is the side the canvas gives its place",
         arguments: [(BorealAvatar.Size.thread, CGFloat(24)), (.title, 40), (.row, 48)])
     func avatarSide(size: BorealAvatar.Size, side: CGFloat) throws {
-        for content in [BorealAvatar.Content.initials("CS"), .mark, .symbol("person.2")] {
+        for content in [BorealAvatar.Content.initials("CS"), .mark, .symbol("person.2"), .image(Self.absentMark)] {
             let drawn = try measure(BorealAvatar(content, shape: .roundedSquare, size: size))
             #expect(drawn == CGSize(width: side, height: side))
         }
@@ -166,25 +169,44 @@ struct ComponentRenderTests {
             let preview = try measure(
                 Text(verbatim: "Sam: Me!").borealText(.subheadline).environment(\.dynamicTypeSize, Self.largest))
             let time = try measure(
-                Text(verbatim: "12:14").borealNumber(.caption).environment(\.dynamicTypeSize, Self.largest))
+                Text(verbatim: "12:14").borealText(.caption).monospacedDigit()
+                    .environment(\.dynamicTypeSize, Self.largest))
             #expect(row.height >= name.height + preview.height + time.height)
         }
 
-        /// The most of the screen the Today strip may cover at the largest text size, so that with the
-        /// composer under it the dock leaves most of the screen to the thread. Its overline and title
-        /// each wrap to two lines there (one cap for every row's text), which takes 27.5% of a phone.
-        private static let stripScreenShare: CGFloat = 0.28
+        /// The most of the screen the Today strip may cover at the largest text size: one line of
+        /// its title and its margins, so that with the composer under it the dock leaves the thread
+        /// the screen.
+        private static let stripScreenShare: CGFloat = 0.1
 
-        @Test("the Today strip stays a small part of the screen at the largest text size")
+        @Test("the Today strip keeps to one line at the largest text size, however long its words")
         func stripHeightAtLargestSize() throws {
-            let strip = try measure(
+            let width = Self.phoneWidth - 2 * BorealTokens.Spacing.smMd
+            let long = try measure(
                 TodayStrip(
-                    overline: "Offline · your plan stays readable", title: "Sortie vélo · 1 h 40", suffix: "done",
-                    tone: .warning, accessibilityLabel: "Today: Sortie vélo · 1 h 40. Open Today."
+                    overline: "Tomorrow · Tuesday · on Garmin Connect", title: "Sortie vélo en endurance fondamentale",
+                    suffix: "1 h 40", tone: .warning, accessibilityLabel: "Tomorrow: Sortie vélo · 1 h 40. Open Today."
                 ) {}
                 .environment(\.dynamicTypeSize, Self.largest),
-                width: Self.phoneWidth - 2 * BorealTokens.Spacing.smMd)
-            #expect(strip.height <= Self.phoneHeight * Self.stripScreenShare, "the strip is \(strip.height) pt high")
+                width: width)
+            let short = try measure(
+                TodayStrip(overline: "Today", title: "Rest", accessibilityLabel: "Today: Rest. Open Today.") {}
+                    .environment(\.dynamicTypeSize, Self.largest),
+                width: width)
+            #expect(long.height == short.height, "a long strip is \(long.height) pt high, a short one \(short.height)")
+            #expect(long.height <= Self.phoneHeight * Self.stripScreenShare, "the strip is \(long.height) pt high")
+            #expect(long.height >= Self.target)
+        }
+
+        @Test("below the accessibility sizes the Today strip keeps its overline over its title")
+        func stripTwoLinesAtStandardSizes() throws {
+            let width = Self.phoneWidth - 2 * BorealTokens.Spacing.smMd
+            let strip = try measure(
+                TodayStrip(overline: "Today", title: "Threshold run", accessibilityLabel: "Today: Threshold run") {},
+                width: width)
+            let title = try measure(Text(verbatim: "Threshold run").borealText(.subheadline), width: width)
+            let overline = try measure(Text(verbatim: "Today").borealText(.caption), width: width)
+            #expect(strip.height >= title.height + overline.height)
         }
 
         @Test("an agent turn gives its text the full width at the accessibility sizes")

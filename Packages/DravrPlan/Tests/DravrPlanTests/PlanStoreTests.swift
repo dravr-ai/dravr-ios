@@ -197,7 +197,7 @@ struct PlanStoreTests {
         #expect(store.snapshot?.today.description == "2026-11-30")
         #expect(store.snapshot?.calendar.first.description == "2026-11-30")
         #expect(store.snapshot?.calendar.planWeeks == [], "the plan holds no week past the captured one")
-        #expect(store.snapshot?.currentWeek == nil)
+        #expect(store.snapshot?.planWeek == nil)
         #expect(store.state == .loaded)
     }
 

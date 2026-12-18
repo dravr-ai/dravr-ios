@@ -32,7 +32,8 @@ public struct TodayStrip: View {
     ///   - suffix: What is pending about it, set after the title in a lighter ink.
     ///   - tone: A dot before the overline when the state needs attention.
     ///   - bars: The session's structure, drawn as a small glyph before the chevron; none draws
-    ///     nothing. The glyph gives way to the text at the accessibility sizes.
+    ///     nothing. The glyph gives way to the text at the accessibility sizes, where the strip
+    ///     takes one line.
     ///   - accessibilityLabel: The sentence VoiceOver reads for the whole strip.
     ///   - accessibilityValue: What VoiceOver adds after it, such as the reason the dot is there.
     ///   - action: What a tap opens. Without one the strip is a plain label with no chevron.
@@ -52,45 +53,34 @@ public struct TodayStrip: View {
     }
 
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
+    ///
+    /// VoiceOver and XCTest read the strip as one element, the sentence written for it with its
+    /// value, through a representation: `accessibilityElement(children: .ignore)` on the button
+    /// still left its texts, and a button holding them, in the tree.
     public var body: some View {
         if let action {
-            // One element with the sentence written for it: the label's own texts stay out of the
-            // tree, so it keeps the button's trait and its tap by naming them.
             Button(action: action) { label(isInteractive: true) }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: outline)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { action() }
-                .accessibilityLabel(Text(verbatim: accessibilityLabel))
-                .accessibilityValue(Text(verbatim: accessibilityValue ?? ""))
+                .accessibilityRepresentation {
+                    Button(action: action) { Text(verbatim: accessibilityLabel) }
+                        .modifier(StripValue(value: accessibilityValue))
+                }
         } else {
             label(isInteractive: false)
                 .glassEffect(.regular, in: outline)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: accessibilityLabel))
-                .accessibilityValue(Text(verbatim: accessibilityValue ?? ""))
+                .accessibilityRepresentation {
+                    Text(verbatim: accessibilityLabel)
+                        .modifier(StripValue(value: accessibilityValue))
+                }
         }
     }
 
     private func label(isInteractive: Bool) -> some View {
         HStack(spacing: BorealTokens.Spacing.smMd) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: BorealTokens.Spacing.xsPlus) {
-                    if let tone {
-                        StatusDot(tone: tone)
-                    }
-                    Text(verbatim: overline)
-                        .borealText(.caption)
-                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
-                        .lineLimit(Self.lineLimit(at: dynamicTypeSize))
-                }
-                Text(titleLine)
-                    .lineLimit(Self.lineLimit(at: dynamicTypeSize))
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !bars.isEmpty, !dynamicTypeSize.isAccessibilitySize {
+            lines
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !bars.isEmpty, !Self.isCompact(at: dynamicTypeSize) {
                 StructureChart(bars: bars, style: .glyph)
             }
             if isInteractive {
@@ -108,6 +98,53 @@ public struct TodayStrip: View {
         .contentShape(outline)
     }
 
+    /// The overline over the title; at the accessibility sizes, one line.
+    @ViewBuilder private var lines: some View {
+        if Self.isCompact(at: dynamicTypeSize) {
+            // The overline and the title on one line when both fit, else the title alone, cut short
+            // if it must: the session is what the strip is for, and the sheet it opens says the rest.
+            ViewThatFits(in: .horizontal) {
+                compactLine(overlineAndTitle)
+                compactLine(titleLine)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: BorealTokens.Spacing.xsPlus) {
+                    if let tone {
+                        StatusDot(tone: tone)
+                    }
+                    Text(verbatim: overline)
+                        .borealText(.caption)
+                        .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                }
+                Text(titleLine)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// One line of the compact strip, after the status dot when the state needs attention.
+    private func compactLine(_ line: AttributedString) -> some View {
+        HStack(spacing: BorealTokens.Spacing.xsPlus) {
+            if let tone {
+                StatusDot(tone: tone)
+            }
+            Text(line)
+                .lineLimit(1)
+        }
+    }
+
+    /// The overline and the title set on one line, the overline in its own lighter ink.
+    private var overlineAndTitle: AttributedString {
+        var line = StyledLine.make([
+            StyledLine.Part(
+                overline + ComponentMetrics.inlineSeparator, color: BorealTokens.Colors.onSurfaceVariant,
+                style: .caption)
+        ])
+        line.append(titleLine)
+        return line
+    }
+
     private var titleLine: AttributedString {
         var parts = [
             StyledLine.Part(
@@ -122,11 +159,11 @@ public struct TodayStrip: View {
         return StyledLine.make(parts)
     }
 
-    /// At the accessibility sizes each of the strip's two lines takes at most as many lines as any
-    /// row's text does, so with the composer under it the dock leaves most of the screen to the
-    /// thread. What is cut stays in the spoken sentence, which the caller writes whole.
-    static func lineLimit(at size: DynamicTypeSize) -> Int? {
-        size.isAccessibilitySize ? ComponentMetrics.titleLineLimitAccessible : nil
+    /// Whether the strip is drawn on one line: at the accessibility sizes, where its two lines and
+    /// the composer under it would take a third of the screen from the thread. What is cut stays
+    /// in the spoken sentence, which the caller writes whole.
+    static func isCompact(at size: DynamicTypeSize) -> Bool {
+        size.isAccessibilitySize
     }
 
     /// A capsule at one line, the same corner once the text wraps to several.
@@ -182,6 +219,19 @@ extension ThreadDock where Accessory == EmptyView {
     /// Creates a dock from a strip and a composer, with no accessory.
     public init(@ViewBuilder strip: () -> Strip, @ViewBuilder composer: () -> Composer) {
         self.init(accessory: { EmptyView() }, strip: strip, composer: composer)
+    }
+}
+
+/// The value VoiceOver reads after the strip's sentence, when there is one.
+private struct StripValue: ViewModifier {
+    let value: String?
+
+    func body(content: Content) -> some View {
+        if let value, !value.isEmpty {
+            content.accessibilityValue(Text(verbatim: value))
+        } else {
+            content
+        }
     }
 }
 

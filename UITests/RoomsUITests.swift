@@ -8,9 +8,11 @@ import XCTest
 
 final class RoomsUITests: XCTestCase {
     /// Several threads are listed in the server's order, newest first, each badged with what is
-    /// unread. Search narrows the list and says when nothing matches. A group room opens on its
-    /// members' words under their names and the coach's correction under its heading; reading it
-    /// moves the marker, and back on the list its badge is gone.
+    /// unread. The athlete's own thread is Dravr's, and its last words, the agent's, are not
+    /// prefixed with a name again. Search narrows the list, finds the own thread by Dravr's name,
+    /// and says when nothing matches. A group room opens on its members' words under their names
+    /// and the coach's correction under its heading; reading it moves the marker, and back on the
+    /// list its badge is gone.
     @MainActor
     func testRoomsListOpensARoomAndClearsItsUnread() throws {
         let athlete = try serveAthlete(home: .rooms)
@@ -34,6 +36,7 @@ final class RoomsUITests: XCTestCase {
             opened, NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.correction), in: app,
             "The room's row does not preview its last message.")
         waitFor(other, NSPredicate(format: "NOT (label CONTAINS 'unread')"), in: app, "A read room is badged.")
+        assertOwnThreadRow(personal, in: app)
 
         narrowBySearch(app, matching: opened, notMatching: personal)
 
@@ -153,8 +156,20 @@ final class RoomsUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
-    /// Search keeps the room it names and drops the other thread, says when nothing matches, and
-    /// gives the whole list back once it is closed.
+    /// The athlete's own thread is listed as Dravr's, and its agent's last words stand alone: the
+    /// row's name already says who wrote them, and the specialist's title is not shown.
+    @MainActor
+    private func assertOwnThreadRow(_ personal: XCUIElement, in app: XCUIApplication) {
+        waitFor(
+            personal, NSPredicate(format: "label CONTAINS %@", ", Available commands"), in: app,
+            "The own thread's row names its agent again before the agent's words: \(personal.label)")
+        XCTAssertFalse(
+            personal.label.contains("Ultra-Trail Agent"), "The own thread's row shows the specialist's title.")
+    }
+
+    /// Search keeps the room it names and drops the other thread, finds the athlete's own thread
+    /// by the name it is listed under, says when nothing matches, and gives the whole list back
+    /// once it is closed.
     @MainActor
     private func narrowBySearch(_ app: XCUIApplication, matching opened: XCUIElement, notMatching personal: XCUIElement)
     {
@@ -163,6 +178,10 @@ final class RoomsUITests: XCTestCase {
         XCTAssertTrue(
             personal.waitForNonExistence(timeout: UITestTimeout.step), "Search kept a thread that does not match.")
         auditScreen("Threads list, search results", in: app)
+        search(app, for: ScriptedAthlete.personalTitle)
+        XCTAssertTrue(personal.waitUntilHittable(), "Searching for Dravr does not find the athlete's own thread.")
+        XCTAssertTrue(
+            opened.waitForNonExistence(timeout: UITestTimeout.step), "Searching for Dravr kept a room.")
         search(app, for: "zzz")
         XCTAssertTrue(
             app.element("No threads match “zzz”.").waitForExistence(timeout: UITestTimeout.step),

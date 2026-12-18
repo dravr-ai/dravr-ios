@@ -29,10 +29,14 @@ final class ScriptedCheckIn: Sendable {
 
     private let state = Mutex(State())
     private let conversationID: String
+    private let coached: Bool
 
     /// Creates the check-in whose answers post their card into the thread `conversationID`.
-    init(conversationID: String) {
+    /// `coached` is whether the athlete shares their training with a human coach, whom an answer
+    /// reporting pain, an illness or a pause then tells.
+    init(conversationID: String, coached: Bool = false) {
         self.conversationID = conversationID
+        self.coached = coached
     }
 
     /// Drops (or answers again) the connections of the routes that give or change an answer.
@@ -127,6 +131,10 @@ final class ScriptedCheckIn: Sendable {
             var changed = record(request.json, window: state.windowSeconds)
             changed["answered_at"] = stored["answered_at"]
             changed["editable_until"] = stored["editable_until"]
+            // The coach is told once a day: an answer told of stays stamped through its changes.
+            if stored["coach_alerted"] as? Bool == true {
+                changed["coach_alerted"] = true
+            }
             state.stored = changed
             return nil
         }
@@ -146,17 +154,30 @@ final class ScriptedCheckIn: Sendable {
         state.withLock { $0.routine }.map { ["cadence": $0.cadence, "local_hour": $0.hour] }
     }
 
-    /// The answer as the server stores it, as `AnswerBody` serialises it.
+    /// The answer as the server stores it, as `AnswerBody` serialises it: told to the coach when
+    /// the athlete has one and the answer reports pain, an illness or a pause.
     private func record(_ answer: [String: Any], window: TimeInterval) -> [String: Any] {
         let now = Date()
         var record: [String: Any] = [
             "id": Self.answerID, "date": Self.day, "answer": answer["answer"] ?? "",
             "answered_at": Self.timestamp(now), "editable_until": Self.timestamp(now.addingTimeInterval(window)),
             "conversation_id": conversationID, "message_id": "check-in-card",
-            "coach_alerted": false,
+            "coach_alerted": coached && Self.alertsCoach(answer),
         ]
         record["detail"] = answer["detail"]
         return record
+    }
+
+    /// Whether `answer` tells the human coach, as `CheckInAnswer::alerts_human_coach` decides:
+    /// « Douleur ou malade », a strong pain or any pause.
+    private static func alertsCoach(_ answer: [String: Any]) -> Bool {
+        if answer["answer"] as? String == "pain_or_ill" {
+            return true
+        }
+        guard let detail = answer["detail"] as? [String: Any] else {
+            return false
+        }
+        return detail["pain"] as? String == "strong" || detail["pause"].map { !($0 is NSNull) } == true
     }
 
     /// The refusal of an answer whose `for_date` is not the athlete's today, as `refuse_stale`

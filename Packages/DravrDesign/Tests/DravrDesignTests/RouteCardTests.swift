@@ -41,6 +41,15 @@
             }
         }
 
+        @Test(
+            "the map's info button is a full touch target at every size",
+            arguments: [DynamicTypeSize.large, .accessibility5])
+        func aboutButtonTarget(size: DynamicTypeSize) throws {
+            let button = try measure(RouteMapAbout(words: ComponentSamples.routeWords).dynamicTypeSize(size))
+            #expect(button.width >= ComponentMetrics.minimumHitTarget)
+            #expect(button.height >= ComponentMetrics.minimumHitTarget)
+        }
+
         @Test("the elevation figures sit beside the drawing below the accessibility sizes and above it at them")
         func elevationFiguresPlacement() {
             for size in [DynamicTypeSize.xSmall, .large, .xxxLarge] {

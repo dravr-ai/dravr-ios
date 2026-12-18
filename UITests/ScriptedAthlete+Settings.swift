@@ -8,6 +8,17 @@ import Foundation
 import Synchronization
 
 extension ScriptedAthlete {
+    /// Where the athlete's Strava card stands.
+    enum StravaCard: Sendable {
+        /// Connected and healthy, as recorded.
+        case connected
+        /// Its connection died: the card asks for a reconnect, an authorization seat is free, and
+        /// the sign-in service is down, so the sign-in cannot complete.
+        case needsReconnect
+        /// The authorization the reconnect fell back to went through.
+        case reauthorized
+    }
+
     /// The group whose human coach Settings names, as `GET /api/groups/mine` lists it.
     static var coachedGroupID: String {
         let groups = Recorded.object("groups-mine")["groups"] as? [[String: Any]] ?? []

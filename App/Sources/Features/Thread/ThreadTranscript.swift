@@ -16,7 +16,8 @@ import SwiftUI
 /// way down to the latest messages can sit in the dock instead of over the text being read.
 struct ThreadTranscript: View {
     let store: ThreadStore
-    let agentName: String
+    /// How the thread names its agent: as the product in the reader's own thread, else by its title.
+    let naming: AgentNaming
     /// The room's human coach, once its group is read, whose lines carry that role.
     let humanCoachID: String?
     /// The athlete a coach's own thread is about, for a thread whose every line is private; `nil`
@@ -167,8 +168,7 @@ struct ThreadTranscript: View {
     }
 
     private var pendingReply: some View {
-        PendingReplyView(
-            reply: store.reply, awaitingSince: store.awaitingSince, agentName: agentName, postback: postback)
+        PendingReplyView(reply: store.reply, awaitingSince: store.awaitingSince, naming: naming, postback: postback)
     }
 
     /// The reader's messages on screen, which grows when they send one.
@@ -184,7 +184,7 @@ struct ThreadTranscript: View {
             TopicRule(date.formatted(date: .abbreviated, time: .shortened))
         case .entry(let entry):
             ThreadEntryView(
-                entry: entry, agentName: agentName,
+                entry: entry, naming: naming,
                 cards: ReplyLayout.cards(for: entry.row.message, streamed: store.replyBlocks[entry.id]),
                 ownState: ownState(of: entry), postback: postback)
         }

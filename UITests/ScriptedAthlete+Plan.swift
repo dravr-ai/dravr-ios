@@ -7,6 +7,20 @@
 import Foundation
 
 extension ScriptedAthlete {
+    /// How the plan reads behind the Today strip answer.
+    enum PlanAnswer: Sendable {
+        /// The recorded athlete with no plan.
+        case none
+        /// The recorded plan week, dated around the account's today in `zone`, today being
+        /// `dayOffset` days after the real date there.
+        case zoned(TimeZone)
+        /// The same plan on a day it keeps free: Today answers a rest day.
+        case rest(TimeZone)
+        /// A broken answer, never "no plan": the training-plan body has no `plan` key and Today's
+        /// has no `sync`.
+        case broken
+    }
+
     /// The recorded plan week's sessions, by the day they fall on around the real date in the
     /// account's zone: the day before, that day, and the day after. Only the dates are the script's.
     static let sessionYesterday = "Steady run, 50 min"

@@ -51,7 +51,7 @@ final class LiveTurnTests: XCTestCase {
         let stop = app.buttons["Stop this reply"]
         XCTAssertTrue(stop.waitForExistence(timeout: LiveTiming.step), "Send did not become Stop while the turn ran.")
         // A running reply is the agent's row with no time yet: after the agent's name, its line is
-        // the step it is on ("Ultra-Trail Agent, agent, Thinking"), where a finished one has a time.
+        // the step it is on ("Dravr, Thinking"), where a finished one has a time.
         let step = app.agentRows(matching: "[^0-9].*").firstMatch
         XCTAssertTrue(
             step.waitForExistence(timeout: LiveTiming.step),

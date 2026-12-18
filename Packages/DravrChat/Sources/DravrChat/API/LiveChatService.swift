@@ -12,6 +12,7 @@ enum ChatRoute {
     static let conversations = "/api/chat/conversations"
     static let personal = "/api/chat/personal"
     static let personalTopics = "/api/chat/personal/topics"
+    static let starters = "/api/chat/starters"
 
     static func messages(_ conversationID: String) -> String {
         "\(conversations)/\(conversationID)/messages"
@@ -188,6 +189,11 @@ public struct LiveChatService: ChatService {
     /// Stops the turn answering the caller's latest question.
     public func stop(conversationID: String) async throws(APIError) -> Bool {
         try await session.send(APIRequest(.post, ChatRoute.stop(conversationID))).decode(StopAnswer.self).stopped
+    }
+
+    /// The starters an empty thread of the caller's own offers.
+    public func starters() async throws(APIError) -> [ChatStarter] {
+        try await session.send(APIRequest(.get, ChatRoute.starters)).decode(StarterList.self).starters
     }
 
     /// Advances the caller's read marker.

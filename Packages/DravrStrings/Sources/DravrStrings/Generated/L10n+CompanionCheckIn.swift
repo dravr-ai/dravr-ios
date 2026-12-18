@@ -16,6 +16,20 @@ extension L10n.Companion {
             L10n.text("companion.checkIn.alertHint", "\(name)")
         }
 
+        /// Not sent yet · it will go on its own as soon as you're back online, and {{name}} will be told then
+        ///
+        /// Catalogue key `companion.checkIn.coachAlertQueued`.
+        public static func coachAlertQueued(name: String) -> LocalizedStringResource {
+            L10n.text("companion.checkIn.coachAlertQueued", "\(name)")
+        }
+
+        /// {{name}} has been told
+        ///
+        /// Catalogue key `companion.checkIn.coachAlerted`.
+        public static func coachAlerted(name: String) -> LocalizedStringResource {
+            L10n.text("companion.checkIn.coachAlerted", "\(name)")
+        }
+
         /// Edit
         ///
         /// Catalogue key `companion.checkIn.edit`.

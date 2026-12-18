@@ -36,7 +36,6 @@ final class CoachPagesUITests: XCTestCase {
         let brief = app.element(containing: ScriptedCoach.briefText)
         XCTAssertTrue(brief.waitUntilHittable(), "Me does not show the brief: \(app.debugDescription)")
         XCTAssertTrue(app.element(containing: ScriptedCoach.ownQuestion).exists, "The coach's own words are missing.")
-        XCTAssertTrue(app.buttons["This week's plan"].waitUntilHittable(), "Me has no plan button.")
         XCTAssertTrue(todayStrip(in: app).waitUntilHittable(), "Me has no Today strip: \(app.debugDescription)")
         waitUntil("The brief on screen was never marked read.") { coach.readTheirOwnThread }
         XCTAssertEqual(coach.refusedMarks, 0, "The read marker named a row of another thread.")
@@ -50,7 +49,6 @@ final class CoachPagesUITests: XCTestCase {
         XCTAssertTrue(brief.waitUntilHittable(), "The label opened no thread.")
         athletes.tap()
         waitFor(athletes, NSPredicate(format: "isSelected == true"), in: app, "The label did not open Athletes.")
-        XCTAssertFalse(app.buttons["This week's plan"].exists, "Athletes keeps the plan button of Me.")
     }
 
     /// The strip on Me opens the coach's own Today, as it does an athlete's.
@@ -73,7 +71,7 @@ final class CoachPagesUITests: XCTestCase {
     }
 
     /// A coach who does not train still has both pages: Me is their thread alone, with its brief and
-    /// its composer, no strip and no plan.
+    /// its composer, and no strip.
     @MainActor
     func testACoachWhoDoesNotTrainHasTheirThreadAlone() throws {
         _ = try serveCoach(training: ScriptedCoach.invited)
@@ -81,9 +79,6 @@ final class CoachPagesUITests: XCTestCase {
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.briefText).waitUntilHittable(timeout: UITestTimeout.launch),
             "Me does not show the brief: \(app.debugDescription)")
-        XCTAssertTrue(
-            app.buttons["This week's plan"].waitForNonExistence(timeout: UITestTimeout.step),
-            "A coach who does not train has a plan button.")
         XCTAssertTrue(
             todayStrip(in: app).waitForNonExistence(timeout: UITestTimeout.step),
             "A coach who does not train has a Today strip.")
@@ -94,7 +89,7 @@ final class CoachPagesUITests: XCTestCase {
     }
 
     /// A coach's answer in Settings decides what Me holds, with no relaunch: turning « I train too » on
-    /// brings the strip and the plan button, and turning it off takes them away.
+    /// brings the strip, and turning it off takes it away.
     @MainActor
     func testTheTrainingSettingDecidesWhatTheirSideHolds() throws {
         _ = try serveCoach(training: ScriptedCoach.Training(trains: false, completedHealthCheck: true))
@@ -104,12 +99,10 @@ final class CoachPagesUITests: XCTestCase {
         )
         answerInSettings("1", in: app)
         XCTAssertTrue(todayStrip(in: app).waitUntilHittable(), "The strip did not come: \(app.debugDescription)")
-        XCTAssertTrue(app.buttons["This week's plan"].waitUntilHittable(), "The plan button did not come.")
 
         answerInSettings("0", in: app)
         XCTAssertTrue(
             todayStrip(in: app).waitForNonExistence(timeout: UITestTimeout.step), "The strip stayed once they said no.")
-        XCTAssertFalse(app.buttons["This week's plan"].exists, "The plan button stayed once they said no.")
         XCTAssertTrue(app.element(containing: ScriptedCoach.briefText).waitUntilHittable(), "Their thread went too.")
     }
 

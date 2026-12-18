@@ -89,6 +89,12 @@ enum Fixture: String {
     /// A send route's event stream of a reply with a scene block and a `workout_plan` block, closed
     /// by the `done` frame of the `/status` capture.
     case sceneStream = "scene-blocks.stream.txt"
+    /// `GET /api/chat/starters` for an athlete with an empty profile: no capture holds it, so it is
+    /// written as the platform's own test reads it (`welcome_postback_test.rs`, the empty thread
+    /// offers `about_me_more`, `connect` and `fuel`, each posting back its slot), in the shape of
+    /// `StartersResponse` (`crates/pierre-server/src/routes/chat/dto.rs`) and with the English
+    /// catalogue's labels of those use cases.
+    case starters = "starters.json"
 
     /// Why a capture could not be read.
     struct Missing: Error {

@@ -1,5 +1,5 @@
 // ABOUTME: The composer at the foot of a thread: a glass field that grows with the draft, and one round button to send or stop.
-// ABOUTME: Both pieces are system Liquid Glass in one container, the dock's when it has one; send waits for a draft.
+// ABOUTME: System Liquid Glass in the dock's container; one line at the accessibility sizes until the person writes.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -22,6 +22,9 @@ public struct ComposerBar: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isInGlassGroup) private var isInGlassGroup
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Whether the field has the keyboard, when the caller does not follow it itself.
+    @FocusState private var hasOwnFocus: Bool
     @Binding private var text: String
     private let prompt: String
     private let fieldLabel: String
@@ -72,26 +75,40 @@ public struct ComposerBar: View {
         if let focus {
             textField.focused(focus)
         } else {
-            textField
+            textField.focused($hasOwnFocus)
         }
+    }
+
+    /// Whether the field has the keyboard.
+    private var isFocused: Bool {
+        focus?.wrappedValue ?? hasOwnFocus
     }
 
     /// The field over its placeholder. The system draws a vertical field's prompt on one line and
     /// cuts it short at the largest text sizes ("Message U…"), so the placeholder is drawn here, as
     /// text that wraps, and the field grows to hold it. VoiceOver hears the field's label instead.
+    ///
+    /// At the accessibility sizes the field keeps to one line, its placeholder cut short, until the
+    /// person writes: then the placeholder wraps so they can read whom they write to, and the field
+    /// grows to ``ComponentMetrics/composerLineLimitAccessible`` lines.
     private var textField: some View {
-        ZStack(alignment: .topLeading) {
+        let size = Self.size(
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize, isFocused: isFocused, hasDraft: !text.isEmpty)
+        return ZStack(alignment: .topLeading) {
             if text.isEmpty {
                 Text(verbatim: prompt)
                     .foregroundStyle(BorealTokens.Colors.outline)
+                    .lineLimit(size.placeholderLines)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
+                    // Out of the tree by an empty representation: `accessibilityHidden` left the
+                    // placeholder there, read beside the field's own label.
+                    .accessibilityRepresentation { EmptyView() }
             }
             // An empty prompt, since a field without one draws its label as the placeholder.
             TextField(text: $text, prompt: Text(verbatim: ""), axis: .vertical) {
                 Text(verbatim: fieldLabel)
             }
-            .lineLimit(1...ComponentMetrics.composerLineLimit)
+            .lineLimit(size.fieldLines)
             // A vertical field is a text view, which does not take its label view as its name: the
             // name is set here, or VoiceOver reads nothing for an empty field.
             .accessibilityLabel(Text(verbatim: fieldLabel))
@@ -119,6 +136,30 @@ public struct ComposerBar: View {
     /// Whether a draft holds anything worth sending: at least one character that is not white space.
     static func canSend(_ draft: String) -> Bool {
         !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// How many lines the field and its placeholder take.
+    struct Size: Equatable {
+        /// The field's lines: it starts at one and grows with the draft up to the upper bound.
+        let fieldLines: ClosedRange<Int>
+        /// The placeholder's most lines; `nil` lets it wrap as far as it needs.
+        let placeholderLines: Int?
+    }
+
+    /// The lines of the field and its placeholder. Below the accessibility sizes the placeholder
+    /// wraps whole and the field grows to ``ComponentMetrics/composerLineLimit`` lines. At them,
+    /// an idle field (no keyboard, no draft) is one line, so the foot leaves the thread its room;
+    /// once the person writes, both grow to ``ComponentMetrics/composerLineLimitAccessible`` lines.
+    static func size(isAccessibilitySize: Bool, isFocused: Bool, hasDraft: Bool) -> Size {
+        guard isAccessibilitySize else {
+            return Size(fieldLines: 1...ComponentMetrics.composerLineLimit, placeholderLines: nil)
+        }
+        guard isFocused || hasDraft else {
+            return Size(fieldLines: 1...1, placeholderLines: 1)
+        }
+        return Size(
+            fieldLines: 1...ComponentMetrics.composerLineLimitAccessible,
+            placeholderLines: ComponentMetrics.composerLineLimitAccessible)
     }
 }
 

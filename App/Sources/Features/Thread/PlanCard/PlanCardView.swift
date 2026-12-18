@@ -8,6 +8,37 @@ import DravrDesign
 import DravrPlan
 import SwiftUI
 
+/// What the plan card's "more weeks" line does when tapped: in the reader's own thread, the shell
+/// opens the Week view on the first of those weeks. Anywhere else the card may show someone else's
+/// plan, so the line is only text.
+struct OpenPlanWeekAction {
+    private let run: ((CivilDate) -> Void)?
+
+    /// Creates the action; with no `run`, as outside the reader's own thread, the line opens nothing.
+    init(_ run: ((CivilDate) -> Void)? = nil) {
+        self.run = run
+    }
+
+    /// Whether the line opens anything.
+    var isAvailable: Bool {
+        run != nil
+    }
+
+    /// Opens the Week view on the week starting on `monday`.
+    func callAsFunction(_ monday: CivilDate) {
+        run?(monday)
+    }
+}
+
+extension EnvironmentValues {
+    /// What a plan card's "more weeks" line opens: nothing, unless the thread on screen is the
+    /// reader's own and passes its cards ``readerOpenPlanWeek``.
+    @Entry var openPlanWeek = OpenPlanWeekAction()
+    /// The signed-in shell's Week view of the reader's own plan, which only a thread that is the
+    /// reader's own (``ThreadAddress/isCallersOwn``) hands its cards as ``openPlanWeek``.
+    @Entry var readerOpenPlanWeek = OpenPlanWeekAction()
+}
+
 /// The saved plan as the agent's reply shows it (canvas D3).
 ///
 /// The server projects the card from the plan it saved, never from the agent's prose, so the card
@@ -16,6 +47,7 @@ import SwiftUI
 struct PlanCardView: View {
     let plan: PlanCard
     @Environment(\.locale) private var locale
+    @Environment(\.openPlanWeek) private var openPlanWeek
     @State private var evidence: EvidenceTopic?
 
     var body: some View {
@@ -35,9 +67,7 @@ struct PlanCardView: View {
             }
             if let more = PlanCardWords.moreWeeks(plan, locale: locale) {
                 Hairline()
-                Text(verbatim: more)
-                    .borealText(.footnote)
-                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+                moreWeeks(more)
             }
         }
         .padding(BorealTokens.Spacing.smPlus)
@@ -46,6 +76,36 @@ struct PlanCardView: View {
         .accessibilityElement(children: .contain)
         .sheet(item: $evidence) { topic in
             EvidenceSheet(topic: topic)
+        }
+    }
+
+    /// The weeks the plan holds beyond the card's: a line that opens them in the Week view where
+    /// the card is the reader's own plan, else the count alone, which invites no tap.
+    @ViewBuilder private func moreWeeks(_ text: String) -> some View {
+        if openPlanWeek.isAvailable, let first = plan.firstDeferredWeek {
+            Button {
+                openPlanWeek(first)
+            } label: {
+                HStack(spacing: BorealTokens.Spacing.small) {
+                    Text(verbatim: text)
+                        .borealText(.footnote)
+                        .fontWeight(BorealTokens.Weight.medium)
+                        .foregroundStyle(BorealTokens.Colors.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.forward")
+                        .font(BorealTextStyle.footnote.font.weight(BorealTokens.Weight.semibold))
+                        .foregroundStyle(BorealTokens.Colors.primary)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: ComponentMetrics.minimumHitTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(verbatim: PlanCardWords.moreWeeksHint(locale: locale)))
+        } else {
+            Text(verbatim: text)
+                .borealText(.footnote)
+                .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
         }
     }
 
@@ -158,9 +218,12 @@ struct PlanWeekView: View {
                 .borealText(.caption)
                 .fontWeight(BorealTokens.Weight.semibold)
                 .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+            // A date is read on its own, in SF with tabular digits like a time in the thread; the
+            // mono face is for figures set against each other.
             if let date = PlanCardWords.weekDate(week, index: index, in: plan, locale: locale) {
                 Text(verbatim: date)
-                    .borealNumber(.caption)
+                    .borealText(.caption)
+                    .monospacedDigit()
                     .foregroundStyle(BorealTokens.Colors.outline)
             }
             if !week.focus.isEmpty {

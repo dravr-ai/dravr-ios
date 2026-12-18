@@ -1,5 +1,5 @@
 // ABOUTME: The signed-in app: home is the one thread, or the list of threads when there are several, Today one tap away.
-// ABOUTME: Holds home and the athlete's own training; opens settings, Today, the check-in and a reply's reconnect.
+// ABOUTME: Holds home and the athlete's own training; opens settings, Today from its strip, the check-in and a reply's reconnect.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -14,6 +14,8 @@ import SwiftUI
 
 /// The shell. It follows the design's adaptive rule: one thread is the root itself, with no
 /// list and no tab bar; several make the list of threads the root, and a thread is pushed from it.
+/// Every screen of it carries the Today strip, the one way to Today: a thread in its dock, the
+/// list at its foot.
 struct SignedInShell: View {
     let app: AppModel
     let user: UserInfo
@@ -40,7 +42,6 @@ struct SignedInShell: View {
                 .toolbar { profileItem }
                 .navigationDestination(for: ThreadAddress.self) { address in
                     ThreadHost(app: app, address: address, strip: strip, follow: follow)
-                        .toolbar { planItem }
                         .id(address.id)
                 }
         }
@@ -64,7 +65,7 @@ struct SignedInShell: View {
         }
         .rootSheets($sheets, user: user, app: app) { presented, close in
             ShellSheetContent(
-                sheet: presented, app: app, user: user, stores: stores, agentTitle: agentTitle, close: close)
+                sheet: presented, app: app, user: user, stores: stores, openCheckIn: openCheckIn, close: close)
         }
     }
 
@@ -84,11 +85,11 @@ struct SignedInShell: View {
             .background(BorealTokens.Colors.surface)
         case .loaded(.thread(let address)):
             ThreadHost(app: app, address: address, strip: strip, follow: follow)
-                .toolbar { planItem }
                 .id(address.id)
         case .loaded(.threads(let threads)):
-            RoomsScreen(threads: threads, refreshError: home.refreshError) { await home.refresh() }
-                .safeAreaInset(edge: .bottom) { stripDock }
+            RoomsScreen(
+                threads: threads, refreshError: home.refreshError, refresh: { await home.refresh() },
+                strip: { stripDock })
         }
     }
 
@@ -146,17 +147,16 @@ struct SignedInShell: View {
         }
     }
 
-    /// The title of the agent bound to the athlete's own thread, once home is read.
-    private var agentTitle: String? {
-        guard case .loaded(let layout) = home.state else {
-            return nil
-        }
-        return layout.personalThread?.agentTitle
-    }
-
     /// The Today strip, which opens the Today sheet.
     private var strip: TodayStripButton {
-        TodayStripButton(store: stores.today) { sheets.request(.today) }
+        TodayStripButton(store: stores.today, checkIn: stores.checkIn) { sheets.request(.today) }
+    }
+
+    /// Opens the check-in in place of the sheet on screen, from its row on Today. Replaced rather
+    /// than stacked over Today, so the one sheet on screen is the check-in, which a notification's
+    /// check-in then leaves as it is; sent, it closes onto the thread its card lands in.
+    private func openCheckIn() {
+        sheets.replaceRequests(with: .checkIn)
     }
 
     /// The strip on its own at the foot of a screen with no composer.
@@ -172,13 +172,6 @@ struct SignedInShell: View {
             ProfileAvatarButton(name: user.displayName, email: user.email, label: L10n.Companion.Rooms.openProfile) {
                 sheets.request(.settings)
             }
-        }
-    }
-
-    /// The plan button at the trailing edge of the one thread, which opens Today and the week.
-    @ToolbarContentBuilder private var planItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            PlanButton { sheets.request(.today) }
         }
     }
 }

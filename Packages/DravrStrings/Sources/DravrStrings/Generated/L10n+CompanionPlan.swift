@@ -4,8 +4,16 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
+public import Foundation
+
 extension L10n.Companion {
     /// The strings under `Plan`.
     public enum Plan {
+        /// Opens them in the Week view.
+        ///
+        /// Catalogue key `companion.plan.more_weeks_hint`.
+        public static var moreWeeksHint: LocalizedStringResource {
+            L10n.text("companion.plan.more_weeks_hint")
+        }
     }
 }

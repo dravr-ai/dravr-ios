@@ -7,10 +7,13 @@
 import DravrDesign
 import SwiftUI
 
-/// The smallest a row of the form may be in the large-type list: the 60 pt row of the design.
-/// Every other control keeps the system's 44 pt target, `ComponentMetrics.minimumHitTarget`.
+/// The check-in form's own sizes. Every other control keeps the system's 44 pt target,
+/// `ComponentMetrics.minimumHitTarget`.
 enum CheckInMetrics {
+    /// The smallest a row of the form may be in the large-type list: the 60 pt row of the design.
     static let listRow: CGFloat = 60
+    /// The fewest lines the note's field shows, empty: enough to read as room for a sentence.
+    static let noteLines = 2
 }
 
 /// A titled single choice. At regular sizes the system's segmented control; at the accessibility

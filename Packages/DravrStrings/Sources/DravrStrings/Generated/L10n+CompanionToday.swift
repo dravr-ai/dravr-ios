@@ -79,6 +79,13 @@ extension L10n.Companion {
             L10n.text("companion.today.rest")
         }
 
+        /// A planned day off training.
+        ///
+        /// Catalogue key `companion.today.restDetail`.
+        public static var restDetail: LocalizedStringResource {
+            L10n.text("companion.today.restDetail")
+        }
+
         /// Session
         ///
         /// Catalogue key `companion.today.session`.

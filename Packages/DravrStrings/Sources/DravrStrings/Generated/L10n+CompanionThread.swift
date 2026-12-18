@@ -16,6 +16,13 @@ extension L10n.Companion {
             L10n.text("companion.thread.agentByline")
         }
 
+        /// Answered by {{name}}
+        ///
+        /// Catalogue key `companion.thread.answeredBy`.
+        public static func answeredBy(name: String) -> LocalizedStringResource {
+            L10n.text("companion.thread.answeredBy", "\(name)")
+        }
+
         /// {{name}} is replying…
         ///
         /// Catalogue key `companion.thread.awaitingReply`.
@@ -86,13 +93,6 @@ extension L10n.Companion {
             L10n.text("companion.thread.loadFailed")
         }
 
-        /// This week's plan
-        ///
-        /// Catalogue key `companion.thread.openPlan`.
-        public static var openPlan: LocalizedStringResource {
-            L10n.text("companion.thread.openPlan")
-        }
-
         /// Not sent yet · it will go on its own as soon as you're back online
         ///
         /// Catalogue key `companion.thread.queuedOffline`.
@@ -147,6 +147,13 @@ extension L10n.Companion {
         /// Catalogue key `companion.thread.via`.
         public static func via(channel: String) -> LocalizedStringResource {
             L10n.text("companion.thread.via", "\(channel)")
+        }
+
+        /// Who answered
+        ///
+        /// Catalogue key `companion.thread.whoAnswered`.
+        public static var whoAnswered: LocalizedStringResource {
+            L10n.text("companion.thread.whoAnswered")
         }
 
         /// You

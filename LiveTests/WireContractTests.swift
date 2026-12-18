@@ -112,8 +112,9 @@ final class WireContractTests: XCTestCase {
             ScriptedAccount(plan: .none, issuer: base.absoluteString).answer, .init("GET", "/api/me/today"), none)
     }
 
-    /// The personal thread: opened, listed, read, marked read and stopped, a turn sent to it, the
-    /// rows it left, and a command that opens a new topic, with the rows that wrote.
+    /// The personal thread: opened, listed, read, marked read and stopped, the starters an empty
+    /// thread offers, a turn sent to it, the rows it left, and a command that opens a new topic,
+    /// with the rows that wrote.
     func testThreadRoutesKeepTheirShape() async throws {
         let base = try baseURL
         let live = try await LiveSession.signIn(try LiveAccount.of(.coached), at: base)
@@ -133,6 +134,8 @@ final class WireContractTests: XCTestCase {
             pierre.answer, .init("GET", "/api/chat/conversations"), try await live.get("/api/chat/conversations"))
         try await assertSameShape(
             pierre.answer, .init("GET", "/api/chat/personal"), try await live.get("/api/chat/personal"))
+        try await assertSameShape(
+            pierre.answer, .init("GET", "/api/chat/starters"), try await live.get("/api/chat/starters"))
         try await assertSameShape(
             pierre.answer, .init("GET", scriptedThread + "/messages"), try await live.get(thread + "/messages"))
         try await assertSameShape(

@@ -120,11 +120,13 @@ struct PlanEntryView: View {
 struct EvidenceSheet: View {
     let topic: EvidenceTopic
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
 
     var body: some View {
+        // It only reads, so it closes: the confirm mark is the one a done session carries.
         SheetScaffold(
-            title: PlanCardWords.evidenceSheetTitle(locale: locale), onConfirm: { dismiss() },
+            title: PlanCardWords.evidenceSheetTitle(locale: locale), onClose: { dismiss() },
             content: {
                 VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
                     LabelChip(PlanCardWords.evidenceLabel(topic.evidence, locale: locale))
@@ -137,8 +139,9 @@ struct EvidenceSheet: View {
                 }
             }
         )
-        // One detent: the sheet covers the card, whose text would otherwise show through above it
-        // where no reader reaches it, and its frame never moves between two heights.
-        .presentationDetents([.large])
+        // A chip and a sentence or two: half the screen holds them at the standard sizes, and the
+        // sheet still pulls up to the full height. At the accessibility sizes they outgrow half the
+        // screen, so the sheet opens at the full height, where the body scrolls.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 }

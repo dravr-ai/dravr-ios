@@ -29,13 +29,18 @@ struct AthleteStores {
     }
 
     /// Who a check-in answer goes to: the coach of the first group `viewerID` is coached in, and the
-    /// agent bound to their own thread, `agentTitle` (the product's name before that thread is read
-    /// or when none is bound).
-    func recipients(viewerID: String, agentTitle: String?) -> CheckInRecipients {
+    /// agent of their own thread, which the answer's card lands in. That agent speaks as the product
+    /// there (``AgentNaming``), so the answer goes to the product's name, whichever specialist reads it.
+    func recipients(viewerID: String) -> CheckInRecipients {
         CheckInRecipients(
             coach: groups.groups.value?.coached(viewerID: viewerID).first?.coach,
-            agent: ThreadAgent.title(groupAgentTitle: nil, conversationAgentTitle: agentTitle)
-                ?? String(localized: "brand.name"))
+            agent: String(localized: "brand.name"))
+    }
+
+    /// The human coach a check-in answer tells at once, as the check-in sheet names them; `nil`
+    /// for a person with none.
+    var checkInCoach: String? {
+        recipients(viewerID: checkIn.userID).coach
     }
 }
 
@@ -79,8 +84,10 @@ struct AthleteReads: View {
 }
 
 extension View {
-    /// Gives this thread its owner's actions: « Modifier » on a check-in card, when they have a
-    /// check-in, and a reply's reconnect, which opens the data sources on the card it names.
+    /// Gives this thread its owner's actions: « Modifier » on a check-in card and the coach its
+    /// lines name, and a plan card's later weeks, which opens the Week view on them, when they have
+    /// a check-in (they train), and a reply's reconnect, which opens the data sources on the card it
+    /// names.
     func ownThreadActions(
         _ stores: AthleteStores, hasCheckIn: Bool, sheets: Binding<RootSheets<ShellSheet>>
     ) -> some View {
@@ -97,9 +104,16 @@ private struct OwnThreadActions: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(hasCheckIn ? stores.checkIn : nil)
+            .environment(\.checkInCoach, hasCheckIn ? stores.checkInCoach : nil)
             .environment(\.editCheckIn, EditCheckInAction { sheets.request(.checkIn) })
             .environment(\.readerReconnect, ReconnectAction { prompt in Task { await reconnect(prompt) } })
+            .environment(\.readerOpenPlanWeek, hasCheckIn ? openWeek : OpenPlanWeekAction())
             .task { await stores.sources.load() }
+    }
+
+    /// Opens the Today sheet on its Week view, at the week starting on the Monday a plan card names.
+    private var openWeek: OpenPlanWeekAction {
+        OpenPlanWeekAction { monday in sheets.request(.week(monday)) }
     }
 
     /// Opens a reply's reconnect in the app, in the order Settings runs a connect, when the freshly

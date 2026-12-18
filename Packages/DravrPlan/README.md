@@ -14,9 +14,9 @@ server's: the package decodes what the server sends and never re-derives it.
 | A day of the plan | `PlanDay`, `PlanStep`, `PlanFueling`, `FuelingWithheld`, `DayEvidence`, `TemplateValues`, `DayEdit`, `SessionAddress` |
 | Open vocabularies | `PlanPhaseKind`, `RacePriority`, `EvidenceKind` and the other `RawRepresentable` structs: a value this build does not know keeps its spelling |
 | Dates | `CivilDate`, `CalendarSpan`, `PlanClock` (boundary), `SystemPlanClock` (live), `PlanFormat` (a civil date, a span, a length and a distance in the reader's locale, a date always worded in UTC) |
-| What a day holds | `CalendarDay`, `PlanDayLookup`, `PlanSnapshot` |
-| Day and week | `DayPlan` (no plan, uncovered, rest or sessions), `WeekPlan` (no plan, silent or covered), `SessionBlock` and `SessionStructure` (a session's steps as single steps and sets, and its planned length) |
-| Words | `PlanWords`: the strip's line, a session's line and facts, a step's figure, a recorded workout's line and start time, the notes of a day and a week, resolved in the reader's locale. `PlanCardWords`: the plan card of a reply, from the goal race and the season's phases to a week's heading, the marks a session carries (outside the evidence, its evidence chip, the coach's call), what an edit counts as and a session's fuel |
+| What a day holds | `CalendarDay`, `PlanDayLookup`, `PlanSnapshot` (the season and one week's calendar) |
+| Day and week | `DayPlan` (no plan, uncovered, rest or sessions), `WeekPlan` (no plan, silent or covered), `WeekPaging` (how far the Week view pages: back to the week the server's workout history starts in, on to the plan's last week, this week alone with no plan; and `PlanCard.firstDeferredWeek`, the week a card's held-back weeks start on), `SessionBlock` and `SessionStructure` (a session's steps as single steps and sets, and its planned length) |
+| Words | `PlanWords`: the strip's line, a session's line and facts, a step's figure, a recorded workout's line and start time, the notes of a day, a week's heading, its empty state and the line saying once where the workout history starts, resolved in the reader's locale. `PlanCardWords`: the plan card of a reply, from the goal race and the season's phases to a week's heading, the marks a session carries (outside the evidence, its evidence chip, the coach's call), what an edit counts as and a session's fuel |
 | Today | `TodayResponse` (`GET /api/me/today`), `TodayAnswer`, `TodayWords` |
 | State | `PlanStore` (`@Observable`, `@MainActor`) for the plan and the week, `TodayStore` (`@Observable`, `@MainActor`) for Today, `PlanLoadState` |
 | A coach's draft | `PlanDrafting` (boundary), `PlanDraftClient` (live) and `PlanDraftEndpoints`: the subject-plan read of the coach's thread about an athlete, and its publish. `SubjectPlan` (the live plan, the draft, `DraftState`, the server's `proposed_dates`), `DraftChange` (each proposed date's sessions, by title), `PublishedDraft` and `CalendarPush`. `PlanDraftModel` (`@Observable`, `@MainActor`), the private lane's card: « Proposer à » publishes, « Plus tard » sets the proposal aside and writes nothing, keeping the draft; only a tap publishes. `PlanDraftWords` |
@@ -33,7 +33,9 @@ The view that shows the plan holds the store in `@State`, calls `load()` from `.
 hands `follow(_:on:)` the notifications after which a held today can be stale (the app returning
 to the foreground), from another `.task`; the store reads again at the athlete's midnight and
 after each notification (`PlanStore`'s documentation has the snippet). A `refresh()` made while a
-read is under way waits for that read.
+read is under way waits for that read. The Week view asks for another week with `show(week:)`;
+every later read reads the week asked for, and weeks asked while a read is under way are passed
+over for the last one, so paging quickly never shows a week passed on the way.
 The stores have no reset: a new identity is a new shell (`SessionRootView`), and its stores go with the old one.
 
 ## Today
@@ -51,7 +53,8 @@ when it returns to the foreground and when the network comes back.
 The athlete's day is the server's: it computes `today` from the zone stored on the account, and
 the calendar answer names that zone (`time_zone`, UTC for an account with none). The device's day
 only chooses the first week the store asks for; when the answer's `today` falls in another week,
-the store reads that week instead.
+the store reads that week instead. A week asked for by its Monday (`show(week:)`) is read as
+asked: only the week holding today follows the server's today.
 
 `followMidnight()` waits, on the injected `PlanClock`, until the start of the day after the held
 `today` in the answer's zone, then reads again; a phone in another zone than the account turns

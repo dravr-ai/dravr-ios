@@ -10,5 +10,5 @@ import Foundation
 /// One call per accessor, in key order; each resource carries its catalog key. A text argument
 /// is its slot name in angle brackets, a count is 2.
 enum L10nSamples {
-    static let all: [LocalizedStringResource] = part1 + part2
+    static let all: [LocalizedStringResource] = part1 + part2 + part3
 }

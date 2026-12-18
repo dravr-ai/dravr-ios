@@ -1,4 +1,4 @@
-// ABOUTME: The steps of an account sign-in drawn in its sheet: credentials, second factor, code, phone and the failure.
+// ABOUTME: The steps of an account sign-in drawn in its sheet: credentials, second factor, code and phone.
 // ABOUTME: Plain views over the phase AccountSignInModel publishes; each hands back what the person typed or chose.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -13,8 +13,14 @@ import SwiftUI
 /// once and the form forgets it. Neither field names a content type: these are the provider's
 /// credentials, never Dravr's, so the system must not offer to save them under Dravr's domain
 /// beside the Dravr sign-in, nor fill Dravr's into them.
+///
+/// Asking for another service's password is what a phishing page does, so the form says whose
+/// account it asks for, why Dravr asks and what happens to what is typed before its first field
+/// (``CredentialsIntro``), where it is read before anything is typed.
 struct AccountCredentialsForm: View {
     let target: AccountSignInTarget
+    /// The provider's name, as its card spells it.
+    let provider: String
     let submit: (AccountCredentials) -> Void
     @State private var identifier = ""
     @State private var password = ""
@@ -47,14 +53,12 @@ struct AccountCredentialsForm: View {
                 .submitLabel(.go)
                 .onSubmit(send)
                 Button(action: send) {
-                    Text(L10n.Shell.sciotteLogIn).frame(maxWidth: .infinity)
+                    Text(L10n.Companion.Sources.SignIn.action).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(BorealPillButtonStyle(.filled))
                 .environment(\.isEnabled, credentials.isComplete)
             } header: {
-                SectionHeader(String(localized: AccountSignInWording.title(target)))
-            } footer: {
-                SettingsFooter(L10n.Shell.sciotteEncrypted)
+                CredentialsIntro(target: target, provider: provider)
             }
             .borealText(.body)
             .settingsRow()
@@ -73,6 +77,40 @@ struct AccountCredentialsForm: View {
         }
         password = ""
         submit(typed)
+    }
+}
+
+/// What the credentials form says before its fields: the provider's tile, why Dravr asks for the
+/// account, and what happens to the credentials. Centred under the tile, and flush with the
+/// fields at the accessibility text sizes, where centred lines of a few words each are hard to read.
+private struct CredentialsIntro: View {
+    /// The largest text size the tile grows at: it is decoration, and past this size it would
+    /// take the screen the sentences and the fields need.
+    private static let largestTileSize = DynamicTypeSize.xxxLarge
+
+    let target: AccountSignInTarget
+    let provider: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let isAccessibilitySize = dynamicTypeSize.isAccessibilitySize
+        VStack(alignment: isAccessibilitySize ? .leading : .center, spacing: BorealTokens.Spacing.smMd) {
+            ProviderTile(mark: ProviderMark(cardKey: target.cardKey), provider: provider, size: .row)
+                .dynamicTypeSize(...Self.largestTileSize)
+            VStack(alignment: isAccessibilitySize ? .leading : .center, spacing: BorealTokens.Spacing.small) {
+                Text(L10n.Companion.Sources.SignIn.why(provider: provider))
+                    .borealText(.subheadline)
+                    .foregroundStyle(BorealTokens.Colors.onSurface)
+                Text(L10n.Shell.sciotteEncrypted)
+                    .borealText(.footnote)
+                    .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+        }
+        .multilineTextAlignment(isAccessibilitySize ? .leading : .center)
+        .frame(maxWidth: .infinity, alignment: isAccessibilitySize ? .leading : .center)
+        .padding(.bottom, BorealTokens.Spacing.small)
     }
 }
 
@@ -123,7 +161,7 @@ struct SignInCodeForm: View {
                 .buttonStyle(BorealPillButtonStyle(.filled))
                 .environment(\.isEnabled, !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } header: {
-                SectionHeader(String(localized: L10n.Shell.sciotteVerificationRequired))
+                SectionHeader(String(localized: L10n.Companion.Sources.SignIn.verificationRequired))
             } footer: {
                 VStack(alignment: .leading, spacing: BorealTokens.Spacing.small) {
                     SettingsFooter(L10n.Shell.sciotteEnterCodeFrom(provider: provider))
@@ -190,57 +228,8 @@ struct PhonePromptView: View {
     }
 }
 
-/// A failed sign-in: what happened, then the ways on: the provider's own page while it was not
-/// tried or when only it helps, the card's authorization where it has one, and a retry.
-struct SignInFailureView: View {
-    let failure: AccountSignInFailure
-    let provider: String
-    let openProviderPage: () -> Void
-    let authorize: () -> Void
-    let retry: () -> Void
-
-    var body: some View {
-        ContentState(
-            .failure, symbol: "person.crop.circle.badge.exclamationmark",
-            title: String(localized: L10n.Shell.sciotteLoginFailed),
-            message: AccountSignInWording.failure(failure, provider: provider)
-        ) {
-            VStack(spacing: BorealTokens.Spacing.small) {
-                if failure.offersProviderPage {
-                    Button(action: openProviderPage) {
-                        Text(L10n.App.signInOnProviderPage(provider: provider)).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(BorealPillButtonStyle(.filled))
-                }
-                if failure.authorization != nil {
-                    Button(action: authorize) {
-                        Text(L10n.App.continueWithProvider(provider: provider)).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(BorealPillButtonStyle(failure.offersProviderPage ? .tonal : .filled))
-                }
-                if failure.offersRetry {
-                    Button(action: retry) {
-                        Text(L10n.Common.retry).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(BorealPillButtonStyle(.tonal))
-                }
-            }
-        }
-    }
-}
-
 /// The words of an account sign-in, chosen from what the model decided.
 enum AccountSignInWording {
-    /// The heading of the credentials form.
-    static func title(_ target: AccountSignInTarget) -> LocalizedStringResource {
-        switch target {
-        case .strava: L10n.Shell.sciotteStravaAccount
-        case .garmin: L10n.Shell.sciotteGarminAccount
-        case .trainingpeaks: L10n.Shell.sciotteTrainingPeaksAccount
-        case .coros: L10n.Shell.sciotteCorosAccount
-        }
-    }
-
     /// The account field's prompt, in the provider's terms.
     static func placeholder(_ target: AccountSignInTarget) -> LocalizedStringResource {
         switch target {
@@ -260,7 +249,8 @@ enum AccountSignInWording {
         }
     }
 
-    /// What a failure says under its title.
+    /// What a failure says under its title, which already says that the sign-in failed: why, when
+    /// it is known.
     static func failure(_ failure: AccountSignInFailure, provider: String) -> String {
         switch failure.cause {
         case .turnedDown(let reason):
@@ -275,17 +265,28 @@ enum AccountSignInWording {
             return String(localized: L10n.Hosted.Common.signInChallenged(value0: provider))
         case .takeoverEnded:
             return String(localized: L10n.Shell.sciotteTakeoverEnded(provider: provider))
-        case .handOverRefused:
-            return String(localized: L10n.Auth.loginFailed)
         case .notRemembered:
             return String(localized: L10n.Shell.sciotteNotRemembered(provider: provider))
-        case .unavailable, .providerPageFailed:
-            return String(localized: L10n.Companion.Sources.connectFailed(provider: provider))
+        case .unavailable, .providerPageFailed, .handOverRefused:
+            return String(localized: stoppedShort(failure.cause, provider: provider))
         case .refused(let error, let step):
             let fallback =
                 step == .credentials
                 ? L10n.Companion.Sources.connectFailed(provider: provider) : L10n.Shell.sciotteVerificationFailed
             return String(localized: SettingsWording.failure(error, otherwise: fallback))
+        }
+    }
+
+    /// What a sign-in that stopped short of the provider's data says: its page's refusal, its page
+    /// that could not be used, or, for ``AccountSignInFailure/Cause/unavailable``, a sign-in that
+    /// could not finish for a reason that is not what the person typed. Only those three reach it.
+    private static func stoppedShort(_ cause: AccountSignInFailure.Cause, provider: String)
+        -> LocalizedStringResource
+    {
+        switch cause {
+        case .handOverRefused: L10n.Companion.Sources.SignIn.pageRefused(provider: provider)
+        case .providerPageFailed: L10n.Companion.Sources.SignIn.pageFailed(provider: provider)
+        default: L10n.Companion.Sources.SignIn.unavailable
         }
     }
 
@@ -301,7 +302,7 @@ enum AccountSignInWording {
 }
 
 #Preview("Credentials") {
-    AccountCredentialsForm(target: .garmin) { _ in }
+    AccountCredentialsForm(target: .strava, provider: "Strava") { _ in }
 }
 
 #Preview("Second factor") {
@@ -314,17 +315,4 @@ enum AccountSignInWording {
 
 #Preview("Number match") {
     PhonePromptView(number: "42", useAnotherMethod: {}, anotherMethodAsked: false)
-}
-
-#Preview("Not remembered") {
-    SignInFailureView(
-        failure: AccountSignInFailure(cause: .notRemembered, offersProviderPage: true, authorization: .garmin),
-        provider: "Garmin", openProviderPage: {}, authorize: {}, retry: {})
-}
-
-#Preview("Failure with every way on") {
-    SignInFailureView(
-        failure: AccountSignInFailure(
-            cause: .turnedDown(reason: "Invalid credentials"), offersProviderPage: true, authorization: .strava),
-        provider: "Strava", openProviderPage: {}, authorize: {}, retry: {})
 }

@@ -44,14 +44,12 @@
   },
   "app": {
     "checking": "Comprobando…",
-    "continueWithProvider": "Continuar con {{provider}}",
     "pendingApprovalTitle": "Cuenta pendiente de aprobación",
     "signInOnProviderPage": "Iniciar sesión en la página de {{provider}}",
     "signingInTo": "Iniciando sesión en {{provider}}…",
     "verificationFailed": "Error de verificación"
   },
   "auth": {
-    "loginFailed": "No se pudo iniciar sesión",
     "logoutSuccess": "Has cerrado sesión en Dravr."
   },
   "chat": {
@@ -190,6 +188,7 @@
     "close": "Cerrar",
     "email": "Correo electrónico",
     "emailOrUsername": "Correo electrónico o nombre de usuario",
+    "help": "Ayuda",
     "loading": "Cargando…",
     "password": "Contraseña",
     "retry": "Reintentar",
@@ -210,6 +209,8 @@
     },
     "checkIn": {
       "alertHint": "Un dolor fuerte o una pausa avisa a {{name}} al instante.",
+      "coachAlertQueued": "Aún no enviada · saldrá sola en cuanto tengas red y avisará a {{name}} en ese momento",
+      "coachAlerted": "Se ha avisado a {{name}}",
       "edit": "Editar",
       "editLabel": "Editar tu respuesta del check-in",
       "energy": {
@@ -232,6 +233,7 @@
       "pain": {
         "light": "Leve",
         "none": "Ninguno",
+        "required": "Elige un nivel de dolor para enviar.",
         "strong": "Fuerte",
         "title": "Dolor"
       },
@@ -308,6 +310,7 @@
       "blockerOther": "Hay algo más que todavía depende de tu cuenta: {{detail}}",
       "doneBody": "Todo lo que contenía se ha borrado, tus proveedores se han desconectado y este iPhone ya no tiene la sesión iniciada.",
       "doneTitle": "Tu cuenta se ha eliminado",
+      "passwordPrompt": "Obligatorio",
       "receipt": "Comprobante de eliminación {{id}}"
     },
     "errors": {
@@ -333,11 +336,12 @@
         "convention": "Convención de entrenamiento",
         "counts_as": "Cuenta como {{purpose}}",
         "no_basis_convention": "Ningún ensayo cubre esta sesión; sigue la práctica habitual del entrenamiento.",
-        "no_basis_transposed": "Sus ensayos se hicieron en otro deporte; llega a este mediante las reglas de transposición.",
+        "no_basis_transposed": "Sus ensayos se hicieron en otro deporte; Dravr la adapta a este con reglas fijas.",
         "outside": "Fuera de la evidencia",
         "transposed": "Trasladado de otro deporte",
         "uncontrolled_only": "Solo ensayos sin grupo de control"
       },
+      "more_weeks_hint": "Las abre en la vista Semana.",
       "purpose": {
         "anaerobic_capacity": "una sesión de capacidad anaeróbica",
         "brick": "una sesión de transición (brick)",
@@ -393,7 +397,8 @@
       "answerNo": "No",
       "answerYes": "Sí",
       "briefWithheld": "Retenida {{when}}: una comprobación encontró algo que no pudo confirmar",
-      "languageHint": "Dravr usa el idioma de tu iPhone. Tu agente también te responde en él.",
+      "languageHint": "Dravr usa el idioma de tu iPhone, y tu agente te responde en él. Para usar otro idioma solo en Dravr, elígelo en la página de Dravr en los Ajustes de tu iPhone.",
+      "languageRowHint": "Abre la página de Dravr en los Ajustes de tu iPhone.",
       "signedInAs": "Sesión iniciada como {{email}}",
       "trains": "Yo también entreno",
       "trainsHint": "Tu plan, tu día y tu check-in aparecen entonces en «Yo».",
@@ -410,6 +415,7 @@
       "connecting": "Conectando con {{provider}}…",
       "disconnect": "Desconectar {{provider}}",
       "disconnectConfirm": "¿Desconectar {{provider}}?",
+      "intervalsApiKeyLabel": "Clave de API",
       "intro": "Con una sola fuente basta para empezar. Ahí es donde Dravr lee tu sueño y tus sesiones, y adonde llega tu plan.",
       "later": "Más tarde",
       "loadFailed": "No se pudieron cargar tus fuentes.",
@@ -417,10 +423,35 @@
       "planChanged": "La forma de conectar {{provider}} ha cambiado. Toca Conectar de nuevo.",
       "reconnect": "Volver a conectar {{provider}}",
       "settingsRow": "Fuentes de datos",
+      "signIn": {
+        "action": "Iniciar sesión",
+        "authorize": "Autorizar con {{provider}}",
+        "authorizeHint": "Inicias sesión en {{provider}} y autorizas a Dravr allí.",
+        "failedTitle": "No se pudo iniciar sesión en {{provider}}",
+        "pageFailed": "No se pudo usar la página de inicio de sesión de {{provider}}.",
+        "pageRefused": "{{provider}} rechazó el inicio de sesión hecho en su página.",
+        "retryPassword": "Reintentar con tu contraseña",
+        "unavailable": "No se pudo completar el inicio de sesión. No es por lo que escribiste.",
+        "verificationRequired": "Hace falta verificación",
+        "why": "Para leer tus datos de {{provider}}, Dravr inicia sesión en {{provider}} con las credenciales que introduces abajo."
+      },
       "title": "¿De dónde vienen tus sesiones?"
+    },
+    "support": {
+      "email": "Escribir a soporte",
+      "emailHint": "Abre un correo nuevo para el soporte de Dravr.",
+      "helpCenterHint": "Abre las guías de Dravr en dravr.ai.",
+      "mailUnavailableBody": "Escribe al soporte de Dravr a {{address}} desde cualquier app de correo.",
+      "mailUnavailableTitle": "No se pudo abrir un correo",
+      "pendingAction": "¿Necesitas ayuda? Escribe a soporte",
+      "subjectHelp": "Ayuda con la app de Dravr",
+      "subjectPending": "Mi cuenta de Dravr está pendiente de aprobación",
+      "subjectSuspended": "Mi cuenta de Dravr está suspendida",
+      "suspendedBody": "Para saber por qué, o para pedir que se levante la suspensión, escribe al soporte de Dravr a {{address}}."
     },
     "thread": {
       "agentByline": "agente",
+      "answeredBy": "Respuesta de {{name}}",
       "awaitingReply": "{{name}} está respondiendo…",
       "backToRooms": "Volver a los hilos",
       "composer": {
@@ -440,11 +471,11 @@
       "jumpToLatest": "Últimos mensajes",
       "loadEarlier": "Mensajes anteriores",
       "loadFailed": "No se pudo cargar este hilo.",
-      "openPlan": "Plan de la semana",
       "queuedOffline": "Aún no enviada · saldrá sola en cuanto tengas red",
       "replyFailed": "La respuesta no llegó. Inténtalo de nuevo.",
       "replyInterrupted": "La conexión se cortó mientras llegaba la respuesta. Puede que aún llegue aquí.",
       "route": {
+        "about": "Acerca de este mapa",
         "climb": "Subida {{number}}",
         "climbGradient": "Pendiente media: {{gradient}}",
         "climbs_one": "{{count}} subida",
@@ -457,9 +488,15 @@
       },
       "sendFailed": "Mensaje no enviado",
       "sending": "Enviando…",
+      "start": {
+        "body": "{{name}} lee tu entrenamiento y te responde aquí.",
+        "starters": "O empieza por aquí",
+        "title": "Pregúntale a {{name}} por tu entrenamiento"
+      },
       "stepFailed": "no funcionó",
       "stop": "Detener",
       "via": "vía {{channel}}",
+      "whoAnswered": "Quién respondió",
       "you": "Tú"
     },
     "today": {
@@ -477,6 +514,7 @@
         "onSince": "En {{provider}} desde {{time}}"
       },
       "rest": "Descanso",
+      "restDetail": "Un día sin entrenamiento, previsto en el plan.",
       "session": "Sesión",
       "sessionLine": "{{title}} · {{duration}}",
       "sessions_one": "{{count}} sesión",
@@ -484,8 +522,10 @@
       "stepRepeat": "{{count}} × {{step}}",
       "steps": "Pasos",
       "strip": {
+        "a11yCheckIn": "Check-in por responder",
         "a11yToday": "Hoy: {{session}}. Abrir Hoy.",
         "a11yTomorrow": "Mañana, {{weekday}}: {{session}}. Abrir el plan.",
+        "checkIn": "{{when}} · check-in por responder",
         "placed": "{{when}} · en {{places}}",
         "today": "Hoy",
         "tomorrow": "Mañana · {{weekday}}"
@@ -502,12 +542,20 @@
       "tabWeek": "Semana",
       "timeline": {
         "checkIn": "Check-in",
+        "checkInAnswered": "Check-in respondido",
+        "checkInUnsent": "Check-in respondido, aún no enviado",
+        "checkInWaiting": "Responde al check-in de hoy",
         "planUpdated": "{{coach}} actualizó tu plan",
         "planUpdatedUnnamed": "Tu entrenador humano actualizó tu plan"
       },
       "viewPicker": "Vista",
       "week": {
         "empty": "El plan no dice nada para estos días.",
+        "lastTitle": "Semana pasada · {{range}}",
+        "nextTitle": "Próxima semana · {{range}}",
+        "noPlanHint": "Pídele uno a Dravr en tu hilo.",
+        "nothingRecorded": "Nada registrado todavía",
+        "showThisWeek": "Esta semana",
         "title": "Esta semana · {{range}}"
       }
     },
@@ -557,16 +605,9 @@
       "routeFailed": "No se pudo cargar el mapa."
     },
     "calendar": {
-      "notKept": "Este día es anterior a tus actividades guardadas."
-    },
-    "gettingStarted": {
-      "rows": {
-        "checkIn": {
-          "hintDaily": "Cada mañana a las {{time}}",
-          "hintThreePerWeek": "Tres mañanas por semana a las {{time}}",
-          "hintWeekly": "Una vez por semana a las {{time}}"
-        }
-      }
+      "historyStart": "Dravr no tiene actividades sincronizadas antes del {{date}}.",
+      "nextWeek": "Semana siguiente",
+      "previousWeek": "Semana anterior"
     },
     "plan": {
       "phaseWeek": "{{phase}} · semana {{week}}"
@@ -638,9 +679,7 @@
       "loadFailed": "No se pudieron cargar las consultas de tu entrenador.",
       "servedToAssistant": "Leído por una herramienta de IA que tu entrenador conecta a Dravr. La empresa que la opera recibió estos datos.",
       "supportRead": "Leído por el soporte de Dravr mientras ayudaba a tu entrenador.",
-      "title": "Lo que tu entrenador ha consultado",
-      "training": "entrenamiento",
-      "wellness": "bienestar"
+      "title": "Lo que tu entrenador ha consultado"
     },
     "routineDetection": {
       "hint": "Dravr aprende tu patrón habitual a partir de tus últimas 8 semanas de entrenamiento: con qué frecuencia entrenas y cuánto duran tus pausas. Cuando no hay nada planificado para ti y tu pausa actual es más larga que cualquiera de ese patrón, Por atender y el resumen de la mañana de {{coach}}, escrito por el agente de Dravr, lo indican, con las cifras. Nunca adivina por qué, y necesita al menos 4 semanas de tu entrenamiento antes de decir nada. Desactivado hasta que lo actives.",
@@ -656,11 +695,53 @@
     "shareTrainingHint": "Tu coach ve tu entrenamiento, tu plan y tus mensajes en el chat de este grupo. Las herramientas de IA que tu coach conecta a Dravr, como Claude, también pueden leer tu entrenamiento y tu plan. Al desactivarlo se detienen ambas cosas. Solo afecta a este grupo.",
     "sharingOffNotice": "Tu coach ya no ve tu entrenamiento, tu plan ni tus mensajes en este grupo.",
     "sharingOnNotice": "Tu coach vuelve a ver tu entrenamiento en este grupo.",
+    "sharingScreen": {
+      "allow": "Permitir",
+      "details": "Qué se comparte",
+      "grantNeedsApp": "No cambió nada: Dravr no pudo confirmar que esta elección viniera de su app. Hazla en Dravr en la web.",
+      "item": {
+        "groupOverview": "tu lugar en el resumen del grupo",
+        "healthRecords": "tus registros de salud",
+        "messages": "tus mensajes",
+        "missedSessions": "las sesiones planificadas que no realizas",
+        "plan": "tu plan",
+        "training": "tu entrenamiento",
+        "unusualBreaks": "las pausas más largas de lo habitual para ti",
+        "wellness": "tus datos de bienestar"
+      },
+      "notice": {
+        "assistant": "Las herramientas de IA de {{coach}}, como Claude, pueden leer tu entrenamiento y tu plan con tu nombre.",
+        "missedSessions": "Dravr avisa a {{coach}} cuando no realizas sesiones planificadas. Está activado salvo que lo desactives.",
+        "routineDetection": "Dravr puede avisar a {{coach}} cuando una pausa es más larga de lo habitual para ti. Está desactivado salvo que lo actives."
+      },
+      "readLog": {
+        "training": "Consultó tu entrenamiento",
+        "wellness": "Consultó tus datos de bienestar"
+      },
+      "row": {
+        "assistantLabel": "Resumen del grupo en herramientas de IA",
+        "assistantLine": "Sus herramientas de IA reciben tu historial de actividades.",
+        "healthRecordsLabel": "Registros de salud",
+        "heldLine": "Esto se cambia en Dravr en la web.",
+        "sharingLine": "Sus herramientas de IA también pueden leerlo.",
+        "toldLine": "Tu coach recibe el aviso, con las cifras.",
+        "valueOff": "Desactivado",
+        "valueOn": "Activado",
+        "wellnessLabel": "Datos de bienestar"
+      },
+      "summary": {
+        "notShared": "No compartido: {{items}}.",
+        "sees": "{{coach}} ve: {{items}}.",
+        "told": "Dravr avisa a {{coach}} de: {{items}}.",
+        "toolsOff": "Las herramientas de IA de {{coach}} tampoco.",
+        "toolsRead": "Las herramientas de IA de {{coach}} pueden leer: {{items}}."
+      },
+      "summaryTitle": "Tu coach en {{group}}"
+    },
     "threadByline": "coach",
     "threadHeader": "{{coach}}, coach · {{agent}}, agente",
     "whoSees": {
-      "notSharing": "{{coach}} no ve tu entrenamiento, tu plan ni tus mensajes aquí mientras no compartas.",
-      "sharing": "{{coach}} ve tu entrenamiento, tu plan y tus mensajes aquí."
+      "notSharing": "{{coach}} no ve tu entrenamiento, tu plan ni tus mensajes aquí mientras no compartas."
     }
   },
   "legal": {
@@ -882,14 +963,12 @@
     "themeSyncFailed": "El tema cambió aquí, pero la preferencia no se pudo guardar en tu cuenta. Inténtalo de nuevo."
   },
   "shell": {
-    "accountSuspendedBody": "Tu cuenta ha sido suspendida. Contacta con un administrador para obtener ayuda.",
     "accountSuspendedTitle": "Cuenta suspendida",
     "connectBannerAction": "Conectar",
     "connectBannerBody": "Tu agente necesita tus datos de actividad para darte pautas reales en vez de consejos genéricos.",
     "connectBannerTitle": "Conecta un servicio de fitness",
     "corosEmail": "Correo de COROS",
     "garminEmail": "Correo o usuario de Garmin",
-    "intervalsApiKeyLabel": "Clave de API",
     "intervalsApiKeyPlaceholder": "Clave de API",
     "intervalsAthleteId": "ID de atleta",
     "intervalsAuthorizeAction": "Autorizar con Intervals.icu",
@@ -908,28 +987,21 @@
     "sciotteChooseVerification": "Elige cómo verificar tu identidad",
     "sciotteCodeRejected": "Ese código no ha sido aceptado. Compruébalo e introdúcelo de nuevo.",
     "sciotteConnectedDataReady": "Tus datos de {{provider}} ya están disponibles",
-    "sciotteCorosAccount": "Cuenta de COROS",
     "sciotteEncrypted": "Tus credenciales se cifran en reposo y solo se usan para obtener tus datos de actividad.",
     "sciotteEnterCodeFrom": "Introduce el código de 6 dígitos que te ha enviado {{provider}}",
-    "sciotteGarminAccount": "Cuenta de Garmin",
-    "sciotteLogIn": "Iniciar sesión",
-    "sciotteLoginFailed": "No se pudo iniciar sesión",
     "sciotteNotRemembered": "Este inicio de sesión en {{provider}} habría dejado de funcionar en unas horas, así que Dravr no lo ha guardado. Vuelve a iniciar sesión marcando «Remember Me». Si {{provider}} te pide un código de seguridad, marca también «Remember this browser».",
     "sciotteRememberPrompt": "En la página de {{provider}}, marca «Remember Me». Si {{provider}} te pide un código de seguridad, marca también «Remember this browser».",
-    "sciotteStravaAccount": "Cuenta de Strava",
     "sciotteTakeoverEnded": "La ventana de inicio de sesión de {{provider}} se cerró. Intenta conectarte de nuevo.",
     "sciotteTakeoverPrompt": "{{provider}} quiere comprobar que no eres un robot. Completa la verificación de abajo y luego pulsa Iniciar sesión.",
     "sciotteTakeoverViewAria": "Página de inicio de sesión de {{provider}}",
     "sciotteTapMatchingNumber": "Toca el número que coincida en tu teléfono",
     "sciotteTapNumber": "Toca este número en tu teléfono",
     "sciotteTapYes": "Toca Sí en la notificación",
-    "sciotteTrainingPeaksAccount": "Cuenta de TrainingPeaks",
     "sciotteTurnedDownAdvice": "Revisa lo que escribiste y vuelve a intentarlo.",
     "sciotteTurnedDownReason": "{{provider}} rechazó el inicio de sesión: «{{reason}}»",
     "sciotteUseAnotherMethod": "Usar otro método",
     "sciotteVerificationCode": "Código de verificación",
     "sciotteVerificationFailed": "Ese código no ha funcionado. Vuelve a iniciar sesión para recibir un código nuevo.",
-    "sciotteVerificationRequired": "Hace falta verificación",
     "sciotteVerify": "Verificar",
     "sciotteWaitingForTap": "Esperando a que toques...",
     "stravaEmail": "Correo de Strava",

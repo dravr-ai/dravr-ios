@@ -1,5 +1,5 @@
 // ABOUTME: The list of threads, home for a person in several: each room and the personal thread, newest activity first.
-// ABOUTME: A row pushes its thread; the list is searched by name and last words, and read again when pulled or returned to.
+// ABOUTME: A row pushes its thread; the list is searched by name and last words, with the Today strip away while it is.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -10,19 +10,24 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// The threads, as `HomeStore` read them.
-struct RoomsScreen: View {
+/// The threads, as `HomeStore` read them, over `strip` at the foot: the Today strip, which steps
+/// aside while the person searches, so the field and the keyboard leave the results their room.
+struct RoomsScreen<Strip: View>: View {
     let threads: [ConversationSummary]
     /// Why the last read after the first one failed; the threads shown are the ones read before.
     let refreshError: APIError?
     let refresh: () async -> Void
+    @ViewBuilder let strip: Strip
     @State private var query = ""
+    /// Whether the search field is open, from its first tap until it is cancelled.
+    @State private var isSearching = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How many times the list came back on screen after its first appearance.
     @State private var returnCount = 0
     @State private var hasAppeared = false
 
     var body: some View {
-        let shown = ThreadSearch.filter(threads, query: query)
+        let shown = ThreadSearch.filter(threads, query: query, productName: String(localized: "brand.name"))
         List(shown) { summary in
             NavigationLink(value: ThreadAddress(summary)) {
                 ThreadListRow(summary: summary)
@@ -58,10 +63,17 @@ struct RoomsScreen: View {
         }
         .navigationTitle(Text(L10n.Companion.Rooms.title))
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, prompt: Text(L10n.Common.search))
+        .searchable(text: $query, isPresented: $isSearching, prompt: Text(L10n.Common.search))
         // The system puts the field at the foot of the screen, under the Today strip; minimized, it
         // is a button there until it is tapped, so the strip and the field leave the rows their room.
         .searchToolbarBehavior(.minimize)
+        .safeAreaInset(edge: .bottom) {
+            if !isSearching {
+                strip
+                    .transition(reduceMotion ? .identity : .opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .default, value: isSearching)
         .refreshable { await refresh() }
         .onAppear {
             // Coming back from a thread reads home again: reading the thread moved its read
@@ -83,14 +95,15 @@ struct RoomsScreen: View {
 }
 
 /// One thread in the list: a room drawn by its initials on a rounded square, the personal thread
-/// by the agent's mark on a circle.
+/// by the agent's mark on a circle, under the product's name its agent speaks as.
 private struct ThreadListRow: View {
     let summary: ConversationSummary
 
     var body: some View {
         let address = ThreadAddress(summary)
+        let name = address.name(productName: String(localized: "brand.name"))
         RoomRow(
-            name: address.title.isEmpty ? String(localized: L10n.Chat.untitledChat) : address.title,
+            name: name.isEmpty ? String(localized: L10n.Chat.untitledChat) : name,
             avatar: Self.avatar(of: address),
             shape: address.isRoom ? .roundedSquare : .circle,
             preview: Self.preview(of: summary),
@@ -108,25 +121,20 @@ private struct ThreadListRow: View {
         return initials.isEmpty ? .symbol("person.2.fill") : .initials(initials)
     }
 
-    /// The last message, prefixed with who wrote it: the person, or the agent.
-    ///
-    /// A room's agent is its group's, which the list does not carry: a member's room conversation
-    /// is unbound (`agent_title` null) and the group's agent answers it. Such a row's reply is
-    /// shown without a name rather than under the product's, which the room's own header would
-    /// contradict; reading every room's group on each read of the list would cost a request a row.
+    /// The last message, prefixed with who wrote it where the row's name does not say it
+    /// (``PreviewAuthor``): the person, or a room's agent.
     private static func preview(of summary: ConversationSummary) -> String? {
-        guard let last = summary.lastMessage else {
+        guard let last = summary.lastMessage, let author = PreviewAuthor(of: summary) else {
             return nil
         }
-        if last.role == .user {
+        switch author {
+        case .reader:
             return String(localized: L10n.Companion.Rooms.previewOwn(preview: last.preview))
-        }
-        let bound = ThreadAgent.title(groupAgentTitle: nil, conversationAgentTitle: summary.agentTitle)
-        if summary.groupID != nil, bound == nil {
+        case .agent(let name):
+            return String(localized: L10n.Companion.Rooms.previewOther(name: name, preview: last.preview))
+        case .unnamed:
             return last.preview
         }
-        let agent = bound ?? String(localized: "brand.name")
-        return String(localized: L10n.Companion.Rooms.previewOther(name: agent, preview: last.preview))
     }
 
     /// Today's messages by their time, yesterday's by the word, older ones by their date.
@@ -144,13 +152,20 @@ private struct ThreadListRow: View {
 #if DEBUG
     #Preview("Threads") {
         NavigationStack {
-            RoomsScreen(threads: RoomPreviewSamples.threads, refreshError: nil) {}
+            RoomsScreen(
+                threads: RoomPreviewSamples.threads, refreshError: nil, refresh: {},
+                strip: {
+                    TodayStrip(overline: "Today", title: "Threshold run", accessibilityLabel: "Today: Threshold run") {}
+                        .padding(.horizontal, BorealTokens.Spacing.smMd)
+                })
         }
     }
 
     #Preview("Threads, refresh failed") {
         NavigationStack {
-            RoomsScreen(threads: RoomPreviewSamples.threads, refreshError: .transport(.offline)) {}
+            RoomsScreen(
+                threads: RoomPreviewSamples.threads, refreshError: .transport(.offline), refresh: {},
+                strip: { EmptyView() })
         }
     }
 #endif

@@ -16,7 +16,7 @@ struct TodayWordsTests {
 
     @Test("the strip names the session with its length after it, and where it lives above it")
     func stripOneSession() throws {
-        let line = TodayWords.stripLine(try TodayFixture.response(), locale: english)
+        let line = TodayWords.stripLine(try TodayFixture.response(), checkIn: nil, locale: english)
         #expect(line.overline == "Today · on Garmin Connect")
         #expect(line.title == "Threshold run")
         #expect(line.suffix == "1h 1m")
@@ -28,7 +28,7 @@ struct TodayWordsTests {
         let unplaced = TodayFixture.session.replacing(
             try Regex(#""placements": \[[^\]]*\]"#), with: #""placements": []"#)
         let line = TodayWords.stripLine(
-            try TodayFixture.response(TodayFixture.body(sessions: [unplaced])), locale: english)
+            try TodayFixture.response(TodayFixture.body(sessions: [unplaced])), checkIn: nil, locale: english)
         #expect(line.overline == "Today")
     }
 
@@ -36,7 +36,7 @@ struct TodayWordsTests {
     func stripTomorrow() throws {
         let response = try TodayFixture.response(
             TodayFixture.body(shows: "tomorrow", date: "2026-11-30", today: "2026-11-29"))
-        let line = TodayWords.stripLine(response, locale: english)
+        let line = TodayWords.stripLine(response, checkIn: nil, locale: english)
         #expect(line.overline == "Tomorrow · Monday · on Garmin Connect")
         #expect(line.spoken == "Tomorrow, Monday: Threshold run · 1h 1m · on Garmin Connect. Open the plan.")
         #expect(TodayWords.dayHeading(response, locale: english) == "Tomorrow · Monday")
@@ -46,11 +46,11 @@ struct TodayWordsTests {
     @Test("several sessions are counted, and a day with none says why")
     func stripOtherDays() throws {
         let two = try TodayFixture.response(TodayFixture.body(sessions: [TodayFixture.session, TodayFixture.session]))
-        #expect(TodayWords.stripLine(two, locale: english).title == "2 sessions")
+        #expect(TodayWords.stripLine(two, checkIn: nil, locale: english).title == "2 sessions")
         let rest = try TodayFixture.response(TodayFixture.body(restDay: true, sessions: []))
-        #expect(TodayWords.stripLine(rest, locale: french).title == "Repos")
+        #expect(TodayWords.stripLine(rest, checkIn: nil, locale: french).title == "Repos")
         let none = try TodayFixture.response(TodayFixture.body(hasPlan: false, sessions: []))
-        #expect(TodayWords.stripLine(none, locale: english).title == "No plan yet")
+        #expect(TodayWords.stripLine(none, checkIn: nil, locale: english).title == "No plan yet")
     }
 
     @Test("a status line keeps its sentence on screen and is spoken inside the strip's own sentence")
@@ -66,15 +66,15 @@ struct TodayWordsTests {
     @Test("a failed refresh is spoken beside the strip; a current sync says nothing there")
     func stripFailure() throws {
         let failed = try TodayFixture.response(TodayFixture.body(sync: TodayFixture.failedSync))
-        #expect(TodayWords.stripFailure(failed, locale: english) == "Garmin Connect didn't sync")
-        #expect(TodayWords.stripFailure(try TodayFixture.response(), locale: english) == nil)
+        #expect(TodayWords.stripAttention(failed, checkIn: nil, locale: english) == "Garmin Connect didn't sync")
+        #expect(TodayWords.stripAttention(try TodayFixture.response(), checkIn: nil, locale: english) == nil)
     }
 
     @Test(
         "the timeline rows keep the server's order, mark what is done and what is to come, and time in the account's zone"
     )
     func rows() throws {
-        let rows = TodayWords.rows(try TodayFixture.response(), locale: english)
+        let rows = TodayWords.rows(try TodayFixture.response(), checkIn: nil, locale: english)
         try #require(rows.count == 4)
         #expect(rows.map(\.text) == ["Check-in", "Marc updated your plan", "Threshold run", "Morning ride · 1h"])
         #expect(rows.map(\.marker) == [.noted, .noted, .upcoming, .done])
@@ -90,7 +90,8 @@ struct TodayWordsTests {
             [{"kind": "plan_published", "at": "2026-11-29T13:41:00+00:00", "coach": null},
              {"kind": "debrief", "at": "2026-11-29T20:00:00+00:00"}, {"kind": "session", "position": 7}]
             """
-        let rows = TodayWords.rows(try TodayFixture.response(TodayFixture.body(timeline: timeline)), locale: english)
+        let rows = TodayWords.rows(
+            try TodayFixture.response(TodayFixture.body(timeline: timeline)), checkIn: nil, locale: english)
         #expect(rows.map(\.text) == ["Your human coach updated your plan"])
     }
 

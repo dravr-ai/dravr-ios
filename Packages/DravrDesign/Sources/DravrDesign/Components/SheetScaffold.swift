@@ -1,5 +1,5 @@
 // ABOUTME: The frame of a sheet such as Today / Week: system bar buttons, a title or a view switcher, a scrolling body, a pinned foot.
-// ABOUTME: All of its chrome is the system's (navigation bar, segmented picker, close and confirm roles), so it is glass for free.
+// ABOUTME: All of its chrome is the system's (navigation bar, segmented picker, close role), so it is glass for free.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -12,14 +12,15 @@
     /// The scaffold of a sheet. Present it with `.sheet`; the panel is the Boreal surface in both
     /// appearances, and its bar and buttons stay the system's glass.
     ///
-    /// The body always scrolls, so the sheet holds at the largest text sizes. The bar's buttons are the
-    /// system's close and confirm buttons, which bring their own symbols, labels and glass. The foot
+    /// The body always scrolls, so the sheet holds at the largest text sizes. The bar's button is the
+    /// system's close button, which brings its own symbol, label and glass: every sheet closes the same
+    /// way, and a sheet that commits something does it with its foot's filled button. The foot
     /// is pinned under the body at the standard sizes and ends the body at the accessibility sizes,
     /// where a pinned button wrapping to several lines would cover a third of the sheet.
     ///
     /// ```swift
     /// .sheet(isPresented: $isPresented) {
-    ///     SheetScaffold(title: todayTitle, onConfirm: { isPresented = false }) {
+    ///     SheetScaffold(title: todayTitle, onClose: { isPresented = false }) {
     ///         ViewSwitcher(viewLabel, selection: $view, options: [.init(.today, todayTitle), .init(.week, weekTitle)])
     ///     } content: {
     ///         SessionCard(title: day.workout) { rows }
@@ -29,7 +30,6 @@
     public struct SheetScaffold<Principal: View, Content: View, Footer: View>: View {
         private let title: String
         private let onClose: (() -> Void)?
-        private let onConfirm: (() -> Void)?
         private let refresh: (@Sendable () async -> Void)?
         private let principal: Principal
         private let content: Content
@@ -42,21 +42,19 @@
         ///   - title: The sheet's title: shown in the bar unless `principal` replaces it, and always what VoiceOver
         ///     calls the sheet.
         ///   - onClose: Shows the system close button at the leading edge.
-        ///   - onConfirm: Shows the system confirm button at the trailing edge.
         ///   - refresh: What a pull on the body reads again; without one the body has no pull to refresh.
         ///   - principal: What replaces the title in the bar, usually a `ViewSwitcher`.
         ///   - content: The scrolling body.
         ///   - footer: What stays pinned under the body, usually the sheet's one filled button; at the
         ///     accessibility sizes it scrolls in as the body's last element.
         public init(
-            title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
+            title: String, onClose: (() -> Void)? = nil,
             refresh: (@Sendable () async -> Void)? = nil,
             @ViewBuilder principal: () -> Principal, @ViewBuilder content: () -> Content,
             @ViewBuilder footer: () -> Footer
         ) {
             self.title = title
             self.onClose = onClose
-            self.onConfirm = onConfirm
             self.refresh = refresh
             self.principal = principal()
             self.content = content()
@@ -77,11 +75,6 @@
                         }
                         if Principal.self != EmptyView.self {
                             ToolbarItem(placement: .principal) { principal }
-                        }
-                        if let onConfirm {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button(role: .confirm, action: onConfirm)
-                            }
                         }
                     }
                     .navigationBackground(Self.background)
@@ -148,11 +141,11 @@
     extension SheetScaffold where Principal == EmptyView, Footer == EmptyView {
         /// Creates a sheet scaffold that shows its title in the bar and has no pinned foot.
         public init(
-            title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
+            title: String, onClose: (() -> Void)? = nil,
             refresh: (@Sendable () async -> Void)? = nil, @ViewBuilder content: () -> Content
         ) {
             self.init(
-                title: title, onClose: onClose, onConfirm: onConfirm, refresh: refresh, principal: { EmptyView() },
+                title: title, onClose: onClose, refresh: refresh, principal: { EmptyView() },
                 content: content, footer: { EmptyView() })
         }
     }
@@ -160,12 +153,12 @@
     extension SheetScaffold where Footer == EmptyView {
         /// Creates a sheet scaffold with no pinned foot.
         public init(
-            title: String, onClose: (() -> Void)? = nil, onConfirm: (() -> Void)? = nil,
+            title: String, onClose: (() -> Void)? = nil,
             refresh: (@Sendable () async -> Void)? = nil, @ViewBuilder principal: () -> Principal,
             @ViewBuilder content: () -> Content
         ) {
             self.init(
-                title: title, onClose: onClose, onConfirm: onConfirm, refresh: refresh, principal: principal,
+                title: title, onClose: onClose, refresh: refresh, principal: principal,
                 content: content, footer: { EmptyView() })
         }
     }

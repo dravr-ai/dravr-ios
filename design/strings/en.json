@@ -1,10 +1,10 @@
 {
   "about": {
-    "helpCenter": "Help Center",
+    "helpCenter": "Help center",
     "legalDocuments": "Legal documents"
   },
   "account": {
-    "signOut": "Sign Out",
+    "signOut": "Sign out",
     "signOutHint": "Sign out of your account on this device."
   },
   "accountDeletion": {
@@ -44,14 +44,12 @@
   },
   "app": {
     "checking": "Checking…",
-    "continueWithProvider": "Continue with {{provider}}",
-    "pendingApprovalTitle": "Account Pending Approval",
+    "pendingApprovalTitle": "Account pending approval",
     "signInOnProviderPage": "Sign in on {{provider}}'s page",
     "signingInTo": "Signing in to {{provider}}…",
     "verificationFailed": "Verification failed"
   },
   "auth": {
-    "loginFailed": "Sign-in failed",
     "logoutSuccess": "You are signed out of Dravr."
   },
   "chat": {
@@ -190,6 +188,7 @@
     "close": "Close",
     "email": "Email",
     "emailOrUsername": "Email or username",
+    "help": "Help",
     "loading": "Loading...",
     "password": "Password",
     "retry": "Retry",
@@ -210,6 +209,8 @@
     },
     "checkIn": {
       "alertHint": "Strong pain or a pause tells {{name}} right away.",
+      "coachAlertQueued": "Not sent yet · it will go on its own as soon as you're back online, and {{name}} will be told then",
+      "coachAlerted": "{{name}} has been told",
       "edit": "Edit",
       "editLabel": "Edit your check-in answer",
       "energy": {
@@ -232,6 +233,7 @@
       "pain": {
         "light": "Light",
         "none": "None",
+        "required": "Pick a pain level to send.",
         "strong": "Strong",
         "title": "Pain"
       },
@@ -308,6 +310,7 @@
       "blockerOther": "Something else still relies on your account: {{detail}}",
       "doneBody": "Everything in it was erased, your providers were disconnected, and this iPhone is signed out.",
       "doneTitle": "Your account is deleted",
+      "passwordPrompt": "Required",
       "receipt": "Deletion receipt {{id}}"
     },
     "errors": {
@@ -333,11 +336,12 @@
         "convention": "Coaching convention",
         "counts_as": "Counts as {{purpose}}",
         "no_basis_convention": "No trial covers this session; it follows coaching practice.",
-        "no_basis_transposed": "Its trials ran in another sport; it reaches this one through the transposition rules.",
+        "no_basis_transposed": "Its trials were run in another sport; Dravr adapts it to this one using fixed rules.",
         "outside": "Outside the evidence",
         "transposed": "Transposed from another sport",
         "uncontrolled_only": "Uncontrolled trials only"
       },
+      "more_weeks_hint": "Opens them in the Week view.",
       "purpose": {
         "anaerobic_capacity": "anaerobic-capacity work",
         "brick": "a brick session",
@@ -393,7 +397,8 @@
       "answerNo": "No",
       "answerYes": "Yes",
       "briefWithheld": "Held back {{when}}: a check found something it couldn't confirm",
-      "languageHint": "Dravr follows your iPhone's language. Your agent replies in it too.",
+      "languageHint": "Dravr follows your iPhone's language, and your agent replies in it. To use another language in Dravr only, choose it on Dravr's page in your iPhone's Settings.",
+      "languageRowHint": "Opens Dravr's page in your iPhone's Settings.",
       "signedInAs": "Signed in as {{email}}",
       "trains": "I train too",
       "trainsHint": "Your plan, your day and your check-in then show under Me.",
@@ -410,6 +415,7 @@
       "connecting": "Connecting to {{provider}}…",
       "disconnect": "Disconnect {{provider}}",
       "disconnectConfirm": "Disconnect {{provider}}?",
+      "intervalsApiKeyLabel": "API key",
       "intro": "One source is enough to get started. It's where Dravr reads your sleep and your sessions, and where your plan arrives.",
       "later": "Later",
       "loadFailed": "Your sources couldn't be loaded.",
@@ -417,10 +423,35 @@
       "planChanged": "How {{provider}} connects has changed. Tap Connect again.",
       "reconnect": "Reconnect {{provider}}",
       "settingsRow": "Data sources",
+      "signIn": {
+        "action": "Sign in",
+        "authorize": "Authorize with {{provider}}",
+        "authorizeHint": "You'll sign in on {{provider}} and approve Dravr there.",
+        "failedTitle": "Couldn't sign in to {{provider}}",
+        "pageFailed": "{{provider}}'s sign-in page couldn't be used.",
+        "pageRefused": "{{provider}} turned down the sign-in made on its page.",
+        "retryPassword": "Try again with your password",
+        "unavailable": "The sign-in couldn't be completed. It wasn't what you typed.",
+        "verificationRequired": "Verification required",
+        "why": "To read your {{provider}} data, Dravr signs in to {{provider}} with the details you enter below."
+      },
       "title": "Where do your sessions come from?"
+    },
+    "support": {
+      "email": "Email support",
+      "emailHint": "Opens a new email to Dravr support.",
+      "helpCenterHint": "Opens Dravr's guides on dravr.ai.",
+      "mailUnavailableBody": "Write to Dravr support at {{address}} from any email app.",
+      "mailUnavailableTitle": "Couldn't start an email",
+      "pendingAction": "Need help? Email support",
+      "subjectHelp": "Help with the Dravr app",
+      "subjectPending": "My Dravr account is waiting for approval",
+      "subjectSuspended": "My Dravr account is suspended",
+      "suspendedBody": "To find out why, or to ask for the suspension to be lifted, write to Dravr support at {{address}}."
     },
     "thread": {
       "agentByline": "agent",
+      "answeredBy": "Answered by {{name}}",
       "awaitingReply": "{{name}} is replying…",
       "backToRooms": "Back to threads",
       "composer": {
@@ -440,11 +471,11 @@
       "jumpToLatest": "Latest messages",
       "loadEarlier": "Earlier messages",
       "loadFailed": "This thread couldn't be loaded.",
-      "openPlan": "This week's plan",
       "queuedOffline": "Not sent yet · it will go on its own as soon as you're back online",
       "replyFailed": "The reply didn't arrive. Try again.",
       "replyInterrupted": "The connection dropped while the reply was coming. It may still arrive here.",
       "route": {
+        "about": "About this map",
         "climb": "Climb {{number}}",
         "climbGradient": "Average gradient: {{gradient}}",
         "climbs_one": "{{count}} climb",
@@ -457,9 +488,15 @@
       },
       "sendFailed": "Message not sent",
       "sending": "Sending…",
+      "start": {
+        "body": "{{name}} reads your training and answers here.",
+        "starters": "Or start here",
+        "title": "Ask {{name}} about your training"
+      },
       "stepFailed": "didn't work",
       "stop": "Stop",
       "via": "via {{channel}}",
+      "whoAnswered": "Who answered",
       "you": "You"
     },
     "today": {
@@ -477,6 +514,7 @@
         "onSince": "On {{provider}} since {{time}}"
       },
       "rest": "Rest",
+      "restDetail": "A planned day off training.",
       "session": "Session",
       "sessionLine": "{{title}} · {{duration}}",
       "sessions_one": "{{count}} session",
@@ -484,8 +522,10 @@
       "stepRepeat": "{{count}} × {{step}}",
       "steps": "Steps",
       "strip": {
+        "a11yCheckIn": "Check-in to answer",
         "a11yToday": "Today: {{session}}. Open Today.",
         "a11yTomorrow": "Tomorrow, {{weekday}}: {{session}}. Open the plan.",
+        "checkIn": "{{when}} · check-in to answer",
         "placed": "{{when}} · on {{places}}",
         "today": "Today",
         "tomorrow": "Tomorrow · {{weekday}}"
@@ -502,12 +542,20 @@
       "tabWeek": "Week",
       "timeline": {
         "checkIn": "Check-in",
+        "checkInAnswered": "Check-in answered",
+        "checkInUnsent": "Check-in answered, not sent yet",
+        "checkInWaiting": "Answer today's check-in",
         "planUpdated": "{{coach}} updated your plan",
         "planUpdatedUnnamed": "Your human coach updated your plan"
       },
       "viewPicker": "View",
       "week": {
         "empty": "The plan says nothing for these days.",
+        "lastTitle": "Last week · {{range}}",
+        "nextTitle": "Next week · {{range}}",
+        "noPlanHint": "Ask Dravr for one in your thread.",
+        "nothingRecorded": "Nothing recorded yet",
+        "showThisWeek": "This week",
         "title": "This week · {{range}}"
       }
     },
@@ -557,16 +605,9 @@
       "routeFailed": "The map couldn't be loaded."
     },
     "calendar": {
-      "notKept": "This day is older than your stored activities."
-    },
-    "gettingStarted": {
-      "rows": {
-        "checkIn": {
-          "hintDaily": "Every morning at {{time}}",
-          "hintThreePerWeek": "Three mornings a week at {{time}}",
-          "hintWeekly": "Once a week at {{time}}"
-        }
-      }
+      "historyStart": "Dravr has no activities synced before {{date}}.",
+      "nextWeek": "Following week",
+      "previousWeek": "Previous week"
     },
     "plan": {
       "phaseWeek": "{{phase}} · week {{week}}"
@@ -638,9 +679,7 @@
       "loadFailed": "Your coach's reads could not be loaded.",
       "servedToAssistant": "Read by an AI tool your coach connects to Dravr. The company that runs it received this data.",
       "supportRead": "Read by Dravr support while helping your coach.",
-      "title": "What your coach read",
-      "training": "training",
-      "wellness": "wellness"
+      "title": "What your coach read"
     },
     "routineDetection": {
       "hint": "Dravr learns your usual pattern from your last 8 weeks of training: how often you train and how long your breaks last. When nothing is planned for you and your current break is longer than any in that pattern, {{coach}}’s To handle and the morning brief Dravr’s agent writes for them say so, with the counts. It never guesses why, and it needs at least 4 weeks of your training before it says anything. Off until you turn it on.",
@@ -656,11 +695,53 @@
     "shareTrainingHint": "Your coach sees your training, your plan and your messages in this group's chat. AI tools your coach connects to Dravr, such as Claude, can read your training and your plan too. Turning this off stops both. Applies to this group only.",
     "sharingOffNotice": "Your coach no longer sees your training, your plan or your messages in this group.",
     "sharingOnNotice": "Your coach sees your training in this group again.",
+    "sharingScreen": {
+      "allow": "Allow",
+      "details": "What this shares",
+      "grantNeedsApp": "Nothing changed: Dravr couldn't confirm this choice came from its app. Make it in Dravr on the web.",
+      "item": {
+        "groupOverview": "your place in the group overview",
+        "healthRecords": "your health records",
+        "messages": "your messages",
+        "missedSessions": "planned sessions you miss",
+        "plan": "your plan",
+        "training": "your training",
+        "unusualBreaks": "breaks longer than usual for you",
+        "wellness": "your wellness data"
+      },
+      "notice": {
+        "assistant": "{{coach}}'s AI tools, such as Claude, can read your training and your plan by name.",
+        "missedSessions": "{{coach}} is told when you miss planned sessions. This is on unless you turn it off.",
+        "routineDetection": "Dravr can tell {{coach}} when a break is longer than usual for you. It stays off unless you turn it on."
+      },
+      "readLog": {
+        "training": "Read your training",
+        "wellness": "Read your wellness data"
+      },
+      "row": {
+        "assistantLabel": "Group overview in AI tools",
+        "assistantLine": "Their AI tools get your activity history.",
+        "healthRecordsLabel": "Health records",
+        "heldLine": "You change this in Dravr on the web.",
+        "sharingLine": "Their AI tools can read it too.",
+        "toldLine": "Your coach is told, with the counts.",
+        "valueOff": "Off",
+        "valueOn": "On",
+        "wellnessLabel": "Wellness data"
+      },
+      "summary": {
+        "notShared": "Not shared: {{items}}.",
+        "sees": "{{coach}} sees: {{items}}.",
+        "told": "{{coach}} is told about: {{items}}.",
+        "toolsOff": "Neither do {{coach}}'s AI tools.",
+        "toolsRead": "{{coach}}'s AI tools can read: {{items}}."
+      },
+      "summaryTitle": "Your coach in {{group}}"
+    },
     "threadByline": "coach",
     "threadHeader": "{{coach}}, coach · {{agent}}, agent",
     "whoSees": {
-      "notSharing": "{{coach}} doesn't see your training, your plan or your messages here while your sharing is off.",
-      "sharing": "{{coach}} sees your training, your plan and your messages here."
+      "notSharing": "{{coach}} doesn't see your training, your plan or your messages here while your sharing is off."
     }
   },
   "legal": {
@@ -766,7 +847,7 @@
     }
   },
   "profile": {
-    "displayName": "Display Name",
+    "displayName": "Display name",
     "displayNamePlaceholder": "Enter your display name"
   },
   "providers": {
@@ -882,14 +963,12 @@
     "themeSyncFailed": "Your theme changed here, but the preference could not be saved to your account. Try again."
   },
   "shell": {
-    "accountSuspendedBody": "Your account has been suspended. Contact an administrator for help.",
     "accountSuspendedTitle": "Account suspended",
     "connectBannerAction": "Connect",
     "connectBannerBody": "Your agent needs your activity data to give real guidance instead of generic advice.",
     "connectBannerTitle": "Connect a fitness provider",
     "corosEmail": "COROS email",
     "garminEmail": "Garmin email or username",
-    "intervalsApiKeyLabel": "API Key",
     "intervalsApiKeyPlaceholder": "API key",
     "intervalsAthleteId": "Athlete ID",
     "intervalsAuthorizeAction": "Authorize with Intervals.icu",
@@ -908,28 +987,21 @@
     "sciotteChooseVerification": "Choose how to verify your identity",
     "sciotteCodeRejected": "That code wasn't accepted. Check it and enter it again.",
     "sciotteConnectedDataReady": "Your {{provider}} data is now available",
-    "sciotteCorosAccount": "COROS Account",
     "sciotteEncrypted": "Your credentials are encrypted at rest and used only to fetch your activity data.",
     "sciotteEnterCodeFrom": "Enter the 6-digit code {{provider}} sent you",
-    "sciotteGarminAccount": "Garmin Account",
-    "sciotteLogIn": "Log In",
-    "sciotteLoginFailed": "Login Failed",
     "sciotteNotRemembered": "This {{provider}} sign-in would have stopped working within hours, so Dravr didn't keep it. Sign in again with \"Remember Me\" ticked. If {{provider}} asks for a security code, tick \"Remember this browser\" too.",
     "sciotteRememberPrompt": "On {{provider}}'s page, tick \"Remember Me\". If {{provider}} asks for a security code, tick \"Remember this browser\" too.",
-    "sciotteStravaAccount": "Strava Account",
     "sciotteTakeoverEnded": "The {{provider}} sign-in window closed. Try connecting again.",
     "sciotteTakeoverPrompt": "{{provider}} wants to check you're not a robot. Complete the check below, then press Sign In.",
     "sciotteTakeoverViewAria": "{{provider}} sign-in page",
     "sciotteTapMatchingNumber": "Tap the matching number on your phone",
     "sciotteTapNumber": "Tap this number on your phone",
     "sciotteTapYes": "Tap Yes on the notification",
-    "sciotteTrainingPeaksAccount": "TrainingPeaks Account",
     "sciotteTurnedDownAdvice": "Check what you typed, then try again.",
     "sciotteTurnedDownReason": "{{provider}} turned the sign-in down: “{{reason}}”",
     "sciotteUseAnotherMethod": "Use another method",
     "sciotteVerificationCode": "Verification code",
     "sciotteVerificationFailed": "That code did not work. Sign in again to get a new code.",
-    "sciotteVerificationRequired": "Verification Required",
     "sciotteVerify": "Verify",
     "sciotteWaitingForTap": "Waiting for you to tap...",
     "stravaEmail": "Strava email",

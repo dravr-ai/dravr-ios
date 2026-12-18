@@ -81,7 +81,8 @@ private struct CoachGate: View {
                 .background(BorealTokens.Colors.surface)
                 .rootSheets($sheets, user: user, app: app) { sheet, close in
                     ShellSheetContent(
-                        sheet: sheet, app: app, user: user, stores: nil, agentTitle: nil, close: close)
+                        sheet: sheet, app: app, user: user, stores: nil,
+                        openCheckIn: { sheets.replaceRequests(with: .checkIn) }, close: close)
                 }
             }
         }
