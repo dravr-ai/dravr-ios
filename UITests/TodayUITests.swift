@@ -21,17 +21,7 @@ final class TodayUITests: XCTestCase {
             port: address.port, timeout: Self.settleTimeout, router: account.answer)
         addTeardownBlock { server.stop() }
 
-        let app = XCUIApplication.english()
-        app.launch()
-        addTeardownBlock { @MainActor in
-            // A sheet left open covers the avatar; the system's close or confirm button dismisses it.
-            app.closeSheet(timeout: Self.settleTimeout)
-            app.signOut(timeout: Self.settleTimeout)
-        }
-        let signIn = app.buttons["Sign in"]
-        XCTAssertTrue(signIn.waitForExistence(timeout: Self.launchTimeout), "The app never offered to sign in.")
-        signIn.tap()
-        return (app, account)
+        return (launchApp(.athlete), account)
     }
 
     /// Opens the sheet from the strip whose sentence is `stripLabel`.

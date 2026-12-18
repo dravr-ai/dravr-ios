@@ -14,7 +14,6 @@ final class CoachSharingUITests: XCTestCase {
     func testCoachNoticesTakeAnAnswerAndLeave() throws {
         let athlete = try serveAthlete()
         let app = openCoachScreen(athlete)
-        defer { leave(app) }
 
         answer(
             NoticeTap(
@@ -49,7 +48,6 @@ final class CoachSharingUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.coachNotices.refuseConsents()
         let app = openCoachScreen(athlete)
-        defer { leave(app) }
 
         let keepOn = app.buttons["Keep on"]
         app.scroll(app.topList, to: keepOn)
@@ -75,7 +73,6 @@ final class CoachSharingUITests: XCTestCase {
     func testTheSharingSwitchesWriteWhatTheWebWrites() throws {
         let athlete = try serveAthlete()
         let app = openCoachScreen(athlete)
-        defer { leave(app) }
 
         let routine = flip("Tell \(ScriptedAthlete.coachName) when a break is unusual for you", in: app)
         wait(for: routine, value: "1", in: app, "Turning routine detection on did not hold.")
@@ -135,9 +132,7 @@ final class CoachSharingUITests: XCTestCase {
     /// Launches, signs in, opens Settings and the coach's screen, which leads with the notices.
     @MainActor
     private func openCoachScreen(_ athlete: ScriptedAthlete) -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.openSettingsFromHome()
         let coach = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", "\(ScriptedAthlete.coachName) · your coach")
@@ -148,14 +143,6 @@ final class CoachSharingUITests: XCTestCase {
             app.element(Self.assistantNotice).waitForExistence(timeout: UITestTimeout.step),
             "The notice of the coach's AI tools does not lead the coach's screen: \(app.debugDescription)")
         return app
-    }
-
-    /// Back to Settings, then closed and signed out.
-    @MainActor
-    private func leave(_ app: XCUIApplication) {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.closeSheet(timeout: UITestTimeout.step)
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// Taps `tap`'s button once it takes a tap, then checks the server received its body on `PUT`

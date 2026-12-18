@@ -37,7 +37,6 @@ final class ConnectLinkUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.offerProviderPage()
         let app = launchSignedIn()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open(Self.garminLink)
         assertConsents(in: app)
@@ -65,8 +64,7 @@ final class ConnectLinkUITests: XCTestCase {
     @MainActor
     func testALinkOpenedSignedOutOpensOnceSignedIn() throws {
         _ = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         let signIn = app.buttons["Sign in"]
         XCTAssertTrue(signIn.waitUntilHittable(timeout: UITestTimeout.launch), "No sign-in offered.")
 
@@ -76,7 +74,6 @@ final class ConnectLinkUITests: XCTestCase {
             "The link opened over the sign-in screen: \(app.debugDescription)")
         XCTAssertTrue(signIn.waitUntilHittable(), "The link took the sign-in away: \(app.debugDescription)")
         app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertConsents(in: app)
         auditScreen("Connect link after sign-in, Garmin consents", in: app)
@@ -90,7 +87,6 @@ final class ConnectLinkUITests: XCTestCase {
     func testALinkToAConnectedCardSaysItIsConnected() throws {
         _ = try serveAthlete()
         let app = launchSignedIn()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open(Self.stravaLink)
         XCTAssertTrue(
@@ -108,7 +104,6 @@ final class ConnectLinkUITests: XCTestCase {
     func testALinkNamingNoSignInSaysItIsNotOffered() throws {
         _ = try serveAthlete()
         let app = launchSignedIn()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open("dravr://connect/whoop")
         XCTAssertTrue(
@@ -131,7 +126,6 @@ final class ConnectLinkUITests: XCTestCase {
     func testTheSameLinkOpenedAgainOverItsConsentsStartsAgain() throws {
         _ = try serveAthlete()
         let app = launchSignedIn()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open(Self.garminLink)
         assertConsents(in: app)
@@ -158,7 +152,6 @@ final class ConnectLinkUITests: XCTestCase {
         athlete.breakStrava()
         athlete.offerProviderPage()
         let app = launchSignedIn()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open(Self.stravaLink)
         let page = app.navigationBars[Self.stravaPage]
@@ -185,7 +178,6 @@ final class ConnectLinkUITests: XCTestCase {
     func testACoachOpensTheLinkToo() throws {
         _ = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try open(Self.garminLink)
         assertConsents(in: app)
@@ -198,9 +190,7 @@ final class ConnectLinkUITests: XCTestCase {
     /// Launches and signs the scripted athlete in, and waits for home.
     @MainActor
     private func launchSignedIn() -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.waitForAthleteHome()
         return app
     }

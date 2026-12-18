@@ -18,13 +18,7 @@ final class TodayStatesUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.setPlan(plan)
         steer(athlete)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        addTeardownBlock { @MainActor in
-            app.closeSheet(timeout: UITestTimeout.step)
-            app.signOut(timeout: UITestTimeout.step)
-        }
+        let app = launchApp(.athlete)
         return (app, athlete)
     }
 

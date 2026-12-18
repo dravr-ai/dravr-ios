@@ -97,7 +97,6 @@ final class CoachPushUITests: XCTestCase {
         let coach = try serveCoach()
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchCoachAllowingNotifications(coach)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         app.coachPage("Me").tap()
         waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "Me did not open.")
 
@@ -131,7 +130,6 @@ final class CoachPushUITests: XCTestCase {
         let coach = try serveCoach()
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchCoachAllowingNotifications(coach)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         // From inside an athlete's room, which the tap leaves.
         openAthlete(app, "Léa")
@@ -165,8 +163,7 @@ final class CoachPushUITests: XCTestCase {
     func testAChangedProposalIsRefusedWithANoticeThatNamesNobody() throws {
         let coach = try serveCoach()
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
-        let app = launchCoachAllowingNotifications(coach)
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        _ = launchCoachAllowingNotifications(coach)
 
         try relay.push(Self.decisionPush(proposal: "draft-0:1700000000000"), timeout: UITestTimeout.push)
         approve()

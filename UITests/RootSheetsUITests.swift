@@ -21,10 +21,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testAConnectLinkOpenedUnderTheNoticeOpensOnceTheNoticeCloses() throws {
         _ = try serveAthlete(standing: .legalNotice)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.athlete)
         XCTAssertTrue(
             app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
             "An account in its notice period was not offered the notice: \(app.debugDescription)")
@@ -52,10 +49,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testANoticeDueUnderAnOpenCheckInOpensOnceTheCheckInCloses() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.athlete)
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
 
         try openCheckInLink()
@@ -84,10 +78,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testANoticeDueUnderOpenSettingsOpensOnceSettingsClose() throws {
         _ = try serveAthlete(standing: .legalNotice)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.athlete)
         XCTAssertTrue(app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch))
         closeNotice(app)
 
@@ -114,10 +105,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testTheCheckInWaitingUnderTheNoticeOpensWhenTheNoticeIsSwipedAway() throws {
         _ = try serveAthlete(standing: .legalNotice)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.athlete)
         let heading = app.element(Self.noticeHeading)
         XCTAssertTrue(heading.waitForExistence(timeout: UITestTimeout.launch))
         auditScreen("Legal notice", in: app)
@@ -146,10 +134,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testTheCheckInAskedForOnTheGateOpensOnceTheTermsAreAccepted() throws {
         _ = try serveAthlete(standing: .legalOutstanding)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.athlete)
         let accept = app.buttons["Agree and continue"]
         XCTAssertTrue(accept.waitUntilHittable(timeout: UITestTimeout.launch), "The gate never opened.")
 
@@ -171,10 +156,7 @@ final class RootSheetsUITests: XCTestCase {
     @MainActor
     func testACoachIsOfferedTheNoticeOverTheirPagesAndSettingsOpenAfterIt() throws {
         _ = try serveCoach(noticeOwed: true)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.coach)
         XCTAssertTrue(
             app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch),
             "A coach in their notice period was not offered the notice: \(app.debugDescription)")

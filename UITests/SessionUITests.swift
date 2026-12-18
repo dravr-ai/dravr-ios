@@ -12,8 +12,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testSignInReachesHomeAndSignsOut() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(
             app.composer.waitForExistence(timeout: UITestTimeout.launch),
@@ -38,8 +37,7 @@ final class SessionUITests: XCTestCase {
     func testClosingTheHostedPageLeavesSignInWithoutAnError() throws {
         let athlete = try serveAthlete()
         athlete.showHostedPage(true)
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
 
         let cancel = app.buttons["Cancel"].firstMatch
@@ -65,8 +63,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testAnEndedSessionAsksToSignInAgain() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
 
@@ -88,7 +85,6 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in again never reached home.")
         XCTAssertEqual(codeCount(athlete), redeemed + 1, "Signing in again redeemed no new code.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// A pending account waits on its own screen; "Check again" asks the server, which still
@@ -96,8 +92,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testPendingAccountChecksAgainAndOpensOnceActive() throws {
         let athlete = try serveAthlete(standing: .pending)
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
 
         XCTAssertTrue(
@@ -125,7 +120,6 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(
             app.composer.waitForExistence(timeout: UITestTimeout.step),
             "An approved account did not open home: \(app.debugDescription)")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// An account suspended mid-session is shown the suspended screen on the next check, and
@@ -133,8 +127,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testSuspendedAccountShowsTheSuspendedScreenAndSignsOut() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
 
@@ -159,8 +152,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testSuspensionMetByARefreshResumesOnceLifted() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
         let signIns = codeCount(athlete)
@@ -181,15 +173,13 @@ final class SessionUITests: XCTestCase {
             app.composer.waitForExistence(timeout: UITestTimeout.step),
             "A lifted suspension did not resume the session: \(app.debugDescription)")
         XCTAssertEqual(codeCount(athlete), signIns, "Resuming asked for a new sign-in.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// An account denied the refresh grant itself is signed out, and the sign-in screen says why.
     @MainActor
     func testDeniedGrantSignsOutAndSaysWhy() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
 
@@ -211,8 +201,7 @@ final class SessionUITests: XCTestCase {
     @MainActor
     func testUnknownRefusalKeepsTheSession() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
         let signIns = codeCount(athlete)
@@ -244,7 +233,6 @@ final class SessionUITests: XCTestCase {
         }
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.step), "The session did not resume.")
         XCTAssertEqual(codeCount(athlete), signIns, "Resuming asked for a new sign-in.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// How long a refused refresh is given to change the screen before the test reads it unchanged.

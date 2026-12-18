@@ -22,11 +22,7 @@ final class TodayZoneUITests: XCTestCase {
     func testTodayFollowsTheAccountZoneAndTurnsWithItsDay() throws {
         let athlete = try serveAthlete()
         athlete.setPlan(.zoned(Self.accountZone))
-        let app = XCUIApplication.english()
-        app.launchEnvironment["TZ"] = Self.deviceZone
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { signOut(app) }
+        let app = launchApp(.athlete, environment: ["TZ": Self.deviceZone])
 
         let today = ZonedWeek(zone: Self.accountZone, dayOffset: 0).today
         let strip = stripButton(app)
@@ -64,10 +60,7 @@ final class TodayZoneUITests: XCTestCase {
     func testABrokenPlanBodyReadsAsAFailureNotAsNoPlan() throws {
         let athlete = try serveAthlete()
         athlete.setPlan(.broken)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
-        defer { signOut(app) }
+        let app = launchApp(.athlete)
 
         let failed = app.buttons["Today: Your plan couldn't be loaded. Open Today."]
         XCTAssertTrue(
@@ -125,11 +118,5 @@ final class TodayZoneUITests: XCTestCase {
         var style = Date.FormatStyle(date: .omitted, time: .omitted, locale: Locale(identifier: "en_US"))
         style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         return day.date.formatted(style.weekday(.wide).month(.wide).day())
-    }
-
-    @MainActor
-    private func signOut(_ app: XCUIApplication) {
-        app.closeSheet(timeout: UITestTimeout.step)
-        app.signOut(timeout: UITestTimeout.step)
     }
 }

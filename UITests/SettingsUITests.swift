@@ -21,10 +21,6 @@ final class SettingsUITests: XCTestCase {
     func testSettingsReadsTheAccountItsCoachAndItsDataSources() throws {
         let athlete = try serveAthlete()
         let app = openSettings(athlete)
-        defer {
-            app.closeSheet(timeout: UITestTimeout.step)
-            app.signOut(timeout: UITestTimeout.step)
-        }
 
         XCTAssertTrue(app.element(containing: ScriptedAthlete.displayName).exists, "The profile row is missing.")
         XCTAssertTrue(
@@ -59,10 +55,6 @@ final class SettingsUITests: XCTestCase {
     func testSettingsLinksThePrivacyPolicyAndTheTerms() throws {
         let athlete = try serveAthlete()
         let app = openSettings(athlete)
-        defer {
-            app.closeSheet(timeout: UITestTimeout.step)
-            app.signOut(timeout: UITestTimeout.step)
-        }
 
         let heading = app.element("Legal documents")
         app.scroll(app.topList, to: heading)
@@ -283,9 +275,7 @@ final class SettingsUITests: XCTestCase {
     /// Launches, signs in and opens Settings from the avatar.
     @MainActor
     private func openSettings(_ athlete: ScriptedAthlete) -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.openSettingsFromHome()
         return app
     }

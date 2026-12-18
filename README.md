@@ -465,8 +465,13 @@ xcodebuild test -project Dravr.xcodeproj -scheme Dravr -destination 'platform=iO
     DRAVR_API_BASE_URL=http://127.0.0.1:24117
 ```
 
-Each signed-in test signs out at its end (`UITests/SignOut.swift`), so the launch test still finds
-no session when the tests run in a signed build, which keeps the session in the Keychain.
+Each test starts with `launchApp(.signedOut | .athlete | .coach)` (`UITests/LaunchState.swift`).
+The first launch of a run that signs in relaunches the app once to measure whether the build keeps
+its session. The unsigned build the gate and CI test keeps none, so there no test signs out at its
+end, which saves the trip through Settings, about 18 s a test. A signed build keeps the session in the
+Keychain, so there each test signs out when it ends, as before, and the next one starts on sign-in:
+a session kept into the next test would be the last test's account, and ending it at that launch
+would reach the next test's server.
 
 ### The live suite
 

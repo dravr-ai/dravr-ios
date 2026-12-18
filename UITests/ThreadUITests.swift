@@ -35,7 +35,6 @@ final class ThreadUITests: XCTestCase {
                 .reply(retried, hold: nil, slices: 3, pace: .milliseconds(100)),
             ])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         let readsBefore = waitForReads(pierre, atLeast: 1)
         send("How was my week?", in: app)
@@ -81,7 +80,6 @@ final class ThreadUITests: XCTestCase {
             rows: ScriptedPierre.history(pairs: 15),
             turns: [.reply(reply, hold: hold, slices: 10, pace: .milliseconds(200))])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         let latest = app.buttons["Latest messages"]
         XCTAssertFalse(latest.exists, "The way down is offered although the thread opened at its end.")
@@ -115,7 +113,6 @@ final class ThreadUITests: XCTestCase {
     func testKeyboardUpShortThreadReadFromTheTopOffersTheWayDown() throws {
         _ = try serve(rows: ScriptedPierre.history(pairs: 6), turns: [])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         composer(app).tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: Self.stepTimeout), "The keyboard never rose.")
@@ -149,7 +146,6 @@ final class ThreadUITests: XCTestCase {
                     createdAt: .now.addingTimeInterval(-60), sceneBlocks: stored.sceneBlocks),
             ], turns: [])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         let chart = app.descendants(matching: .any)["Chart: Charge sur six semaines"]
         XCTAssertTrue(chart.waitForExistence(timeout: Self.stepTimeout), "The reply's chart is not on the screen.")
@@ -196,7 +192,6 @@ final class ThreadUITests: XCTestCase {
                     createdAt: .now.addingTimeInterval(-60), sceneBlocks: "[\(route)]"),
             ], turns: [])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         let map = app.element(containing: "Map of the recorded route: Tour du Mont-Royal")
         XCTAssertTrue(map.waitForExistence(timeout: Self.stepTimeout), "The reply's route is not on the screen.")
@@ -250,21 +245,11 @@ final class ThreadUITests: XCTestCase {
         return pierre
     }
 
-    /// Launches the app and signs in through the hosted page when no session was kept.
+    /// Launches the app signed in as the athlete and waits for the thread's composer.
     @MainActor
     private func launchIntoThread() -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        let field = composer(app)
-        let signIn = app.buttons["Sign in"]
-        let deadline = Date.now.addingTimeInterval(Self.launchTimeout)
-        while Date.now < deadline, !field.exists, !signIn.exists {
-            _ = field.waitForExistence(timeout: 1)
-        }
-        if signIn.exists {
-            signIn.tap()
-        }
-        XCTAssertTrue(field.waitForExistence(timeout: Self.launchTimeout), "The thread never opened.")
+        let app = launchApp(.athlete)
+        XCTAssertTrue(composer(app).waitForExistence(timeout: Self.launchTimeout), "The thread never opened.")
         return app
     }
 
@@ -295,7 +280,6 @@ final class ThreadUITests: XCTestCase {
     func testATurnThatRotatesOpensTheNewThread() throws {
         let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.rotate])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         send("/group create Fresh start", in: app)
         XCTAssertTrue(
@@ -317,7 +301,6 @@ final class ThreadUITests: XCTestCase {
     func testATurnNoModelAnsweredShowsTheServersReplyAndNoRetry() throws {
         _ = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable])
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         send("How was my week?", in: app)
         XCTAssertTrue(
@@ -349,7 +332,6 @@ final class ThreadUITests: XCTestCase {
     func testAReadMarkOvertakenByTheTurnsRowsLeavesNoOfflineBar() throws {
         let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable], markLatency: .seconds(3))
         let app = launchIntoThread()
-        defer { signOut(app) }
 
         send("How was my week?", in: app)
         XCTAssertTrue(
@@ -380,16 +362,6 @@ final class ThreadUITests: XCTestCase {
     @MainActor
     private func transcriptView(_ app: XCUIApplication) -> XCUIElement {
         app.scrollViews.containing(NSPredicate(format: "label CONTAINS %@", "Question 0")).firstMatch
-    }
-
-    /// Signs out, so the next launch on this simulator starts with no session, as the launch
-    /// test expects.
-    @MainActor
-    private func signOut(_ app: XCUIApplication) {
-        if app.keyboards.firstMatch.exists {
-            app.scrollViews.firstMatch.swipeDown()
-        }
-        app.signOut(timeout: Self.stepTimeout)
     }
 
     // MARK: - Reading the screen and the server

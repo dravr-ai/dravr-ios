@@ -1,5 +1,5 @@
-// ABOUTME: Closes the sheet on top and signs out at the end of a UI test, so the next launch starts signed out.
-// ABOUTME: A signed Debug build keeps its session in the Keychain across launches, so every signed-in test ends here.
+// ABOUTME: Closes the sheet on top, and signs out through Settings: a test of signing out, a launch changing accounts, a live test's end.
+// ABOUTME: A signed Debug build keeps its session in the Keychain across launches; LaunchState.swift decides when to end it.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai

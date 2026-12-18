@@ -20,7 +20,6 @@ final class CoachPagesUITests: XCTestCase {
     func testACoachWhoTrainsSwipesToTheirOwnSideAndBack() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         let athletes = app.coachPage("Athletes")
         let own = app.coachPage("Me")
         XCTAssertTrue(athletes.isSelected, "The first page is not Athletes: \(app.debugDescription)")
@@ -59,7 +58,6 @@ final class CoachPagesUITests: XCTestCase {
     func testTheStripOpensTheCoachsOwnToday() throws {
         _ = try serveCoach()
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         let strip = todayStrip(in: app)
         XCTAssertTrue(strip.waitUntilHittable(), "Me has no Today strip: \(app.debugDescription)")
         auditScreen("Coach, opened on Me", in: app)
@@ -80,7 +78,6 @@ final class CoachPagesUITests: XCTestCase {
     func testACoachWhoDoesNotTrainHasTheirThreadAlone() throws {
         _ = try serveCoach(training: ScriptedCoach.invited)
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.briefText).waitUntilHittable(timeout: UITestTimeout.launch),
             "Me does not show the brief: \(app.debugDescription)")
@@ -102,7 +99,6 @@ final class CoachPagesUITests: XCTestCase {
     func testTheTrainingSettingDecidesWhatTheirSideHolds() throws {
         _ = try serveCoach(training: ScriptedCoach.Training(trains: false, completedHealthCheck: true))
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         XCTAssertTrue(
             todayStrip(in: app).waitForNonExistence(timeout: UITestTimeout.launch), "The strip shows before they train."
         )
@@ -123,7 +119,6 @@ final class CoachPagesUITests: XCTestCase {
     func testTheBriefsLinkOpensTheAthletesRoom() throws {
         let coach = try serveCoach()
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         let link = app.links["Inès"].firstMatch
         XCTAssertTrue(link.waitUntilHittable(), "The brief has no link to Inès: \(app.debugDescription)")
         link.tap()
@@ -144,7 +139,6 @@ final class CoachPagesUITests: XCTestCase {
     func testTheBriefsLinkToSomeoneNotSharingOpensTheWeb() throws {
         let coach = try serveCoach()
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         let link = app.links["Maude"].firstMatch
         XCTAssertTrue(link.waitUntilHittable(), "The brief has no link to Maude: \(app.debugDescription)")
         link.tap()
@@ -160,7 +154,6 @@ final class CoachPagesUITests: XCTestCase {
     func testAThreadIsOpenedOnlyOnceTheCoachIsOnTheirSide() throws {
         let coach = try serveCoach(ownThread: .none)
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         waitUntil("The app never asked for the coach's own thread.") { coach.count("GET /api/chat/personal") > 0 }
         XCTAssertFalse(
             app.element(containing: ScriptedCoach.welcomeText).waitForExistence(timeout: Self.settle),
@@ -178,14 +171,12 @@ final class CoachPagesUITests: XCTestCase {
     func testTheAppReopensOnTheLastPageAndACheckInOpensOnTheirSide() throws {
         _ = try serveCoach()
         let app = launchCoach(on: nil)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         app.coachPage("Athletes").tap()
         waitFor(app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app, "Athletes did not open.")
         app.coachPage("Me").tap()
         waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "Me did not open.")
         app.terminate()
-        app.launch()
-        signInAgain(app)
+        app.launch(as: .coach)
         waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "The app reopened elsewhere.")
         XCTAssertTrue(
             app.element(containing: ScriptedCoach.briefText).waitUntilHittable(), "The app reopened on another page.")
@@ -206,12 +197,12 @@ final class CoachPagesUITests: XCTestCase {
     func testACheckInLinkThatLaunchesTheAppOpensItOnTheirSide() throws {
         _ = try serveCoach()
         let app = launchCoach(on: nil)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         app.coachPage("Athletes").tap()
         waitFor(app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app, "Athletes did not open.")
         app.terminate()
         try open("dravr://check-in")
-        signInAgain(app)
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: UITestTimeout.launch), "The app did not open.")
+        app.reach(.coach)
         XCTAssertTrue(
             app.navigationBars["Check-in"].waitForExistence(timeout: UITestTimeout.launch),
             "The link did not open the check-in: \(app.debugDescription)")
@@ -227,7 +218,6 @@ final class CoachPagesUITests: XCTestCase {
     func testACheckInLinkAsksNothingOfACoachWhoDoesNotTrain() throws {
         _ = try serveCoach(training: ScriptedCoach.invited)
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         XCTAssertTrue(
             todayStrip(in: app).waitForNonExistence(timeout: UITestTimeout.launch), "The strip shows for no training.")
         app.coachPage("Athletes").tap()
@@ -243,7 +233,6 @@ final class CoachPagesUITests: XCTestCase {
     func testACreatedGroupOpensOverTheirSide() throws {
         let coach = try serveCoach()
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         askForAGroup(in: app, of: coach)
         coach.groupReply.open()
         let back = app.navigationBars.buttons["BackButton"]
@@ -259,7 +248,6 @@ final class CoachPagesUITests: XCTestCase {
     func testAReplyOnTheirSideLeavesTheRoomTheCoachOpened() throws {
         let coach = try serveCoach()
         let app = launchCoach(on: .own)
-        defer { app.signOut(timeout: UITestTimeout.step) }
         askForAGroup(in: app, of: coach)
         app.links["Inès"].firstMatch.tap()
         let room = app.element(containing: "Only you can see this · Inès can't")
@@ -281,10 +269,7 @@ final class CoachPagesUITests: XCTestCase {
         _ = try serveCoach()
         let app = launchCoach()
         XCUIDevice.shared.orientation = .landscapeLeft
-        defer {
-            XCUIDevice.shared.orientation = .portrait
-            app.signOut(timeout: UITestTimeout.step)
-        }
+        defer { XCUIDevice.shared.orientation = .portrait }
         XCTAssertTrue(app.staticTexts["Today"].waitUntilHittable(), "Turned, the coach's day left the screen.")
         auditScreen("Coach, Athletes, landscape", in: app)
         app.swipeLeft()
@@ -342,16 +327,6 @@ final class CoachPagesUITests: XCTestCase {
         (control.exists ? control : setting).tap()
         waitFor(setting, NSPredicate(format: "value == %@", value), in: app, "The setting did not turn to \(value).")
         app.closeSheet(timeout: UITestTimeout.step)
-    }
-
-    /// Signs in when a relaunch lands on sign-in: the gate's unsigned app has no Keychain to keep the
-    /// session in.
-    @MainActor
-    private func signInAgain(_ app: XCUIApplication) {
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: UITestTimeout.launch), "The app did not open.")
-        if app.buttons["Sign in"].waitForExistence(timeout: UITestTimeout.step) {
-            app.signInThroughHostedPage()
-        }
     }
 
     @MainActor

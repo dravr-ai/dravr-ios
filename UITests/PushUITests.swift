@@ -31,12 +31,8 @@ final class PushUITests: XCTestCase {
     /// per install, and the first test to meet the prompt allows it. Returns on home.
     @MainActor
     private func launchAllowingNotifications(_ athlete: ScriptedAthlete) -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        if app.buttons["Sign in"].waitForExistence(timeout: 5) {
-            app.signInThroughHostedPage()
-        }
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
+        let app = launchApp(.athlete)
+        app.waitForAthleteHome()
         app.buttons["Profile and settings"].tap()
         let checkIns = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Check-ins'")).firstMatch
         XCTAssertTrue(checkIns.waitForExistence(timeout: UITestTimeout.step), "Settings list no check-ins.")
@@ -89,7 +85,6 @@ final class PushUITests: XCTestCase {
         let athlete = try serveAthlete()
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
         let app = launchAllowingNotifications(athlete)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         try relay.push(Self.checkInPush(day: Self.today), timeout: UITestTimeout.push)
         // A long press opens the banner on its actions.
@@ -115,8 +110,7 @@ final class PushUITests: XCTestCase {
     func testAStaleCheckInActionTellsTheAthlete() throws {
         let athlete = try serveAthlete()
         let relay = try PushRelay(bundle: Bundle(for: Self.self))
-        let app = launchAllowingNotifications(athlete)
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        _ = launchAllowingNotifications(athlete)
         let yesterday = Date().addingTimeInterval(-Self.secondsPerDay)
             .formatted(Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
 

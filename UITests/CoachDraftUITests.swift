@@ -14,7 +14,6 @@ final class CoachDraftUITests: XCTestCase {
     func testDraftCardPublishesOnTheCoachsTap() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         let publish = openDraft(app)
@@ -46,7 +45,6 @@ final class CoachDraftUITests: XCTestCase {
     func testLaterSetsTheProposalAside() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         _ = openDraft(app)
@@ -70,7 +68,6 @@ final class CoachDraftUITests: XCTestCase {
     func testFailedPublishSaysWhy() throws {
         let coach = try serveCoach(publish: .unavailable)
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         openDraft(app).tap()
@@ -94,7 +91,6 @@ final class CoachDraftUITests: XCTestCase {
         let app = launchCoach(arguments: [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
         ])
-        defer { app.signOut(timeout: UITestTimeout.step) }
         defer { app.navigationBars.buttons["BackButton"].tap() }
 
         let publish = openDraft(app)

@@ -20,7 +20,6 @@ final class CoachTrainingUITests: XCTestCase {
     func testAnInvitedCoachSaysTheyTrainAndAnswersTheHealthCheck() throws {
         let coach = try serveCoach(training: ScriptedCoach.invited)
         let app = openSettings()
-        defer { leave(app) }
         let setting = setting(in: app)
         XCTAssertEqual(setting.value as? String, "0", "An invited coach reads as training.")
         XCTAssertFalse(app.buttons[Self.healthCheck].exists, "A coach who does not train is asked for a health check.")
@@ -68,7 +67,6 @@ final class CoachTrainingUITests: XCTestCase {
     func testAHealthCheckPutOffStaysOfferedInSettings() throws {
         let coach = try serveCoach(training: ScriptedCoach.invited)
         let app = openSettings()
-        defer { leave(app) }
         flip(setting(in: app))
         let sheet = app.navigationBars[Self.healthCheck]
         XCTAssertTrue(sheet.waitForExistence(timeout: UITestTimeout.step), "No health check opened.")
@@ -98,11 +96,8 @@ final class CoachTrainingUITests: XCTestCase {
     @MainActor
     func testAnAthleteIsNotAskedWhetherTheyTrain() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.openSettingsFromHome()
-        defer { leave(app) }
         waitUntil("Settings never read the account.") {
             athlete.requests.contains("GET /api/me/onboarding-status")
         }
@@ -143,11 +138,5 @@ final class CoachTrainingUITests: XCTestCase {
         } else {
             row.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         }
-    }
-
-    @MainActor
-    private func leave(_ app: XCUIApplication) {
-        app.closeSheet(timeout: UITestTimeout.step)
-        app.signOut(timeout: UITestTimeout.step)
     }
 }

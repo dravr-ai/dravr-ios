@@ -15,7 +15,6 @@ final class RoomsUITests: XCTestCase {
     func testRoomsListOpensARoomAndClearsItsUnread() throws {
         let athlete = try serveAthlete(home: .rooms)
         let app = launchSignedIn(athlete)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         let personal = row(app, ScriptedAthlete.personalTitle)
         let opened = row(app, ScriptedAthlete.openedRoom)
@@ -72,7 +71,6 @@ final class RoomsUITests: XCTestCase {
     func testAMembersRoomTheListLacksIsOpenedAndListed() throws {
         let athlete = try serveAthlete(home: .unfiledRoom)
         let app = launchSignedIn(athlete)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         let room = row(app, ScriptedAthlete.coachedGroupName)
         XCTAssertTrue(
@@ -97,10 +95,7 @@ final class RoomsUITests: XCTestCase {
     @MainActor
     func testFailedReadsOfferRetryAndRecover() throws {
         let athlete = try serveAthlete(home: .unavailable)
-        let app = XCUIApplication.english()
-        app.launch()
-        defer { app.signOut(timeout: UITestTimeout.step) }
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
 
         XCTAssertTrue(
             app.element("Your threads couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
@@ -145,9 +140,7 @@ final class RoomsUITests: XCTestCase {
     /// Launches the app and signs in, then waits for home's list.
     @MainActor
     private func launchSignedIn(_ athlete: ScriptedAthlete) -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         XCTAssertTrue(
             app.navigationBars["Threads"].waitForExistence(timeout: UITestTimeout.launch),
             "Home did not list the threads: \(app.debugDescription)")

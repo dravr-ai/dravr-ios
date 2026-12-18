@@ -17,10 +17,6 @@ final class ConnectUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.breakStrava()
         let app = openDataSources()
-        defer {
-            app.closeSheet(timeout: UITestTimeout.step)
-            app.signOut(timeout: UITestTimeout.step)
-        }
 
         let reconnect = app.buttons["Reconnect Strava"]
         app.scroll(app.topList, to: reconnect)
@@ -72,9 +68,7 @@ final class ConnectUITests: XCTestCase {
     /// Launches, signs in, and opens Settings, then its data sources.
     @MainActor
     private func openDataSources() -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.openSettingsFromHome()
         let sources = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Data sources'")).firstMatch
         app.scroll(app.topList, to: sources)

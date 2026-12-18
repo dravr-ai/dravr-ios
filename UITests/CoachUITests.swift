@@ -13,7 +13,6 @@ final class CoachUITests: XCTestCase {
     func testTodayValidatesAProposal() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "No urgent section.")
         auditScreen("Coach Today", in: app)
@@ -51,7 +50,6 @@ final class CoachUITests: XCTestCase {
     func testTodayThatCannotBeReadOffersRetry() throws {
         let coach = try serveCoach(digest: .unavailable)
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         XCTAssertTrue(
             app.element("Today's check-ins couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
@@ -73,7 +71,6 @@ final class CoachUITests: XCTestCase {
     func testTheRosterWaitsForTheDay() throws {
         let coach = try serveCoach(digest: .held)
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
         waitUntil("The day was never asked for.") { coach.count("GET /api/coach/brief/digest") > 0 }
         let roster = app.element("All your athletes")
         XCTAssertFalse(roster.waitForExistence(timeout: Self.wayDownSettle), "The roster shows before the day.")
@@ -89,7 +86,6 @@ final class CoachUITests: XCTestCase {
     func testRoomOfOneAthleteSendsPrivately() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         defer { app.navigationBars.buttons["BackButton"].tap() }
         openAthlete(app, "Léa")
@@ -141,7 +137,6 @@ final class CoachUITests: XCTestCase {
     func testTheUnreadDotClearsOnceTheRoomIsRead() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         let row = athleteRow(app, "Léa")
         app.scroll(app.topList, to: row)
@@ -173,7 +168,6 @@ final class CoachUITests: XCTestCase {
     func testAnAthleteWhoOwesTheTermsIsListedAndOpensNothing() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         let line = app.element(containing: "agreed to Dravr")
         app.scroll(app.topList, to: line)
@@ -196,7 +190,6 @@ final class CoachUITests: XCTestCase {
     func testPrivateAudienceHoldsAtTheLargestTextSize() throws {
         _ = try serveCoach()
         let app = launchCoach(arguments: Self.largestText)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         defer { app.navigationBars.buttons["BackButton"].tap() }
         openAthlete(app, "Léa")
@@ -230,7 +223,6 @@ final class CoachUITests: XCTestCase {
     func testAthleteWithoutRoomOpensTheCoachThread() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         defer { app.navigationBars.buttons["BackButton"].tap() }
         openAthlete(app, "Tom")
@@ -251,7 +243,6 @@ final class CoachUITests: XCTestCase {
     func testUrgentAthleteOpensFromToday() throws {
         let coach = try serveCoach()
         let app = launchCoach()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         let ines = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inès'")).firstMatch
         XCTAssertTrue(ines.waitUntilHittable(), "Inès cannot be opened: \(app.debugDescription)")
@@ -269,9 +260,7 @@ final class CoachUITests: XCTestCase {
     @MainActor
     func testCoachAccessWithoutAGroupIsAnAthlete() throws {
         let coach = try serveCoach(access: .noGroup)
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         waitUntil("The roster was never asked.", timeout: UITestTimeout.launch) {
             coach.count("GET /api/coach/roster") >= 1
         }
@@ -281,21 +270,17 @@ final class CoachUITests: XCTestCase {
         app.waitForAthleteHome()
         XCTAssertFalse(app.coachPage("Athletes").exists, "An account that coaches no one has the coach's pages.")
         XCTAssertEqual(coach.count("GET /api/coach/brief/digest"), 0, "The digest was read for a non-coach.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// An athlete-only account sees no coach UI and sends no coach request.
     @MainActor
     func testAthleteSeesNoCoachUI() throws {
         let athlete = try serveAthlete()
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         app.waitForAthleteHome()
         auditScreen("Athlete home", in: app)
         XCTAssertFalse(app.coachPage("Athletes").exists, "An athlete has the coach's pages.")
         XCTAssertFalse(athlete.requests.contains { $0.contains("/api/coach/") }, "An athlete asked a coach route.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     // MARK: - Steps
@@ -341,10 +326,7 @@ extension XCTestCase {
     /// app keeps the page it showed last, so a run says where it starts; `nil` leaves it to the app.
     @MainActor
     func launchCoach(on page: CoachStart? = .athletes, arguments: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launchArguments += arguments + (page.map { ["-coachPage", $0.rawValue] } ?? [])
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.coach, arguments: arguments + (page.map { ["-coachPage", $0.rawValue] } ?? []))
         XCTAssertTrue(
             app.coachPage("Athletes").waitForExistence(timeout: UITestTimeout.launch),
             "The coach's pages did not open: \(app.debugDescription)")

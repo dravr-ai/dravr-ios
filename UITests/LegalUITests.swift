@@ -17,8 +17,7 @@ final class LegalUITests: XCTestCase {
     @MainActor
     func testOutstandingAccountAcceptsTheTermsAndLandsHome() throws {
         let athlete = try serveAthlete(standing: .legalOutstanding)
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
 
         XCTAssertTrue(
@@ -54,7 +53,6 @@ final class LegalUITests: XCTestCase {
         XCTAssertEqual(body["age_16_plus"] as? Bool, true)
         XCTAssertEqual(body["surface"] as? String, ScriptedAthlete.legalSurface)
         XCTAssertEqual(athlete.count("POST /api/auth/logout"), 0, "Accepting ended the session.")
-        app.signOut(timeout: UITestTimeout.step)
     }
 
     /// An account that existed before the Terms were required is asked to agree over a product it
@@ -63,10 +61,8 @@ final class LegalUITests: XCTestCase {
     @MainActor
     func testAnExistingAccountIsAskedWithoutAChangeOrADay() throws {
         _ = try serveAthlete(standing: .legalAsked)
-        let app = XCUIApplication.english()
-        app.launch()
+        let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         XCTAssertTrue(
             app.element("Before you continue").waitForExistence(timeout: UITestTimeout.launch),

@@ -22,10 +22,7 @@ final class AppearanceUITests: XCTestCase {
     @MainActor
     func testMainScreensHoldInDarkAtTheLargestTextSize() throws {
         let athlete = try serveAthlete(home: .rooms)
-        let app = XCUIApplication.english()
-        app.launchArguments += Self.largestText
-        app.launch()
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(.signedOut, arguments: Self.largestText)
 
         let sentence = app.staticTexts["Sign in to pick up your thread and your plan."].firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: UITestTimeout.launch), "Sign-in never appeared.")

@@ -13,19 +13,9 @@ final class CheckInUITests: XCTestCase {
     /// Signs the scripted athlete in and waits for home, which is their one thread.
     @MainActor
     private func launchIntoHome() -> XCUIApplication {
-        let app = XCUIApplication.english()
-        app.launch()
-        signInOnce(app)
+        let app = launchApp(.athlete)
+        app.waitForAthleteHome()
         return app
-    }
-
-    /// Signs in when the launch lands on sign-in; a session kept from before lands on home.
-    @MainActor
-    private func signInOnce(_ app: XCUIApplication) {
-        if app.buttons["Sign in"].waitForExistence(timeout: 5) {
-            app.signInThroughHostedPage()
-        }
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
     }
 
     /// Opens the check-in the way a notification's own tap does: through the app's link.
@@ -53,7 +43,6 @@ final class CheckInUITests: XCTestCase {
     func testTheFormIsSentThenChangedFromItsCard() throws {
         let athlete = try serveAthlete()
         let app = launchIntoHome()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         openCheckIn(app)
         XCTAssertTrue(
@@ -97,7 +86,6 @@ final class CheckInUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.checkIn.setOffline(true)
         let app = launchIntoHome()
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         openCheckIn(app)
         app.buttons["None"].tap()
@@ -109,8 +97,8 @@ final class CheckInUITests: XCTestCase {
         XCTAssertTrue(athlete.checkIn.answers.isEmpty, "The offline server saw the answer.")
 
         app.terminate()
-        app.launch()
-        signInOnce(app)
+        app.launch(as: .athlete)
+        app.waitForAthleteHome()
         XCTAssertTrue(
             app.element(containing: Self.queuedLine).waitForExistence(timeout: UITestTimeout.step),
             "The queued answer did not survive the relaunch.")
@@ -133,11 +121,9 @@ final class CheckInUITests: XCTestCase {
     func testTheWaitingAnswerIsDrawnInFullAtTheLargestTextSize() throws {
         let athlete = try serveAthlete()
         athlete.checkIn.setOffline(true)
-        let app = XCUIApplication.english()
-        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        app.launch()
-        signInOnce(app)
-        defer { app.signOut(timeout: UITestTimeout.step) }
+        let app = launchApp(
+            .athlete, arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        app.waitForAthleteHome()
 
         openCheckIn(app)
         auditScreen("Check-in sheet, largest text size", in: app)
@@ -180,10 +166,6 @@ final class CheckInUITests: XCTestCase {
     func testTheHourOfTheCheckInIsChosenInSettings() throws {
         let athlete = try serveAthlete()
         let app = launchIntoHome()
-        defer {
-            app.closeSheet(timeout: UITestTimeout.step)
-            app.signOut(timeout: UITestTimeout.step)
-        }
 
         app.buttons["Profile and settings"].tap()
         let checkIns = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Check-ins'")).firstMatch

@@ -16,7 +16,6 @@ final class ReconnectUITests: XCTestCase {
     @MainActor
     func testARepeatedSentenceIsDrawnOnce() throws {
         let app = try openThread(content: Self.sentence)
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertCard(in: app)
         auditScreen("Thread, reconnect card under a repeated sentence", in: app)
@@ -27,7 +26,6 @@ final class ReconnectUITests: XCTestCase {
     @MainActor
     func testProseThatSaysWhyLeavesTheButtonAlone() throws {
         let app = try openThread(content: "\(Self.why). Ask me again after.")
-        defer { app.signOut(timeout: UITestTimeout.step) }
 
         assertCard(in: app)
         auditScreen("Thread, reconnect button under its own prose", in: app)
@@ -56,9 +54,7 @@ final class ReconnectUITests: XCTestCase {
             rows: [], turns: [.reconnect(content: content, text: Self.sentence)], issuer: address.baseURL)
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         addTeardownBlock { server.stop() }
-        let app = XCUIApplication.english()
-        app.launch()
-        app.signInThroughHostedPage()
+        let app = launchApp(.athlete)
         XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "The thread never opened.")
         app.composer.tap()
         app.composer.typeText("How was my week?")
