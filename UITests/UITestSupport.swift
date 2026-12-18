@@ -142,9 +142,23 @@ extension XCUIApplication {
 @MainActor
 extension XCUIElement {
     /// Waits until the element can be tapped where it is drawn: on screen and not covered.
+    ///
+    /// Asked whether an element with no frame yet is hittable, XCTest fails the test ("Activation
+    /// point invalid") rather than answering no, on the first look of a long wait. The coach's pager
+    /// lays the composer out that way for a moment after sign-in, at `{{inf, inf}, {0, 0}}` on the
+    /// page off screen (run 50197709215). So the frame is read first, from one snapshot, and
+    /// hittability only once the frame is a real one.
     func waitUntilHittable(timeout: TimeInterval = UITestTimeout.step) -> Bool {
-        let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: self)
+        let hittable = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in self.isLaidOut && self.isHittable }, object: nil)
         return XCTWaiter.wait(for: [hittable], timeout: timeout) == .completed
+    }
+
+    /// Whether the element has a finite, non-empty frame, wherever it lies: whether that is on screen
+    /// is `isHittable`'s question. False, never a failure, when the element is not there at all.
+    private var isLaidOut: Bool {
+        guard let frame = try? snapshot().frame else { return false }
+        return frame.minX.isFinite && frame.minY.isFinite && frame.width > 0 && frame.height > 0
     }
 }
 
