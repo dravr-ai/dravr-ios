@@ -269,6 +269,9 @@ expect_chain no ""
 # The tier 8 retry: its decision and its orchestration, with stand-ins for xcodebuild and simctl.
 # shellcheck source=scripts/ci/test-simulator-retry.sh
 . "$SCRIPT_DIR/test-simulator-retry.sh"
+# The CI gate's verdict: the earlier green run a tree reuses, and when the gate passes.
+# shellcheck source=scripts/ci/test-gate-verdict.sh
+. "$SCRIPT_DIR/test-gate-verdict.sh"
 
 # The drift checks. Each compares committed generated files with a fresh run of its generator, so
 # each must fail on a copy where the two differ, and for that reason.

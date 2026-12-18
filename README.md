@@ -902,6 +902,17 @@ declares, or a class named twice, fails the selection. The check `Gate (lint, bu
 only when every part passed. A UI part writes no marker and withdraws an earlier one; locally, the
 gate runs `checks` unless told otherwise, so a push waits on the checks and CI runs the UI tests.
 
+A push to `main` first looks for a green CI run of a branch whose head commit has the same tree as
+the pushed commit (the job `Earlier green run of this tree`, `tested_run_for_tree` in
+`scripts/ci/gate-verdict.sh`, reading the newest `GREEN_RUNS_READ` green runs). A squash merge lands
+exactly such a tree, since the merge procedure checks that the diff is empty, and that tree holds
+the workflow, the gate and every test. When the job finds one, the four parts are skipped and
+`Gate (lint, build, test)` passes with a notice naming that run, so a squash no longer holds all
+four macOS runners for an hour to test the tree again. Only a branch run is reused, because on a
+branch the parts always run. A fix pushed straight to `main`, a squash made after `main` moved on,
+and any run started with `workflow_dispatch` run every part. A lookup that fails skips the parts
+and leaves the gate red: it never counts as finding nothing.
+
 Before a part's gate runs, the workflow points the APNs sandbox's courier hosts at `0.0.0.0` in the
 runner's `/etc/hosts` (`scripts/ci/keep-apsd-off-apns-sandbox.sh`, which `live.yml` runs too before
 the live suite), and fails the part when they do not resolve there. On the hosted runner the
@@ -1020,6 +1031,7 @@ its testers sign in to `https://app.dravr.ai`.
 | A UI test fails with "Timed out while evaluating UI query" or "Timed out while synthesizing event", and the result bundle's `StandardOutputAndStandardError-ai.dravr.app.txt` runs to hundreds of MB | The test built `XCUIApplication()` itself, so the app mirrored XCTest's log of every query to the standard error xcodebuild reads, and blocked writing it. Launch the app from `XCUIApplication.english()` (or `live()` in `LiveTests`), which turns `OS_ACTIVITY_DT_MODE` off |
 | UI tests stall on launches, exits or taps ("Failed to terminate", "Timed out while synthesizing event") in CI, and `simulator-system-<run>.log` is mostly `apsd` connecting to and dropping `N-courier.sandbox.push.apple.com` | The simulator's `apsd` is reaching the APNs sandbox again: a courier host it uses is missing from `scripts/ci/keep-apsd-off-apns-sandbox.sh`, which both workflows run. Add the name it logs to that list |
 | `Gate (lint, build, test)` is red, and the parts that did not pass were cancelled with no step run and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts" | No hosted runner was free for them. `ci-runner-retry.yml` re-runs a run's first attempt once on its own; when the re-run goes without a runner too, re-run the failed jobs by hand: `gh run rerun <run id> --failed -R dravr-ai/dravr-ios` |
+| On `main`, `Earlier green run of this tree` failed, every part was skipped and `Gate (lint, build, test)` is red | The lookup of a green branch run of the commit's tree failed (the GitHub API refused or returned no run list; the job's log has the reply), and a lookup that fails never lets the gate pass. Re-run the failed jobs: `gh run rerun <run id> --failed -R dravr-ai/dravr-ios`. To test the commit in full whatever earlier run exists, start CI by hand: `gh workflow run ci.yml --ref main -R dravr-ai/dravr-ios` |
 | `PushUITests` or `CoachPushUITests` fail with "the UI test bundle names no push relay directory" | They were run outside the gate. Run `scripts/ci/pre-push-validate.sh`, which starts `scripts/ci/push-relay.sh` and passes `DRAVR_PUSH_RELAY_DIR` |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push" | `xcrun simctl push` refused the payload or the simulator on every try for 45 s; its own output follows the message, `push-relay.sh` leaves it in `<id>.failed`, and `.derived/logs/push-relay.log` lists each try |
 | `PushUITests` or `CoachPushUITests` fail with "simctl did not deliver the push: xcrun simctl push did not return within 45 s" | `xcrun simctl push` hung on the simulator, and `push-relay.sh` killed it so the next push is not held behind it; `.derived/logs/push-relay.log` has every push's outcome and duration, and `.derived/logs/simulator-system-ui.log` the simulator's log for the run. A hung push is not sent again: on the hosted runner a push simctl hung on hung on each of three later 45 s sends in its test, while the next test's pushes went in seconds (run 48749455092); an install whose notifications are not allowed has its pushes refused at once (exit 211, `UNErrorDomain` 2003), never hung |

@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 # One run per ref: a newer push to a branch replaces the run of the push before it. On main every
-# commit keeps its own run, so a landed commit always has a verdict.
+# commit keeps its own run, so a landed commit always has a verdict: its parts', or that of the green
+# branch run of its tree (the tested-tree job).
 concurrency:
   group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
   cancel-in-progress: true
@@ -25,12 +26,60 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
+  tested-tree:
+    # A push to the default branch whose tree a green branch run already passed (a squash merge)
+    # reuses that run's verdict instead of running the parts again (scripts/ci/gate-verdict.sh says
+    # why). A branch push and a run started by hand always run the parts, so the lookup is skipped.
+    # A lookup that fails skips the parts and leaves the gate red: it never falls through to a pass.
+    name: Earlier green run of this tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Listing the workflow's runs, and checking out the script.
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.lookup.outputs.run }}
+      url: ${{ steps.lookup.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Find a green branch run of this commit's tree
+        id: lookup
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          TREE: ${{ github.event.head_commit.tree_id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          . scripts/ci/gate-verdict.sh
+          runs=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" -f status=success -f per_page="$GREEN_RUNS_READ")
+          run=$(tested_run_for_tree "$TREE" "$DEFAULT_BRANCH" <<< "$runs")
+          if [ -z "$run" ]; then
+            echo "No green branch run of tree $TREE among the newest $GREEN_RUNS_READ green runs: every part runs."
+            exit 0
+          fi
+          echo "Tree $TREE passed in run $run: the parts will not run again."
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "url=$SERVER/$REPO/actions/runs/$run" >> "$GITHUB_OUTPUT"
+
   part:
     # The gate's parts (scripts/ci/lib.sh, GATE_PARTS), each on a runner of its own, so a run takes
     # as long as its longest part rather than the sum of them, most of which is the UI tests. The
     # four parts of one run fit the account's concurrent macOS runner limit, so a run alone on the
     # account waits for no runner. Every part checks the toolchain and generates the project.
     name: ${{ matrix.name }}
+    needs: tested-tree
+    # Skipped, every part at once, when the lookup found a green branch run of this tree, and when
+    # the lookup itself failed (the implicit success() check), which the gate then reads red.
+    if: needs.tested-tree.outputs.run == ''
     runs-on: xcode-27
     # A UI part runs for about 40 to 55 minutes, its own build and boot included. Tier 8 may run a
     # test run a second time after a test runner that failed to start (scripts/ci/lib.sh,
@@ -102,15 +151,25 @@ jobs:
     # a part that failed, was cancelled or never ran makes it red; a job condition that skipped it
     # would leave a skipped check, which a reader of required checks counts as passing.
     # A branch run a newer push cancelled therefore reads red, which the newer run's verdict replaces.
+    # Parts skipped because a green branch run of the tree was found pass it, naming that run; parts
+    # skipped for any other reason fail it (scripts/ci/gate-verdict.sh, gate_verdict).
     name: Gate (lint, build, test)
-    needs: part
+    needs: [tested-tree, part]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every part of the gate passed
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Every part of the gate passed, here or in a green branch run of this tree
         env:
           PARTS: ${{ needs.part.result }}
+          REUSED_RUN: ${{ needs.tested-tree.outputs.run }}
+          REUSED_URL: ${{ needs.tested-tree.outputs.url }}
         run: |
-          echo "The gate's parts: $PARTS"
-          [ "$PARTS" = success ] || { echo "::error::A part of the gate did not pass ($PARTS)."; exit 1; }
+          set -euo pipefail
+          . scripts/ci/gate-verdict.sh
+          gate_verdict "$PARTS" "$REUSED_RUN" "$REUSED_URL"
