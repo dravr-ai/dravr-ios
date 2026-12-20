@@ -16,9 +16,6 @@ extension ScriptedAthlete {
         case zoned(TimeZone)
         /// The same plan on a day it keeps free: Today answers a rest day.
         case rest(TimeZone)
-        /// A broken answer, never "no plan": the training-plan body has no `plan` key and Today's
-        /// has no `sync`.
-        case broken
     }
 
     /// The recorded plan week's sessions, by the day they fall on around the real date in the
@@ -35,12 +32,6 @@ extension ScriptedAthlete {
         case ("GET", "/api/me/training-plan", .none):
             return .json(200, Recorded.data("training-plan"))
         case ("GET", "/api/me/calendar", .none):
-            return .json(200, Recorded.data("calendar"))
-        case ("GET", "/api/me/training-plan", .broken):
-            var body = Recorded.object("training-plan")
-            body["plan"] = nil
-            return .json(200, Recorded.encode(body))
-        case ("GET", "/api/me/calendar", .broken):
             return .json(200, Recorded.data("calendar"))
         case ("GET", "/api/me/training-plan", .zoned(let zone)):
             let week = ZonedWeek(zone: zone, dayOffset: dayOffset)

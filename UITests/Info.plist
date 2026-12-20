@@ -6,5 +6,7 @@
 	<string>$(DRAVR_API_BASE_URL)</string>
 	<key>DravrPushRelayDirectory</key>
 	<string>$(DRAVR_PUSH_RELAY_DIR)</string>
+	<key>DravrAccessibilityReport</key>
+	<string>$(DRAVR_ACCESSIBILITY_REPORT)</string>
 </dict>
 </plist>

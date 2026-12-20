@@ -468,8 +468,8 @@ scripts/ci/pre-push-validate.sh
 It is the one local gate and exactly what CI runs, which splits it into parts on runners of their
 own (`DRAVR_GATE_PART`, README "CI"; locally it runs `checks`, and CI runs the UI tests): the header, size and suppression checks
 (after their own self-test), the limitation register gates, `swift-format` and SwiftLint in strict
-mode, `xcodegen generate`, the generators' tests and both drift checks, `swift test` for every
-package, unsigned simulator builds of every target, and the simulator tests. One list of Swift files
+mode, `xcodegen generate`, the generators' tests and both drift checks, the Mac-only Keychain suite
+with `swift test`, unsigned simulator builds of every target, and the simulator tests. One list of Swift files
 (every file git knows that is not ignored) drives the checks, the formatter and SwiftLint, and the
 gate fails unless SwiftLint linted all of them and `registre.toml` scans every directory that holds
 one.

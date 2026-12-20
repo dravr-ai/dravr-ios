@@ -74,8 +74,6 @@ final class ScriptedAthlete: Sendable {
         var requests: [ServedRequest] = []
         var plan = PlanAnswer.none
         var dayOffset = 0
-        var evening = false
-        var syncFailed = false
         /// Whether the app opened the athlete's room in the coached group.
         var filedRoom = false
         /// Where the Strava card stands.
@@ -92,8 +90,6 @@ final class ScriptedAthlete: Sendable {
     let push = ScriptedPush()
     /// The coach relationship's one-time notices and the answers given to them.
     let coachNotices = ScriptedCoachNotices()
-    /// The session's token lifetime: a lapsed access token, a refused refresh.
-    let tokenLifetime = ScriptedTokens()
 
     /// Creates the account; `issuer` is the base URL the app was built against.
     init(standing: Standing = .active, home: HomeAnswer = .personalThread, issuer: String) {
@@ -155,21 +151,6 @@ final class ScriptedAthlete: Sendable {
     /// Changes how the plan reads answer from the next read on.
     func setPlan(_ plan: PlanAnswer) {
         state.withLock { $0.plan = plan }
-    }
-
-    /// Makes Today show tomorrow, as it does from the evening on the account's clock.
-    func setEvening(_ evening: Bool) {
-        state.withLock { $0.evening = evening }
-    }
-
-    /// Makes the last provider refresh fail, or not, in what Today says about the sync.
-    func setSyncFailed(_ failed: Bool) {
-        state.withLock { $0.syncFailed = failed }
-    }
-
-    /// The `If-None-Match` of every Today read, oldest first; `nil` for a read that held no tag.
-    func todayTags() -> [String?] {
-        state.withLock { $0.requests.filter { $0.path == ScriptedToday.path }.map { $0.headers["if-none-match"] } }
     }
 
     /// Moves the account's today one day on, as the account's midnight passing does.
@@ -244,32 +225,27 @@ final class ScriptedAthlete: Sendable {
     }
 
     /// A code redeemed, or a refresh token renewed. A refresh after the session ended is refused,
-    /// and so is one for a suspended account or one denied the grant, naming why; the suspended
-    /// account's refresh token stays good, as the server keeps it.
+    /// and so is one for a suspended account, naming why; the suspended account's refresh token
+    /// stays good, as the server keeps it.
     private func token(_ request: ServedRequest, _ current: State) -> ServedResponse {
         let refreshing = request.text.contains("grant_type=refresh_token")
         if refreshing {
             if current.sessionEnded {
                 return .json(400, Data(Self.invalidGrant.utf8))
             }
-            if let refusal = tokenLifetime.refusal {
-                return .json(400, refusal)
-            }
             if current.standing == .suspended {
-                return .json(400, ScriptedTokens.accessDenied(reason: "account_suspended"))
+                return .json(400, Data(Self.suspendedRefusal.utf8))
             }
-            tokenLifetime.renewed()
         } else {
             // A new sign-in is a new session, whatever became of the one before.
             state.withLock { $0.sessionEnded = false }
-            tokenLifetime.signedIn()
         }
         return .json(200, Recorded.encode(tokens(current.standing)))
     }
 
     /// The session read, as the account's standing answers it.
     private func sessionRead(_ current: State) -> ServedResponse {
-        if current.sessionEnded || tokenLifetime.accessLapsed {
+        if current.sessionEnded {
             return .json(401, Recorded.data("rooms-list-pending-401"))
         }
         switch current.standing {
@@ -291,7 +267,7 @@ final class ScriptedAthlete: Sendable {
         guard request.path.hasPrefix("/api/") else {
             return nil
         }
-        if current.sessionEnded || tokenLifetime.accessLapsed {
+        if current.sessionEnded {
             return .json(401, Recorded.data("rooms-list-pending-401"))
         }
         switch current.standing {

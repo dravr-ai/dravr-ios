@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of Today: sign in against the scripted server, read the strip, open the sheet, switch to the week.
-// ABOUTME: Covers a week with a plan, an athlete with none, a flick on the sheet, and home opening the personal thread.
+// ABOUTME: Covers a week with a plan and a flick on the sheet; no plan and no thread are package tests (PlanWordsTests, HomeTests).
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -103,54 +103,5 @@ final class TodayUITests: XCTestCase {
             sunday.waitUntilHittable(timeout: Self.settleTimeout),
             "The week stayed scrolled off screen after a flick on short content.")
         XCTAssertTrue(account.requests.contains("GET /api/me/calendar"), "The plan was never read from the server.")
-    }
-
-    /// No plan: the strip and the sheet say so once, in muted text rather than as a session's
-    /// heading, and the week lists only what was recorded, today marked, under its one empty state.
-    @MainActor
-    func testNoPlanSaysSoOnceAndListsOnlyWhatWasRecorded() throws {
-        let (app, _) = try signIn(plan: .none)
-
-        openToday(app, strip: "Today: No plan yet. Open Today.")
-        XCTAssertTrue(
-            app.element("Done: Morning ride · 1h").waitForExistence(timeout: Self.settleTimeout),
-            "Today's ride is not in the day's timeline.")
-        auditScreen("Today sheet, Day pane with no plan", in: app)
-        XCTAssertTrue(app.element("No plan yet").exists, "The sheet does not say there is no plan.")
-        XCTAssertFalse(
-            app.element(containing: "Structure:").exists, "A day with no plan draws a session's structure.")
-        XCTAssertFalse(
-            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Coming up'")).firstMatch.exists,
-            "A day with no plan lists a session to come.")
-
-        showWeek(app)
-        let sunday = app.element("Sunday, November 29, Today, Morning ride, 1h")
-        XCTAssertTrue(
-            sunday.waitForExistence(timeout: Self.settleTimeout),
-            "Today's row reads more than its date and its ride: with no plan, nothing was planned to be done.")
-        auditScreen("Today sheet, Week pane with no plan", in: app)
-        XCTAssertTrue(
-            app.element(containing: "Ask Dravr for one in your thread.").exists,
-            "The week has no empty state saying there is no plan and where to ask for one.")
-        XCTAssertFalse(
-            app.element("Wednesday, November 25").exists, "A day with nothing recorded is listed by its date alone.")
-        XCTAssertFalse(
-            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Nothing planned'"))
-                .firstMatch.exists, "The week repeats on every day what its one line already says.")
-    }
-
-    /// An athlete with no thread at all lands in the personal thread the app opens for them, not
-    /// on an empty home.
-    @MainActor
-    func testNoThreadOpensThePersonalThread() throws {
-        let (app, account) = try signIn(plan: .none)
-
-        XCTAssertTrue(
-            app.element("Message to Dravr").waitForExistence(timeout: Self.launchTimeout),
-            "Home did not open on the personal thread; the shell shows: \(app.debugDescription)")
-        auditScreen("Personal thread, first opened", in: app)
-        XCTAssertFalse(app.staticTexts["No threads yet."].exists, "Home still shows an empty list.")
-        XCTAssertTrue(
-            account.requests.contains("POST /api/chat/personal/topics"), "The app never opened a topic.")
     }
 }

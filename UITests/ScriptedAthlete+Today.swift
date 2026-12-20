@@ -1,5 +1,5 @@
 // ABOUTME: The scripted athlete's GET /api/me/today, built from the same plan week the calendar read serves.
-// ABOUTME: The day shown follows the account's zone, the evening switch and the athlete's turned day, as the server's does.
+// ABOUTME: The day shown follows the account's zone and the athlete's turned day, as the server's does.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -7,9 +7,8 @@
 import Foundation
 
 extension ScriptedAthlete {
-    /// Today for the plan the account holds: the recorded week's session on the day shown (the
-    /// account's today, or the day after it in the evening), placed on Garmin; a rest day; or no
-    /// plan at all. A broken answer has no `sync`, so the app cannot read it.
+    /// Today for the plan the account holds: the recorded week's session on the account's today,
+    /// placed on Garmin; a rest day; or no plan at all.
     func today(_ request: ServedRequest, _ current: State) -> ServedResponse? {
         guard request.method == "GET", request.path == ScriptedToday.path else {
             return nil
@@ -17,22 +16,19 @@ extension ScriptedAthlete {
         let zone: TimeZone
         switch current.plan {
         case .zoned(let given), .rest(let given): zone = given
-        case .none, .broken: zone = .gmt
+        case .none: zone = .gmt
         }
         let week = ZonedWeek(zone: zone, dayOffset: current.dayOffset)
-        let shown = current.evening ? week.today.adding(1) : week.today
+        let shown = week.today
         let sessions = daySessions(week, shown: shown, for: current.plan)
-        var body: [String: Any] = [
+        let body: [String: Any] = [
             "time_zone": zone.identifier, "today": week.today.text,
-            "day": ["date": shown.text, "shows": current.evening ? "tomorrow" : "today"],
+            "day": ["date": shown.text, "shows": "today"],
             "has_plan": current.plan.hasPlan, "rest_day": current.plan.isRest,
             "sessions": sessions,
-            "timeline": timeline(sessions, on: shown, evening: current.evening),
-            "sync": ScriptedToday.sync(failed: current.syncFailed, asOf: "\(week.today.text)T13:30:00+00:00"),
+            "timeline": timeline(sessions, on: shown),
+            "sync": ScriptedToday.sync(asOf: "\(week.today.text)T13:30:00+00:00"),
         ]
-        if case .broken = current.plan {
-            body["sync"] = nil
-        }
         return ScriptedToday.answer(body, to: request)
     }
 
@@ -71,14 +67,13 @@ extension ScriptedAthlete {
         return zones
     }
 
-    /// What the shown day holds in the server's order: the check-in, the sessions, then the ride; a
-    /// day shown in the evening is tomorrow's, which holds no recorded workout.
-    private func timeline(_ sessions: [[String: Any]], on shown: Day, evening: Bool) -> [[String: Any]] {
+    /// What the shown day holds in the server's order: the check-in, the sessions, then the ride.
+    private func timeline(_ sessions: [[String: Any]], on shown: Day) -> [[String: Any]] {
         let checkIn: [String: Any] = [
             "kind": "check_in", "at": "\(shown.text)T13:00:00+00:00", "cadence": "daily", "local_hour": 8,
         ]
         let planned = sessions.map { ["kind": "session", "position": $0["position"] ?? 0] as [String: Any] }
-        let recorded = evening ? [] : [ScriptedToday.ride(startingAt: "\(shown.text)T14:05:00+00:00")]
+        let recorded = [ScriptedToday.ride(startingAt: "\(shown.text)T14:05:00+00:00")]
         return [checkIn] + planned + recorded
     }
 }
@@ -87,7 +82,7 @@ extension ScriptedAthlete.PlanAnswer {
     /// Whether the athlete has a plan to say anything about the day.
     fileprivate var hasPlan: Bool {
         switch self {
-        case .zoned, .rest, .broken: true
+        case .zoned, .rest: true
         case .none: false
         }
     }

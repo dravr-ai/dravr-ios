@@ -11,8 +11,8 @@ import Testing
 // The suite is compiled for macOS only. A package test bundle on an iOS simulator runs without
 // a host app, so it has no Keychain access group and every SecItem call answers
 // errSecMissingEntitlement (-34018): there the live Keychain can only be reached from inside
-// the signed-in app, which is the UI tests' ground. On the Mac, where the gate runs every
-// package's tests, the same Security framework calls run for real.
+// the signed-in app, which is the UI tests' ground. On the Mac, where the gate runs this suite
+// with swift test, the same Security framework calls run for real.
 #if os(macOS)
     @Suite("KeychainStore (live)")
     struct KeychainStoreTests {

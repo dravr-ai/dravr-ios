@@ -26,9 +26,6 @@ enum TurnScript: Sendable {
     /// a divider, the command's answer and the agent's welcome, and the person stays on the thread,
     /// as the live suite saw it do (LiveTests/WireContractTests.swift).
     case topic
-    /// Ends on a reply whose stored content is `content`, with the `reconnect` block the server
-    /// sends for a dropped Garmin connection: its link and its sentence `text`.
-    case reconnect(content: String, text: String)
 }
 
 /// A personal thread on a scripted server.
@@ -127,16 +124,12 @@ final class ScriptedPierre: Sendable {
 
     private let state: Mutex<State>
     private let issuer: String
-    private let markLatency: Duration
 
     /// Creates the thread with its stored `rows`, oldest first, and the scripts of the turns
     /// that will be sent to it, in order. `issuer` is the base URL the app was built against.
-    /// `markLatency` is how long the server takes to answer a mark of the read marker: a loaded
-    /// machine answers it after the read that follows a turn, as the hosted runner once did.
-    init(rows: [Row], turns: [TurnScript], issuer: String, markLatency: Duration = .zero) {
+    init(rows: [Row], turns: [TurnScript], issuer: String) {
         state = Mutex(State(rows: rows, turns: turns))
         self.issuer = issuer
-        self.markLatency = markLatency
     }
 
     /// `pairs` questions and their one-line answers, oldest first, a minute apart and ending an
@@ -170,10 +163,6 @@ final class ScriptedPierre: Sendable {
     /// is offered, then the plan behind the Today strip. Anything else is not scripted and answers 404.
     @Sendable func answer(_ request: ServedRequest) async -> ServedResponse {
         state.withLock { $0.requests.append("\(request.method) \(request.path)") }
-        if request.method == "POST", request.path.hasSuffix("/read"), markLatency > .zero {
-            // The app may cancel the mark meanwhile; the answer then goes to a closed connection.
-            try? await Task.sleep(for: markLatency)
-        }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "ui-test", user: Self.user) ?? thread(request)
             ?? Self.starters(request) ?? plan(request)
             ?? json(["error": "not scripted", "code": "ResourceNotFound"], status: 404)
@@ -265,8 +254,6 @@ final class ScriptedPierre: Sendable {
             ])
         case .topic:
             return openTopic(question: question, serial: next.serial)
-        case .reconnect(let content, let text):
-            return offerReconnect(question: question, content: content, text: text, serial: next.serial)
         case .reply(let reply, let hold, let slices, let pace):
             var steps: [StreamStep] = hold.map { [.gate($0)] } ?? []
             steps.append(.frame(event: "progress", data: Self.stage))
@@ -280,18 +267,6 @@ final class ScriptedPierre: Sendable {
                 .frame(event: "done", data: Self.encode(store(question: question, reply: reply, serial: next.serial))))
             return .eventStream(steps)
         }
-    }
-
-    /// A reply of `content` with a reconnect block, as the server streams and then repeats it.
-    private func offerReconnect(question: String, content: String, text: String, serial: Int) -> ServedResponse {
-        var envelope = store(question: question, reply: content, serial: serial)
-        var assistant = envelope["assistant"] as? [String: Any?] ?? [:]
-        let blocks = [Self.prose(content), Self.reconnect(text: text)]
-        assistant["blocks"] = blocks
-        envelope["assistant"] = assistant
-        return .eventStream(
-            blocks.map { .frame(event: "block", data: Self.encode($0)) }
-                + [.frame(event: "done", data: Self.encode(envelope))])
     }
 
     /// Stores the turn's question and reply and returns its `done` envelope. A command's rows end

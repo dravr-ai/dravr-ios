@@ -13,6 +13,6 @@
 features:
   - name: accessibility-audit-gating
     surface: UITests/AccessibilityAudit.swift (gatingAuditTypes)
-    current: every audit type reports its findings as xcresult attachments and none fails a UI test (gatingAuditTypes is empty)
+    current: trait gates (its findings fail a UI test); the other six types run only in a UI test build with DRAVR_ACCESSIBILITY_REPORT=YES (the CI workflow's accessibility_report input), which attaches their findings to the result bundle
     advance_when: an audit type has zero findings on every screen the UI tests reach, then it joins gatingAuditTypes
     review_by: 2027-01-15

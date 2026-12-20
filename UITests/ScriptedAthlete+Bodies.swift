@@ -13,6 +13,10 @@ extension ScriptedAthlete {
     static let refreshToken = "scripted-refresh"
     /// The live server's refusal of a refresh token it no longer honours (the live suite's capture).
     static let invalidGrant = #"{"error":"invalid_grant","error_description":"Invalid or expired refresh token"}"#
+    /// The token endpoint's refusal of a suspended account's refresh, naming its state as `reason`
+    /// (`crates/pierre-routes-auth/src/token_errors.rs`, `grant_error_response`).
+    static let suspendedRefusal =
+        #"{"error":"access_denied","error_description":"Account refused","reason":"account_suspended"}"#
     /// The 403 of an account that is not let in, in the envelope the pending capture shows, with the
     /// server's `AccountSuspended` code and message (`crates/pierre-core/src/errors/mod.rs`).
     static var suspendedBody: Data {

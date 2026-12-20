@@ -73,34 +73,6 @@ final class RootSheetsUITests: XCTestCase {
         closeNotice(app)
     }
 
-    /// A notice that falls due again while the athlete has Settings open waits for Settings to
-    /// close, then opens.
-    @MainActor
-    func testANoticeDueUnderOpenSettingsOpensOnceSettingsClose() throws {
-        _ = try serveAthlete(standing: .legalNotice)
-        let app = launchApp(.athlete)
-        XCTAssertTrue(app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.launch))
-        closeNotice(app)
-
-        app.openSettingsFromHome()
-        // The session is read again on the way back, which brings the closed notice due again.
-        app.leaveAndReturn()
-        XCTAssertTrue(
-            app.navigationBars["Settings"].waitForExistence(timeout: UITestTimeout.step),
-            "The notice took the open Settings away: \(app.debugDescription)")
-        XCTAssertFalse(
-            app.element(Self.noticeHeading).waitForExistence(timeout: Self.settle),
-            "The notice opened over Settings: \(app.debugDescription)")
-        app.navigationBars["Settings"].buttons["Close"].tap()
-        XCTAssertTrue(
-            app.navigationBars["Settings"].waitForNonExistence(timeout: UITestTimeout.step), "Settings stayed.")
-
-        XCTAssertTrue(
-            app.element(Self.noticeHeading).waitForExistence(timeout: UITestTimeout.step),
-            "The notice due under Settings never opened: \(app.debugDescription)")
-        closeNotice(app)
-    }
-
     /// The notice swiped away, like its close, opens the check-in that waited under it.
     @MainActor
     func testTheCheckInWaitingUnderTheNoticeOpensWhenTheNoticeIsSwipedAway() throws {

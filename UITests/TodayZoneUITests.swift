@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests of Today in the account's own time zone, a day ahead of the device's, and of its day turning.
-// ABOUTME: Also a plan body the server broke, which reads as a failure and never as "no plan".
+// ABOUTME: A plan body the server broke reading as a failure is DravrPlan's PlanDecodingTests and PlanStoreTests.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -51,29 +51,6 @@ final class TodayZoneUITests: XCTestCase {
             mondays.contains(ZonedWeek(zone: Self.accountZone, dayOffset: 1).monday(of: today.adding(1)).text),
             "The week holding the account's new day was never read: \(mondays)")
         app.closeSheet(timeout: UITestTimeout.step)
-    }
-
-    /// A training-plan body without its `plan` key is a broken answer: the strip says the plan
-    /// could not be loaded, never "No plan yet". Once the server answers properly, the next
-    /// return to the app reads the athlete as having no plan.
-    @MainActor
-    func testABrokenPlanBodyReadsAsAFailureNotAsNoPlan() throws {
-        let athlete = try serveAthlete()
-        athlete.setPlan(.broken)
-        let app = launchApp(.athlete)
-
-        let failed = app.buttons["Today: Your plan couldn't be loaded. Open Today."]
-        XCTAssertTrue(
-            failed.waitForExistence(timeout: UITestTimeout.launch),
-            "A broken plan body is not read as a failure: \(app.debugDescription)")
-        auditScreen("Home, plan failed to load", in: app)
-        XCTAssertFalse(app.buttons["Today: No plan yet. Open Today."].exists, "A broken body reads as no plan.")
-
-        athlete.setPlan(.none)
-        app.leaveAndReturn()
-        XCTAssertTrue(
-            app.buttons["Today: No plan yet. Open Today."].waitForExistence(timeout: UITestTimeout.step),
-            "The server's answer after the failure is not read: \(app.debugDescription)")
     }
 
     // MARK: - Steps

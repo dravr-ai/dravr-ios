@@ -1,5 +1,5 @@
-// ABOUTME: End-to-end tests of what Today says about the day the server shows: tomorrow in the evening, rest, a failed sync, the check-in.
-// ABOUTME: And that a day nothing changed on is read again with the entity tag it was given, never in full.
+// ABOUTME: End-to-end tests of what Today says about the day the server shows: a rest day, and the check-in opened from Today.
+// ABOUTME: Tomorrow in the evening, a failed sync and a revalidated day are DravrPlan's TodayWordsTests and TodayStoreTests.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -27,60 +27,6 @@ final class TodayStatesUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
-    /// In the evening the server shows tomorrow, and the strip, the sheet and the sentence say so;
-    /// the day the server then turns back to today is read when the app returns.
-    @MainActor
-    func testTheEveningShowsTomorrowAndTheMorningShowsTodayAgain() throws {
-        let (app, athlete) = try launch(plan: .zoned(Self.accountZone)) { $0.setEvening(true) }
-        let tomorrow = ZonedWeek(zone: Self.accountZone, dayOffset: 0).today.adding(1)
-        let weekday = Self.weekday(of: tomorrow)
-
-        let evening = strip(app, beginningWith: "Tomorrow, \(weekday): \(ScriptedAthlete.sessionTomorrow)")
-        XCTAssertTrue(
-            evening.waitForExistence(timeout: UITestTimeout.launch),
-            "The strip does not name tomorrow's session: \(app.debugDescription)")
-        waitFor(
-            evening, NSPredicate(format: "label ENDSWITH %@", "Open the plan."), in: app,
-            "Tomorrow's strip opens the plan.")
-        auditScreen("Home, evening strip naming tomorrow", in: app)
-
-        evening.tap()
-        XCTAssertTrue(
-            app.staticTexts["Tomorrow · \(weekday)"].waitForExistence(timeout: UITestTimeout.step),
-            "The sheet does not head the day as tomorrow: \(app.debugDescription)")
-        auditScreen("Today sheet, tomorrow", in: app)
-        XCTAssertFalse(
-            app.element(containing: "Done: Morning ride").exists, "Tomorrow lists a ride recorded today.")
-        app.closeSheet(timeout: UITestTimeout.step)
-
-        athlete.setEvening(false)
-        app.leaveAndReturn()
-        XCTAssertTrue(
-            strip(app, beginningWith: "Today: \(ScriptedAthlete.sessionToday)").waitForExistence(
-                timeout: UITestTimeout.step),
-            "The strip does not turn back to today: \(app.debugDescription)")
-    }
-
-    /// A day that did not change is asked for again with its tag and read as unchanged: the strip
-    /// keeps its line, and the server is asked, not told.
-    @MainActor
-    func testAnUnchangedDayIsRevalidatedWithItsTag() throws {
-        let (app, athlete) = try launch(plan: .zoned(Self.accountZone))
-        XCTAssertTrue(
-            strip(app, beginningWith: "Today: \(ScriptedAthlete.sessionToday)").waitForExistence(
-                timeout: UITestTimeout.launch), "The strip never named today's session.")
-
-        app.leaveAndReturn()
-
-        waitUntil("The day was not read again when the app returned.") { athlete.todayTags().count >= 2 }
-        let tags = athlete.todayTags()
-        XCTAssertNil(tags[0], "The first read held a tag.")
-        XCTAssertNotNil(tags[1], "The second read did not send the tag it was given.")
-        XCTAssertTrue(
-            strip(app, beginningWith: "Today: \(ScriptedAthlete.sessionToday)").exists,
-            "A day the server said had not changed emptied the strip.")
-    }
-
     /// A day the plan keeps free reads as rest, once, as the day's headline over the line that says
     /// the plan keeps it free, and draws no session.
     @MainActor
@@ -104,28 +50,6 @@ final class TodayStatesUITests: XCTestCase {
         auditScreen("Today sheet, rest day", in: app)
         XCTAssertFalse(app.element(containing: "Structure:").exists, "A rest day draws a session's structure.")
         XCTAssertFalse(app.element(containing: "Coming up").exists, "A rest day lists a session to come.")
-    }
-
-    /// A provider refresh that failed puts a warning on the strip, spoken beside its sentence, and
-    /// the sheet says which provider and when it last synced.
-    @MainActor
-    func testAFailedSyncIsOnTheStripAndTheSheet() throws {
-        let (app, _) = try launch(plan: .zoned(Self.accountZone)) { $0.setSyncFailed(true) }
-
-        let strip = strip(app, beginningWith: "Today: \(ScriptedAthlete.sessionToday)")
-        XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The strip never appeared.")
-        // The day's check-in is still to answer too, which the strip says first.
-        waitFor(
-            strip, NSPredicate(format: "value CONTAINS %@", "Garmin Connect didn't sync"), in: app,
-            "The strip does not say the sync failed.")
-        auditScreen("Home, strip with a failed sync", in: app)
-
-        strip.tap()
-        XCTAssertTrue(
-            app.element(containing: "Garmin Connect couldn't refresh. Last synced").waitForExistence(
-                timeout: UITestTimeout.step),
-            "The sheet does not say which provider failed: \(app.debugDescription)")
-        auditScreen("Today sheet, failed sync", in: app)
     }
 
     /// A check-in the day asks and the athlete has not answered marks the strip, which still opens

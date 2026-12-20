@@ -188,11 +188,9 @@ final class ThreadUITests: XCTestCase {
     }
 
     /// Starts the scripted server on the port the app was built against.
-    private func serve(
-        rows: [ScriptedPierre.Row], turns: [TurnScript], markLatency: Duration = .zero
-    ) throws -> ScriptedPierre {
+    private func serve(rows: [ScriptedPierre.Row], turns: [TurnScript]) throws -> ScriptedPierre {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
-        let pierre = ScriptedPierre(rows: rows, turns: turns, issuer: address.baseURL, markLatency: markLatency)
+        let pierre = ScriptedPierre(rows: rows, turns: turns, issuer: address.baseURL)
         server = try ScriptedServer.start(port: address.port, timeout: Self.stepTimeout, router: pierre.answer)
         return pierre
     }
@@ -246,58 +244,6 @@ final class ThreadUITests: XCTestCase {
             pierre.requests.contains("GET /api/chat/conversations/\(ScriptedPierre.rotatedConversationID)/messages"),
             "The new thread was never read.")
     }
-
-    /// A turn no model answered ends on the server's `failed` frame, and the server files the
-    /// question with its own apology as the reply: the thread shows that reply under the question,
-    /// keeps the question once, and offers no Retry for a question the server already holds.
-    @MainActor
-    func testATurnNoModelAnsweredShowsTheServersReplyAndNoRetry() throws {
-        _ = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable])
-        let app = launchIntoThread()
-
-        send("How was my week?", in: app)
-        XCTAssertTrue(
-            app.element(containing: "I can't answer right now").waitForExistence(timeout: Self.stepTimeout),
-            "The reply the server filed for the failed turn is not in the thread.")
-        auditScreen("Thread, the server's reply to a failed turn", in: app)
-        XCTAssertEqual(
-            app.descendants(matching: .any).matching(
-                NSPredicate(format: "label BEGINSWITH %@", "You, How was my week?")
-            )
-            .count, 1, "The question is not in the thread exactly once.")
-        // The turn's own Retry is drawn in the transcript; a refresh bar's, over it, answers a read.
-        let transcript = app.scrollViews.containing(
-            NSPredicate(format: "label BEGINSWITH %@", "You, How was my week?")
-        ).firstMatch
-        XCTAssertTrue(transcript.exists, "The thread's transcript is not on screen.")
-        XCTAssertFalse(
-            transcript.buttons["Retry"].exists, "A question the server holds is offered for a second send.")
-        XCTAssertFalse(
-            app.element(containing: "Dravr is temporarily unavailable").exists,
-            "The turn still reads as failed although the server answered it.")
-    }
-
-    /// CI run 46329100609 read "You're offline" over this thread while the scripted server was up:
-    /// the read that follows the failed turn lands the server's rows over the pending one, and the
-    /// mark of the read marker still in flight for the row before them is cancelled with its view
-    /// task. A slow mark makes that order certain; a cancelled request is no failed read.
-    @MainActor
-    func testAReadMarkOvertakenByTheTurnsRowsLeavesNoOfflineBar() throws {
-        let pierre = try serve(rows: ScriptedPierre.history(pairs: 2), turns: [.unavailable], markLatency: .seconds(3))
-        let app = launchIntoThread()
-
-        send("How was my week?", in: app)
-        XCTAssertTrue(
-            app.element(containing: "I can't answer right now").waitForExistence(timeout: Self.stepTimeout),
-            "The reply the server filed for the failed turn is not in the thread.")
-        XCTAssertFalse(
-            app.element(containing: "You're offline").waitForExistence(timeout: Self.markSettleTimeout),
-            "A read-marker mark the app cancelled reads as being offline.")
-        XCTAssertGreaterThanOrEqual(reads(pierre), 2, "The thread was not marked read again once the turn landed.")
-    }
-
-    /// Longer than a slow mark takes, so a mark cancelled or answered meanwhile has said its last.
-    private static let markSettleTimeout: TimeInterval = 6
 
     /// Brings the transcript back to its first rows, dragging in its upper part only, above where
     /// the keyboard sits.

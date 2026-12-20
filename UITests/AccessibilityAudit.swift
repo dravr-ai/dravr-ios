@@ -1,5 +1,5 @@
-// ABOUTME: Audits the screen on display with XCTest's accessibility audit and keeps its screenshot.
-// ABOUTME: A finding of a gating audit type fails the test; every other finding is attached to the result as a report.
+// ABOUTME: Audits the screen on display with XCTest's accessibility audit for its gating types, and keeps its screenshot.
+// ABOUTME: A gating finding fails the test; with DRAVR_ACCESSIBILITY_REPORT=YES every other type runs and is reported.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -9,17 +9,24 @@ import XCTest
 @MainActor
 extension XCTestCase {
     /// The audit types whose findings fail the test. A type joins this set once no screen the UI tests
-    /// reach raises it, so a regression in that type fails CI from then on. Until then its findings are
-    /// reported, never excused: each one is attached to the result bundle with the screen's screenshot,
-    /// and there is no list of ignored elements.
-    static var gatingAuditTypes: XCUIAccessibilityAuditType { [] }
+    /// reach raises it, so a regression in that type fails CI from then on: `trait` raised nothing on
+    /// any screen, light or dark. Until a type joins, its findings are reported, never excused, and
+    /// there is no list of ignored elements.
+    static var gatingAuditTypes: XCUIAccessibilityAuditType { .trait }
 
-    /// Audits the screen `app` shows, named `screen` in the report, for every audit type, and attaches
-    /// its screenshot to the result bundle whatever the outcome, so a run is also the screen walk.
+    /// The Info.plist key of the UI test bundle that asks for every audit type to run
+    /// (`DRAVR_ACCESSIBILITY_REPORT`, `YES` or `NO`).
+    private static let reportKey = "DravrAccessibilityReport"
+
+    /// Audits the screen `app` shows, named `screen` in the report, and attaches its screenshot to the
+    /// result bundle whatever the outcome, so a run is also the screen walk.
     ///
-    /// Every issue the audit raises is listed, each on its own line naming the screen, the audit type,
-    /// the element's label and frame, and the audit's description. An issue of a gating type fails the
-    /// test; the rest go into one `accessibility findings` attachment per screen.
+    /// Only the gating types run, since only they can fail a test: an audit takes seconds per type
+    /// and per screen, and the reporting types' findings went unread on every push. A bundle built
+    /// with `DRAVR_ACCESSIBILITY_REPORT=YES` audits every type, for the accessibility work that reads
+    /// them. Every issue raised is listed, each on its own line naming the screen, the audit type,
+    /// the element's label and frame, and the audit's description. An issue of a gating type fails
+    /// the test; the rest go into one `accessibility findings` attachment per screen.
     func auditScreen(
         _ screen: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
@@ -34,7 +41,7 @@ extension XCTestCase {
         // long screen (a reply with a chart, a table and a plan), where each type alone takes seconds.
         // A type that still runs out of time is audited once more before the test fails: a timeout
         // says the runner was slow, not that the screen has a finding.
-        for type in Self.auditTypes {
+        for type in auditedTypes() {
             var attempt = 1
             while true {
                 do {
@@ -76,6 +83,17 @@ extension XCTestCase {
         for finding in failing {
             XCTFail("\(screen): \(finding)", file: file, line: line)
         }
+    }
+
+    /// The types this run audits: the gating ones, or every type in a bundle built with
+    /// `DRAVR_ACCESSIBILITY_REPORT=YES`.
+    private func auditedTypes() -> [XCUIAccessibilityAuditType] {
+        let reportsEveryType =
+            Bundle(for: type(of: self)).object(forInfoDictionaryKey: Self.reportKey) as? String == "YES"
+        guard !reportsEveryType else {
+            return Self.auditTypes
+        }
+        return Self.auditTypes.filter { !Self.gatingAuditTypes.isDisjoint(with: $0) }
     }
 
     /// Every audit type the SDK names, each with the name a finding is reported under.

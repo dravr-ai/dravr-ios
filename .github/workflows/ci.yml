@@ -8,6 +8,11 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      accessibility_report:
+        description: "Run every accessibility audit type and attach the findings of those that do not gate"
+        type: boolean
+        default: false
   push:
     branches: ["main", "feature/**", "claude/**"]
 
@@ -105,6 +110,8 @@ jobs:
             timeout: 120
     env:
       DRAVR_GATE_PART: ${{ matrix.part }}
+      # Every audit type only when a run started by hand asks for it (UITests/AccessibilityAudit.swift).
+      DRAVR_ACCESSIBILITY_REPORT: ${{ inputs.accessibility_report && 'YES' || 'NO' }}
     steps:
       - uses: actions/checkout@v4
         with:

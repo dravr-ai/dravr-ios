@@ -308,7 +308,7 @@ passed_test_count() {
 # `all` is every part in one process; it and `checks`, the local default, write the marker. CI runs
 # each part on its own runner at once, so the run takes as long as its longest part instead of
 # their sum. The UI tests are most of a whole run, so they are split three ways.
-#   checks    tiers 0 to 7 (the checks, lint, the generators, the host tests and the builds), then
+#   checks    tiers 0 to 7 (the checks, lint, the generators, the Mac-only suite and the builds), then
 #             the package test bundles on the simulator (tier 8): together still shorter than a UI
 #             part, and one runner fewer, which keeps every part within the account's concurrent
 #             macOS runner limit
@@ -316,10 +316,16 @@ passed_test_count() {
 # UI_SHARD_1 and UI_SHARD_2 name the classes ui-1 and ui-2 run, balanced by their durations; ui-3
 # runs every other class, the appearance suite's dark pass included, so a class named in no list
 # still runs. DARK_UI_TESTS runs in its own pass with the simulator set to dark (pre-push-validate.sh).
+# Balanced on run 50327022582's class durations less the audit types that only report: about 26 min
+# of tests a part. ui-1 holds the three classes that meet the notification prompt, so one part waits
+# for it.
 GATE_PARTS="all checks ui-1 ui-2 ui-3"
-UI_SHARD_1="CoachUITests CheckInUITests SettingsUITests"
-UI_SHARD_2="CoachDraftUITests ThreadUITests CoachSharingUITests RoomsUITests LegalUITests LaunchUITests"
+UI_SHARD_1="CheckInUITests CoachPushUITests PushUITests SettingsUITests RootSheetsUITests RoomsUITests CoachTrainingUITests WeekUITests TodayZoneUITests ThreadVoiceUITests"
+UI_SHARD_2="CoachPagesUITests CoachUITests ThreadUITests SessionUITests ConnectUITests LegalUITests RouteUITests ThreadStartUITests"
 DARK_UI_TESTS=AppearanceUITests
+
+# The one package suite that runs on the Mac and not on the simulator (pre-push-validate.sh, tier 6).
+MAC_ONLY_SUITE=KeychainStoreTests
 
 # gate_part_known <part>: whether <part> is one of GATE_PARTS, compared whole, so a value naming two
 # parts or a part with spaces around it is refused rather than run as a part that runs nothing.

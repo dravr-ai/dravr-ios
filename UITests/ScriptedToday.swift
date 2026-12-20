@@ -48,18 +48,9 @@ enum ScriptedToday {
         ]
     }
 
-    /// A sync that is current as of `instant`, or one that failed after a good sync at `instant`.
-    static func sync(failed: Bool, asOf instant: String) -> [String: Any] {
-        guard failed else {
-            return ["as_of": instant, "failure": NSNull()]
-        }
-        return [
-            "as_of": instant,
-            "failure": [
-                "provider": "garmin", "provider_name": "Garmin Connect", "failed_at": instant,
-                "last_synced_at": instant,
-            ],
-        ]
+    /// A sync that is current as of `instant`.
+    static func sync(asOf instant: String) -> [String: Any] {
+        ["as_of": instant, "failure": NSNull()]
     }
 
     /// The day the strip and the sheet read: Sunday in Toronto, 08:42 being 13:42Z. With a plan, the
@@ -79,7 +70,7 @@ enum ScriptedToday {
             "day": ["date": "2026-11-29", "shows": "today"], "has_plan": hasPlan, "rest_day": false,
             "sessions": hasPlan ? [thresholdSession(placed: "2026-11-29T13:42:00+00:00")] : [],
             "timeline": hasPlan ? [checkIn, published, session, ride] : [checkIn, ride],
-            "sync": sync(failed: false, asOf: "2026-11-29T13:30:00+00:00"),
+            "sync": sync(asOf: "2026-11-29T13:30:00+00:00"),
         ]
     }
 

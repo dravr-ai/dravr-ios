@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end tests of the Week view's pages: a week at a time within the plan, back to this week, at the largest text.
+// ABOUTME: End-to-end tests of the Week view's pages: a week at a time within the plan, and back to this week.
 // ABOUTME: And a plan card's line about the plan's later weeks, which opens the Week view on the first of them.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -9,10 +9,6 @@ import XCTest
 final class WeekUITests: XCTestCase {
     /// The account's zone: UTC, so the account's civil days are the real date's.
     private static let accountZone = TimeZone.gmt
-    /// The largest accessibility text size.
-    private static let largestText = [
-        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
-    ]
     /// The calendar route, whose `from` names the week each read asked for.
     private static let calendarPath = "/api/me/calendar"
 
@@ -70,32 +66,6 @@ final class WeekUITests: XCTestCase {
         XCTAssertTrue(
             heading(app, "Last week · ").waitForExistence(timeout: UITestTimeout.step),
             "A switch to Today and back lost the week the athlete paged to.")
-    }
-
-    /// At the largest text size the week with no plan keeps its heading, its controls and its one
-    /// empty state on screen, each control reachable and 44 pt tall.
-    @MainActor
-    func testTheWeekWithNoPlanHoldsAtTheLargestTextSize() throws {
-        let (app, _) = try launchAthlete(plan: .none, arguments: Self.largestText)
-        openWeek(app)
-
-        XCTAssertTrue(
-            app.element(containing: "Ask Dravr for one in your thread.").waitForExistence(timeout: UITestTimeout.step),
-            "The week with no plan has no empty state: \(app.debugDescription)")
-        let window = app.windows.firstMatch.frame
-        for label in ["Previous week", "Following week"] {
-            let control = app.buttons[label]
-            XCTAssertTrue(control.exists, "\(label) is missing at the largest text size.")
-            XCTAssertTrue(
-                window.insetBy(dx: -0.5, dy: -0.5).contains(control.frame), "\(label) leaves the screen.")
-            XCTAssertGreaterThanOrEqual(control.frame.height, 44, "\(label) is under 44 pt.")
-        }
-        XCTAssertTrue(app.buttons["Previous week"].isHittable, "Previous week cannot be tapped.")
-        XCTAssertFalse(app.buttons["Following week"].isEnabled, "With no plan the view pages past this week.")
-        let heading = heading(app, "This week · ")
-        XCTAssertTrue(heading.exists, "The week's heading is missing.")
-        XCTAssertLessThanOrEqual(heading.frame.maxX, window.maxX + 0.5, "The week's heading runs off screen.")
-        auditScreen("Today sheet, Week pane with no plan, largest text", in: app)
     }
 
     /// In the athlete's own thread, a plan card's line about the weeks it holds back is a button

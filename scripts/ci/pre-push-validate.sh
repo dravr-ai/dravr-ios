@@ -12,7 +12,8 @@
 #   4  xcodegen generate
 #   5  generators: swift test for every package under Tools/, then the committed design tokens and
 #      strings compared with what the generators write
-#   6  swift test on the host for every package under Packages/; the live-server suite is compiled
+#   6  the one Mac-only package suite (DravrAPI's Keychain suite, swift test); the live-server suite
+#      is compiled
 #   7  simulator builds of every target (Debug), and of the app in Release; what each bundle must embed;
 #      the live suite compiled, never run
 #   8  simulator tests of the Dravr scheme on a simulator booted and settled first: the package test
@@ -44,6 +45,17 @@ gate_part_known "$GATE_PART" || {
     echo "BLOCKED: DRAVR_GATE_PART=$GATE_PART is not a part of the gate. The parts: $GATE_PARTS"
     exit 1
 }
+# DRAVR_ACCESSIBILITY_REPORT=YES builds the UI tests to run every accessibility audit type and attach
+# the findings of the types that do not gate (UITests/AccessibilityAudit.swift). Unset or NO, only the
+# gating types run: they are the only ones that can fail a test.
+ACCESSIBILITY_REPORT="${DRAVR_ACCESSIBILITY_REPORT:-NO}"
+case "$ACCESSIBILITY_REPORT" in
+    YES | NO) ;;
+    *)
+        echo "BLOCKED: DRAVR_ACCESSIBILITY_REPORT=$ACCESSIBILITY_REPORT is neither YES nor NO."
+        exit 1
+        ;;
+esac
 # What each tier passed, for the summary; a part leaves the tiers it does not run at zero.
 TOOL_TESTS=0
 HOST_TESTS=0
@@ -117,14 +129,15 @@ boot_simulator() {
     echo "Simulator booted and settled in $((SECONDS - started)) s"
 }
 
-# host_tests <package directory>: runs the package's tests on the Mac and sets HOST_TEST_COUNT to
-# how many passed. swift test exits 0 when a package has no test at all, so the count is read from
-# the summary and zero blocks.
+# host_tests <package directory> [swift test argument...]: runs the package's tests on the Mac and
+# sets HOST_TEST_COUNT to how many passed. swift test exits 0 when a package has no test at all, or
+# none its filter names, so the count is read from the summary and zero blocks.
 host_tests() {
     local package_dir="$1" package
+    shift
     package=$(basename "$package_dir")
     run_logged "swift-test-$package" swift test --package-path "$package_dir" \
-        --scratch-path "$DERIVED/spm/$package" --disable-xctest
+        --scratch-path "$DERIVED/spm/$package" --disable-xctest "$@"
     HOST_TEST_COUNT=$(sed -n 's/.*Test run with \([0-9][0-9]*\) tests\{0,1\} in [0-9][0-9]* suites\{0,1\} passed.*/\1/p' \
         "$LOGS/swift-test-$package.log" | tail -n 1)
     [ "${HOST_TEST_COUNT:-0}" -gt 0 ] ||
@@ -227,18 +240,15 @@ if gate_part_runs "$GATE_PART" checks; then
     bash scripts/ci/check-generated-strings.sh "$PROJECT_ROOT" || fail "the generated strings are stale."
 
     # ---------------------------------------------------------------------------
-    tier "Tier 6: package tests on the host (swift test)"
-    PACKAGES=0
-    for manifest in Packages/*/Package.swift; do
-        [ -f "$manifest" ] || fail "no package found under Packages/."
-        PACKAGES=$((PACKAGES + 1))
-        host_tests "$(dirname "$manifest")"
-        HOST_TESTS=$((HOST_TESTS + HOST_TEST_COUNT))
-    done
-    [ "$PACKAGES" -gt 0 ] || fail "no package found under Packages/."
+    tier "Tier 6: the Mac-only package suite (swift test)"
+    # Every package's tests run once, in tier 8 on the simulator: the platform the app ships on, where
+    # the render tests only iOS has run too. The Keychain suite alone runs here, on the Mac's keychain:
+    # a package test bundle on the simulator has no host app to give it one (KeychainStoreTests.swift).
+    host_tests Packages/DravrAPI --filter "$MAC_ONLY_SUITE"
+    HOST_TESTS=$HOST_TEST_COUNT
     # DravrAPI's live-server suite is a target only when DRAVR_LIVE_BASE_URL is set, and its chat turn
-    # test is compiled in only with DRAVR_LIVE_STREAM=1, so the loop above never compiles either. Both
-    # are built here, and nothing in them runs, so neither can stop compiling unseen.
+    # test is compiled in only with DRAVR_LIVE_STREAM=1, so no test run compiles either. Both are built
+    # here, and nothing in them runs, so neither can stop compiling unseen.
     run_logged swift-build-DravrAPI-live env DRAVR_LIVE_BASE_URL=build-only DRAVR_LIVE_STREAM=1 swift build --build-tests \
         --package-path Packages/DravrAPI --scratch-path "$DERIVED/spm/DravrAPI-live"
     echo "DravrAPI: live-server suite compiles, chat turn test included (run it with DRAVR_LIVE_BASE_URL, see README)"
@@ -319,7 +329,8 @@ if gate_part_runs "$GATE_PART" checks ui; then
     # One test run on the simulator, built to call the scripted server and to push through the relay.
     simulator_test() {
         xcb test -scheme "$APP_SCHEME" -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR" \
-            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" DRAVR_PUSH_RELAY_DIR="$PUSH_RELAY_DIR" "$@"
+            DRAVR_API_BASE_URL="$SCRIPTED_SERVER_URL" DRAVR_PUSH_RELAY_DIR="$PUSH_RELAY_DIR" \
+            DRAVR_ACCESSIBILITY_REPORT="$ACCESSIBILITY_REPORT" "$@"
     }
     package_tests() { simulator_test -skip-testing:"$UI_TEST_TARGET" -resultBundlePath "$1"; }
     # The appearance suite (DARK_UI_TESTS, lib.sh) runs on its own with the simulator set to dark:
@@ -386,7 +397,7 @@ SIM_RETRIED=""
 
 # ---------------------------------------------------------------------------
 echo ""
-TESTS="$TOOL_TESTS generator + $HOST_TESTS package tests on the host (swift test) + $SIM_PASSED on the iOS simulator"
+TESTS="$TOOL_TESTS generator + $HOST_TESTS Mac-only package tests (swift test) + $SIM_PASSED on the iOS simulator"
 gate_part_runs "$GATE_PART" checks || TESTS="$SIM_PASSED on the iOS simulator (part $GATE_PART runs no host tests)"
 echo "Tests: $TESTS, all passed$SIM_RETRIED"
 if [ "$GATE_PART" != all ] && [ "$GATE_PART" != checks ]; then
