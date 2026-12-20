@@ -1,4 +1,4 @@
-// ABOUTME: Tests what the check-in store says of the human coach: told of the day's answer, or told once a waiting one goes.
+// ABOUTME: Tests what the check-in store says of the human coach before an answer goes: it tells them, once a day.
 // ABOUTME: Told is the server's `coach_alerted`, never read off the answer's words; the answers go through a real outbox.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -34,33 +34,6 @@ struct CheckInCoachAlertTests {
 
     private static var strongPain: CheckInAnswer {
         get throws { CheckInAnswer(detail: try CheckInDetail(legs: .normal, energy: .normal, pain: .strong)) }
-    }
-
-    @Test("the day's answer says the coach was told when the server stamped it, and no other answer does")
-    func toldOfTheDaysAnswer() async throws {
-        let told = try CheckInBodies.decode(StoredCheckIn.self, CheckInBodies.storedDetailed)
-        service.queueToday(.success(CheckInToday(date: told.date, answer: told)))
-
-        await store.load()
-
-        #expect(store.toldCoach(answerID: told.id))
-        #expect(!store.toldCoach(answerID: "an-earlier-day"))
-    }
-
-    @Test("an answer whose words alert the coach says nothing when the server told nobody")
-    func neverFromTheWords() async throws {
-        let untold = try Self.stored(try .tap(.painOrIll), coachAlerted: false)
-        service.queueToday(.success(CheckInToday(date: untold.date, answer: untold)))
-
-        await store.load()
-
-        #expect(untold.answer.alertsCoach)
-        #expect(!store.toldCoach(answerID: untold.id))
-    }
-
-    @Test("nothing is said of the coach before the day is read")
-    func unreadDay() {
-        #expect(!store.toldCoach(answerID: "7d444840-9dc0-4f3c-8a3a-1b8a2cf8e1a1"))
     }
 
     @Test(
@@ -100,7 +73,7 @@ struct CheckInCoachAlertTests {
         await store.flush()
 
         #expect(store.deliveredCount == 1)
-        #expect(store.toldCoach(answerID: told.id))
+        #expect(store.today?.answer?.id == told.id)
         #expect(service.calls.last == .today)
     }
 
@@ -112,6 +85,5 @@ struct CheckInCoachAlertTests {
 
         #expect(store.deliveredCount == 1)
         #expect(store.today == nil)
-        #expect(!store.toldCoach(answerID: "7d444840-9dc0-4f3c-8a3a-1b8a2cf8e1a1"))
     }
 }

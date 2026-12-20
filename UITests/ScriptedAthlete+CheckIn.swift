@@ -20,9 +20,10 @@ extension ScriptedAthlete {
         }
         var page = Recorded.object("conversation-messages-after-send")
         var messages = page["messages"] as? [[String: Any]] ?? []
+        // Whether the coach was told is read off the stored answer, as the server's thread read does.
         var card: [String: Any] = [
             "answer_id": stored["id"] ?? "", "date": stored["date"] ?? "", "answer": stored["answer"] ?? "",
-            "editable_until": stored["editable_until"] ?? "",
+            "editable_until": stored["editable_until"] ?? "", "coach_alerted": stored["coach_alerted"] ?? false,
         ]
         card["detail"] = stored["detail"]
         messages.append([

@@ -148,7 +148,7 @@
     {
       "id": "e5e076ef-14b5-4c5a-93c9-8ea05587cf30",
       "role": "assistant",
-      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "content": "Your Dravr status:\n\n- Data sources: TrainingPeaks, Strava\n- Groups: none yet\n- You're writing from the Dravr app",
       "token_count": null,
       "finish_reason": "command",
       "actions": {
@@ -175,7 +175,7 @@
     {
       "id": "d107b6fd-72a4-4f83-ad1e-8c67d79f2dcc",
       "role": "assistant",
-      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "content": "Your Dravr status:\n\n- Data sources: TrainingPeaks, Strava\n- Groups: none yet\n- You're writing from the Dravr app",
       "token_count": null,
       "finish_reason": "command",
       "actions": {

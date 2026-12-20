@@ -90,7 +90,7 @@ final class ScriptedAccount: Sendable {
 
     /// That thread, in the shape `POST /api/chat/personal/topics` answers it.
     private static let personalThread = """
-        {"id": "\(personalThreadID)", "title": "Chat 29 Nov 05:46", "model": "sonnet", "agent_id": null,
+        {"id": "\(personalThreadID)", "title": "New chat", "model": "sonnet", "agent_id": null,
          "group_id": null, "total_tokens": 0, "created_at": "2026-11-29T05:46:29.279411+00:00",
          "updated_at": "2026-11-29T05:46:29.279411+00:00", "personal": true, "subject_user_id": null,
          "subject_group_id": null, "subject_display_name": null}

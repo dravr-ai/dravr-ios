@@ -13,7 +13,7 @@
     "message": {
       "id": "d107b6fd-72a4-4f83-ad1e-8c67d79f2dcc",
       "role": "assistant",
-      "content": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile",
+      "content": "Your Dravr status:\n\n- Data sources: TrainingPeaks, Strava\n- Groups: none yet\n- You're writing from the Dravr app",
       "token_count": null,
       "finish_reason": "command",
       "channel_type": "mobile",
@@ -22,7 +22,7 @@
     "blocks": [
       {
         "type": "prose",
-        "text": "Your Dravr status:\n\nProviders: sciotte_trainingpeaks, strava\nGroups: 0\nChannel: mobile"
+        "text": "Your Dravr status:\n\n- Data sources: TrainingPeaks, Strava\n- Groups: none yet\n- You're writing from the Dravr app"
       },
       {
         "type": "actions",

@@ -70,18 +70,6 @@ public final class CheckInStore {
         return changeable != nil || today.asksAgain
     }
 
-    /// Whether the server says it told the human coach of the answer `answerID` (`coach_alerted`).
-    ///
-    /// Known for the day's answer, the one the store reads; `false` for any other, and before the
-    /// day is read. The answer's words alone never say it: the server tells the coach once a day,
-    /// and only when the athlete shares their training with one.
-    public func toldCoach(answerID: String) -> Bool {
-        guard let answer = today?.answer, answer.id == answerID else {
-            return false
-        }
-        return answer.coachAlerted
-    }
-
     /// Whether `answer`, once the server holds it, tells the human coach: it reports pain, an
     /// illness or a pause, and the coach was not already told today, which the server does once.
     public func tellsCoach(_ answer: CheckInAnswer) -> Bool {

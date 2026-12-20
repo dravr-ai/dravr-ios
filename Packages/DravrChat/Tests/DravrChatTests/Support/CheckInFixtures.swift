@@ -20,13 +20,6 @@ enum CheckInBodies {
          "conversation_id":"c1","message_id":"m1","coach_alerted":false}
         """
 
-    static let storedDetailed = """
-        {"id":"7d444840-9dc0-4f3c-8a3a-1b8a2cf8e1a1","date":"2026-11-29","answer":"detailed",
-         "detail":{"legs":"heavy","energy":"low","pain":"strong","note":"left calf","pause":"injury"},
-         "answered_at":"2026-11-29T12:03:00.250Z","editable_until":"2026-11-29T12:18:00.250Z",
-         "conversation_id":"c1","message_id":"m1","coach_alerted":true}
-        """
-
     static let today = """
         {"date":"2026-11-29","answer":null,
          "answered_on_chat":{"channel":"telegram","at":"2026-11-29T12:41:00Z"},
@@ -41,7 +34,7 @@ enum CheckInBodies {
     static let card = """
         {"id":"m1","role":"user","content":"Tired: ease off a little","created_at":"2026-11-29T12:03:00Z",
          "check_in":{"answer_id":"7d444840-9dc0-4f3c-8a3a-1b8a2cf8e1a1","date":"2026-11-29","answer":"fatigue",
-                     "editable_until":"2026-11-29T12:18:00Z"}}
+                     "editable_until":"2026-11-29T12:18:00Z","coach_alerted":false}}
         """
 
     static func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {

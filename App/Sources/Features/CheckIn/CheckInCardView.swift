@@ -38,7 +38,6 @@ struct CheckInCardView: View {
     let time: String
     @Environment(\.editCheckIn) private var edit
     @Environment(\.checkInCoach) private var coach
-    @Environment(CheckInStore.self) private var checkIn: CheckInStore?
     @State private var isEditable: Bool
 
     init(message: ChatMessage, card: CheckInCard, name: String, time: String) {
@@ -85,7 +84,7 @@ struct CheckInCardView: View {
     /// The line under the bubble once the server says it told the human coach of this answer. It
     /// sits in the bubble's footnote, so VoiceOver reads it with the answer as one message.
     private var coachLine: String? {
-        guard let coach, checkIn?.toldCoach(answerID: card.answerID) == true else {
+        guard let coach, card.coachAlerted else {
             return nil
         }
         return String(localized: L10n.Companion.CheckIn.coachAlerted(name: coach))

@@ -9,7 +9,7 @@ import XCTest
 /// The check-in routes of the live stack against the ones the check-in UI tests are scripted on.
 extension WireContractTests {
     /// The answer's own keys, as the app decodes a card from a message row.
-    private static let cardKeys: Set<String> = ["answer_id", "date", "answer", "editable_until"]
+    private static let cardKeys: Set<String> = ["answer_id", "date", "answer", "editable_until", "coach_alerted"]
 
     /// The day, the one answer of the day and its change, the hour of the routine, and the card the
     /// answer left on the thread.

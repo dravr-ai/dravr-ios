@@ -18,7 +18,7 @@
       "subject_group_id": null,
       "subject_display_name": null,
       "last_message": {
-        "preview": "Your Dravr status: Providers: sciotte_trainingpeaks, strava Groups: 0 Channel: mobile",
+        "preview": "Your Dravr status: - Data sources: TrainingPeaks, Strava - Groups: none yet - You're writing from the Dravr app",
         "role": "assistant",
         "created_at": "2026-11-28T09:55:32.976845+00:00"
       },

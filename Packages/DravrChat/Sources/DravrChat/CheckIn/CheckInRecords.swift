@@ -196,19 +196,27 @@ public struct CheckInCard: Decodable, Equatable, Sendable {
     public let answer: CheckInAnswer
     /// Until when it can be changed.
     public let editableUntil: Date
+    /// Whether the server told the athlete's human coach of this answer (`coach_alerted`).
+    ///
+    /// The server reads it from the answer each time it serves the thread, so the card says it
+    /// for every day's answer, not only today's; the answer's words alone never say it, since the
+    /// server tells the coach once a day and only when the athlete shares their training.
+    public let coachAlerted: Bool
 
     private enum CodingKeys: String, CodingKey {
         case answerID = "answer_id"
         case date
         case editableUntil = "editable_until"
+        case coachAlerted = "coach_alerted"
     }
 
     /// Creates a card.
-    public init(answerID: String, date: CivilDate, answer: CheckInAnswer, editableUntil: Date) {
+    public init(answerID: String, date: CivilDate, answer: CheckInAnswer, editableUntil: Date, coachAlerted: Bool) {
         self.answerID = answerID
         self.date = date
         self.answer = answer
         self.editableUntil = editableUntil
+        self.coachAlerted = coachAlerted
     }
 
     /// Reads a card; the answer's own keys sit beside the card's.
@@ -218,6 +226,7 @@ public struct CheckInCard: Decodable, Equatable, Sendable {
         date = try container.civilDate(forKey: .date)
         answer = try CheckInAnswer(from: decoder)
         editableUntil = try container.decode(Date.self, forKey: .editableUntil)
+        coachAlerted = try container.decode(Bool.self, forKey: .coachAlerted)
     }
 
     /// Whether the card can still be edited at `now`.
