@@ -30,12 +30,11 @@ final class LiveRoomsTests: XCTestCase {
             groups.first { $0["role"] as? String == "member" },
             "\(account.email) is a member of no group (HTTP \(mine.status)).")
         let groupID = try XCTUnwrap(group["id"] as? String)
-        // The personal thread the list needs beside the room, opened the way the app opens one.
+        // The personal thread the list needs beside the room, opened the way the app opens one. Its
+        // row goes by the product's name, whatever title the server gives it after its agent.
         let opened = try await server.post("/api/chat/personal/topics", json: [:])
         XCTAssertEqual(opened.status, 201, "The server did not open a personal thread (HTTP \(opened.status)).")
-        let personal = try XCTUnwrap(
-            ((opened.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String,
-            "The opened personal thread has no title.")
+        let personal = ScriptedPierre.productName
 
         // The server names a member's room after its group.
         let title = try XCTUnwrap(group["name"] as? String, "The member's group has no name.")

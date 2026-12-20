@@ -95,6 +95,22 @@ jobs:
           key: live-cargo-${{ steps.platform.outputs.rev }}
           restore-keys: live-cargo-
 
+      # The build below runs with CARGO_INCREMENTAL=0, so a restored incremental cache is dead weight
+      # on a disk the platform's build and the cache save both need. With it, the runner ran out:
+      # it lost communication mid-run (runs 50076086683, 50311403681) and the save failed with "No
+      # space left on device" (runs 50492749586, 50631924654). The sizes are printed to track it.
+      - name: Drop the restored incremental build
+        run: |
+          set -euo pipefail
+          target=.derived/live/cargo-target
+          df -h .
+          if [ -d "$target" ]; then
+            du -sh "$target"
+            find "$target" -maxdepth 2 -type d -name incremental -prune -exec rm -rf {} +
+            du -sh "$target"
+          fi
+          df -h .
+
       # The secrets reach this step alone. It also audits what the steps after it publish, since the
       # audit needs the secrets' values to look for: the logs and result bundles before the upload,
       # the build cache before it is saved. A finding withholds both, and fails the run.
@@ -108,6 +124,9 @@ jobs:
           DRAVR_PRIVATE_DEPS_TOKEN: ${{ secrets.DRAVR_PRIVATE_DEPS_TOKEN }}
           # dev's copilot_sdk token, copied from Secret Manager (README, "The live suite").
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          # No incremental cache for the platform's build: a nightly run builds another platform
+          # commit than the cache's, so it gains little and costs the disk (the step above).
+          CARGO_INCREMENTAL: "0"
         run: |
           set -euo pipefail
           missing=0
@@ -147,6 +166,12 @@ jobs:
             status=1
           fi
           exit "$status"
+
+      - name: Report the disk before the cache is saved
+        if: always() && steps.live.outputs.cache == 'clean'
+        run: |
+          df -h .
+          du -sh .derived/live/cargo-target ~/.cargo/registry ~/.cargo/git
 
       - name: Save the platform build
         if: always() && steps.live.outputs.cache == 'clean'

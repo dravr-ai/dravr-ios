@@ -85,13 +85,13 @@ final class LiveTurnRestoreTests: XCTestCase {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
         let question = "Look at my last four weeks of training and tell me how my load moved, week by week."
-        let personal = try await LiveFailedTurnTests.personalTitle(of: server)
+        try await LiveFailedTurnTests.ensurePersonalThread(on: server)
 
         await MainActor.run {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
-            app.openFromList(personal)
+            app.openFromList(ScriptedPierre.productName)
             app.send(question)
             XCTAssertTrue(
                 app.buttons["Stop this reply"].waitForExistence(timeout: LiveTiming.step), "The turn never started.")
@@ -104,7 +104,7 @@ final class LiveTurnRestoreTests: XCTestCase {
             let app = XCUIApplication.live()
             app.terminate()
             app.launch()
-            app.openFromList(personal)
+            app.openFromList(ScriptedPierre.productName)
             let awaiting = app.element(containing: "is replying")
             XCTAssertTrue(
                 awaiting.waitForExistence(timeout: LiveTiming.launch),
@@ -148,13 +148,13 @@ final class LiveFailedTurnTests: XCTestCase {
         let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
         let server = try await LiveSession.signIn(account, at: try XCTUnwrap(URL(string: address.baseURL)))
         let question = "How did my week go? \(UUID().uuidString.prefix(8))"
-        let personal = try await Self.personalTitle(of: server)
+        try await Self.ensurePersonalThread(on: server)
 
         await MainActor.run {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
-            app.openFromList(personal)
+            app.openFromList(ScriptedPierre.productName)
             app.send(question)
             XCTAssertTrue(
                 app.buttons["Send"].waitForExistence(timeout: LiveTiming.step)
@@ -198,19 +198,18 @@ final class LiveFailedTurnTests: XCTestCase {
         return String(words.prefix(replyOpening))
     }
 
-    /// The title of the athlete's personal thread, which a coached member opens from the list:
-    /// the one the server resolves, else one a topic opens now, as home opens one.
-    static func personalTitle(of server: LiveSession) async throws -> String {
+    /// Makes sure the athlete has the personal thread a coached member opens from the list: the one
+    /// the server resolves, else one a topic opens now, as home opens one. Its row goes by
+    /// `ScriptedPierre.productName`, whatever title the server gives it after its agent.
+    static func ensurePersonalThread(on server: LiveSession) async throws {
         let personal = try await server.get("/api/chat/personal")
-        if let held = ((personal.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String {
-            return held
+        if (personal.json as? [String: Any])?["conversation"] is [String: Any] {
+            return
         }
         let opened = try await server.post("/api/chat/personal/topics", json: [:])
-        guard let title = ((opened.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String
-        else {
+        guard (opened.json as? [String: Any])?["conversation"] is [String: Any] else {
             throw LiveSuiteError.request("the server opened no personal thread (HTTP \(opened.status))")
         }
-        return title
     }
 
     /// Waits until the caller's personal thread on the server holds `question` as one of its own

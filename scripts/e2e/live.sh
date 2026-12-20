@@ -256,10 +256,13 @@ write_envrc() {
 # Runs a command of the platform's with an environment of nothing but what finding the tools needs,
 # and the assignments given: the stack reads its settings from the worktree's .envrc alone. A
 # developer's shell with a project .envrc loaded would otherwise hand the server their messaging
-# tokens, and the server would start a second bot against the real channels.
+# tokens, and the server would start a second bot against the real channels. CARGO_INCREMENTAL
+# passes too: the Live workflow sets it to 0, because the incremental cache grows the build past
+# the hosted runner's disk, and a developer's run keeps cargo's default.
 stack_env() {
     local name keep=()
-    for name in PATH HOME USER LOGNAME SHELL TMPDIR LANG LC_ALL TERM CARGO_HOME RUSTUP_HOME DEVELOPER_DIR; do
+    for name in PATH HOME USER LOGNAME SHELL TMPDIR LANG LC_ALL TERM CARGO_HOME RUSTUP_HOME DEVELOPER_DIR \
+        CARGO_INCREMENTAL; do
         [ -z "${!name:-}" ] || keep+=("$name=${!name}")
     done
     env -i "${keep[@]}" "$@"

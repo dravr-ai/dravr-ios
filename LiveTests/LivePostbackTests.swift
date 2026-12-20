@@ -39,7 +39,8 @@ final class LivePostbackTests: XCTestCase {
             app.signIn(as: account)
             let threads = app.navigationBars["Threads"]
             if threads.waitForExistence(timeout: LiveTiming.step) {
-                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(Self.personalTitle(opened)),"))
+                // The row of the reader's own thread goes by the product's name, not the server's title.
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(ScriptedPierre.productName),"))
                     .firstMatch.tap()
             }
             let buttons = app.buttons.matching(identifier: Self.button)
@@ -57,11 +58,6 @@ final class LivePostbackTests: XCTestCase {
         let asked = try XCTUnwrap(rows.last { $0["role"] as? String == "user" }, "The server holds no message.")
         XCTAssertEqual(asked["finish_reason"] as? String, "command", "The postback was not run as a command.")
         XCTAssertNotEqual(asked["content"] as? String, Self.button, "The button's label was sent in place of \(value).")
-    }
-
-    /// The title of the thread `opened` answered, which names its row in the list.
-    private static func personalTitle(_ opened: LiveAnswer) -> String {
-        ((opened.json as? [String: Any])?["conversation"] as? [String: Any])?["title"] as? String ?? ""
     }
 
     private static func rows(of thread: String, on server: LiveSession) async throws -> [[String: Any]] {
