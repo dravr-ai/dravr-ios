@@ -17,7 +17,8 @@ import SwiftUI
 /// A room's group is read here, once per thread, because its agent's title names the agent in
 /// the header, on every reply, in the "is writing" line and on the composer alike, and its human
 /// coach's id marks that member's lines. In the reader's own thread the agent speaks as the
-/// product in all those places instead (``AgentNaming``).
+/// product in all those places instead (``AgentNaming``), and the line under the title alone names
+/// the agent that leads it (``OwnThreadHeader``).
 struct ThreadScreen<Strip: View>: View {
     let store: ThreadStore
     /// The room's group, for a thread that is a room; `nil` otherwise.
@@ -76,6 +77,12 @@ struct ThreadScreen<Strip: View>: View {
                 await store.load()
             }
             .task { await group?.load() }
+            // Only a header names who leads: a thread drawn without one never asks.
+            .task {
+                if showsTitle {
+                    await store.lead?.show()
+                }
+            }
             // The card of an answer the server took is in the thread: read it.
             .onChange(of: checkIn?.deliveredCount) {
                 Task { await store.refresh() }
@@ -119,6 +126,10 @@ struct ThreadScreen<Strip: View>: View {
                 RoomHeader(
                     address: address, group: group?.group.value, agentName: agentName,
                     memberCount: store.members.count)
+            } else if address.isCallersOwn {
+                OwnThreadHeader(
+                    store: store, name: threadName, subtitle: subtitle, takesMessages: !address.isOutsideApp,
+                    postback: postback)
             } else {
                 RoomTitle(name: threadName, subtitle: subtitle, avatar: .mark)
             }
@@ -341,10 +352,11 @@ struct ThreadScreen<Strip: View>: View {
         return RoomThread.readMarkerRowID(in: store.rows)
     }
 
-    /// The line under the title of a thread that is not a room: the agent, unless the title names
-    /// it; none in the reader's own thread.
+    /// The line under the title of a thread that is not a room: the agent that leads the reader's
+    /// own thread; elsewhere the agent, unless the title names it.
     private var subtitle: String? {
-        ThreadSubtitle(address: address, agentName: agentName, memberCount: 0).map(ThreadWording.subtitle)
+        ThreadSubtitle(address: address, agentName: agentName, memberCount: 0, leadName: store.lead?.name)
+            .map(ThreadWording.subtitle)
     }
 
     /// The thread's name: the product's for the reader's own thread, else the server's title.

@@ -67,9 +67,16 @@ private struct MarkRead: Encodable {
     }
 }
 
-/// The answer of `GET /api/chat/personal`: the thread, or `null` when the caller has none.
+/// The answer of `GET /api/chat/personal`: the thread, or `null` when the caller has none, and beside
+/// it the title of the agent that leads it. A server from before the title omits the key.
 private struct PersonalAnswer: Decodable {
     let conversation: Conversation?
+    let agentTitle: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case conversation
+        case agentTitle = "agent_title"
+    }
 }
 
 /// The body of `POST /api/chat/personal/topics`: no agent named, so the thread keeps its own, and
@@ -114,9 +121,10 @@ public struct LiveChatService: ChatService {
             .decode(ConversationList.self)
     }
 
-    /// The caller's personal thread, or `nil` when they have none yet.
-    public func personalConversation() async throws(APIError) -> Conversation? {
-        try await session.send(APIRequest(.get, ChatRoute.personal)).decode(PersonalAnswer.self).conversation
+    /// The caller's personal thread and who leads it, or `nil` when they have none yet.
+    public func personalThread() async throws(APIError) -> PersonalThread? {
+        let answer = try await session.send(APIRequest(.get, ChatRoute.personal)).decode(PersonalAnswer.self)
+        return answer.conversation.map { PersonalThread(conversation: $0, agentTitle: answer.agentTitle) }
     }
 
     /// Opens a topic in the caller's personal thread, forging the thread when they have none.

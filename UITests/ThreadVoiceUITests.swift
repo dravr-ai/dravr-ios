@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end test of who speaks in the athlete's own thread: Dravr, with no agent tag, on screen and to VoiceOver.
+// ABOUTME: End-to-end test of who speaks in the athlete's own thread: Dravr, with no agent tag; the header alone names the lead.
 // ABOUTME: A tap on a reply's byline tells which specialist answered it, from the agent the reply's row names.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -10,11 +10,14 @@ final class ThreadVoiceUITests: XCTestCase {
     /// The specialist an `@mention` hands one turn of the scenario to.
     private static let recoveryAgent = ScriptedPierre.AnsweringAgent(
         id: "c0a80000-0000-4000-8000-0000000000b2", title: "Recovery Agent")
+    /// The header, as VoiceOver reads it: the product, then the agent that leads the thread.
+    private static let header = "\(ScriptedPierre.productName), \(ScriptedPierre.agentName)"
     /// The reply that specialist wrote.
     private static let mentioned = "Two easy days, then a short run."
 
-    /// In the athlete's own thread the agent is Dravr: the header, every reply and the composer
-    /// name Dravr with no "agent" tag, and the specialist's title is nowhere on screen. A tap on a
+    /// In the athlete's own thread the agent is Dravr: every reply and the composer name Dravr with no
+    /// "agent" tag. The header names Dravr and, under it, the agent that leads the thread, which is
+    /// the only place a specialist's title is on screen. A tap on a
     /// reply's byline tells which specialist answered it, and a reply another specialist answered
     /// says so; a tap away closes it.
     @MainActor
@@ -28,12 +31,17 @@ final class ThreadVoiceUITests: XCTestCase {
             "A reply in the athlete's own thread is not signed Dravr alone: \(app.debugDescription)")
         XCTAssertTrue(threadReply.exists, "The thread's own agent's reply is not signed Dravr alone.")
         XCTAssertTrue(
-            app.navigationBars.firstMatch.descendants(matching: .any)[ScriptedPierre.productName].exists,
-            "The header does not name Dravr: \(app.debugDescription)")
+            app.navigationBars.firstMatch.buttons[Self.header].exists,
+            "The header does not name Dravr and the agent that leads: \(app.debugDescription)")
         XCTAssertEqual(
             app.composer.label, "Message to \(ScriptedPierre.productName)", "The composer does not address Dravr.")
         XCTAssertFalse(
-            app.element(containing: ScriptedPierre.agentName).exists,
+            app.scrollViews.descendants(matching: .any).matching(
+                NSPredicate(format: "label CONTAINS %@", ScriptedPierre.agentName)
+            ).firstMatch.exists,
+            "The thread names the agent that leads it outside the header: \(app.debugDescription)")
+        XCTAssertFalse(
+            app.element(containing: Self.recoveryAgent.title).exists,
             "The specialist's title is on screen before anyone asked for it: \(app.debugDescription)")
         XCTAssertFalse(app.element(containing: ", agent").exists, "A reply or the header still carries the agent tag.")
         auditScreen("Thread, Dravr's voice", in: app)

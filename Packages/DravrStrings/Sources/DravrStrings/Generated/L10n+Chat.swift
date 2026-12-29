@@ -16,6 +16,13 @@ extension L10n {
             L10n.text("chat.archived")
         }
 
+        /// Change agent
+        ///
+        /// Catalogue key `chat.changeAgent`.
+        public static var changeAgent: LocalizedStringResource {
+            L10n.text("chat.changeAgent")
+        }
+
         /// Chart
         ///
         /// Catalogue key `chat.chartAlt`.

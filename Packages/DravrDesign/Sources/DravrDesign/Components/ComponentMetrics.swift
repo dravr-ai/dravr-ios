@@ -77,6 +77,9 @@ public enum ComponentMetrics {
     static let composerLineLimitAccessible = 3
     /// The most lines a thread title's name or subtitle takes in the bar, at every text size.
     static let roomTitleLineLimit = 2
+    /// The margin over and under the text of a title that is a button. A room title's own margin
+    /// takes the capsule of a wrapped line up to the status bar at the largest text sizes.
+    static let titleButtonTextMargin: CGFloat = BorealTokens.Spacing.extraSmall / 2
     /// The glyph that separates two short facts set on one line ("coach · 08:05").
     public static let inlineSeparator = " · "
     /// The space between a message and the time set after it in the same bubble.

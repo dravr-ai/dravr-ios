@@ -68,7 +68,7 @@ final class ScriptedAccount: Sendable {
         case ("GET", "/api/chat/conversations"):
             Self.json(#"{"conversations": [], "total": 0}"#)
         case ("GET", "/api/chat/personal"):
-            Self.json(#"{"conversation": null}"#)
+            Self.json(#"{"conversation": null, "agent_title": null}"#)
         case ("POST", "/api/chat/personal/topics"):
             .json(201, Data(#"{"conversation": \#(Self.personalThread), "divider": null}"#.utf8))
         case ("GET", "/api/chat/conversations/\(Self.personalThreadID)/messages"):

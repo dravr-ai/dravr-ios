@@ -64,9 +64,21 @@ enum ThreadWording {
         return L10n.Companion.Channels.named(channelNamespace + slug.lowercased()).map { String(localized: $0) }
     }
 
+    /// What the header of the reader's own thread does on a tap, and the message that tap sends.
+    static var changeAgent: String {
+        String(localized: L10n.Chat.changeAgent)
+    }
+
+    /// The words of the reader's own message. The one the header sends is a command, which the
+    /// server stores as such: it reads as the label the person tapped.
+    static func ownWords(_ content: String) -> String {
+        content == ThreadLead.changeRequest ? changeAgent : content
+    }
+
     /// The line under a thread's title.
     static func subtitle(_ subtitle: ThreadSubtitle) -> String {
         switch subtitle {
+        case .lead(let name): name
         case .coachAndAgent(let coach, let agent):
             String(localized: L10n.HumanCoach.threadHeader(coach: coach, agent: agent))
         case .members(let count): String(localized: L10n.Companion.Thread.headerMembers(count: count))

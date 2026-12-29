@@ -46,8 +46,8 @@ struct PillButtonBody: View {
     let kind: BorealPillButtonStyle.Kind
     let configuration: ButtonStyleConfiguration
 
-    /// A pressed pill keeps its colour and loses weight, in step with the system's own dimming.
-    private static let pressedOpacity = 0.7
+    /// A pressed control keeps its colour and loses weight, in step with the system's own dimming.
+    static let pressedOpacity = 0.7
     /// A disabled outline pill fades its border only: its label keeps the full ink, so it stays readable.
     private static let disabledBorderOpacity = 0.4
 

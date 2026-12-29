@@ -36,7 +36,7 @@ struct ThreadEntryView: View {
                 CheckInCardView(message: message, card: card, name: you, time: time)
             } else {
                 MessageBubble(
-                    message.content, sender: .own(spokenName: you), time: time, footnote: ownState?.footnote ?? via,
+                    ownWords, sender: .own(spokenName: you), time: time, footnote: ownState?.footnote ?? via,
                     delivery: ownState?.delivery ?? .sent)
             }
         case .agent:
@@ -53,6 +53,12 @@ struct ThreadEntryView: View {
         case .platform:
             SystemNote(lines: [message.content], symbol: "info.circle")
         }
+    }
+
+    /// The reader's own words; in their own thread, a tap of its header reads as its label.
+    private var ownWords: String {
+        let content = entry.row.message.content
+        return naming.showsRole ? content : ThreadWording.ownWords(content)
     }
 
     /// The name heading this reply: the product's in the reader's own thread; elsewhere the agent

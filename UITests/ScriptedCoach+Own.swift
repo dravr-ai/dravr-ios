@@ -148,7 +148,8 @@ extension ScriptedCoach {
                 + (state.withLock { $0.rows[Self.createdRoomID] != nil } ? [Self.createdRoomRow] : [])
             return json(["conversations": rows, "total": rows.count])
         case ("GET", "/api/chat/personal"):
-            return json(["conversation": hasOwnThread ? Self.ownThread : nil])
+            let holds = hasOwnThread
+            return json(["conversation": holds ? Self.ownThread : nil, "agent_title": holds ? Self.agentName : nil])
         case ("POST", "/api/chat/personal/topics"):
             state.withLock { $0.rows[Self.ownThreadID] = Self.openedRows }
             return .json(201, Data(ScriptedPierre.encode(["conversation": Self.ownThread, "divider": nil]).utf8))

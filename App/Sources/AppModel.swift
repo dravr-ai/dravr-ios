@@ -186,7 +186,9 @@ final class AppModel {
 
     /// A store of one thread; `lane` is the coach's private lane in a room of one athlete.
     func makeThreadStore(for address: ThreadAddress, lane: PrivateLane? = nil) -> ThreadStore {
-        ThreadStore(conversationID: address.conversationID, groupID: address.groupID, privateLane: lane, service: chat)
+        ThreadStore(
+            conversationID: address.conversationID, groupID: address.groupID, privateLane: lane,
+            lead: ThreadLead(address: address, service: chat), service: chat)
     }
 
     /// The coach's draft card in a private lane: the dates the draft changes, Proposer and Plus tard.

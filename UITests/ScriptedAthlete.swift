@@ -292,7 +292,9 @@ final class ScriptedAthlete: Sendable {
             }
             return .json(opened ? 201 : 200, Recorded.encode(Self.coachedRoom()))
         case ("GET", "/api/chat/personal"):
-            return .json(200, Recorded.encode(["conversation": personalRow(current)]))
+            let row = personalRow(current)
+            return .json(
+                200, Recorded.encode(["conversation": row, "agent_title": row["agent_title"] ?? NSNull()]))
         case ("GET", "/api/chat/conversations/\(Self.personalID)/messages"):
             return .json(200, Recorded.data("conversation-messages-after-send"))
         case ("POST", let path) where path.hasSuffix("/read"):

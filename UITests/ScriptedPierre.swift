@@ -26,6 +26,16 @@ enum TurnScript: Sendable {
     /// a divider, the command's answer and the agent's welcome, and the person stays on the thread,
     /// as the live suite saw it do (LiveTests/WireContractTests.swift).
     case topic
+    /// A command the server answers itself, with the buttons of a card under its words. The person's
+    /// line is stored as they sent it. One that switches the agent names the `lead` that leads the
+    /// thread from then on. Waits on `hold` before any frame.
+    case command(String, buttons: [CommandButton], lead: String?, hold: Gate?)
+}
+
+/// A button of a command's card: what it shows, and the text a tap sends.
+struct CommandButton: Sendable {
+    let label: String
+    let value: String
 }
 
 /// A personal thread on a scripted server.
@@ -120,15 +130,18 @@ final class ScriptedPierre: Sendable {
         var sent: [String] = []
         var serial = 0
         var rotated = false
+        /// The title of the agent that leads the thread; `nil` when the server names none.
+        var lead: String?
     }
 
     private let state: Mutex<State>
     private let issuer: String
 
     /// Creates the thread with its stored `rows`, oldest first, and the scripts of the turns
-    /// that will be sent to it, in order. `issuer` is the base URL the app was built against.
-    init(rows: [Row], turns: [TurnScript], issuer: String) {
-        state = Mutex(State(rows: rows, turns: turns))
+    /// that will be sent to it, in order. `lead` is the title of the agent that leads it. `issuer` is
+    /// the base URL the app was built against.
+    init(rows: [Row], turns: [TurnScript], lead: String? = ScriptedPierre.agentName, issuer: String) {
+        state = Mutex(State(rows: rows, turns: turns, lead: lead))
         self.issuer = issuer
     }
 
@@ -172,7 +185,9 @@ final class ScriptedPierre: Sendable {
         let conversation = "/api/chat/conversations/\(Self.conversationID)"
         let rotated = "/api/chat/conversations/\(Self.rotatedConversationID)"
         let isRotated = state.withLock { $0.rotated }
-        let current = isRotated ? Self.rotatedConversation : Self.conversation
+        let lead = state.withLock { $0.lead }
+        var current = isRotated ? Self.rotatedConversation : Self.conversation
+        current["agent_title"] = lead
         switch (request.method, request.path) {
         case ("GET", "/api/groups/mine"):
             // A person in no group: home opens no room.
@@ -183,7 +198,7 @@ final class ScriptedPierre: Sendable {
             row["last_message"] = isRotated ? nil : state.withLock { $0.rows.last }.map(Self.lastMessage)
             return json(["conversations": [row], "total": 1])
         case ("GET", "/api/chat/personal"):
-            return json(["conversation": Self.personal(current)])
+            return json(["conversation": Self.personal(current), "agent_title": lead])
         case ("GET", rotated + "/messages"):
             return json(["messages": [Any?](), "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
         case ("POST", rotated + "/read"):
@@ -191,7 +206,7 @@ final class ScriptedPierre: Sendable {
         case ("GET", conversation + "/messages"):
             let rows = state.withLock { $0.rows }.map(\.json)
             return json(["messages": rows, "feedback": [Any?](), "has_more": false, "awaiting_reply": nil])
-        case ("POST", conversation + "/messages"):
+        case ("POST", conversation + "/messages"), ("POST", rotated + "/messages"):
             let content = request.json["content"] as? String ?? ""
             state.withLock { $0.sent.append(content) }
             return turn(question: Self.question(content))
@@ -254,6 +269,10 @@ final class ScriptedPierre: Sendable {
             ])
         case .topic:
             return openTopic(question: question, serial: next.serial)
+        case .command(let answer, let buttons, let lead, let hold):
+            return command(
+                store(question: question, reply: answer, serial: next.serial, command: true),
+                blocks: [Self.prose(answer)] + (buttons.isEmpty ? [] : [Self.card(buttons)]), lead: lead, hold: hold)
         case .reply(let reply, let hold, let slices, let pace):
             var steps: [StreamStep] = hold.map { [.gate($0)] } ?? []
             steps.append(.frame(event: "progress", data: Self.stage))
@@ -290,6 +309,23 @@ final class ScriptedPierre: Sendable {
                 "tool_steps": [Any?](), "execution_time_ms": 1,
             ] as [String: Any?],
         ]
+    }
+
+    /// The stream of a command's answer laid out as `blocks`; `lead` leads the thread from then on.
+    private func command(
+        _ stored: [String: Any?], blocks: [[String: Any?]], lead: String?, hold: Gate?
+    ) -> ServedResponse {
+        var envelope = stored
+        if var assistant = envelope["assistant"] as? [String: Any?] {
+            assistant["blocks"] = blocks
+            envelope["assistant"] = assistant
+        }
+        if let lead {
+            state.withLock { $0.lead = lead }
+        }
+        return .eventStream(
+            (hold.map { [.gate($0)] } ?? []) + blocks.map { .frame(event: "block", data: Self.encode($0)) }
+                + [.frame(event: "done", data: Self.encode(envelope))])
     }
 
     /// `/reset` in the personal thread: the divider, the command's rows and the welcome, in that

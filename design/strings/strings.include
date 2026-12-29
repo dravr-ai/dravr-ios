@@ -55,6 +55,7 @@ shell.accountSuspendedTitle
 
 # The thread: rooms, turns, streaming steps, verdicts, charts and fuel.
 chat.archived
+chat.changeAgent
 chat.chartAlt
 chat.chartAria
 chat.copyMessage

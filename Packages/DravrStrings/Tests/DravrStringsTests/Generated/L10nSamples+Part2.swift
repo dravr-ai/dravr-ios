@@ -9,6 +9,7 @@ import Foundation
 
 extension L10nSamples {
     static let part2: [LocalizedStringResource] = [
+        L10n.Companion.Plan.Purpose.threshold,
         L10n.Companion.Plan.Purpose.uphill,
         L10n.Companion.Plan.Purpose.vo2maxLong,
         L10n.Companion.Plan.Purpose.vo2maxShort,
@@ -358,6 +359,5 @@ extension L10nSamples {
         L10n.Plan.Card.Phase.prep,
         L10n.Plan.Card.Phase.race,
         L10n.Plan.Card.Phase.recovery,
-        L10n.Plan.Card.Phase.specialty,
     ]
 }

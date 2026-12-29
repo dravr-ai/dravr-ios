@@ -1513,6 +1513,42 @@
         }
       }
     },
+    "chat.changeAgent": {
+      "comment": "Generated from the catalogue key chat.changeAgent; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent wechseln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change agent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de agente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer d'agent"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar de agente"
+          }
+        }
+      }
+    },
     "chat.chartAlt": {
       "comment": "Generated from the catalogue key chat.chartAlt; edit it in dravr-contremaitre.",
       "extractionState": "manual",

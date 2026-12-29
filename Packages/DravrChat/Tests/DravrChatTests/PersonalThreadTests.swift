@@ -44,7 +44,8 @@ struct PersonalThreadTests {
 
     @Test("a list of rooms alone asks the server which thread is the person's, never landing on a room")
     func resolvedByTheServer() async throws {
-        let resolved = try #require(try HomeLayoutTests.personal())
+        let resolved = PersonalThread(
+            conversation: try #require(try HomeLayoutTests.personal()), agentTitle: "Road Running Agent")
         let service = try service()
         service.queueLists(.success(try roomsOnly()))
         service.answerPersonal(.success(resolved))
@@ -173,7 +174,8 @@ struct PersonalThreadTests {
 
     @Test("a turn that moved the person to a fresh thread of their own brings that one, and opens nothing over it")
     func followsAReset() async throws {
-        let resolved = try #require(try HomeLayoutTests.personal())
+        let resolved = PersonalThread(
+            conversation: try #require(try HomeLayoutTests.personal()), agentTitle: "Road Running Agent")
         let list = try Fixture.roomsListAfterSend.decode(ConversationList.self)
         let moved = try #require(list.conversations.first { $0.personal })
         let service = try service()

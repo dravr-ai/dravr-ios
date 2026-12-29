@@ -176,7 +176,8 @@ struct HomeStoreTests {
         let rooms = try archived(.roomsList)
         let groupID = try #require(rooms.conversations.first?.groupID)
         service.queueLists(.success(rooms))
-        service.answerPersonal(.success(try HomeLayoutTests.personal()))
+        let conversation = try #require(try HomeLayoutTests.personal())
+        service.answerPersonal(.success(PersonalThread(conversation: conversation, agentTitle: nil)))
         let home = HomeStore(service: service, memberGroupIDs: { [groupID] })
 
         await home.load()
@@ -206,12 +207,13 @@ struct HomeStoreTests {
         let service = try service()
         service.queueLists(.success(try list(emptyList)))
         let conversation = try #require(try HomeLayoutTests.personal())
-        service.answerPersonal(.success(conversation))
+        let thread = PersonalThread(conversation: conversation, agentTitle: "Road Running Agent")
+        service.answerPersonal(.success(thread))
         let home = HomeStore(service: service, memberGroupIDs: noGroups)
 
         await home.load()
 
-        #expect(home.state == .loaded(.thread(ThreadAddress(conversation))))
+        #expect(home.state == .loaded(.thread(ThreadAddress(thread))))
         #expect(service.calls == [.conversations(limit: ConversationList.largestPage), .personal])
     }
 

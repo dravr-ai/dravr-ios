@@ -52,7 +52,8 @@ final class ScriptedChatService: ChatService, Sendable {
         var lists: [Result<ConversationList, APIError>] = []
         var heldList: AsyncStream<Void>?
         var heldMark: AsyncStream<Void>?
-        var personal: Result<Conversation?, APIError> = .success(nil)
+        var personal: [Result<PersonalThread?, APIError>] = [.success(nil)]
+        var heldPersonal: AsyncStream<Void>?
         var openedTopic: Result<Conversation, APIError>?
         var athleteThread: Result<Conversation, APIError>?
         var starters: Result<[ChatStarter], APIError>?
@@ -162,10 +163,18 @@ final class ScriptedChatService: ChatService, Sendable {
         state.withLock { $0.lists.append(contentsOf: answers) }
     }
 
-    /// What every read of the personal thread answers; the capture of an account with none until
-    /// a test says otherwise.
-    func answerPersonal(_ answer: Result<Conversation?, APIError>) {
-        state.withLock { $0.personal = answer }
+    /// The answers of the next reads of the personal thread, in order; the last one keeps answering.
+    /// The capture of an account with none until a test says otherwise.
+    func answerPersonal(_ answers: Result<PersonalThread?, APIError>...) {
+        state.withLock { $0.personal = answers }
+    }
+
+    /// Makes the next read of the personal thread wait, once it is recorded in ``calls`` with the
+    /// answer it will give, until the returned gate is finished.
+    func holdNextPersonal() -> AsyncStream<Void>.Continuation {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        state.withLock { $0.heldPersonal = gate }
+        return opener
     }
 
     /// What opening a topic in the personal thread answers; until a test says, the personal
@@ -206,10 +215,15 @@ final class ScriptedChatService: ChatService, Sendable {
         return try Self.capture(.roomsList, as: ConversationList.self)
     }
 
-    func personalConversation() async throws(APIError) -> Conversation? {
-        let answer = state.withLock { state in
+    func personalThread() async throws(APIError) -> PersonalThread? {
+        let (answer, held) = state.withLock { state in
             state.calls.append(.personal)
-            return state.personal
+            defer { state.heldPersonal = nil }
+            let answer = state.personal.count > 1 ? state.personal.removeFirst() : state.personal[0]
+            return (answer, state.heldPersonal)
+        }
+        if let held {
+            for await _ in held {}
         }
         return try answer.get()
     }

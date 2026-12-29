@@ -134,6 +134,27 @@ final class AppearanceUITests: XCTestCase {
         app.scrollViews.firstMatch.swipeDown()
     }
 
+    /// In dark mode at the largest text size, the header of the athlete's own thread is one button,
+    /// large enough and inside the screen, even when the agent that leads it has a long name.
+    @MainActor
+    func testTheOwnThreadsHeaderHoldsInDarkAtTheLargestTextSize() throws {
+        let lead = "Norwegian Double Threshold Agent"
+        let address = try ScriptedAddress(bundle: Bundle(for: Self.self))
+        let pierre = ScriptedPierre(
+            rows: ScriptedPierre.history(pairs: 1), turns: [], lead: lead, issuer: address.baseURL)
+        let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
+        addTeardownBlock { server.stop() }
+        let app = launchApp(.athlete, arguments: Self.largestText)
+
+        let header = app.navigationBars.buttons["\(ScriptedPierre.productName), \(lead)"]
+        XCTAssertTrue(header.waitForExistence(timeout: UITestTimeout.launch), "The header does not name the lead.")
+        assertDark(app, "the thread")
+        assertControl(header, in: app)
+        assertDraws(ScriptedPierre.productName, in: header)
+        assertDraws(lead, in: header)
+        auditScreen("Thread, long lead name, dark, largest text", in: app)
+    }
+
     /// The most of the screen the one-line strip takes at the largest text size.
     private static let stripShare = 0.1
     /// The most of the screen the strip and the idle composer under it take at the largest text

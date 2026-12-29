@@ -49,6 +49,16 @@ extension ScriptedPierre {
         ]
     }
 
+    /// The card under a command's answer: one postback button per entry.
+    static func card(_ buttons: [CommandButton]) -> [String: Any?] {
+        [
+            "type": "actions", "title": nil,
+            "actions": buttons.map { button -> [String: Any?] in
+                ["label": button.label, "action_type": "postback", "value": button.value]
+            },
+        ]
+    }
+
     /// A list row's `last_message`: the newest row's opening words, who wrote it and when.
     static func lastMessage(_ row: Row) -> [String: Any?] {
         [

@@ -45,6 +45,8 @@ public final class ThreadStore {
     public let groupID: String?
     /// The coach's private lane, for a coach in a room of one athlete; `nil` for any other thread.
     public let privateLane: PrivateLane?
+    /// Who leads the reader's own thread, kept current as its turns end; `nil` for any other thread.
+    public let lead: ThreadLead?
     /// Who the next send reaches. Only a thread with a ``privateLane`` honours ``MessageAudience/privateLane``;
     /// every other thread sends to its room or its conversation.
     public var audience = MessageAudience.room
@@ -116,6 +118,7 @@ public final class ThreadStore {
     ///   - conversationID: the caller's conversation.
     ///   - groupID: the group whose room the conversation is in, if it is in one.
     ///   - privateLane: the coach's private lane, for a coach in a room of one athlete.
+    ///   - lead: who leads the thread, when it is the reader's own.
     ///   - service: the chat routes; ``LiveChatService`` in the app.
     ///   - policy: when the thread reads the server again.
     ///   - now: the wall clock, for the row shown while a message is being sent.
@@ -123,6 +126,7 @@ public final class ThreadStore {
         conversationID: String,
         groupID: String?,
         privateLane: PrivateLane? = nil,
+        lead: ThreadLead? = nil,
         service: any ChatService,
         policy: LiveUpdatePolicy = LiveUpdatePolicy(clock: ContinuousClock()),
         now: @escaping () -> Date = Date.init
@@ -131,6 +135,7 @@ public final class ThreadStore {
         self.groupID = groupID
         self.privateLane = privateLane
         self.laneConversationID = privateLane?.workConversationID
+        self.lead = lead
         self.service = service
         self.policy = policy
         self.now = now
@@ -150,10 +155,9 @@ public final class ThreadStore {
     /// Does nothing while a turn streams here: its own events write the reply, and a read
     /// racing it would drop rows.
     public func refresh() async {
-        guard reply == nil, loadState != .idle, loadState != .loading else {
-            return
+        if await readAgain() {
+            await lead?.refresh()
         }
-        await read()
     }
 
     /// Reads the window of the caller's own rows before the oldest one held, and the room back
@@ -186,8 +190,9 @@ public final class ThreadStore {
         guard policy.readsOnForegroundChange(from: wasForeground, to: isForeground) else {
             return
         }
-        await refresh()
+        await readAgain()
         pollIfNeeded()
+        await lead?.refresh()
     }
 
     /// Sends a message and applies its turn as it arrives.

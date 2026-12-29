@@ -164,7 +164,7 @@ public final class PersonalThreadStore {
         if let listed = listed(in: list) {
             return listed
         }
-        guard let resolved = try await service.personalConversation() else {
+        guard let resolved = try await service.personalThread() else {
             return nil
         }
         return ThreadAddress(resolved)

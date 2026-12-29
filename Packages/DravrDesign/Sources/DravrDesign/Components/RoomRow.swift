@@ -176,21 +176,34 @@ public struct RoomTitle: View {
     private let subtitle: String?
     private let avatar: BorealAvatar.Content
     private let shape: BorealAvatar.Shape
+    /// The margin over and under the text alone. It shows only where wrapped lines outgrow the avatar.
+    private let textMargin: CGFloat
 
     /// Creates a room title.
     public init(
         name: String, subtitle: String? = nil, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle
     ) {
+        self.init(
+            name: name, subtitle: subtitle, avatar: avatar, shape: shape, textMargin: BorealTokens.Spacing.xsPlus)
+    }
+
+    /// Creates a room title with its own margin over and under the text.
+    init(
+        name: String, subtitle: String?, avatar: BorealAvatar.Content, shape: BorealAvatar.Shape = .circle,
+        textMargin: CGFloat
+    ) {
         self.name = name
         self.subtitle = subtitle
         self.avatar = avatar
         self.shape = shape
+        self.textMargin = textMargin
     }
 
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
     public var body: some View {
         HStack(spacing: BorealTokens.Spacing.smPlus) {
             BorealAvatar(avatar, shape: shape, size: .title)
+                .padding(.vertical, BorealTokens.Spacing.xsPlus)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: name)
                     .borealText(.callout)
@@ -205,11 +218,11 @@ public struct RoomTitle: View {
                 }
             }
             .lineLimit(Self.lineLimit)
+            .padding(.vertical, textMargin)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, BorealTokens.Spacing.xsPlus)
         .padding(.trailing, BorealTokens.Spacing.mdMinus)
-        .padding(.vertical, BorealTokens.Spacing.xsPlus)
         .glassEffect(.regular, in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

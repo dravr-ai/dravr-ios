@@ -127,6 +127,7 @@ extension ThreadStore {
                 noteRefreshFailure(error)
             }
         }
+        await readLeadAfterTurn()
     }
 
     /// Records a failed turn, then reads the thread: the server may hold the question, or even
@@ -146,6 +147,36 @@ extension ThreadStore {
             return
         }
         await read()
+        await readLeadAfterTurn()
+    }
+
+    /// Reads who leads once a turn has ended here, since the turn may have switched the agent, and
+    /// the server may have run one whose stream failed. A turn the server still runs is read for
+    /// when it ends, and one that moved the person elsewhere takes this thread's header with it.
+    private func readLeadAfterTurn() async {
+        guard awaitingSince == nil, rotatedToConversationID == nil else {
+            return
+        }
+        await lead?.refresh()
+    }
+
+    /// Reads the thread again unless a turn streams here or the first read has not landed. Returns
+    /// whether the read found a turn ended that no stream here had ended: a reply awaited from the
+    /// server that landed, or a failed turn the server had answered. The caller then reads who leads.
+    @discardableResult
+    func readAgain() async -> Bool {
+        guard reply == nil, loadState != .idle, loadState != .loading else {
+            return false
+        }
+        let generation = readGeneration
+        let wasAwaiting = awaitingSince != nil
+        let hadFailed = failedTurn != nil
+        await read()
+        // A send made meanwhile discarded the read, and its own end reads who leads.
+        guard generation == readGeneration else {
+            return false
+        }
+        return (wasAwaiting && awaitingSince == nil) || (hadFailed && failedTurn == nil)
     }
 
     private func endTurn() {

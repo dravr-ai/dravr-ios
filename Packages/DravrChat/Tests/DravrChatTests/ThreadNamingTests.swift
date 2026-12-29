@@ -191,12 +191,37 @@ struct ThreadSubtitleTests {
                 == .agent(name: "Dravr"))
     }
 
-    @Test("the reader's own thread has no line under its title, whatever it is called and whoever coaches")
-    func ownThreadHasNone() {
+    @Test("the reader's own thread names the agent that leads it, whatever it is called and whoever coaches")
+    func ownThreadNamesItsLead() {
+        for title in ["Ultra-Trail Agent", "Dravr", "New conversation 2026-11-28 09:55"] {
+            let own = address(title: title, groupID: nil, isPersonal: true)
+            #expect(
+                ThreadSubtitle(
+                    address: own, agentName: "Dravr", memberCount: 3, coachName: "Marc", leadName: "Ultra-Trail Agent")
+                    == .lead(name: "Ultra-Trail Agent"))
+        }
+    }
+
+    @Test("a room and a coach's thread keep their line, whoever leads the reader's own thread")
+    func othersIgnoreTheLead() {
+        let room = address(title: "Club", groupID: "g", isPersonal: true)
+        #expect(
+            ThreadSubtitle(address: room, agentName: "Club Agent", memberCount: 6, leadName: "Ultra-Trail Agent")
+                == .members(count: 6))
+        let coachThread = address(title: "Spring half", groupID: nil)
+        #expect(
+            ThreadSubtitle(address: coachThread, agentName: "Dravr", memberCount: 0, leadName: "Ultra-Trail Agent")
+                == .agent(name: "Dravr"))
+    }
+
+    @Test("the reader's own thread has no line under its title while no agent is known to lead it")
+    func ownThreadWithoutALead() {
         for title in ["Ultra-Trail Agent", "Dravr", "New conversation 2026-11-28 09:55"] {
             let own = address(title: title, groupID: nil, isPersonal: true)
             #expect(ThreadSubtitle(address: own, agentName: "Dravr", memberCount: 0) == nil)
-            #expect(ThreadSubtitle(address: own, agentName: "Dravr", memberCount: 3, coachName: "Marc") == nil)
+            #expect(
+                ThreadSubtitle(address: own, agentName: "Dravr", memberCount: 3, coachName: "Marc", leadName: "") == nil
+            )
         }
     }
 

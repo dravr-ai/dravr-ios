@@ -202,12 +202,12 @@ public final class HomeStore {
         if let layout = ThreadHome.layout(list: list) {
             return layout
         }
-        let personal: Conversation =
-            if let resolved = try await service.personalConversation() {
-                resolved
+        let personal: ThreadAddress =
+            if let resolved = try await service.personalThread() {
+                ThreadAddress(resolved)
             } else {
-                try await service.openPersonalTopic()
+                ThreadAddress(try await service.openPersonalTopic())
             }
-        return .thread(ThreadAddress(personal))
+        return .thread(personal)
     }
 }

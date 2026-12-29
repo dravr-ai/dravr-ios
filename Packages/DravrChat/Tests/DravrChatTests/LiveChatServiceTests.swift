@@ -59,14 +59,43 @@ struct LiveChatServiceTests {
         let answer = try StubResponse.json(200, fixture)
         let server = try ChatServer { _ in answer }
 
-        let conversation = try await server.service.personalConversation()
+        let thread = try await server.service.personalThread()
 
-        #expect((conversation != nil) == exists)
+        let conversation = thread?.conversation
+        #expect((thread != nil) == exists)
+        #expect(thread?.agentTitle == nil, "the captures predate the title, as an older server's answer does")
         #expect(conversation?.personal ?? !exists)
         let request = try #require(server.requests.first)
         #expect(request.method == "GET")
         #expect(request.path == "/api/chat/personal")
         #expect(request.query.isEmpty)
+    }
+
+    /// What an answer that holds a thread says of the agent that leads it.
+    enum Titled: CaseIterable {
+        case named, null, omitted
+    }
+
+    @Test(
+        "the agent that leads the personal thread is read beside it, and one not named is none",
+        arguments: Titled.allCases)
+    func personalLead(titled: Titled) async throws {
+        var body = try #require(
+            try JSONSerialization.jsonObject(with: Fixture.personal.data()) as? [String: Any])
+        switch titled {
+        case .named: body["agent_title"] = "Road Running Agent"
+        case .null: body["agent_title"] = NSNull()
+        case .omitted: break
+        }
+        let answer = StubResponse.json(200, try JSONSerialization.data(withJSONObject: body))
+        let server = try ChatServer { _ in answer }
+
+        let thread = try #require(try await server.service.personalThread())
+
+        let expected = titled == .named ? "Road Running Agent" : nil
+        #expect(thread.agentTitle == expected)
+        #expect(ThreadAddress(thread).agentTitle == expected)
+        #expect(ThreadAddress(thread).isCallersOwn)
     }
 
     @Test("a topic in the personal thread is opened by a POST of an empty object, and answers the thread")

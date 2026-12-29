@@ -42,10 +42,17 @@ struct StoreHarness {
     let clock = ManualClock()
     let store: ThreadStore
 
-    init(page: MessagePage, groupID: String? = nil, transcript: RoomTranscript? = nil) {
+    /// `leadTitle` makes the thread the reader's own, led by the agent of that title.
+    init(page: MessagePage, groupID: String? = nil, transcript: RoomTranscript? = nil, leadTitle: String? = nil) {
         service = ScriptedChatService(page: page, transcript: transcript)
+        let own = leadTitle.map { title in
+            ThreadAddress(
+                conversationID: capturedConversationID, groupID: nil, title: title, agentTitle: title,
+                isPersonal: true, isOutsideApp: false)
+        }
         store = ThreadStore(
-            conversationID: capturedConversationID, groupID: groupID, service: service,
+            conversationID: capturedConversationID, groupID: groupID,
+            lead: own.flatMap { [service] in ThreadLead(address: $0, service: service) }, service: service,
             policy: LiveUpdatePolicy(clock: clock))
     }
 

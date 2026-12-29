@@ -97,8 +97,9 @@ public protocol ChatService: Sendable {
     /// The caller's personal thread: their one continuous conversation with their agent, which
     /// home opens when they are in no room. `nil` when they have none yet; reading it forges
     /// nothing. The server resolves it, adopting the caller's newest thread of their own the
-    /// first time, so every client names the same thread.
-    func personalConversation() async throws(APIError) -> Conversation?
+    /// first time, so every client names the same thread. The answer names the agent that leads it,
+    /// in the caller's language.
+    func personalThread() async throws(APIError) -> PersonalThread?
 
     /// Opens a topic in the caller's personal thread, forging the thread when they have none
     /// (`POST /api/chat/personal/topics`), and returns the thread. Its agent's welcome opens the

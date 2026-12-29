@@ -79,8 +79,17 @@ public struct ThreadAddress: Hashable, Identifiable, Sendable {
             agentTitle: summary.agentTitle, isPersonal: summary.personal, isOutsideApp: summary.isOutsideApp)
     }
 
-    /// The address of a conversation a route opened, such as the personal thread. That answer
-    /// names no agent title, and the app opens no outside app's thread that way.
+    /// The address of the personal thread as the server resolves it, with the agent that leads it.
+    /// The app opens no outside app's thread that way.
+    public init(_ thread: PersonalThread) {
+        let conversation = thread.conversation
+        self.init(
+            conversationID: conversation.id, groupID: conversation.groupID, title: conversation.title,
+            agentTitle: thread.agentTitle, isPersonal: conversation.personal, isOutsideApp: false)
+    }
+
+    /// The address of a conversation a route opened, such as a topic in the personal thread. That
+    /// answer names no agent title, and the app opens no outside app's thread that way.
     public init(_ conversation: Conversation) {
         self.init(
             conversationID: conversation.id, groupID: conversation.groupID, title: conversation.title,

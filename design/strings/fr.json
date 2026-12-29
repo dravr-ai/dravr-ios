@@ -54,6 +54,7 @@
   },
   "chat": {
     "archived": "Archivée",
+    "changeAgent": "Changer d'agent",
     "chartAlt": "Graphique",
     "chartAria": "Graphique : {{summary}}",
     "copyMessage": "Copier le message",

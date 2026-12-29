@@ -51,6 +51,7 @@ extension L10nSamples {
         L10n.App.verificationFailed,
         L10n.Auth.logoutSuccess,
         L10n.Chat.archived,
+        L10n.Chat.changeAgent,
         L10n.Chat.chartAlt,
         L10n.Chat.chartAria(summary: "<summary>"),
         L10n.Chat.copyMessage,
@@ -358,6 +359,5 @@ extension L10nSamples {
         L10n.Companion.Plan.Purpose.strengthMax,
         L10n.Companion.Plan.Purpose.sweetSpot,
         L10n.Companion.Plan.Purpose.tempo,
-        L10n.Companion.Plan.Purpose.threshold,
     ]
 }
