@@ -15,7 +15,7 @@ final class SessionUITests: XCTestCase {
         let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
         XCTAssertTrue(
-            app.composer.waitForExistence(timeout: UITestTimeout.launch),
+            app.reachesThread(),
             "Signing in never reached home: \(app.debugDescription)")
         auditScreen("Home", in: app)
         XCTAssertEqual(codeCount(athlete), 1, "The code was not redeemed exactly once.")
@@ -65,7 +65,7 @@ final class SessionUITests: XCTestCase {
         let athlete = try serveAthlete()
         let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+        XCTAssertTrue(app.reachesThread(), "Signing in never reached home.")
 
         athlete.endSession()
         app.leaveAndReturn()
@@ -83,7 +83,7 @@ final class SessionUITests: XCTestCase {
         let redeemed = codeCount(athlete)
         app.signInThroughHostedPage(button: "Sign in again")
         XCTAssertTrue(
-            app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in again never reached home.")
+            app.reachesThread(), "Signing in again never reached home.")
         XCTAssertEqual(codeCount(athlete), redeemed + 1, "Signing in again redeemed no new code.")
     }
 
@@ -120,7 +120,7 @@ final class SessionUITests: XCTestCase {
         XCTAssertTrue(checkAgain.waitUntilHittable(), "Check again stayed covered after the first check.")
         checkAgain.tap()
         XCTAssertTrue(
-            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            app.reachesThread(),
             "An approved account did not open home: \(app.debugDescription)")
     }
 
@@ -131,7 +131,7 @@ final class SessionUITests: XCTestCase {
         let athlete = try serveAthlete()
         let app = launchApp(.signedOut)
         app.signInThroughHostedPage()
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Signing in never reached home.")
+        XCTAssertTrue(app.reachesThread(), "Signing in never reached home.")
 
         athlete.setStanding(.suspended)
         app.leaveAndReturn()

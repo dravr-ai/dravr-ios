@@ -43,6 +43,7 @@ final class LiveRoomsTests: XCTestCase {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
+            app.openTab("Dravr")
             let threads = app.navigationBars["Threads"]
             XCTAssertTrue(
                 threads.waitForExistence(timeout: LiveTiming.launch),
@@ -52,9 +53,6 @@ final class LiveRoomsTests: XCTestCase {
             XCTAssertTrue(
                 roomRow.waitForExistence(timeout: LiveTiming.step), "The list has no row for the room \(title).")
             XCTAssertTrue(Self.row(titled: personal, in: app).exists, "The list has no row for \(personal).")
-            XCTAssertEqual(
-                app.todayStrip.count, 1,
-                "The list does not keep the Today strip under its rows.")
 
             roomRow.tap()
             XCTAssertTrue(app.composer.waitForExistence(timeout: LiveTiming.step), "The room's row opened no thread.")

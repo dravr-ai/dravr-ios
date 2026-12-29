@@ -1,5 +1,5 @@
-// ABOUTME: End-to-end tests of the Week view's pages: a week at a time within the plan, and back to this week.
-// ABOUTME: And a plan card's line about the plan's later weeks, which opens the Week view on the first of them.
+// ABOUTME: End-to-end tests of the Plan tab's weeks: a week at a time within the plan, and back to this week.
+// ABOUTME: And a plan card's line about the plan's later weeks, which shows the Plan tab on the first of them.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -28,7 +28,7 @@ final class WeekUITests: XCTestCase {
         let (app, athlete) = try launchAthlete(plan: .zoned(Self.accountZone))
         let week = ZonedWeek(zone: Self.accountZone, dayOffset: 0)
         let thisMonday = week.monday(of: week.today)
-        openWeek(app)
+        app.openTab("Plan")
 
         XCTAssertTrue(
             heading(app, "This week · ").waitForExistence(timeout: UITestTimeout.step),
@@ -42,7 +42,7 @@ final class WeekUITests: XCTestCase {
             "Following week does not show next week.")
         waitForRead(of: thisMonday.adding(7), by: athlete)
         XCTAssertFalse(following.isEnabled, "The view pages past the plan's last week.")
-        auditScreen("Today sheet, Week pane on next week", in: app)
+        auditScreen("Plan on next week", in: app)
 
         app.buttons["This week"].tap()
         XCTAssertTrue(
@@ -59,17 +59,17 @@ final class WeekUITests: XCTestCase {
             heading(app, "Last week · ").waitForExistence(timeout: UITestTimeout.step),
             "Previous week does not show last week.")
         waitForRead(of: thisMonday.adding(-7), by: athlete)
-        auditScreen("Today sheet, Week pane on last week", in: app)
+        auditScreen("Plan on last week", in: app)
 
-        app.buttons["Today"].firstMatch.tap()
-        app.buttons["Week"].firstMatch.tap()
+        app.openTab("Today")
+        app.openTab("Plan")
         XCTAssertTrue(
             heading(app, "Last week · ").waitForExistence(timeout: UITestTimeout.step),
             "A switch to Today and back lost the week the athlete paged to.")
     }
 
     /// In the athlete's own thread, a plan card's line about the weeks it holds back is a button
-    /// that opens the Week view on the first of them: the week after the card's last.
+    /// that shows the Plan tab on the first of them: the week after the card's last.
     @MainActor
     func testAPlanCardsLaterWeeksOpenTheWeekView() throws {
         let stored = try capturedSceneRow()
@@ -84,6 +84,7 @@ final class WeekUITests: XCTestCase {
             ], turns: [], issuer: address.baseURL)
         server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         let app = launchApp(.athlete)
+        app.openTab("Dravr")
 
         // The captured card shows the weeks of 2026-11-23 and 2026-11-30 and holds four back.
         let more = app.buttons["4 more weeks in the plan"]
@@ -97,8 +98,8 @@ final class WeekUITests: XCTestCase {
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Dec 7")).firstMatch
                 .waitForExistence(timeout: UITestTimeout.step),
             "The line does not open the week of December 7: \(app.debugDescription)")
-        XCTAssertTrue(app.buttons["Week"].firstMatch.isSelected, "The sheet does not open on its Week view.")
-        auditScreen("Week pane opened from a plan card", in: app)
+        XCTAssertTrue(app.athleteTab("Plan").isSelected, "The line does not show the Plan tab.")
+        auditScreen("Plan opened from a plan card", in: app)
     }
 
     // MARK: - Steps
@@ -112,19 +113,6 @@ final class WeekUITests: XCTestCase {
         athlete.setPlan(plan)
         let app = launchApp(.athlete, arguments: arguments)
         return (app, athlete)
-    }
-
-    /// Opens the Today sheet from the strip and switches it to the week.
-    @MainActor
-    private func openWeek(_ app: XCUIApplication) {
-        let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
-        XCTAssertTrue(
-            strip.waitForExistence(timeout: UITestTimeout.launch),
-            "The Today strip never appeared: \(app.debugDescription)")
-        strip.tap()
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The Today sheet has no Week view.")
-        week.tap()
     }
 
     /// The week's heading, which begins with `prefix`.

@@ -320,7 +320,7 @@ passed_test_count() {
 # of tests a part. ui-1 holds the four classes that meet the notification prompt, so one part waits
 # for it.
 GATE_PARTS="all checks ui-1 ui-2 ui-3"
-UI_SHARD_1="CheckInUITests CoachPushUITests PushUITests NotificationDoorUITests SettingsUITests RootSheetsUITests RoomsUITests CoachTrainingUITests WeekUITests TodayZoneUITests ThreadVoiceUITests"
+UI_SHARD_1="AthleteTabsUITests CheckInUITests CoachPushUITests PushUITests NotificationDoorUITests SettingsUITests RootSheetsUITests RoomsUITests CoachTrainingUITests WeekUITests TodayZoneUITests ThreadVoiceUITests"
 UI_SHARD_2="CoachPagesUITests CoachUITests CoachHomeUITests ThreadUITests SessionUITests ConnectUITests LegalUITests RouteUITests ThreadStartUITests"
 DARK_UI_TESTS=AppearanceUITests
 

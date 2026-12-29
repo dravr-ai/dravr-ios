@@ -24049,6 +24049,42 @@
         }
       }
     },
+    "nav.plan": {
+      "comment": "Generated from the catalogue key nav.plan; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano"
+          }
+        }
+      }
+    },
     "notifPrefs.blurbAchievement": {
       "comment": "Generated from the catalogue key notifPrefs.blurbAchievement; edit it in dravr-contremaitre.",
       "extractionState": "manual",

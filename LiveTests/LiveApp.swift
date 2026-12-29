@@ -264,12 +264,15 @@ extension XCUIApplication {
     /// The product's name, which the agent of the reader's own thread speaks as.
     private static let productName = "Dravr"
 
-    /// The Today strip: the server shows today, and tomorrow from the evening on the athlete's
-    /// clock (`shows: tomorrow`), so a run late in the athlete's day meets the second label.
+    /// Shows the tab of the athlete's shell labelled `name`: Today, which the app opens on, Plan or
+    /// Dravr. A coach's shell has none.
     @MainActor
-    var todayStrip: XCUIElementQuery {
-        buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Today: ", "Tomorrow, "))
+    func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = tabBars.buttons[name].firstMatch
+        XCTAssertTrue(
+            tab.waitForExistence(timeout: LiveTiming.launch),
+            "The shell offers no \(name); the app shows: \(debugDescription)", file: file, line: line)
+        tab.tap()
     }
 
     /// The thread's composer, whichever agent it addresses.
@@ -290,6 +293,7 @@ extension XCUIApplication {
     /// opened their room beside their personal thread.
     @MainActor
     func openFromList(_ title: String) {
+        openTab("Dravr")
         let threads = navigationBars["Threads"]
         let field = composer
         let settled = XCTNSPredicateExpectation(
@@ -298,8 +302,9 @@ extension XCUIApplication {
         guard threads.exists else {
             return
         }
-        let row = buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, "\(title), "))
-            .firstMatch
+        // In the list's cells, since the Dravr tab goes by the name of the athlete's own thread.
+        let row = cells.buttons
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, "\(title), ")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: LiveTiming.step), "The list has no row for \(title).")
         row.tap()
     }

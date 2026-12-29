@@ -161,7 +161,7 @@ struct CoachShell: View {
                         : nil,
                     isShown: page == .own && path.isEmpty
                 ) { follow($0, from: []) }
-                .ownThreadActions(stores, hasCheckIn: trains, sheets: $sheets)
+                .ownThreadActions(stores, hasCheckIn: trains, sheets: $sheets) { sheets.request(.week($0)) }
                 .environment(\.openURL, OpenURLAction(handler: openLink))
                 .pageOfCoach(.own, shown: page, screen: screen, clear: clear, scrolled: $scrolled)
             }

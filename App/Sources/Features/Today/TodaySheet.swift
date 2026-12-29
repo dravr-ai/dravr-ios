@@ -1,4 +1,4 @@
-// ABOUTME: Today, one thumb away: the strip above the composer, and the sheet it opens with Today and the week.
+// ABOUTME: A coach's own Today: the strip above the composer of « Moi », and the sheet it opens with Today and the week.
 // ABOUTME: The strip and Today read one TodayStore (GET /api/me/today) and the check-in's state; the week reads the PlanStore's calendar.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -156,8 +156,9 @@ struct TodaySheet: View {
     }
 }
 
-/// The Today view of the sheet: the held day, or the state of the read that has none.
-private struct TodayContent: View {
+/// The held day, or the state of the read that has none: the athlete's Today tab, and the Today
+/// view of a coach's sheet.
+struct TodayContent: View {
     let store: TodayStore
     let checkIn: CheckInStore
     let openCheckIn: () -> Void

@@ -850,6 +850,9 @@
     "gateTitle": "Antes de continuar",
     "gateUpdatedIntro": "Los Términos o la Política de privacidad de Dravr han cambiado. Léelos y acéptalos para seguir usando Dravr."
   },
+  "nav": {
+    "plan": "Plan"
+  },
   "notifPrefs": {
     "blurbAchievement": "Récords personales, rachas e hitos.",
     "blurbCoach": "Los mensajes de tu agente y de tu entrenador humano: los seguimientos de tus compromisos y los planes publicados para ti.",

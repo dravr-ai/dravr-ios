@@ -46,6 +46,7 @@ final class LiveTurnTests: XCTestCase {
         let app = XCUIApplication.live()
         app.launchSignedOut()
         app.signIn(as: account)
+        app.openTab("Dravr")
 
         app.send("Show me my training plan as a plan card.")
         let stop = app.buttons["Stop this reply"]

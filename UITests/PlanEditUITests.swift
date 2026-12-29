@@ -71,8 +71,7 @@ final class PlanEditUITests: XCTestCase {
             rewritten.sessions.contains { $0.title.contains("with Sam") }
         }
         let renamed = app.buttons.matching(
-            // Not the Today strip behind the sheet, which names the session too.
-            NSPredicate(format: "label CONTAINS 'with Sam' AND NOT label BEGINSWITH 'Today: '")
+            NSPredicate(format: "label CONTAINS 'with Sam'")
         ).firstMatch
         XCTAssertTrue(
             renamed.waitForExistence(timeout: UITestTimeout.step),
@@ -107,14 +106,7 @@ final class PlanEditUITests: XCTestCase {
         let athlete = try serveAthlete()
         athlete.setPlan(.zoned(Self.accountZone))
         let app = launchApp(.athlete, arguments: arguments)
-        let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
-        XCTAssertTrue(
-            strip.waitForExistence(timeout: UITestTimeout.launch),
-            "The Today strip never appeared: \(app.debugDescription)")
-        strip.tap()
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The Today sheet has no Week view.")
-        week.tap()
+        app.openTab("Plan")
         return (app, athlete)
     }
 

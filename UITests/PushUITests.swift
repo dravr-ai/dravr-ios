@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end tests of APNs push: a pushed check-in delivered by simctl, tapped open, answered from its action.
+// ABOUTME: End-to-end tests of APNs push: a pushed check-in or plan delivered by simctl and tapped open, or answered in place.
 // ABOUTME: The push goes through scripts/ci/push-relay.sh; the answer's day and the device's delete are read on the server.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -27,6 +27,20 @@ final class PushUITests: XCTestCase {
         ]
     }
 
+    /// The body of the scripted push about a plan the coach published.
+    private static let planBody = "Marc published your plan."
+
+    /// The push the platform sends when a coach publishes the athlete's plan.
+    private static var planPush: [String: Any] {
+        [
+            "aps": ["alert": ["title": "Dravr", "body": planBody]],
+            "dravr": [
+                "v": "1", "notification_id": UUID().uuidString.lowercased(), "event": "coach_plan_published",
+                "screen": "activities",
+            ],
+        ]
+    }
+
     /// Signs the athlete in, then lets the app notify: turning the check-in on asks the system once
     /// per install, and the first test to meet the prompt allows it. Returns on home.
     @MainActor
@@ -47,15 +61,15 @@ final class PushUITests: XCTestCase {
         return app
     }
 
-    /// The pushed banner, as SpringBoard draws it over the app.
+    /// The pushed banner that says `body`, as SpringBoard draws it over the app.
     @MainActor
-    private func banner() -> XCUIElement {
+    private func banner(saying body: String = checkInBody) -> XCUIElement {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let banner = springboard.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", Self.checkInBody)).firstMatch
+            .matching(NSPredicate(format: "label CONTAINS %@", body)).firstMatch
         XCTAssertTrue(
             banner.waitForExistence(timeout: UITestTimeout.push),
-            "The pushed check-in never showed: \(springboard.debugDescription)")
+            "The push never showed: \(springboard.debugDescription)")
         return banner
     }
 
@@ -76,6 +90,28 @@ final class PushUITests: XCTestCase {
         app.closeSheet(timeout: UITestTimeout.step)
         app.signOut(timeout: UITestTimeout.step)
         waitUntil("Signing out did not delete the device.") { athlete.push.forgotten.count == 1 }
+    }
+
+    /// A tapped push about a plan the coach published leaves the conversation for the Plan tab, on
+    /// this week.
+    @MainActor
+    func testATappedPlanPushOpensThePlanTab() throws {
+        let athlete = try serveAthlete()
+        let relay = try PushRelay(bundle: Bundle(for: Self.self))
+        let app = launchAllowingNotifications(athlete)
+        XCTAssertFalse(app.athleteTab("Plan").isSelected, "The Plan tab is already shown.")
+
+        try relay.push(Self.planPush, timeout: UITestTimeout.push)
+        banner(saying: Self.planBody).tap()
+
+        XCTAssertTrue(
+            app.navigationBars["Plan"].waitForExistence(timeout: UITestTimeout.step),
+            "The tapped push did not open the plan: \(app.debugDescription)")
+        XCTAssertTrue(app.athleteTab("Plan").isSelected, "The Plan tab is not the one shown.")
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This week'")).firstMatch
+                .waitForExistence(timeout: UITestTimeout.step),
+            "The plan did not open on this week: \(app.debugDescription)")
     }
 
     /// « Tired » on the pushed check-in answers from the banner, for the day the push asked about,

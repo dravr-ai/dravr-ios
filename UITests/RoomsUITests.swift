@@ -74,6 +74,7 @@ final class RoomsUITests: XCTestCase {
     func testFailedReadsOfferRetryAndRecover() throws {
         let athlete = try serveAthlete(home: .unavailable)
         let app = launchApp(.athlete)
+        app.openTab("Dravr")
 
         XCTAssertTrue(
             app.element("Your threads couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
@@ -119,16 +120,18 @@ final class RoomsUITests: XCTestCase {
     @MainActor
     private func launchSignedIn(_ athlete: ScriptedAthlete) -> XCUIApplication {
         let app = launchApp(.athlete)
+        app.openTab("Dravr")
         XCTAssertTrue(
             app.navigationBars["Threads"].waitForExistence(timeout: UITestTimeout.launch),
-            "Home did not list the threads: \(app.debugDescription)")
+            "The Dravr tab did not list the threads: \(app.debugDescription)")
         return app
     }
 
     /// The list's row of the thread named `name`.
     @MainActor
     private func row(_ app: XCUIApplication, _ name: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        // Inside the list, since the Dravr tab goes by the name of the athlete's own thread.
+        app.topList.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
     /// The athlete's own thread is listed as Dravr's, and its agent's last words stand alone: the
@@ -162,18 +165,15 @@ final class RoomsUITests: XCTestCase {
             app.element("No threads match “zzz”.").waitForExistence(timeout: UITestTimeout.step),
             "A search with no match does not say so.")
         auditScreen("Threads list, search with no match", in: app)
-        app.buttons["close"].firstMatch.tap()
+        app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(
             personal.waitForExistence(timeout: UITestTimeout.step), "Ending the search did not restore the list.")
     }
 
-    /// Types `text` into the list's search field, opening it first.
+    /// Types `text` into the list's search field, in place of the words it holds.
     @MainActor
     private func search(_ app: XCUIApplication, for text: String) {
         let field = app.searchFields.firstMatch
-        if !field.exists {
-            app.buttons["Search"].firstMatch.tap()
-        }
         XCTAssertTrue(field.waitForExistence(timeout: UITestTimeout.step), "The list offers no search field.")
         field.tap()
         if let current = field.value as? String, !current.isEmpty, current != "Search" {

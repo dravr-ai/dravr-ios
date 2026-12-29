@@ -85,7 +85,7 @@ final class ThreadVoiceUITests: XCTestCase {
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         addTeardownBlock { server.stop() }
         let app = launchApp(.athlete)
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "The thread never opened.")
+        XCTAssertTrue(app.reachesThread(), "The thread never opened.")
         return app
     }
 

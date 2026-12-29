@@ -15,9 +15,9 @@ final class AppearanceUITests: XCTestCase {
         "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
 
-    /// In dark mode at the largest text size, sign-in, the threads list with its strip (its last
-    /// row scrolled clear of the strip and the search button), the failure bar, the Today sheet's
-    /// switcher and its check-in row, and Settings each draw their key labels in full, inside the
+    /// In dark mode at the largest text size, sign-in, Today with its check-in row, the threads
+    /// list (its last row scrolled clear of the tab bar), the failure bar and
+    /// Settings each draw their key labels in full, inside the
     /// screen, on a dark surface, with every key control reachable and large enough.
     @MainActor
     func testMainScreensHoldInDarkAtTheLargestTextSize() throws {
@@ -35,13 +35,12 @@ final class AppearanceUITests: XCTestCase {
         auditScreen("Sign-in, dark, largest text", in: app)
         app.buttons["Sign in"].tap()
 
+        assertToday(in: app)
+        app.openTab("Dravr")
         let room = app.staticTexts[ScriptedAthlete.openedRoom].firstMatch
         XCTAssertTrue(room.waitForExistence(timeout: UITestTimeout.launch), "The threads list never appeared.")
         assertDark(app, "the threads list")
         assertReadable(room, in: app)
-        let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
-        assertControl(strip, in: app)
-        assertDraws("No plan yet", in: strip)
         auditScreen("Threads list, dark, largest text", in: app)
 
         athlete.setHome(.offline)
@@ -57,8 +56,7 @@ final class AppearanceUITests: XCTestCase {
             offline.waitForNonExistence(timeout: UITestTimeout.step),
             "The failure bar stayed after the server answered.")
 
-        assertLastRowScrollsClear(of: strip, in: app)
-        assertTodaySheet(openedFrom: strip, in: app)
+        assertLastRowScrollsClear(in: app)
 
         app.buttons["Profile and settings"].tap()
         let sources = app.staticTexts["Data sources"].firstMatch
@@ -71,38 +69,32 @@ final class AppearanceUITests: XCTestCase {
         app.buttons["Close"].firstMatch.tap()
     }
 
-    /// In dark mode at the largest text size, the Week view of an athlete with no plan draws its
+    /// In dark mode at the largest text size, the Plan tab of an athlete with no plan draws its
     /// heading in full on a dark surface, over its one empty state, with its paging controls
     /// reachable and large enough.
     @MainActor
-    func testTheWeekViewHoldsInDarkAtTheLargestTextSize() throws {
+    func testThePlanHoldsInDarkAtTheLargestTextSize() throws {
         _ = try serveAthlete()
         let app = launchApp(.athlete, arguments: Self.largestText)
 
-        let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
-        XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The Today strip never appeared.")
-        strip.tap()
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The Today sheet never opened.")
-        week.tap()
+        app.openTab("Plan")
         let previous = app.buttons["Previous week"].firstMatch
-        XCTAssertTrue(previous.waitForExistence(timeout: UITestTimeout.step), "The Week view never opened.")
-        assertDark(app, "the Week view")
+        XCTAssertTrue(previous.waitForExistence(timeout: UITestTimeout.step), "The Plan tab never opened.")
+        assertDark(app, "the Plan tab")
         assertReadable(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This week'")).firstMatch, in: app)
         assertControl(previous, in: app)
-        auditScreen("Today sheet, Week pane, dark, largest text", in: app)
-        app.closeSheet(timeout: UITestTimeout.step)
+        auditScreen("Plan, dark, largest text", in: app)
     }
 
-    /// In dark mode at the largest text size the foot of the athlete's own thread leaves it the
-    /// screen: the Today strip keeps to one line with its title drawn whole, and the composer to
-    /// one line until the person writes. Then the strip steps aside and the composer grows until
+    /// In dark mode at the largest text size the foot of a coach's own thread leaves it the
+    /// screen: the Today strip keeps to one line, which holds the start of the session's title
+    /// (VoiceOver says it whole), and the composer to one line until the person writes. Then the strip steps aside and the composer grows until
     /// its placeholder, whom the message goes to, is drawn whole.
     @MainActor
     func testTheThreadsFootStaysSmallAtTheLargestTextSize() throws {
-        _ = try serveAthlete()
-        let app = launchApp(.athlete, arguments: Self.largestText)
+        _ = try serveCoach()
+        let app = launchCoach(on: .own, arguments: Self.largestText)
 
         let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
         let composer = app.composer
@@ -114,7 +106,7 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertLessThanOrEqual(
             strip.frame.height, window.height * Self.stripShare, "The strip \(strip.frame) takes more than a line.")
         XCTAssertGreaterThanOrEqual(strip.frame.height, 44, "The strip is under 44 pt.")
-        assertDraws("No plan yet", in: strip)
+        assertDraws("Threshold", in: strip)
         XCTAssertLessThanOrEqual(
             window.maxY - strip.frame.minY, window.height * Self.footShare,
             "The strip \(strip.frame) and the composer \(composer.frame) take too much of the thread's screen.")
@@ -145,6 +137,7 @@ final class AppearanceUITests: XCTestCase {
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         addTeardownBlock { server.stop() }
         let app = launchApp(.athlete, arguments: Self.largestText)
+        app.waitForAthleteHome()
 
         let header = app.navigationBars.buttons["\(ScriptedPierre.productName), \(lead)"]
         XCTAssertTrue(header.waitForExistence(timeout: UITestTimeout.launch), "The header does not name the lead.")
@@ -161,21 +154,22 @@ final class AppearanceUITests: XCTestCase {
     /// size, down to the screen's edge: before, they took over 40 %.
     private static let footShare = 0.3
 
-    /// Opens the Today sheet from `strip` and checks it: its switcher, and the day's check-in, still
-    /// to answer, which is the timeline's one control; then closes it.
+    /// Checks Today, which the app opens on: its three tabs, and the day's check-in, still to answer,
+    /// which is the timeline's one control.
     @MainActor
-    private func assertTodaySheet(openedFrom strip: XCUIElement, in app: XCUIApplication) {
-        strip.tap()
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The Today sheet never opened.")
-        assertDark(app, "the Today sheet")
-        assertControl(week, in: app)
-        assertControl(app.buttons["Today"].firstMatch, in: app)
+    private func assertToday(in app: XCUIApplication) {
         let checkIn = app.buttons["Answer today's check-in"].firstMatch
+        XCTAssertTrue(
+            checkIn.waitForExistence(timeout: UITestTimeout.launch),
+            "The app did not open on Today: \(app.debugDescription)")
+        assertDark(app, "Today")
+        for tab in ["Today", "Plan", "Dravr"] {
+            XCTAssertTrue(app.athleteTab(tab).isHittable, "The \(tab) tab cannot be tapped.")
+            XCTAssertGreaterThanOrEqual(app.athleteTab(tab).frame.height, 44, "The \(tab) tab is under 44 pt.")
+        }
         assertControl(checkIn, in: app)
         assertReadable(checkIn, in: app)
-        auditScreen("Today sheet, dark, largest text", in: app)
-        app.buttons["Close"].firstMatch.tap()
+        auditScreen("Today, dark, largest text", in: app)
     }
 
     /// In dark mode at the largest text size, the coach's screen draws its summary, a notice's
@@ -303,30 +297,23 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(element.frame.height, 44, "\"\(element.label)\" is under 44 pt.", line: line)
     }
 
-    /// The list scrolls its last row wholly clear of what floats over its foot: the Today strip and
-    /// the search button under it. A row may pass under them while the list scrolls; the last one
-    /// must not stay there, or its words could never be read whole nor its row tapped clear. The
-    /// screen is audited there.
+    /// The list scrolls its last row wholly clear of the tab bar that floats over its foot. A row may
+    /// pass under it while the list scrolls; the last one must not stay there, or its words could
+    /// never be read whole nor its row tapped clear. The screen is audited there.
     @MainActor
-    private func assertLastRowScrollsClear(of strip: XCUIElement, in app: XCUIApplication, line: UInt = #line) {
+    private func assertLastRowScrollsClear(in app: XCUIApplication, line: UInt = #line) {
         let list = app.topList
-        let search = app.buttons["Search"].firstMatch
         for _ in 0..<Self.swipesToTheEnd {
             list.swipeUp()
         }
         // The last row by its name, since a lazy list numbers only the rows it holds.
         let last = list.cells.containing(NSPredicate(format: "label CONTAINS %@", ScriptedAthlete.otherRoom)).firstMatch
         XCTAssertTrue(last.waitUntilHittable(), "The list's last row cannot be tapped.", line: line)
-        var foot = strip.frame.minY
-        if search.exists {
-            foot = min(foot, search.frame.minY)
-        } else {
-            XCTFail("The list offers no search button: \(app.debugDescription)", line: line)
-        }
+        let tabBar = app.tabBars.firstMatch.frame
         XCTAssertLessThanOrEqual(
-            last.frame.maxY, foot + 0.5,
-            "The list's last row \(last.frame) cannot be scrolled clear of the strip \(strip.frame) and the "
-                + "search button \(search.frame).", line: line)
+            last.frame.maxY, tabBar.minY + 0.5,
+            "The list's last row \(last.frame) cannot be scrolled clear of the tab bar \(tabBar).",
+            line: line)
         auditScreen("Threads list scrolled to its end, dark, largest text", in: app)
     }
 

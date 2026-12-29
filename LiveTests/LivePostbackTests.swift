@@ -37,6 +37,7 @@ final class LivePostbackTests: XCTestCase {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
+            app.openTab("Dravr")
             let threads = app.navigationBars["Threads"]
             if threads.waitForExistence(timeout: LiveTiming.step) {
                 // The row of the reader's own thread goes by the product's name, not the server's title.

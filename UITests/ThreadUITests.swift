@@ -199,7 +199,7 @@ final class ThreadUITests: XCTestCase {
     @MainActor
     private func launchIntoThread() -> XCUIApplication {
         let app = launchApp(.athlete)
-        XCTAssertTrue(composer(app).waitForExistence(timeout: Self.launchTimeout), "The thread never opened.")
+        XCTAssertTrue(app.reachesThread(), "The thread never opened.")
         return app
     }
 

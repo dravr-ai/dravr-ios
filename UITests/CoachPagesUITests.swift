@@ -52,13 +52,18 @@ final class CoachPagesUITests: XCTestCase {
         waitFor(athletes, NSPredicate(format: "isSelected == true"), in: app, "The label did not open Athletes.")
     }
 
-    /// The strip on Me opens the coach's own Today, as it does an athlete's.
+    /// The strip on Me is one button that says its whole sentence, with no text or second button for
+    /// VoiceOver to meet inside it, and it opens the coach's own Today.
     @MainActor
     func testTheStripOpensTheCoachsOwnToday() throws {
         _ = try serveCoach()
         let app = launchCoach(on: .own)
         let strip = todayStrip(in: app)
         XCTAssertTrue(strip.waitUntilHittable(), "Me has no Today strip: \(app.debugDescription)")
+        XCTAssertTrue(strip.label.hasSuffix("Open Today."), "The strip does not say its whole sentence: \(strip.label)")
+        XCTAssertEqual(
+            strip.descendants(matching: .any).count, 0,
+            "The strip holds elements of its own: \(strip.debugDescription)")
         auditScreen("Coach, opened on Me", in: app)
         strip.tap()
         // Only the sheet has the week, and the steps of the session the strip names.

@@ -1,5 +1,5 @@
 // ABOUTME: The list of threads, home for a person in several: each room and the personal thread, newest activity first.
-// ABOUTME: A row pushes its thread; the list is searched by name and last words, with the Today strip away while it is.
+// ABOUTME: A row pushes its thread; the list is searched by name and last words.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -10,18 +10,13 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// The threads, as `HomeStore` read them, over `strip` at the foot: the Today strip, which steps
-/// aside while the person searches, so the field and the keyboard leave the results their room.
-struct RoomsScreen<Strip: View>: View {
+/// The threads, as `HomeStore` read them.
+struct RoomsScreen: View {
     let threads: [ConversationSummary]
     /// Why the last read after the first one failed; the threads shown are the ones read before.
     let refreshError: APIError?
     let refresh: () async -> Void
-    @ViewBuilder let strip: Strip
     @State private var query = ""
-    /// Whether the search field is open, from its first tap until it is cancelled.
-    @State private var isSearching = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How many times the list came back on screen after its first appearance.
     @State private var returnCount = 0
     @State private var hasAppeared = false
@@ -63,17 +58,11 @@ struct RoomsScreen<Strip: View>: View {
         }
         .navigationTitle(Text(L10n.Companion.Rooms.title))
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, isPresented: $isSearching, prompt: Text(L10n.Common.search))
-        // The system puts the field at the foot of the screen, under the Today strip; minimized, it
-        // is a button there until it is tapped, so the strip and the field leave the rows their room.
-        .searchToolbarBehavior(.minimize)
-        .safeAreaInset(edge: .bottom) {
-            if !isSearching {
-                strip
-                    .transition(reduceMotion ? .identity : .opacity)
-            }
-        }
-        .animation(reduceMotion ? nil : .default, value: isSearching)
+        // Always drawn under the title: left to the system it hides until the list is pulled. Minimized
+        // to a button in the bar, it opens itself again when it is closed with words in it on iOS 27.2.
+        .searchable(
+            text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(L10n.Common.search)
+        )
         .refreshable { await refresh() }
         .onAppear {
             // Coming back from a thread reads home again: reading the thread moved its read
@@ -152,20 +141,13 @@ private struct ThreadListRow: View {
 #if DEBUG
     #Preview("Threads") {
         NavigationStack {
-            RoomsScreen(
-                threads: RoomPreviewSamples.threads, refreshError: nil, refresh: {},
-                strip: {
-                    TodayStrip(overline: "Today", title: "Threshold run", accessibilityLabel: "Today: Threshold run") {}
-                        .padding(.horizontal, BorealTokens.Spacing.smMd)
-                })
+            RoomsScreen(threads: RoomPreviewSamples.threads, refreshError: nil, refresh: {})
         }
     }
 
     #Preview("Threads, refresh failed") {
         NavigationStack {
-            RoomsScreen(
-                threads: RoomPreviewSamples.threads, refreshError: .transport(.offline), refresh: {},
-                strip: { EmptyView() })
+            RoomsScreen(threads: RoomPreviewSamples.threads, refreshError: .transport(.offline), refresh: {})
         }
     }
 #endif

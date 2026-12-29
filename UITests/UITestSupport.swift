@@ -163,15 +163,40 @@ extension XCUIElement {
 }
 
 extension XCUIApplication {
-    /// Waits until the home of an athlete with one thread has loaded, which draws its composer. The
-    /// avatar is drawn while the home is still loading, and a tap in that moment can open nothing.
+    /// The tab of the athlete's shell labelled `name`: Today, which the app opens on, Plan or Dravr.
     @MainActor
-    func waitForAthleteHome() {
-        XCTAssertTrue(
-            composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened: \(debugDescription)")
+    func athleteTab(_ name: String) -> XCUIElement {
+        tabBars.buttons[name].firstMatch
     }
 
-    /// Opens Settings from the home of an athlete with one thread, once it has loaded.
+    /// Shows the tab labelled `name`, waiting for the athlete's shell to be up and uncovered.
+    @MainActor
+    func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = athleteTab(name)
+        XCTAssertTrue(
+            tab.waitUntilHittable(timeout: UITestTimeout.launch),
+            "The athlete's shell offers no \(name): \(debugDescription)", file: file, line: line)
+        tab.tap()
+    }
+
+    /// Whether the athlete's shell comes up and its Dravr tab holds the thread of an athlete with one.
+    @MainActor
+    func reachesThread() -> Bool {
+        let dravr = athleteTab("Dravr")
+        guard dravr.waitUntilHittable(timeout: UITestTimeout.launch) else {
+            return false
+        }
+        dravr.tap()
+        return composer.waitForExistence(timeout: UITestTimeout.step)
+    }
+
+    /// Shows the one thread of an athlete just signed in, once it has loaded.
+    @MainActor
+    func waitForAthleteHome() {
+        XCTAssertTrue(reachesThread(), "The thread never opened: \(debugDescription)")
+    }
+
+    /// Opens Settings over the one thread of an athlete just signed in.
     @MainActor
     func openSettingsFromHome() {
         waitForAthleteHome()

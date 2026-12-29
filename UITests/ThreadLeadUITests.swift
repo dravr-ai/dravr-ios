@@ -134,6 +134,8 @@ final class ThreadLeadUITests: XCTestCase {
             rows: ScriptedPierre.history(pairs: 1), turns: turns, lead: lead, issuer: address.baseURL)
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         addTeardownBlock { server.stop() }
-        return (launchApp(.athlete), pierre)
+        let app = launchApp(.athlete)
+        app.waitForAthleteHome()
+        return (app, pierre)
     }
 }

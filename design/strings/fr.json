@@ -850,6 +850,9 @@
     "gateTitle": "Avant de continuer",
     "gateUpdatedIntro": "Les Conditions d'utilisation ou la Politique de confidentialité de Dravr ont changé. Lisez-les et acceptez-les pour continuer à utiliser Dravr."
   },
+  "nav": {
+    "plan": "Plan"
+  },
   "notifPrefs": {
     "blurbAchievement": "Records personnels, séries et étapes clés.",
     "blurbCoach": "Les messages de ton agent et de ton coach humain : les relances sur tes engagements et les plans publiés pour toi.",

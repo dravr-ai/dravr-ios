@@ -38,12 +38,15 @@ final class LiveAthleteTests: XCTestCase {
             let app = XCUIApplication.live()
             app.launchSignedOut()
             app.signIn(as: account)
+            app.openTab("Dravr")
             XCTAssertTrue(
                 app.composer.waitForExistence(timeout: LiveTiming.launch),
                 "Home did not open on one thread; the shell shows: \(app.debugDescription)")
             XCTAssertFalse(app.buttons["Sign in"].exists, "The sign-in screen is still up.")
-            // Thread-first: no tab bar, so no retired tab can come back (chat/09 of the React Native app).
-            XCTAssertEqual(app.tabBars.count, 0, "The signed-in shell has a tab bar.")
+            // Three tabs and no other, so no retired tab can come back (chat/09 of the React Native app).
+            XCTAssertEqual(
+                app.tabBars.buttons.allElementsBoundByIndex.map(\.label), ["Today", "Plan", "Dravr"],
+                "The signed-in shell has other tabs.")
             if groupID == nil {
                 let agentLine = app.agentRows(matching: ".+").firstMatch
                 XCTAssertTrue(
@@ -53,6 +56,7 @@ final class LiveAthleteTests: XCTestCase {
 
             app.terminate()
             app.launch()
+            app.openTab("Dravr")
             XCTAssertTrue(
                 app.composer.waitForExistence(timeout: LiveTiming.launch),
                 "After a relaunch the thread did not come back; the app shows: \(app.debugDescription)")
@@ -71,7 +75,7 @@ final class LiveAthleteTests: XCTestCase {
         }
     }
 
-    /// The strip and the week raise the day the server calls today, in the athlete's time zone,
+    /// The plan raises the day the server calls today, in the athlete's time zone,
     /// on a device whose own clock is on another day, and the week lists the seven days of the
     /// athlete's week, or, when the plan does not cover it, says so once over the days it lists.
     func testTodayAndTheWeekRaiseTheServersToday() async throws {
@@ -91,13 +95,10 @@ final class LiveAthleteTests: XCTestCase {
             app.launchEnvironment["TZ"] = zone.identifier
             app.launchSignedOut()
             app.signIn(as: account)
-            let strip = app.todayStrip.firstMatch
-            XCTAssertTrue(strip.waitForExistence(timeout: LiveTiming.launch), "The Today strip is missing.")
-            strip.tap()
-            let week = app.buttons["Week"].firstMatch
-            XCTAssertTrue(week.waitForExistence(timeout: LiveTiming.step), "The Today sheet has no Week option.")
-            XCTAssertTrue(app.buttons["Today"].firstMatch.isSelected, "The sheet did not open on Today.")
-            week.tap()
+            XCTAssertTrue(
+                app.navigationBars["Today"].waitForExistence(timeout: LiveTiming.launch),
+                "The app did not open on Today: \(app.debugDescription)")
+            app.openTab("Plan")
             let todayRow = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label BEGINSWITH %@", todayLabel)).firstMatch
             XCTAssertTrue(

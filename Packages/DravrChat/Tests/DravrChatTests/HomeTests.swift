@@ -152,6 +152,29 @@ struct HomeStoreTests {
         #expect(service.calls == [.conversations(limit: ConversationList.largestPage)])
     }
 
+    @Test("the unread messages of the person's threads are counted, an archived thread's left out")
+    func countsUnread() async throws {
+        let service = try service()
+        var archivedOne = false
+        let list = try rewritten(.athleteRoomsList) { row in
+            var row = row
+            row["unread_count"] = 2
+            if archivedOne {
+                return row
+            }
+            archivedOne = true
+            row["archived_at"] = "2026-12-01T00:00:00Z"
+            return row
+        }
+        service.queueLists(.success(list))
+        let home = HomeStore(service: service, memberGroupIDs: noGroups)
+        #expect(home.unreadCount == 0)
+
+        await home.load()
+
+        #expect(home.unreadCount == 2 * (list.conversations.count - 1))
+    }
+
     @Test("a group the person is a member of with no row in the list has its room opened, then home is read again")
     func opensAnUnfiledRoom() async throws {
         let service = try service()

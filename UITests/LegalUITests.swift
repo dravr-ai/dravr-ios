@@ -44,7 +44,7 @@ final class LegalUITests: XCTestCase {
         accept.tap()
 
         XCTAssertTrue(
-            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            app.reachesThread(),
             "An accepted account did not open home: \(app.debugDescription)")
         let posted = try XCTUnwrap(athlete.bodies(of: "POST", ScriptedAthlete.legalAcceptPath).first)
         let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(posted.utf8)) as? [String: Any])
@@ -78,7 +78,7 @@ final class LegalUITests: XCTestCase {
         XCTAssertTrue(close.waitUntilHittable(), "The notice offers no close: \(app.debugDescription)")
         close.tap()
         XCTAssertTrue(
-            app.composer.waitForExistence(timeout: UITestTimeout.step),
+            app.reachesThread(),
             "Closing the notice did not leave home: \(app.debugDescription)")
     }
 }

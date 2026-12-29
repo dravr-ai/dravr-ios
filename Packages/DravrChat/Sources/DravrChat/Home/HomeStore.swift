@@ -46,6 +46,8 @@ public enum HomeState: Equatable, Sendable {
 public final class HomeStore {
     /// Where home stands.
     public private(set) var state = HomeState.idle
+    /// How many messages of the person's threads they have not read, as the last read counted them.
+    public private(set) var unreadCount = 0
     /// Why the last read after the first one failed; the home already shown stays.
     public private(set) var refreshError: APIError?
 
@@ -115,7 +117,7 @@ public final class HomeStore {
     }
 
     private func complete(ticket: Int) async {
-        let outcome: Result<HomeLayout, APIError>
+        let outcome: Result<HomeRead, APIError>
         do {
             outcome = .success(try await resolve())
         } catch {
@@ -128,9 +130,8 @@ public final class HomeStore {
             return
         }
         switch outcome {
-        case .success(let layout):
-            state = .loaded(layout)
-            refreshError = nil
+        case .success(let home):
+            show(home)
         case .failure(let error):
             settle(after: error)
         }
@@ -162,10 +163,9 @@ public final class HomeStore {
         let ticket = generation
         do {
             let list = try await service.conversations(limit: ConversationList.largestPage, offset: 0)
-            let layout = try await layout(of: list)
+            let home = try await home(of: list)
             if ticket == generation {
-                state = .loaded(layout)
-                refreshError = nil
+                show(home)
             }
             return ThreadHome.address(of: conversationID, in: list)
         } catch {
@@ -176,8 +176,26 @@ public final class HomeStore {
         }
     }
 
-    private func resolve() async throws(APIError) -> HomeLayout {
-        try await layout(of: try await listFilingRooms())
+    /// Home as one read found it.
+    private struct HomeRead {
+        let layout: HomeLayout
+        let unreadCount: Int
+    }
+
+    private func show(_ home: HomeRead) {
+        state = .loaded(home.layout)
+        unreadCount = home.unreadCount
+        refreshError = nil
+    }
+
+    private func resolve() async throws(APIError) -> HomeRead {
+        try await home(of: try await listFilingRooms())
+    }
+
+    private func home(of list: ConversationList) async throws(APIError) -> HomeRead {
+        HomeRead(
+            layout: try await layout(of: list),
+            unreadCount: ThreadHome.threads(in: list).reduce(0) { $0 + $1.unreadCount })
     }
 
     /// The conversation list, read again after opening the person's room in every group they are a

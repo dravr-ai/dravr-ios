@@ -14,10 +14,9 @@ final class TodayZoneUITests: XCTestCase {
     /// account's tomorrow.
     private static let deviceZone = "Pacific/Kiritimati"
 
-    /// With the device a day ahead of the account, the strip, the sheet and the week read the
-    /// account's today, not the device's. When the server's today turns (the account's midnight
-    /// passed), the app's return to the foreground reads the new day on the strip and the week,
-    /// even when that day opens another week.
+    /// With the device a day ahead of the account, Today and the plan read the account's today, not the
+    /// device's. When the server's today turns (the account's midnight passed), the app's return to
+    /// the foreground reads the new day on both, even when that day opens another week.
     @MainActor
     func testTodayFollowsTheAccountZoneAndTurnsWithItsDay() throws {
         let athlete = try serveAthlete()
@@ -25,56 +24,39 @@ final class TodayZoneUITests: XCTestCase {
         let app = launchApp(.athlete, environment: ["TZ": Self.deviceZone])
 
         let today = ZonedWeek(zone: Self.accountZone, dayOffset: 0).today
-        let strip = stripButton(app)
-        XCTAssertTrue(strip.waitForExistence(timeout: UITestTimeout.launch), "The Today strip never appeared.")
-        waitForStrip(strip, in: app, naming: ScriptedAthlete.sessionToday, "the account's today")
-        auditScreen("Home with the Today strip", in: app)
+        waitForToday(in: app, listing: ScriptedAthlete.sessionToday, "the account's today")
+        auditScreen("Today", in: app)
         XCTAssertFalse(
-            strip.label.contains(ScriptedAthlete.sessionTomorrow),
-            "The strip reads the device's today, a day ahead of the account's: \(strip.label)")
+            app.element(containing: ScriptedAthlete.sessionTomorrow).exists,
+            "Today reads the device's today, a day ahead of the account's: \(app.debugDescription)")
+        assertPlanMarksToday(app, on: today, session: ScriptedAthlete.sessionToday)
 
-        strip.tap()
-        XCTAssertTrue(
-            app.element(containing: "Coming up: \(ScriptedAthlete.sessionToday)").waitForExistence(
-                timeout: UITestTimeout.step),
-            "The sheet does not list the account's session for today: \(app.debugDescription)")
-        assertWeekMarksToday(app, on: today, session: ScriptedAthlete.sessionToday)
-        app.closeSheet(timeout: UITestTimeout.step)
-
+        app.openTab("Today")
         athlete.turnTheDay()
         app.leaveAndReturn()
-        waitForStrip(stripButton(app), in: app, naming: ScriptedAthlete.sessionTomorrow, "the account's new day")
-        stripButton(app).tap()
-        assertWeekMarksToday(app, on: today.adding(1), session: ScriptedAthlete.sessionTomorrow)
+        waitForToday(in: app, listing: ScriptedAthlete.sessionTomorrow, "the account's new day")
+        assertPlanMarksToday(app, on: today.adding(1), session: ScriptedAthlete.sessionTomorrow)
         let mondays = athlete.queries(of: "/api/me/calendar").compactMap { $0["from"] }
         XCTAssertTrue(
             mondays.contains(ZonedWeek(zone: Self.accountZone, dayOffset: 1).monday(of: today.adding(1)).text),
             "The week holding the account's new day was never read: \(mondays)")
-        app.closeSheet(timeout: UITestTimeout.step)
     }
 
     // MARK: - Steps
 
+    /// Waits until Today lists `session` as the day's session to come.
     @MainActor
-    private func stripButton(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
+    private func waitForToday(in app: XCUIApplication, listing session: String, _ day: String) {
+        XCTAssertTrue(
+            app.element(containing: "Coming up: \(session)").waitForExistence(timeout: UITestTimeout.launch),
+            "Today does not list \(day)'s session (\(session)): \(app.debugDescription)")
     }
 
-    /// Waits until the strip names `session`.
-    @MainActor
-    private func waitForStrip(_ strip: XCUIElement, in app: XCUIApplication, naming session: String, _ day: String) {
-        waitFor(
-            strip, NSPredicate(format: "label BEGINSWITH %@", "Today: \(session)"), in: app,
-            "The strip does not name \(day)'s session (\(session)).")
-    }
-
-    /// Switches the open sheet to the week and checks that the row marked Today is `day`, with
+    /// Shows the plan and checks that the row marked Today is `day`, with
     /// `session` on it.
     @MainActor
-    private func assertWeekMarksToday(_ app: XCUIApplication, on day: Day, session: String) {
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: UITestTimeout.step), "The sheet has no Week option.")
-        week.tap()
+    private func assertPlanMarksToday(_ app: XCUIApplication, on day: Day, session: String) {
+        app.openTab("Plan")
         let heading = Self.rowDate(day)
         let row = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH %@", "\(heading), Today")

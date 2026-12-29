@@ -19,6 +19,7 @@ final class ThreadStartUITests: XCTestCase {
         let server = try ScriptedServer.start(port: address.port, timeout: UITestTimeout.step, router: pierre.answer)
         addTeardownBlock { server.stop() }
         let app = launchApp(.athlete)
+        app.openTab("Dravr")
 
         let first = app.buttons[ScriptedPierre.starters[0].label]
         XCTAssertTrue(

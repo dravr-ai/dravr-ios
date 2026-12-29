@@ -9,6 +9,7 @@ import Foundation
 
 extension L10nSamples {
     static let part3: [LocalizedStringResource] = [
+        L10n.Plan.Card.Phase.recovery,
         L10n.Plan.Card.Phase.specialty,
         L10n.Plan.Card.Phase.taper,
         L10n.Plan.Card.Phase.transition,

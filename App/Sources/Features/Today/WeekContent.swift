@@ -1,4 +1,4 @@
-// ABOUTME: The Week view of the sheet: the week read and kept current, a session of it opened, and the line saying what the last edit did.
+// ABOUTME: The athlete's Plan tab, and the Week view of a coach's sheet: the week read and kept current, a session of it opened, and the line saying what the last edit did.
 // ABOUTME: An edit lands on the live plan at once, so the week and Today are both read again after it.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -10,7 +10,7 @@ import DravrStrings
 import SwiftUI
 import UIKit
 
-/// The Week view of the sheet. The week asked for is read when the view opens and each time the
+/// A week of the person's plan. The week asked for is read when the view opens and each time the
 /// athlete pages, and kept current while it is on screen: at the athlete's midnight, and when the
 /// app returns to the foreground.
 struct WeekContent: View {

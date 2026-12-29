@@ -8,9 +8,9 @@ This repository holds the scaffold, the layers under the screens and the app's s
 builds; the app restores the session, signs in on the server's hosted page, shows the waiting,
 suspended and Terms-and-Privacy accept screens of an account that may not use the product yet, and
 opens the signed-in shell.
-The shell follows the design's thread-first rule: a person in one thread lands in it, a person in
-several lands on the list of threads; profile and settings open from the avatar, Today from the
-strip above the composer. The gate and CI are in place. Screens are built on top
+An athlete's shell has three tabs and opens on Today: Today, Plan, whose sessions open to be
+changed, and Dravr, which is their thread, or the list when they are in several, and whose badge
+counts what they have not read. Profile and settings open from the avatar. The gate and CI are in place. Screens are built on top
 of it, one local Swift package per layer.
 
 ## The app's spine
@@ -19,9 +19,9 @@ of it, one local Swift package per layer.
 |---|---|---|
 | `AppModel` | `App/Sources/AppModel.swift` | Wires the session (`SessionManager`, `SessionModel`) over the live boundaries and makes every store a screen holds (`HomeStore`, `PersonalThreadStore`, `PlanStore`, `TodayStore`, `ThreadStore`, `CheckInStore`, `StandingCheckModel`, `LegalAcceptanceModel`); registers the check-in's notification category and carries out its actions. Views read it from the environment |
 | Session root | `App/Sources/Session/` | Shows the screen `AccountGate` (DravrAccount) picks from the session's state: the wordmark while it restores, sign-in, the waiting, suspended or legal accept screen, or the shell. Restores at launch, checks again when the app returns to the foreground. During a notice period for new Terms or Privacy versions (`user.legal` outstanding, not `blocking`) the shell stays usable under a dismissible accept prompt that comes back at the next session check |
-| Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore`, `TodayStore`, `PlanStore` and `CheckInStore`; its root is what `HomeStore` decides (`HomeLayout`, DravrChat); presents settings, Today and the check-in as sheets |
+| Shell | `App/Sources/Shell/SignedInShell.swift` | Holds the person's `HomeStore`, `TodayStore`, `PlanStore` and `CheckInStore`; draws the tabs Today, Plan and Dravr (`AthleteTab`), the last one's root being what `HomeStore` decides (`HomeLayout`, DravrChat); a published plan's push and a plan card's later weeks show Plan, a message's push shows Dravr; presents settings and the check-in as sheets |
 | Coach's shell | `App/Sources/Shell/CoachShell.swift` | Two pages a swipe apart for an account that coaches, named by the control at the bar's centre (`PagesControl`, DravrDesign): « Athlètes » (`CoachTodayScreen`), a strip of the athletes' faces with those who need the coach first, one athlete's card under it (what they reported, the proposal to decide, or the server's reasons to look at them, with « Traité » and its undo), then everyone who is fine and those whose training is not shown, with a dot on each athlete with unread words, and « Moi » (`CoachOwnPage`), the coach's own thread (`PersonalThreadStore`, DravrChat). « Athlètes » carries a red mark while the digest holds an alert or a decision. A coach who trains (`trains` of `GET /api/me/onboarding-status`) has the Today strip and the check-in on « Moi »; one who does not has the thread alone. An athlete's link in the morning brief (`AthleteRoomLink`) opens their room in the app. The page last shown is kept in `UserDefaults` (`CoachPageMemory`) and reopened |
-| Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayStripButton` and `TodaySheet`, `SettingsScreen` |
+| Screens | `App/Sources/Features/<Thread\|Rooms\|Today\|Settings>/` | One entry view per screen: `ThreadScreen`, `RoomsScreen`, `TodayContent` and `WeekContent` (an athlete's Today and Plan tabs, and the two views of a coach's own `TodaySheet`, which `TodayStripButton` opens), `SettingsScreen` |
 
 ## Requirements
 
@@ -133,8 +133,8 @@ unless they were told today already (`CheckInStore.tellsCoach(_:)`). A card of a
 nothing of the coach: the thread's card (`check_in` of a message) does not carry `coach_alerted`.
 
 In the app, a check-in the day asks (`GET /api/me/today` lists it) and the athlete has not answered
-marks the Today strip ("Today · check-in to answer"); Today's timeline row says "Answer today's
-check-in" and opens the sheet in Today's place. Once answered the row says so with its time, and
+heads Today's timeline: its row says "Answer today's check-in" and opens the sheet. On a coach's
+« Moi » it also marks the Today strip ("Today · check-in to answer"). Once answered the row says so with its time, and
 opens the answer while it can still change (`CheckInStore.standing(on:)`, `TodayWords`).
 
 ### The connect link
@@ -216,7 +216,7 @@ notice that names nobody, since it can sit on the lock screen
 (`companion.notification.coachDecision.conflict`, `.notCoached`). An action that cannot run before
 the phone's first unlock after a restart says so (`companion.notification.checkIn.notSent`).
 
-`UITests/PushUITests` (the check-in) and `UITests/CoachPushUITests` (the coach's decision, and the page each other push opens) deliver a
+`UITests/PushUITests` (the check-in, and the published plan that opens the Plan tab) and `UITests/CoachPushUITests` (the coach's decision, and the page each other push opens) deliver a
 real push to the simulator with `xcrun simctl push` and tap it or its actions. XCTest
 cannot push, so the test writes the payload into the directory named by the UI test bundle's
 `DravrPushRelayDirectory` (from `DRAVR_PUSH_RELAY_DIR`), and `scripts/ci/push-relay.sh`, which the gate
@@ -359,7 +359,7 @@ server bodies. CI runs no Dravr server, and a local Pierre answers turns only th
 tier. Two routers script it:
 
 - `UITests/ScriptedPierre.swift` (with `+Starters`), for `ThreadUITests`, `ThreadVoiceUITests`,
-  `ThreadStartUITests`, `RouteUITests` and `FootUITests`: home, the thread and its turns, with the
+  `ThreadStartUITests` and `RouteUITests`: home, the thread and its turns, with the
   stream held or failed where the test says. The tests drive send, "Sending…", Stop, the streamed
   reply, a turn the server refused before it began and Retry,
   reading back with the way down in the dock, the keyboard, and a
@@ -371,7 +371,7 @@ tier. Two routers script it:
   with an empty profile, in `StartersResponse`'s shape); a starter's postback is stored as its
   words, as the server resolves it, and the server keeps every content sent (`sent`).
 - `UITests/ScriptedAccount.swift`, for `TodayUITests`: one athlete's empty home and plan week. The
-  test reads the Today strip, opens the sheet, flicks it, and switches to the week, with a plan; the
+  test lands on Today, flicks it, and does the same on Plan, with a plan; the
   account without one serves the wire contract (`LiveTests/WireContractTests.swift`).
 - `UITests/ScriptedCoach.swift` (with `ScriptedCoachBodies` and `ScriptedCoachRoster`), for
   `CoachHomeUITests` and `CoachUITests`: a coach with Léa's room of one athlete and a marathon group.
@@ -470,7 +470,7 @@ attachment. CI uploads every UI part's result bundles, green or red, as `gate-lo
 | | `testTheSharingSwitchesWriteWhatTheWebWrites` | The routine detection switch turned on shows its whole text in the consent sheet and sends nothing until Allow, then `routine_detection: true` alone, and holds on with "Sharing updated"; the AI-tools switch cancelled in the sheet sends nothing and stays off; coach sharing turned off sends `consent: false` at once, says "Sharing off", the notices the server no longer owes are gone, and the summary says the coach's AI tools lost access too; each read in the log says what it reached |
 | | `testAccountDeletionEndsSignedOutWithTheReceipt` | Deletion asks for the email and the password; the address to type is said until it is typed; the server's `password_incorrect` is said under the form and scrolled into view with the field it is about, the refused password kept in its field under its visible name, its placeholder saying only that it is "Required" (never the name a second time); each line is scrolled to, so the walk holds at any text size; the deletion that goes through ends signed out with the server's receipt |
 | `CoachPagesUITests` | `testACoachWhoTrainsSwipesToTheirOwnSideAndBack` | A swipe and a tap on a label each change page; « Athletes » says something waits and « Me » carries no mark; « Me » holds the brief and the Today strip; the brief, read ahead of the swipe as a `peek`, is marked read only once it is on screen |
-| | `testTheStripOpensTheCoachsOwnToday` | The strip on « Me » opens the Today sheet, with the week and the steps of the coach's own session |
+| | `testTheStripOpensTheCoachsOwnToday` | The strip on « Me » is one button saying its whole sentence, with nothing inside it for VoiceOver, and opens the Today sheet, with the week and the steps of the coach's own session |
 | | `testACoachWhoDoesNotTrainHasTheirThreadAlone` | « Me » is the thread and its composer, with no strip |
 | | `testTheTrainingSettingDecidesWhatTheirSideHolds` | « I train too » turned on in Settings brings the strip to « Me » with no relaunch; turned off, it goes and the thread stays |
 | | `testTheBriefsLinkOpensTheAthletesRoom` | A name in the brief opens that athlete's room in the app, the server is told, and back returns to « Me » |
@@ -485,20 +485,19 @@ attachment. CI uploads every UI part's result bundles, green or red, as `gate-lo
 | `CoachTrainingUITests` | `testAnInvitedCoachSaysTheyTrainAndAnswersTheHealthCheck` | Settings asks a coach whether they train too; an invited coach reads as not training and is offered no health check; turning it on sends `trains: true` and opens the health check, which cannot be sent before every question has an answer, says what a yes changes, posts the answers and is not offered again |
 | | `testAHealthCheckPutOffStaysOfferedInSettings` | Closing the health check sends nothing and keeps the setting on, and Settings offers the check; turning the setting off takes the offer away; back on, « None of these apply » answers it in one tap and completes the step |
 | | `testAnAthleteIsNotAskedWhetherTheyTrain` | An athlete's Settings has no such switch |
-| `TodayZoneUITests` | `testTodayFollowsTheAccountZoneAndTurnsWithItsDay` | With the device (`TZ=Pacific/Kiritimati`) a day ahead of the account (`Pacific/Honolulu`), the strip, the sheet and the week read the account's today; when the server's today turns, the return to the app reads the new day, the week holding it included |
+| `TodayZoneUITests` | `testTodayFollowsTheAccountZoneAndTurnsWithItsDay` | With the device (`TZ=Pacific/Kiritimati`) a day ahead of the account (`Pacific/Honolulu`), Today and the plan read the account's today; when the server's today turns, the return to the app reads the new day, the week holding it included |
 | `PlanEditUITests` | `testASessionMovesAndComesBack`, `testASessionIsRewrittenThenRested`, `testTheSessionHoldsAtTheLargestTextSize` | A session of the week opens; moved to tomorrow, the server gets the move, the week says it and Undo brings it back; a new title saves and shows; made a rest day after that, it offers no Undo, which would lose the first edit; at the largest text size every change is reachable |
-| `WeekUITests` | `testTheWeekPagesWithinThePlanAndComesBack` | The Week view pages a week at a time: forward to the plan's last week and no further, back with « This week », back into the history, each page read from the calendar by its Monday; a switch to Today and back keeps the week paged to |
-| | `testAPlanCardsLaterWeeksOpenTheWeekView` | In the athlete's own thread, the plan card's « 4 more weeks in the plan » is a button that opens the Today sheet on its Week view at the first of those weeks |
-| `TodayStatesUITests` | `testARestDayReadsAsRest` | The sheet reads `GET /api/me/today`, and rest heads the day under its symbol, taller than its detail. The day the server picks, a `304` keeping the day held and a failed provider refresh are `TodayWordsTests` and `TodayStoreTests` |
-| | `testAWaitingCheckInOpensFromTodayAndSaysWhenItWasAnswered` | A check-in the day asks and the athlete has not answered marks the strip ("Check-in to answer"), which still opens Today; its row there opens the check-in in Today's place; once sent the mark goes and the row says "Check-in answered" with its time, and opens the answer while it can change |
+| `WeekUITests` | `testTheWeekPagesWithinThePlanAndComesBack` | The Plan tab pages a week at a time: forward to the plan's last week and no further, back with « This week », back into the history, each page read from the calendar by its Monday; a switch to Today and back keeps the week paged to |
+| | `testAPlanCardsLaterWeeksOpenTheWeekView` | In the athlete's own thread, the plan card's « 4 more weeks in the plan » is a button that shows the Plan tab at the first of those weeks |
+| `TodayStatesUITests` | `testARestDayReadsAsRest` | Today reads `GET /api/me/today`, and rest heads the day under its symbol, taller than its detail. The day the server picks, a `304` keeping the day held and a failed provider refresh are `TodayWordsTests` and `TodayStoreTests` |
+| | `testAWaitingCheckInOpensFromTodayAndSaysWhenItWasAnswered` | A check-in the day asks and the athlete has not answered heads Today; its row opens the check-in; once sent the row says "Check-in answered" with its time, and opens the answer while it can change |
 | `ConnectUITests` | `testARefusedSignInEndsOnTheStravaAuthorization`, `testEveryDataSourceShowsItsOwnTile` | A dead Strava card reconnects in the platform's order: the credentials first, under why Dravr asks and what happens to them, the provider's page tried at once when the sign-in cannot complete, then, with the page unavailable, "Couldn't sign in to Strava" with its reason, "Authorize with Strava" and what it does, and "Try again with your password" (no second try of the page); the authorization starts marked `sign_in_blocked` and connects the card. Every data source shows its own tile, and no mark is read out |
 | `ConnectLinkUITests` | `testAGarminLinkOpensItsConsentsThenItsPage`, `testALinkOpenedSignedOutOpensOnceSignedIn`, `testALinkToAConnectedCardSaysItIsConnected`, `testTheSameLinkOpenedAgainOverItsConsentsStartsAgain`, `testTheSameLinkOpenedAgainOverItsPageStartsAgain`, `testACoachOpensTheLinkToo`, `testALinkNamingNoSignInSaysItIsNotOffered` | `dravr://connect/garmin` opens the data sources on Garmin's consents, then Garmin's page with no credentials form and none sent; opened before sign-in it waits for the account; a connected card is said connected; the same link opened again over its consents brings them back unticked, and over Strava's page loads the page again; a coach's account opens it too; `dravr://connect/whoop` opens the data sources saying it is not offered |
-| `AppearanceUITests` | `testMainScreensHoldInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: sign-in, the threads list and strip (the last row scrolls wholly clear of the strip and the search button), the failure bar, the Today sheet's switcher and its check-in row, and Settings draw on a dark surface, with key labels inside the screen and drawn in full (Vision reads each label's last word in its own pixels), and key controls hittable and 44 pt tall |
+| `AppearanceUITests` | `testMainScreensHoldInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: sign-in, Today with its tabs and its check-in row, the threads list (the last row scrolls wholly clear of the tab bar), the failure bar and Settings draw on a dark surface, with key labels inside the screen and drawn in full (Vision reads each label's last word in its own pixels), and key controls hittable and 44 pt tall |
 | | `testCoachScreenHoldsInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL: the coach's screen draws its summary, a notice's short statement and a held consent's row in full, its notice answer and sharing switch hittable and 44 pt tall; the consent sheet Keep on opens draws dark with its whole text, and its Allow and Cancel are reachable and 44 pt tall |
-| | `testTheThreadsFootStaysSmallAtTheLargestTextSize` | In dark at Accessibility XXXL the athlete's own thread keeps its foot small: the Today strip is one line (at most 10 % of the screen, 44 pt or more) with its title drawn whole, and with the idle composer it takes at most 30 % of the screen; writing puts the strip away and grows the composer until Vision reads its whole placeholder |
+| | `testTheThreadsFootStaysSmallAtTheLargestTextSize` | In dark at Accessibility XXXL a coach's own thread keeps its foot small: the Today strip is one line (at most 10 % of the screen, 44 pt or more) that draws the start of the session's title, and with the idle composer it takes at most 30 % of the screen; writing puts the strip away and grows the composer until Vision reads its whole placeholder |
 | | `testTheOwnThreadsHeaderHoldsInDarkAtTheLargestTextSize` | In dark at Accessibility XXXL the own thread's header, led by an agent with a long name, is a button inside the screen, 44 pt or more, and Vision reads both of its lines whole |
-| `FootUITests` | `testTheStripIsOneControl` | The Today strip is one button saying its whole sentence, with no text or second button inside it for VoiceOver, and it opens Today |
-| | `testSearchingTheListPutsTheStripAway` | Opening the threads list's search puts the Today strip away, through typing and results, and ending the search brings it back |
+| `AthleteTabsUITests` | `testTheAppOpensOnTodayAndCountsUnreadMessages` | The app opens on Today; the Dravr tab's badge counts the unread messages of every thread, and a room read comes off it; the tab keeps the thread it was left on |
 | `ThreadStartUITests` | `testAnEmptyOwnThreadOffersTheServersStarters` | The athlete's own empty thread says what it is for and offers the starters `GET /api/chat/starters` ranked, read once; a tap sends the starter's postback (`uc:0:about_me_more`), the thread shows the words it stands for and the reply, and the starters give way |
 | `RouteUITests` | `testReplyDrawsItsRouteAndOpensItFullScreen` | A reply's route card says what its map shows; who draws the map and what Apple receives is behind its "About this map" button, never spelled out under the card; card and button come through a return to the foreground, and the full-screen map carries the note |
 
@@ -614,7 +613,7 @@ The tests, by class:
 | `WireContractTests.testARefusedTurnKeepsTheAPIErrorEnvelope` | The scripted 503 a turn is refused with has the body of the server's refusals (`code`, `message`, `request_id`, `timestamp`), the envelope the app reads a retry from |
 | `LiveSignInTests.testAWrongPasswordIsRefusedOnThePageAndClosingItIsNoError` | The server's page refuses a wrong password itself; closed, the app is signed out on its sign-in screen with no alert and no failure notice |
 | `LiveSignInTests.testClosingThePageReturnsToSignInWithoutAnError` | A page closed before signing in is no error: the button is ready again |
-| `LiveAthleteTests.testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession` | An athlete with no thread signs in on the hosted page and lands in the one thread the app opens, which the server then lists: their room when they are a member of a group (the seeded athlete is), else the personal thread; no tab bar; a relaunch reopens it without a sign-in |
+| `LiveAthleteTests.testSignInOpensThePersonalThreadAndARelaunchKeepsTheSession` | An athlete with no thread signs in on the hosted page and lands in the one thread the app opens, which the server then lists: their room when they are a member of a group (the seeded athlete is), else the personal thread, on the Dravr tab; three tabs and no other; a relaunch reopens it without a sign-in |
 | `LiveAthleteTests.testTodayAndTheWeekRaiseTheServersToday` | On a device whose clock is on another day, the week raises the server's today in the athlete's zone, and lists seven days |
 | `LiveCoachedAthleteTests.testSettingsNamesTheCoachTheServerHasAndOpensTheirScreen` | Settings names the coach `/api/groups/mine` names, and the row opens a screen titled with that coach's name whose summary says what they see, in the group the server names |
 | `LiveCoachedAthleteTests.testTheMissedSessionAnswerIsStoredAndEndsItsNotice` | Not run yet (see below): written to prove that the app's real `PUT …/coach-consents` (`missed_session_check` alone), Keep on on the notice allowed on the consent sheet, or on a stack already answered the switch off and on (allowed there too), re-grants what the seeded member has, and that the server then holds the check on, stamped, and owes no notice. It puts the check back on through the API after the run, whatever its outcome |
@@ -795,7 +794,7 @@ app does not have, with the carnet issue that brings it when one exists.
 | maestro `chat/04` | A sent message is answered | Scripted `ThreadUITests.testSendStreamsAReplyAndAFailedTurnRetries`; live `LiveTurnTests` (model runs), `LiveFailedTurnTests` (no-model runs) |
 | maestro `chat/06`, `chat/08` | A new chat from the tab bar's "+"; the header's info sheet | n/a: the server opens topics, and the header sheet is not built (carnet#1861) |
 | maestro `chat/07` | One flat row per thread, search, the empty search sentence | Scripted `RoomsUITests.testRoomsListOpensARoomAndClearsItsUnread` (rows, search, no match); live `LiveRoomsTests` (rows) |
-| maestro `chat/09` | No retired tabs | Live `LiveAthleteTests` asserts the shell has no tab bar at all |
+| maestro `chat/09` | No retired tabs | Live `LiveAthleteTests` asserts the shell has its three tabs and no other |
 | maestro `chat/10` | A member confirms a TrainingPeaks link from Group info | n/a: no Group info (carnet#1861) |
 | maestro `chat/11` | The verdict sheet behind a chip | n/a: no verdict chips; the plan's evidence sheet is scripted `ThreadUITests.testReplyDrawsItsChartTableAndPlan` |
 | maestro `coach-home/01`, `coach-plan/01` | The coach's queue and publishing a draft | Publishing a draft from the private lane: package `PlanDraftModelTests.publishes` and `PlanDraftClientTests.publish`, live `WireContractTests.testCoachDraftRoutesKeepTheirShape`. The queue: n/a, carnet#1868 (coach shell) and carnet#1864 (plan) |

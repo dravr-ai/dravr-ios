@@ -50,7 +50,7 @@ final class RootSheetsUITests: XCTestCase {
     func testANoticeDueUnderAnOpenCheckInOpensOnceTheCheckInCloses() throws {
         let athlete = try serveAthlete()
         let app = launchApp(.athlete)
-        XCTAssertTrue(app.composer.waitForExistence(timeout: UITestTimeout.launch), "Home never opened.")
+        XCTAssertTrue(app.reachesThread(), "Home never opened.")
 
         try openCheckInLink()
         XCTAssertTrue(

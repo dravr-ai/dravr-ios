@@ -850,6 +850,9 @@
     "gateTitle": "Bevor du fortfährst",
     "gateUpdatedIntro": "Die Nutzungsbedingungen oder die Datenschutzerklärung von Dravr haben sich geändert. Lies sie und stimme zu, um Dravr weiter zu nutzen."
   },
+  "nav": {
+    "plan": "Plan"
+  },
   "notifPrefs": {
     "blurbAchievement": "Persönliche Bestleistungen, Serien und Meilensteine.",
     "blurbCoach": "Nachrichten von deinem Agenten und deinem menschlichen Coach: Nachfragen zu deinen Vorsätzen und die für dich veröffentlichten Pläne.",

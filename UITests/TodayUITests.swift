@@ -1,5 +1,5 @@
-// ABOUTME: End-to-end tests of Today: sign in against the scripted server, read the strip, open the sheet, switch to the week.
-// ABOUTME: Covers a week with a plan and a flick on the sheet; no plan and no thread are package tests (PlanWordsTests, HomeTests).
+// ABOUTME: End-to-end tests of Today: sign in against the scripted server, land on Today, then read the plan.
+// ABOUTME: Covers a week with a plan and a flick on each page; no plan and no thread are package tests (PlanWordsTests, HomeTests).
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -24,38 +24,19 @@ final class TodayUITests: XCTestCase {
         return (launchApp(.athlete), account)
     }
 
-    /// Opens the sheet from the strip whose sentence is `stripLabel`.
-    @MainActor
-    private func openToday(_ app: XCUIApplication, strip stripLabel: String) {
-        let strip = app.buttons[stripLabel]
-        XCTAssertTrue(
-            strip.waitForExistence(timeout: Self.launchTimeout),
-            "The Today strip never read \"\(stripLabel)\"; the shell shows: \(app.debugDescription)")
-        strip.tap()
-    }
-
-    /// Switches the open sheet to the week.
-    @MainActor
-    private func showWeek(_ app: XCUIApplication) {
-        let week = app.buttons["Week"].firstMatch
-        XCTAssertTrue(week.waitForExistence(timeout: Self.settleTimeout), "The sheet has no Week option.")
-        week.tap()
-    }
-
-    /// A week with a plan: the strip names today's session with its length; the sheet lists the day
+    /// A week with a plan: the app opens on Today, which lists the day
     /// as the server orders it, with its structure chart and where the session lives, then the
-    /// session's steps and the sync state; the week reads
+    /// session's steps and the sync state; the plan reads
     /// each day in full, today raised, rest as rest, says once that its days before the history
-    /// are unknown, and marks no day done, as the strip does not.
+    /// are unknown, and marks no day done.
     @MainActor
-    func testPlannedWeekReadsOnTheStripTheSheetAndTheWeek() throws {
+    func testPlannedWeekReadsOnTodayAndThePlan() throws {
         let (app, account) = try signIn(plan: .week)
 
-        openToday(app, strip: "Today: Threshold run · 1h 1m · on Garmin Connect. Open Today.")
         let upcoming = app.element("Coming up: Threshold run · 1h 1m")
         XCTAssertTrue(
-            upcoming.waitForExistence(timeout: Self.settleTimeout), "Today's session is not in the day's timeline.")
-        auditScreen("Today sheet, Day pane", in: app)
+            upcoming.waitForExistence(timeout: Self.launchTimeout), "Today's session is not in the day's timeline.")
+        auditScreen("Today", in: app)
         let ride = app.element("Done: Morning ride · 1h")
         XCTAssertTrue(ride.exists, "Today's ride is not in the day's timeline.")
         XCTAssertTrue(app.staticTexts["Threshold run"].exists, "The session's heading is missing.")
@@ -76,18 +57,18 @@ final class TodayUITests: XCTestCase {
             ).exists, "The session's structure chart is missing or misspoken.")
         XCTAssertTrue(
             app.element(containing: "On Garmin Connect since").exists, "Where the session lives is not shown.")
-        XCTAssertTrue(app.element(containing: "Last synced").exists, "The sheet says nothing about the sync.")
+        XCTAssertTrue(app.element(containing: "Last synced").exists, "Today says nothing about the sync.")
         XCTAssertTrue(account.requests.contains("GET /api/me/today"), "Today was never read from the server.")
 
         app.swipeUp()
         XCTAssertTrue(
             upcoming.waitUntilHittable(timeout: Self.settleTimeout),
-            "The sheet's body stayed scrolled off screen after a flick on short content.")
+            "Today's body stayed scrolled off screen after a flick on short content.")
 
-        showWeek(app)
+        app.openTab("Plan")
         let sunday = app.element("Sunday, November 29, Today, Threshold run, 1h 1m, Morning ride · 1h")
         XCTAssertTrue(sunday.waitForExistence(timeout: Self.settleTimeout), "Today's row of the week is missing.")
-        auditScreen("Today sheet, Week pane", in: app)
+        auditScreen("Plan", in: app)
         XCTAssertTrue(app.element("Tuesday, November 24, Steady run, 50m").exists, "A session day is misread.")
         XCTAssertTrue(app.element("Saturday, November 28, Rest").exists, "The rest day is misread.")
         XCTAssertTrue(

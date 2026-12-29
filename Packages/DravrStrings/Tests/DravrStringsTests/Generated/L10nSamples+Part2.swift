@@ -305,6 +305,7 @@ extension L10nSamples {
         L10n.Legal.gateIntro,
         L10n.Legal.gateTitle,
         L10n.Legal.gateUpdatedIntro,
+        L10n.Nav.plan,
         L10n.NotifPrefs.blurbAchievement,
         L10n.NotifPrefs.blurbCoach,
         L10n.NotifPrefs.blurbProductUpdates,
@@ -358,6 +359,5 @@ extension L10nSamples {
         L10n.Plan.Card.Phase.peak,
         L10n.Plan.Card.Phase.prep,
         L10n.Plan.Card.Phase.race,
-        L10n.Plan.Card.Phase.recovery,
     ]
 }

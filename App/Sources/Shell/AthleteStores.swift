@@ -88,13 +88,14 @@ struct AthleteReads: View {
 
 extension View {
     /// Gives this thread its owner's actions: « Modifier » on a check-in card and the coach its
-    /// lines name, and a plan card's later weeks, which opens the Week view on them, when they have
+    /// lines name, and a plan card's later weeks, which `openWeek` shows, when they have
     /// a check-in (they train), and a reply's reconnect, which opens the data sources on the card it
     /// names.
     func ownThreadActions(
-        _ stores: AthleteStores, hasCheckIn: Bool, sheets: Binding<RootSheets<ShellSheet>>
+        _ stores: AthleteStores, hasCheckIn: Bool, sheets: Binding<RootSheets<ShellSheet>>,
+        openWeek: @escaping (_ monday: CivilDate?) -> Void
     ) -> some View {
-        modifier(OwnThreadActions(stores: stores, hasCheckIn: hasCheckIn, sheets: sheets))
+        modifier(OwnThreadActions(stores: stores, hasCheckIn: hasCheckIn, sheets: sheets, openWeek: openWeek))
     }
 }
 
@@ -102,6 +103,8 @@ private struct OwnThreadActions: ViewModifier {
     let stores: AthleteStores
     let hasCheckIn: Bool
     @Binding var sheets: RootSheets<ShellSheet>
+    /// Shows the week starting on the Monday a plan card names.
+    let openWeek: (_ monday: CivilDate?) -> Void
     @Environment(\.openURL) private var openURL
 
     func body(content: Content) -> some View {
@@ -110,13 +113,8 @@ private struct OwnThreadActions: ViewModifier {
             .environment(\.checkInCoach, hasCheckIn ? stores.checkInCoach : nil)
             .environment(\.editCheckIn, EditCheckInAction { sheets.request(.checkIn) })
             .environment(\.readerReconnect, ReconnectAction { prompt in Task { await reconnect(prompt) } })
-            .environment(\.readerOpenPlanWeek, hasCheckIn ? openWeek : OpenPlanWeekAction())
+            .environment(\.readerOpenPlanWeek, hasCheckIn ? OpenPlanWeekAction { openWeek($0) } : OpenPlanWeekAction())
             .task { await stores.sources.load() }
-    }
-
-    /// Opens the Today sheet on its Week view, at the week starting on the Monday a plan card names.
-    private var openWeek: OpenPlanWeekAction {
-        OpenPlanWeekAction { monday in sheets.request(.week(monday)) }
     }
 
     /// Opens a reply's reconnect in the app, in the order Settings runs a connect, when the freshly
