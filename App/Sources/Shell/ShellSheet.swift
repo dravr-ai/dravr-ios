@@ -57,12 +57,15 @@ struct ShellSheetContent: View {
             ReconnectSheet(app: app, request: request, dismiss: close)
         case .today:
             if let stores {
-                TodaySheet(today: stores.today, plan: stores.plan, checkIn: stores.checkIn, openCheckIn: openCheckIn)
+                TodaySheet(
+                    today: stores.today, plan: stores.plan, edits: stores.edits, checkIn: stores.checkIn,
+                    openCheckIn: openCheckIn)
             }
         case .week(let monday):
             if let stores {
                 TodaySheet(
-                    today: stores.today, plan: stores.plan, checkIn: stores.checkIn, openCheckIn: openCheckIn,
+                    today: stores.today, plan: stores.plan, edits: stores.edits, checkIn: stores.checkIn,
+                    openCheckIn: openCheckIn,
                     pane: .week, week: monday)
             }
         case .checkIn:

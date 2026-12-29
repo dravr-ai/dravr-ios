@@ -92,6 +92,8 @@ final class ScriptedAthlete: Sendable {
     let door = ScriptedDoor()
     /// The coach relationship's one-time notices and the answers given to them.
     let coachNotices = ScriptedCoachNotices()
+    /// The sessions of the athlete's plan, as they edited them.
+    let ownPlan = ScriptedOwnPlan()
 
     /// Creates the account; `issuer` is the base URL the app was built against.
     init(standing: Standing = .active, home: HomeAnswer = .personalThread, issuer: String) {
@@ -204,6 +206,7 @@ final class ScriptedAthlete: Sendable {
         }
         return checkIn.answer(request) ?? push.answer(request) ?? door.answer(request) ?? home(request, current)
             ?? room(request) ?? settings(request)
+            ?? ownPlan(request, answer: current.plan, dayOffset: current.dayOffset)
             ?? plan(request, answer: current.plan, dayOffset: current.dayOffset)
             ?? today(request, current)
             ?? .json(404, Recorded.data("athlete.group-now"))

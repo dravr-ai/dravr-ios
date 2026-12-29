@@ -38,7 +38,8 @@ extension ScriptedAthlete {
             var body = Recorded.object("planathlete.training-plan")
             var plan = body["plan"] as? [String: Any] ?? [:]
             plan["weeks"] = week.weeks(
-                from: week.monday(of: week.today), through: week.monday(of: week.today).adding(6))
+                from: week.monday(of: week.today), through: week.monday(of: week.today).adding(6),
+                placing: ownPlan.sessions)
             body["plan"] = plan
             body["today"] = week.today.text
             return .json(200, Recorded.encode(body))
@@ -52,7 +53,7 @@ extension ScriptedAthlete {
             body["from"] = from.text
             body["to"] = last.text
             body["history_start"] = week.today.adding(-90).text
-            body["plan_weeks"] = week.weeks(from: from, through: last)
+            body["plan_weeks"] = week.weeks(from: from, through: last, placing: ownPlan.sessions)
             return .json(200, Recorded.encode(body))
         default:
             return nil
@@ -123,32 +124,28 @@ struct ZonedWeek {
         day.adding(1 - day.isoWeekday)
     }
 
-    /// The recorded week objects for every week from `from` through `last`, each holding the recorded
-    /// sessions that fall in it, re-dated to the day before ``base``, ``base`` and the day after.
-    func weeks(from: Day, through last: Day) -> [[String: Any]] {
+    /// The recorded week objects for every week from `from` through `last`, each holding those of
+    /// `sessions` that fall in it, dated by their days from ``base``.
+    func weeks(from: Day, through last: Day, placing sessions: [ScriptedOwnPlan.Session]) -> [[String: Any]] {
         let recorded =
             (Recorded.object("planathlete.calendar-this-week")["plan_weeks"] as? [[String: Any]])?.first ?? [:]
-        let sessions = recorded["days"] as? [[String: Any]] ?? []
         let byName = Dictionary(
-            sessions.map { ($0["workout"] as? String ?? "", $0) }, uniquingKeysWith: { first, _ in first })
-        let placed: [(Day, String)] = [
-            (base.adding(-1), ScriptedAthlete.sessionYesterday), (base, ScriptedAthlete.sessionToday),
-            (base.adding(1), ScriptedAthlete.sessionTomorrow),
-        ]
+            (recorded["days"] as? [[String: Any]] ?? []).map { ($0["workout"] as? String ?? "", $0) },
+            uniquingKeysWith: { first, _ in first })
         var weeks: [[String: Any]] = []
         var monday = monday(of: from)
         while monday <= last {
-            let sunday = monday.adding(6)
+            let days = (0...6).flatMap { offset in
+                let day = monday.adding(offset)
+                return sessions.filter { base.adding($0.dayOffset) == day }.enumerated().compactMap {
+                    position, session in
+                    byName[session.recorded].map { session.day(over: $0, on: day, position: position) }
+                }
+            }
             var week = recorded
             week["week_start"] = monday.text
             week["current"] = monday == self.monday(of: today)
-            week["days"] = placed.filter { $0.0 >= monday && $0.0 <= sunday }.compactMap { day, name in
-                byName[name].map { session in
-                    var dated = session
-                    dated["date"] = day.text
-                    return dated
-                }
-            }
+            week["days"] = days
             weeks.append(week)
             monday = monday.adding(7)
         }

@@ -37,8 +37,10 @@ extension ScriptedAthlete {
         guard plan.hasPlan, !plan.isRest else {
             return []
         }
-        let cards = week.weeks(from: shown, through: shown).flatMap { $0["days"] as? [[String: Any]] ?? [] }
-            .filter { $0["date"] as? String == shown.text }
+        let cards = week.weeks(from: shown, through: shown, placing: ownPlan.sessions).flatMap {
+            $0["days"] as? [[String: Any]] ?? []
+        }
+        .filter { $0["date"] as? String == shown.text }
         return cards.enumerated().map { index, card in
             let steps = card["steps"] as? [[String: Any]] ?? []
             let stepSeconds = steps.reduce(0) { total, step in

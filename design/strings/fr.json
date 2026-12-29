@@ -935,6 +935,39 @@
       "weekOf": "Semaine du {{date}}",
       "weeksShort": "{{count}} sem"
     },
+    "editor": {
+      "dateFull": "Le {{date}} compte déjà {{max}} séances.",
+      "discardBody": "Tes modifications de {{date}} ne sont pas enregistrées.",
+      "discardConfirm": "Abandonner les modifications",
+      "discardTitle": "Abandonner tes modifications ?",
+      "duration": "Durée (min)",
+      "editSession": "Modifier la séance",
+      "intensity": "Intensité",
+      "keepEditing": "Continuer à modifier",
+      "removeConfirm": "Retirer la séance",
+      "removeSession": "Retirer cette séance",
+      "removeTitle": "Retirer cette séance ?",
+      "restDay": "Jour de repos",
+      "saveFailed": "Cette séance n’a pas pu être enregistrée.",
+      "sessionMoved": "Ce jour a changé depuis que tu l’as ouvert. Le voici tel qu’il est maintenant.",
+      "workout": "Titre"
+    },
+    "self": {
+      "editor": {
+        "date": "Jour",
+        "moveHint": "La séance garde son contenu ; seul le jour change.",
+        "moveTo": "Déplacer au {{date}}",
+        "removeBody": "{{workout}} quitte le {{date}} de ton plan.",
+        "removed": "{{workout}} n'est plus au {{date}}.",
+        "saveBeforeMove": "Enregistre tes changements avant de déplacer la séance.",
+        "savedNoSend": "Enregistrée dans ton plan."
+      },
+      "lastSession": "C'est la seule séance du {{date}} : fais-en plutôt un jour de repos.",
+      "moved": "{{session}} déplacée au {{date}}.",
+      "pastDate": "Ce jour est passé : choisis aujourd'hui ou plus tard.",
+      "undo": "Annuler",
+      "undoFailed": "Impossible d'annuler ce changement."
+    },
     "workspace": {
       "history": {
         "moreDatesN": "{{count}} autres dates",

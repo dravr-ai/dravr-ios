@@ -186,7 +186,7 @@ extension WireContractTests {
     private static let okStatus = 200
 
     /// The Sunday of the ISO week holding `day` (`YYYY-MM-DD`), in the same form.
-    private static func lastDayOfWeek(from day: String) -> String? {
+    static func lastDayOfWeek(from day: String) -> String? {
         let style = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().dateSeparator(.dash)
         // A day that does not parse has no week; the caller fails naming the day it was given.
         guard let date = try? style.parse(day) else {

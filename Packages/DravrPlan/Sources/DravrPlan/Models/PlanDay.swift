@@ -143,7 +143,7 @@ extension PlanDay: Decodable {
 ///
 /// Consecutive steps with the same ``repeatCount`` above 1 and the same ``repeatGroup`` are one
 /// set, done in order that many times: 4 x (8 min on, 4 min off) is two steps each repeating 4.
-public struct PlanStep: Decodable, Equatable, Sendable {
+public struct PlanStep: Codable, Equatable, Sendable {
     /// The step's label ("Warm-up", "Interval", "Recovery", "Cool-down").
     public let label: String
     /// The duration in seconds; 0 for a step set by distance alone.

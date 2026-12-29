@@ -21,6 +21,8 @@ struct WeekPane: View {
     let isFailure: Bool
     /// Shows the week starting on a Monday; `nil` for the week holding today.
     let page: (CivilDate?) -> Void
+    /// Opens a planned session.
+    let open: (PlanDay) -> Void
     let retry: () -> Void
     @Environment(\.locale) private var locale
 
@@ -104,7 +106,11 @@ struct WeekPane: View {
     /// A day of a covered week: its sessions, and what was recorded on it. It marks nothing done,
     /// as the strip does not: the server does not say which workout answers which session.
     private func plannedRow(_ day: CalendarDay) -> WeekDayRow {
-        row(day, lines: lines(DayPlan(day)), details: day.activities.map { PlanWords.activityLine($0, locale: locale) })
+        let plan = DayPlan(day)
+        let sessions = plan.sessions
+        return row(
+            day, lines: lines(plan), details: day.activities.map { PlanWords.activityLine($0, locale: locale) },
+            open: { index in open(sessions[index]) })
     }
 
     /// A day of a week the plan does not cover: what was recorded on it is the day's content, and
@@ -117,13 +123,15 @@ struct WeekPane: View {
         return row(day, lines: recorded.isEmpty ? [nothing] : recorded, details: [])
     }
 
-    private func row(_ day: CalendarDay, lines: [WeekDayRow.Line], details: [String]) -> WeekDayRow {
+    private func row(
+        _ day: CalendarDay, lines: [WeekDayRow.Line], details: [String], open: ((Int) -> Void)? = nil
+    ) -> WeekDayRow {
         WeekDayRow(
             weekday: PlanFormat.date(day.date, .dateTime.weekday(.abbreviated), locale: locale),
             day: PlanFormat.date(day.date, .dateTime.day(), locale: locale),
             spokenDate: PlanFormat.date(day.date, .dateTime.weekday(.wide).day().month(.wide), locale: locale),
             todayLabel: day.isToday ? PlanWords.resolve(L10n.Companion.Thread.dayToday, locale: locale) : nil,
-            lines: lines, details: details)
+            lines: lines, details: details, open: open)
     }
 
     /// One line per session, its length after its title in the lighter ink; the muted word for a

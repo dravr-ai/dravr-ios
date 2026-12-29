@@ -293,10 +293,13 @@ targets:
       - path: UITests/ScriptedAthlete+Bodies.swift
       - path: UITests/ScriptedAthlete+CheckIn.swift
       - path: UITests/ScriptedAthlete+Legal.swift
+      - path: UITests/ScriptedAthlete+OwnPlan.swift
       - path: UITests/ScriptedAthlete+Plan.swift
       - path: UITests/ScriptedAthlete+Settings.swift
       - path: UITests/ScriptedAthlete+Today.swift
       - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.training-plan.json
+        buildPhase: resources
+      - path: Packages/DravrPlan/Tests/DravrPlanTests/Captures/planathlete.calendar-this-week.json
         buildPhase: resources
       - path: Packages/DravrAccount/Tests/DravrAccountTests/Fixtures/groups-mine.json
         buildPhase: resources

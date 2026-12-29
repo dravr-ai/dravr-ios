@@ -935,6 +935,39 @@
       "weekOf": "Week of {{date}}",
       "weeksShort": "{{count}} wk"
     },
+    "editor": {
+      "dateFull": "{{date}} already holds {{max}} sessions.",
+      "discardBody": "Your changes to {{date}} are not saved.",
+      "discardConfirm": "Discard changes",
+      "discardTitle": "Discard your changes?",
+      "duration": "Duration (min)",
+      "editSession": "Edit session",
+      "intensity": "Intensity",
+      "keepEditing": "Keep editing",
+      "removeConfirm": "Remove session",
+      "removeSession": "Remove this session",
+      "removeTitle": "Remove this session?",
+      "restDay": "Rest day",
+      "saveFailed": "This session could not be saved.",
+      "sessionMoved": "This day changed since you opened it. Here it is as it stands now.",
+      "workout": "Title"
+    },
+    "self": {
+      "editor": {
+        "date": "Day",
+        "moveHint": "The session keeps its content; only the day changes.",
+        "moveTo": "Move to {{date}}",
+        "removeBody": "{{workout}} leaves {{date}} in your plan.",
+        "removed": "{{workout}} is off {{date}}.",
+        "saveBeforeMove": "Save your changes before moving the session.",
+        "savedNoSend": "Saved to your plan."
+      },
+      "lastSession": "This is the only session on {{date}}: make it a rest day instead.",
+      "moved": "{{session}} moved to {{date}}.",
+      "pastDate": "That day has passed: pick today or later.",
+      "undo": "Undo",
+      "undoFailed": "This change could not be undone."
+    },
     "workspace": {
       "history": {
         "moreDatesN": "{{count}} more dates",

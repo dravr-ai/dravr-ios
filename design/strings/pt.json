@@ -935,6 +935,39 @@
       "weekOf": "Semana de {{date}}",
       "weeksShort": "{{count}} sem"
     },
+    "editor": {
+      "dateFull": "{{date}} já tem {{max}} sessões.",
+      "discardBody": "Suas alterações em {{date}} não foram salvas.",
+      "discardConfirm": "Descartar alterações",
+      "discardTitle": "Descartar suas alterações?",
+      "duration": "Duração (min)",
+      "editSession": "Editar sessão",
+      "intensity": "Intensidade",
+      "keepEditing": "Continuar editando",
+      "removeConfirm": "Remover sessão",
+      "removeSession": "Remover esta sessão",
+      "removeTitle": "Remover esta sessão?",
+      "restDay": "Dia de descanso",
+      "saveFailed": "Não foi possível salvar esta sessão.",
+      "sessionMoved": "Este dia mudou desde que você o abriu. Aqui está como ele está agora.",
+      "workout": "Título"
+    },
+    "self": {
+      "editor": {
+        "date": "Dia",
+        "moveHint": "A sessão mantém o conteúdo; só muda o dia.",
+        "moveTo": "Mover para {{date}}",
+        "removeBody": "{{workout}} sai de {{date}} no teu plano.",
+        "removed": "{{workout}} já não está em {{date}}.",
+        "saveBeforeMove": "Guarda as tuas alterações antes de mover a sessão.",
+        "savedNoSend": "Guardada no teu plano."
+      },
+      "lastSession": "É a única sessão de {{date}}: transforma antes esse dia num dia de descanso.",
+      "moved": "{{session}} movida para {{date}}.",
+      "pastDate": "Esse dia já passou: escolhe hoje ou mais tarde.",
+      "undo": "Desfazer",
+      "undoFailed": "Não foi possível desfazer esta alteração."
+    },
     "workspace": {
       "history": {
         "moreDatesN": "mais {{count}} datas",

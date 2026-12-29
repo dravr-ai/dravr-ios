@@ -112,8 +112,12 @@ final class LiveAthleteTests: XCTestCase {
                     format: "label CONTAINS %@ OR label CONTAINS %@", "The plan says nothing for these days.",
                     "Ask Dravr for one in your thread.")
             ).firstMatch
+            // A day holding a session is its row and the button that opens the session, both of which say
+            // the date first, so the dates are counted and not the elements.
+            let dates = Set(
+                days.allElementsBoundByIndex.map { $0.label.split(separator: ", ").prefix(2).joined(separator: ", ") })
             XCTAssertTrue(
-                days.count == 7 || uncovered.exists,
+                dates.count == 7 || uncovered.exists,
                 "The week lists neither its seven days nor the one empty state of a week the plan does not cover.")
             app.endLiveTest()
         }

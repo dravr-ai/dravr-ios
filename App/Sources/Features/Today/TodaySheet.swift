@@ -70,7 +70,8 @@ struct TodayStripButton: View {
 
 /// The Today sheet: the day the server shows, and the week around it.
 ///
-/// It only reads, so it closes with the system's close button, like every sheet that asks nothing.
+/// It asks nothing itself, so it closes with the system's close button. A session of the week opens over
+/// it, where the athlete changes it.
 struct TodaySheet: View {
     /// The sheet's two views.
     enum Pane: Hashable {
@@ -80,6 +81,8 @@ struct TodaySheet: View {
 
     let today: TodayStore
     let plan: PlanStore
+    /// The person's edits to that plan.
+    let edits: OwnPlanModel
     /// The person's check-in, whose row heads the day.
     let checkIn: CheckInStore
     /// Opens the check-in in this sheet's place.
@@ -95,11 +98,13 @@ struct TodaySheet: View {
     /// Creates the sheet, open on `pane`, its Week view on the week starting on the Monday of
     /// `week`, or on the week holding today for `nil`.
     init(
-        today: TodayStore, plan: PlanStore, checkIn: CheckInStore, openCheckIn: @escaping () -> Void,
+        today: TodayStore, plan: PlanStore, edits: OwnPlanModel, checkIn: CheckInStore,
+        openCheckIn: @escaping () -> Void,
         pane: Pane = .today, week: CivilDate? = nil
     ) {
         self.today = today
         self.plan = plan
+        self.edits = edits
         self.checkIn = checkIn
         self.openCheckIn = openCheckIn
         _pane = State(initialValue: pane)
@@ -128,7 +133,7 @@ struct TodaySheet: View {
                 }
                 switch pane {
                 case .today: TodayContent(store: today, checkIn: checkIn, openCheckIn: openCheckIn)
-                case .week: WeekContent(store: plan, week: $week)
+                case .week: WeekContent(store: plan, today: today, edits: edits, week: $week)
                 }
             }
         )
@@ -190,42 +195,9 @@ private struct TodayContent: View {
     }
 }
 
-/// The Week view of the sheet. The week asked for is read when the view opens and each time the
-/// athlete pages, and kept current while it is on screen: at the athlete's midnight, and when the
-/// app returns to the foreground.
-private struct WeekContent: View {
-    let store: PlanStore
-    /// The Monday of the week shown; `nil` for the week holding today.
-    @Binding var week: CivilDate?
-
-    var body: some View {
-        Group {
-            if let snapshot = store.snapshot {
-                WeekPane(
-                    snapshot: snapshot, asked: week, isFailure: store.state.isFailure, page: { week = $0 },
-                    retry: { Task { await store.refresh() } })
-            } else if store.state.isFailure {
-                ContentState(
-                    .failure, symbol: "calendar.badge.exclamationmark",
-                    title: String(localized: L10n.Companion.Today.loadFailed)
-                ) {
-                    Button(String(localized: L10n.Common.retry)) {
-                        Task { await store.refresh() }
-                    }
-                }
-            } else {
-                LoadingState(String(localized: L10n.Common.loading))
-            }
-        }
-        .task(id: week) { await store.show(week: week) }
-        .task(id: store.timeZone) { await store.followMidnight() }
-        .task { await store.follow([UIApplication.willEnterForegroundNotification]) }
-    }
-}
-
 extension PlanLoadState {
     /// Whether the last read failed.
-    fileprivate var isFailure: Bool {
+    var isFailure: Bool {
         if case .failed = self {
             return true
         }

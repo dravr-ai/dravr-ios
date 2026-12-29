@@ -180,6 +180,7 @@ public struct WeekDayRow: View {
     private let lines: [Line]
     private let details: [String]
     private let status: String?
+    private let open: ((Int) -> Void)?
 
     /// Creates a row.
     ///
@@ -191,9 +192,11 @@ public struct WeekDayRow: View {
     ///   - lines: What the plan holds on the day, one line per session.
     ///   - details: What was recorded on the day, one line per workout.
     ///   - status: A short settled state after the lines, such as "done", with a success dot.
+    ///   - open: Opens the session a line names, by the line's index. Each line that is not muted is then
+    ///     a button of its own, which VoiceOver reads after the date.
     public init(
         weekday: String, day: String, spokenDate: String, todayLabel: String? = nil, lines: [Line],
-        details: [String] = [], status: String? = nil
+        details: [String] = [], status: String? = nil, open: ((Int) -> Void)? = nil
     ) {
         self.weekday = weekday
         self.day = day
@@ -202,6 +205,7 @@ public struct WeekDayRow: View {
         self.lines = lines
         self.details = details
         self.status = status
+        self.open = open
     }
 
     private var isToday: Bool {
@@ -220,8 +224,13 @@ public struct WeekDayRow: View {
                     Color.clear.borealCard()
                 }
             }
-            .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: opens ? .contain : .ignore)
             .accessibilityLabel(Text(verbatim: spoken))
+    }
+
+    /// Whether a line of the row opens a session.
+    private var opens: Bool {
+        open != nil && lines.contains { !$0.isMuted }
     }
 
     @ViewBuilder private var content: some View {
@@ -262,8 +271,12 @@ public struct WeekDayRow: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(styled(line))
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                if let open, !line.isMuted {
+                    button(line) { open(index) }
+                } else {
+                    Text(styled(line))
+                }
             }
             ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
                 Text(verbatim: detail)
@@ -271,6 +284,25 @@ public struct WeekDayRow: View {
                     .foregroundStyle(BorealTokens.Colors.onSurfaceVariant)
             }
         }
+    }
+
+    /// A line that opens its session, the whole width of the row, with the mark of a row that opens.
+    private func button(_ line: Line, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: BorealTokens.Spacing.small) {
+                Text(styled(line)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(BorealTextStyle.caption.font)
+                    .foregroundStyle(BorealTokens.Colors.outline)
+                    .accessibilityHidden(true)
+            }
+            .padding(.trailing, BorealTokens.Spacing.small)
+            .frame(minHeight: ComponentMetrics.minimumHitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: StyledLine.spoken([spokenDate, line.spoken])))
     }
 
     /// A line in one run, or two: the title in the line's ink, then its suffix in the secondary ink.

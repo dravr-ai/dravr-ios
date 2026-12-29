@@ -56,6 +56,7 @@ final class AppModel {
     private let uiLocale: String?
     private let chat: any ChatService
     private let plans: any PlanReading
+    private let ownPlan: any OwnPlanEditing
     private let drafts: any PlanDrafting
     private let checkIn: any CheckInService
     /// The check-in of the shell on screen, which a notification action answers through so the
@@ -74,6 +75,7 @@ final class AppModel {
     ///   - manager: the owner of the tokens, which every store's requests go through.
     ///   - chat: the chat routes.
     ///   - plans: the plan reads.
+    ///   - ownPlan: the athlete's edits to their own plan.
     ///   - drafts: a coach's draft of an athlete's plan: read and publish.
     ///   - checkIn: the check-in routes.
     ///   - checkInStorage: where an answer that has not reached the server waits.
@@ -87,6 +89,7 @@ final class AppModel {
     ///   - uiLocale: the language the app is displayed in, which an acceptance of the Terms records.
     init(
         session: SessionModel, manager: SessionManager, chat: any ChatService, plans: any PlanReading,
+        ownPlan: any OwnPlanEditing,
         drafts: any PlanDrafting, checkIn: any CheckInService, checkInStorage: any CheckInOutboxStorage,
         notifications: any NotificationCentering, remote: any RemoteNotificationRegistering,
         pushRegistration: PushRegistration, networkPath: any NetworkPathWatching,
@@ -99,6 +102,7 @@ final class AppModel {
         self.pushRegistration = pushRegistration
         self.chat = chat
         self.plans = plans
+        self.ownPlan = ownPlan
         self.drafts = drafts
         self.checkIn = checkIn
         self.checkInOutbox = CheckInOutbox(service: checkIn, storage: checkInStorage)
@@ -134,6 +138,7 @@ final class AppModel {
             manager: manager,
             chat: LiveChatService(session: manager),
             plans: PlanClient(session: manager, locale: locale.uiLocale),
+            ownPlan: OwnPlanClient(session: manager, locale: locale.uiLocale),
             drafts: PlanDraftClient(session: manager, locale: locale.uiLocale),
             checkIn: LiveCheckInService(session: manager),
             checkInStorage: FileCheckInOutboxStorage(url: checkInOutboxURL),
@@ -177,6 +182,11 @@ final class AppModel {
     /// A store of the signed-in person's plan, read by the week of the Today sheet.
     func makePlanStore() -> PlanStore {
         PlanStore(reader: plans)
+    }
+
+    /// The signed-in person's edits to their own plan, made from the week of the Today sheet.
+    func makeOwnPlanModel() -> OwnPlanModel {
+        OwnPlanModel(plans: ownPlan)
     }
 
     /// A store of the signed-in person's Today, read by the Today strip and the Today sheet.

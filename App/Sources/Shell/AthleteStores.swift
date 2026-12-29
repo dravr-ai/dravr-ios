@@ -15,6 +15,8 @@ import SwiftUI
 struct AthleteStores {
     let today: TodayStore
     let plan: PlanStore
+    /// Their edits to that plan.
+    let edits: OwnPlanModel
     let checkIn: CheckInStore
     let groups: MemberGroupsModel
     let sources: DataSourcesModel
@@ -23,6 +25,7 @@ struct AthleteStores {
     init(app: AppModel, user: UserInfo) {
         today = app.makeTodayStore()
         plan = app.makePlanStore()
+        edits = app.makeOwnPlanModel()
         checkIn = app.makeCheckInStore(userID: user.id)
         groups = app.makeMemberGroupsModel()
         sources = app.makeDataSourcesModel()

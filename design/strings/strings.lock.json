@@ -1,11 +1,11 @@
 {
   "files": {
-    "de.json": "bdb4d4da7867953ee5820d54c5f8af48682f34edbdb56eb837d9b6a2d971ac4a",
-    "en.json": "9c4d204a9c25b7d028e158cca71e29d48c4e41875ef206ad2c55d2147ef5311c",
-    "es.json": "7479c7b4edb408b3795fdb295a9b8b4d462895ec64914190157db93268ea7eb8",
-    "fr.json": "d2f9a09eac263856582b071abb4ebf919c7d2b78a1814a284f9a3d8954107a0e",
-    "pt.json": "46fd2eb6850cada042223012afa59f9e76e12e3848903975e246ca60b4cdf2a8",
-    "strings.include": "8a22ab6a35999783a7ecbccf2edd3ad33d961e8043cdb21cf0bc58a96b60ba12"
+    "de.json": "9f9697fce836f0d4f5ac44247af162bc8749ea3480710070d657659d081f4a46",
+    "en.json": "482a5de14d66894b1c2ab6b4eb81a68e9ae50e1f6600e839e3f2519c1b372a0f",
+    "es.json": "850fc5e04cebb436d6584715511a22d3c170fb92f4b02d385a13e4bfb4f1b1e9",
+    "fr.json": "c5f31618e1740f8dbbb7fe36f82a6e007d735ae77f933e5373a51d7ddd1e1032",
+    "pt.json": "71d8cfff0c605e82a53bf27ac8ac26ce33bb4e2c5e5b0e810f532bf8fc2008f6",
+    "strings.include": "b3f585b84c83ac8681fba05d5e71e2666f8a7ef3de4c2bfb53148e2fed1cfb2b"
   },
   "source": {
     "commit": "39b6dd3c45e5ef6fd6e9c640412cf7a1e337bebe",

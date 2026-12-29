@@ -935,6 +935,39 @@
       "weekOf": "Woche vom {{date}}",
       "weeksShort": "{{count}} Wo"
     },
+    "editor": {
+      "dateFull": "Am {{date}} stehen schon {{max}} Einheiten.",
+      "discardBody": "Deine Änderungen an {{date}} sind nicht gespeichert.",
+      "discardConfirm": "Änderungen verwerfen",
+      "discardTitle": "Änderungen verwerfen?",
+      "duration": "Dauer (min)",
+      "editSession": "Einheit bearbeiten",
+      "intensity": "Intensität",
+      "keepEditing": "Weiter bearbeiten",
+      "removeConfirm": "Einheit entfernen",
+      "removeSession": "Diese Einheit entfernen",
+      "removeTitle": "Diese Einheit entfernen?",
+      "restDay": "Ruhetag",
+      "saveFailed": "Diese Einheit konnte nicht gespeichert werden.",
+      "sessionMoved": "Dieser Tag hat sich geändert, seit du ihn geöffnet hast. Hier ist er, wie er jetzt ist.",
+      "workout": "Titel"
+    },
+    "self": {
+      "editor": {
+        "date": "Tag",
+        "moveHint": "Die Einheit behält ihren Inhalt; nur der Tag ändert sich.",
+        "moveTo": "Auf den {{date}} verschieben",
+        "removeBody": "{{workout}} verschwindet in deinem Plan vom {{date}}.",
+        "removed": "{{workout}} steht nicht mehr am {{date}}.",
+        "saveBeforeMove": "Speichere deine Änderungen, bevor du die Einheit verschiebst.",
+        "savedNoSend": "In deinem Plan gespeichert."
+      },
+      "lastSession": "Das ist die einzige Einheit am {{date}}: Mach den Tag lieber zum Ruhetag.",
+      "moved": "{{session}} auf den {{date}} verschoben.",
+      "pastDate": "Dieser Tag ist vorbei: Wähle heute oder später.",
+      "undo": "Rückgängig",
+      "undoFailed": "Diese Änderung konnte nicht rückgängig gemacht werden."
+    },
     "workspace": {
       "history": {
         "moreDatesN": "{{count}} weitere Tage",
