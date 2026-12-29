@@ -5185,6 +5185,186 @@
         }
       }
     },
+    "coachHome.action.treatFailed": {
+      "comment": "Generated from the catalogue key coachHome.action.treatFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte nicht als erledigt markiert werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t mark it as handled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo marcar como atendido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de marquer comme traité."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível marcar como tratado."
+          }
+        }
+      }
+    },
+    "coachHome.action.treated": {
+      "comment": "Generated from the catalogue key coachHome.action.treated; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atendido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traité"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratado"
+          }
+        }
+      }
+    },
+    "coachHome.action.undo": {
+      "comment": "Generated from the catalogue key coachHome.action.undo; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer"
+          }
+        }
+      }
+    },
+    "coachHome.action.undoFailed": {
+      "comment": "Generated from the catalogue key coachHome.action.undoFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte nicht rückgängig gemacht werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t undo that."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’annuler."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível desfazer."
+          }
+        }
+      }
+    },
+    "coachHome.detail.form": {
+      "comment": "Generated from the catalogue key coachHome.detail.form; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forme"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma"
+          }
+        }
+      }
+    },
     "coachHome.detail.hiddenTermsPending": {
       "comment": "Generated from the catalogue key coachHome.detail.hiddenTermsPending; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -5221,6 +5401,1662 @@
         }
       }
     },
+    "coachHome.evidence.breakLongestBefore": {
+      "comment": "Generated from the catalogue key coachHome.evidence.breakLongestBefore; edit it in dravr-contremaitre. %1$@ is weeks. %2$@ is days.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längste Pause in den %1$@ Wochen davor: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longest break in the %1$@ weeks before: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa más larga de las %1$@ semanas anteriores: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus longue pause des %1$@ semaines précédentes : %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa mais longa nas %1$@ semanas anteriores: %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.dataStale": {
+      "comment": "Generated from the catalogue key coachHome.evidence.dataStale; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischengespeicherte Daten: Die Quelle ließ sich nicht neu lesen, ruhige Tage beweisen nichts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached data: the source couldn’t be read again, quiet days prove nothing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos en caché: no se pudo leer de nuevo la fuente, los días tranquilos no prueban nada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données en cache : la source n’a pas pu être relue, des jours calmes ne prouvent rien"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados em cache: a fonte não pôde ser lida de novo, dias calmos não provam nada"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.draftConflicts": {
+      "comment": "Generated from the catalogue key coachHome.evidence.draftConflicts; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Entwurf steht im Konflikt mit dem veröffentlichten Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft conflicts with the published plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El borrador entra en conflicto con el plan publicado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le brouillon entre en conflit avec le plan publié"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O rascunho entra em conflito com o plano publicado"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.figureUnmatched": {
+      "comment": "Generated from the catalogue key coachHome.evidence.figureUnmatched; edit it in dravr-contremaitre. %1$@ is group. %2$@ is figure.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antwort des Agenten in %1$@ sagt „%2$@“, das passt zu keinen ihrer Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent’s reply in %1$@ says “%2$@”, which matches none of their data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La respuesta del agente en %1$@ dice «%2$@», que no coincide con ninguno de sus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La réponse de l’agent dans %1$@ dit « %2$@ », ce qui ne correspond à aucune de ses données"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A resposta do agente em %1$@ diz “%2$@”, que não corresponde a nenhum dos dados dela"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.figuresUnmatched": {
+      "comment": "Generated from the catalogue key coachHome.evidence.figuresUnmatched; edit it in dravr-contremaitre. %1$lld is count. %2$@ is group.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Zahlen der Antwort des Agenten in %2$@ passen zu keinen ihrer Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld figures in the agent’s reply in %2$@ match none of their data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cifras de la respuesta del agente en %2$@ no coinciden con ninguno de sus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld chiffres de la réponse de l’agent dans %2$@ ne correspondent à aucune de ses données"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld números da resposta do agente em %2$@ não correspondem a nenhum dos dados"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.figuresUnmatchedOne": {
+      "comment": "Generated from the catalogue key coachHome.evidence.figuresUnmatchedOne; edit it in dravr-contremaitre. %1$@ is group.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Zahl der Antwort des Agenten in %1$@ passt zu keinen ihrer Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One figure in the agent’s reply in %1$@ matches none of their data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una cifra de la respuesta del agente en %1$@ no coincide con ninguno de sus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un chiffre de la réponse de l’agent dans %1$@ ne correspond à aucune de ses données"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um número da resposta do agente em %1$@ não corresponde a nenhum dos dados"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.formMorning": {
+      "comment": "Generated from the catalogue key coachHome.evidence.formMorning; edit it in dravr-contremaitre. %1$@ is form_pct. %2$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form bei %1$@ %% ihrer Fitness am %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form at %1$@%% of their fitness on %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma al %1$@ %% de su condición física el %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forme à %1$@ %% de sa condition physique le %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma a %1$@ %% da condição física em %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.historyTooShort": {
+      "comment": "Generated from the catalogue key coachHome.evidence.historyTooShort; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf zu kurz, um die Form zu lesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History too short to read their form"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial demasiado corto para leer su forma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique trop court pour lire sa forme"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico curto demais para ler a forma"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.joinedGroup": {
+      "comment": "Generated from the catalogue key coachHome.evidence.joinedGroup; edit it in dravr-contremaitre. %1$@ is group. %2$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist %1$@ am %2$@ beigetreten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined %1$@ on %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se unió a %1$@ el %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rejoint %1$@ le %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrou em %1$@ em %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.lastReceived": {
+      "comment": "Generated from the catalogue key coachHome.evidence.lastReceived; edit it in dravr-contremaitre. %1$@ is provider. %2$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Aktivität von %1$@ am %2$@ erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last activity received from %1$@ on %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última actividad recibida de %1$@ el %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière activité reçue de %1$@ le %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última atividade recebida de %1$@ em %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.lastTrainingDay": {
+      "comment": "Generated from the catalogue key coachHome.evidence.lastTrainingDay; edit it in dravr-contremaitre. %1$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Trainingstag: %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last training day: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último día de entrenamiento: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier jour d’entraînement : %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último dia de treino: %1$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.neverShared": {
+      "comment": "Generated from the catalogue key coachHome.evidence.neverShared; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat die Daten nie mit dir geteilt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has never shared their data with you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca ha compartido sus datos contigo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’a jamais partagé ses données avec toi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca compartilhou os dados com você"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.noSessionReceived": {
+      "comment": "Generated from the catalogue key coachHome.evidence.noSessionReceived; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im gelesenen Zeitraum keine Einheit erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No session received in the period read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna sesión recibida en el periodo leído"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune séance reçue sur la période lue"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sessão recebida no período lido"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.notSharing": {
+      "comment": "Generated from the catalogue key coachHome.evidence.notSharing; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilt die Daten nicht mit dir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doesn’t share their data with you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comparte sus datos contigo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne partage pas ses données avec toi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não compartilha os dados com você"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.planEnded": {
+      "comment": "Generated from the catalogue key coachHome.evidence.planEnded; edit it in dravr-contremaitre. %1$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan endete am %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan ended on %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminado el %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminé le %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano encerrado em %1$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.planEndedAfterRace": {
+      "comment": "Generated from the catalogue key coachHome.evidence.planEndedAfterRace; edit it in dravr-contremaitre. %1$@ is date. %2$@ is race.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan endete am %1$@, mit %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan ended on %1$@, with %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminado el %1$@, con %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminé le %1$@, avec %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano encerrado em %1$@, com %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.plannedSessionsUnmatched": {
+      "comment": "Generated from the catalogue key coachHome.evidence.plannedSessionsUnmatched; edit it in dravr-contremaitre. %1$@ is missed. %2$@ is planned. %3$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ der %2$@ seit dem %3$@ geplanten Einheiten haben keine passende Aktivität"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of the %2$@ sessions planned since %3$@ have no matching activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ de las %2$@ sesiones planificadas desde el %3$@ no tienen actividad coincidente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ des %2$@ séances planifiées depuis le %3$@ n’ont aucune activité correspondante"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ das %2$@ sessões planeadas desde %3$@ não têm atividade correspondente"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.sourceNeedsReconnect": {
+      "comment": "Generated from the catalogue key coachHome.evidence.sourceNeedsReconnect; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ verlangt eine neue Verbindung; der Athlet muss sie selbst herstellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ needs a new connection; the athlete has to reconnect it themselves"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pide una nueva conexión; el atleta debe reconectarlo él mismo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ demande une nouvelle connexion ; l’athlète doit le reconnecter lui-même"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pede uma nova conexão; o atleta precisa reconectá-lo por conta própria"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.sourceRefusedSince": {
+      "comment": "Generated from the catalogue key coachHome.evidence.sourceRefusedSince; edit it in dravr-contremaitre. %1$@ is provider. %2$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ verweigert den Zugriff seit dem %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has refused access since %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rechaza el acceso desde el %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ refuse l’accès depuis le %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ recusa o acesso desde %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.sourcesConnected": {
+      "comment": "Generated from the catalogue key coachHome.evidence.sourcesConnected; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Quellen sind verbunden: Der Athlet hat schlicht nichts aufgezeichnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources are connected: the athlete simply recorded nothing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fuentes están conectadas: el atleta simplemente no registró nada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sources sont connectées : l’athlète n’a simplement rien enregistré"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As fontes estão conectadas: o atleta simplesmente não registrou nada"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.trainingDaysPerWeek": {
+      "comment": "Generated from the catalogue key coachHome.evidence.trainingDaysPerWeek; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainiert üblicherweise an %1$lld Tagen pro Woche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usually trains %1$lld days a week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele entrenar %1$lld días por semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’entraîne d’habitude %1$lld jours par semaine"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costuma treinar %1$lld dias por semana"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.trainingDaysPerWeekOne": {
+      "comment": "Generated from the catalogue key coachHome.evidence.trainingDaysPerWeekOne; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainiert üblicherweise an einem Tag pro Woche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usually trains one day a week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele entrenar un día por semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’entraîne d’habitude un jour par semaine"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costuma treinar um dia por semana"
+          }
+        }
+      }
+    },
+    "coachHome.evidence.wellnessNote": {
+      "comment": "Generated from the catalogue key coachHome.evidence.wellnessNote; edit it in dravr-contremaitre. %1$@ is date. %2$@ is note.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Wellness-Notiz (%1$@): „%2$@“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last wellness note (%1$@): “%2$@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última nota de bienestar (%1$@): «%2$@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière note de bien-être (%1$@) : « %2$@ »"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última nota de bem-estar (%1$@): “%2$@”"
+          }
+        }
+      }
+    },
+    "coachHome.reason.consentRevoked": {
+      "comment": "Generated from the catalogue key coachHome.reason.consentRevoked; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilt die Daten nicht mehr mit dir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No longer shares their data with you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no comparte sus datos contigo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne partage plus ses données avec toi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não compartilha mais os dados com você"
+          }
+        }
+      }
+    },
+    "coachHome.reason.deepFatigueStreak": {
+      "comment": "Generated from the catalogue key coachHome.reason.deepFatigueStreak; edit it in dravr-contremaitre. %1$@ is mornings.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefe Ermüdung seit %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep fatigue for %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatiga profunda desde hace %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatigue profonde depuis %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadiga profunda há %1$@"
+          }
+        }
+      }
+    },
+    "coachHome.reason.newMemberNoPlan": {
+      "comment": "Generated from the catalogue key coachHome.reason.newMemberNoPlan; edit it in dravr-contremaitre. %1$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist der Gruppe am %1$@ beigetreten, noch kein Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined the group on %1$@, no plan yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se unió al grupo el %1$@, todavía sin plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rejoint le groupe le %1$@, pas encore de plan"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrou no grupo em %1$@, ainda sem plano"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceived": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceived; edit it in dravr-contremaitre. %1$@ is days.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %1$@ nichts erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing received for %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recibido desde hace %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu depuis %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recebido há %1$@"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceivedInLookback": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceivedInLookback; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im gelesenen Zeitraum nichts erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing received in the period read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recibido en el periodo leído"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu sur la période lue"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recebido no período lido"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceivedReconnect": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceivedReconnect; edit it in dravr-contremaitre. %1$@ is days. %2$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %1$@ nichts erhalten · %2$@ neu verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing for %1$@ · reconnect %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada desde hace %1$@ · reconectar %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu depuis %1$@ · %2$@ à reconnecter"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recebido há %1$@ · reconectar %2$@"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceivedReconnectNoDays": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceivedReconnectNoDays; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts erhalten · %1$@ neu verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing received · reconnect %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recibido · reconectar %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu · %1$@ à reconnecter"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recebido · reconectar %1$@"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceivedStale": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceivedStale; edit it in dravr-contremaitre. %1$@ is days.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %1$@ nichts erhalten · zwischengespeicherte Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing received for %1$@ · cached data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recibido desde hace %1$@ · datos en caché"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu depuis %1$@ · données en cache"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada recebido há %1$@ · dados em cache"
+          }
+        }
+      }
+    },
+    "coachHome.reason.nothingReceivedStaleNoDays": {
+      "comment": "Generated from the catalogue key coachHome.reason.nothingReceivedStaleNoDays; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischengespeicherte Daten: nichts Aktuelles lesbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached data: nothing recent can be read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos en caché: no se puede leer nada reciente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données en cache : rien de récent n’est lisible"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados em cache: nada recente pode ser lido"
+          }
+        }
+      }
+    },
+    "coachHome.reason.planDraftWaiting": {
+      "comment": "Generated from the catalogue key coachHome.reason.planDraftWaiting; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planentwurf zur Veröffentlichung bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan draft ready to publish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrador de plan listo para publicar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brouillon de plan prêt à publier"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rascunho de plano pronto para publicar"
+          }
+        }
+      }
+    },
+    "coachHome.reason.planEnded": {
+      "comment": "Generated from the catalogue key coachHome.reason.planEnded; edit it in dravr-contremaitre. %1$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan endete am %1$@, nichts ersetzt ihn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan ended on %1$@, nothing replaces it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminado el %1$@, nada lo reemplaza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan terminé le %1$@, rien ne le remplace"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano encerrado em %1$@, nada o substitui"
+          }
+        }
+      }
+    },
+    "coachHome.reason.plannedSessionsMissed": {
+      "comment": "Generated from the catalogue key coachHome.reason.plannedSessionsMissed; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine passende Aktivität an %1$lld geplanten Tagen in Folge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching activity on %1$lld planned days in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna actividad coincidente en %1$lld días planificados seguidos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité correspondante sur %1$lld jours planifiés de suite"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma atividade correspondente em %1$lld dias planeados seguidos"
+          }
+        }
+      }
+    },
+    "coachHome.reason.plannedSessionsMissedOne": {
+      "comment": "Generated from the catalogue key coachHome.reason.plannedSessionsMissedOne; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine passende Aktivität am letzten geplanten Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching activity on the last planned day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna actividad coincidente el último día planificado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité correspondante le dernier jour planifié"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma atividade correspondente no último dia planeado"
+          }
+        }
+      }
+    },
+    "coachHome.reason.providerReconnect": {
+      "comment": "Generated from the catalogue key coachHome.reason.providerReconnect; edit it in dravr-contremaitre. %1$@ is provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ muss neu verbunden werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ needs reconnecting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay que reconectar %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est à reconnecter"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ precisa ser reconectado"
+          }
+        }
+      }
+    },
+    "coachHome.reason.unusualBreak": {
+      "comment": "Generated from the catalogue key coachHome.reason.unusualBreak; edit it in dravr-contremaitre. %1$@ is days.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %1$@ keine Einheit, länger als jede frühere Pause"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No session for %1$@, longer than any earlier break"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna sesión desde hace %1$@, más que cualquier pausa anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune séance depuis %1$@, plus longtemps que toute pause précédente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sessão há %1$@, mais do que qualquer pausa anterior"
+          }
+        }
+      }
+    },
+    "coachHome.reason.unverifiedFigure": {
+      "comment": "Generated from the catalogue key coachHome.reason.unverifiedFigure; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Antwort des Agenten nennt %1$lld ungeprüfte Zahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent reply cites %1$lld unverified figures"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una respuesta del agente cita %1$lld cifras sin verificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une réponse de l’agent cite %1$lld chiffres non vérifiés"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma resposta do agente cita %1$lld números não verificados"
+          }
+        }
+      }
+    },
+    "coachHome.reason.unverifiedFigureOne": {
+      "comment": "Generated from the catalogue key coachHome.reason.unverifiedFigureOne; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Antwort des Agenten nennt eine ungeprüfte Zahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent reply cites an unverified figure"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una respuesta del agente cita una cifra sin verificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une réponse de l’agent cite un chiffre non vérifié"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma resposta do agente cita um número não verificado"
+          }
+        }
+      }
+    },
+    "coachHome.roster.col.last": {
+      "comment": "Generated from the catalogue key coachHome.roster.col.last; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Aktivität"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última actividad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière activité"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última atividade"
+          }
+        }
+      }
+    },
+    "coachHome.roster.lastDaysAgo": {
+      "comment": "Generated from the catalogue key coachHome.roster.lastDaysAgo; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vor %1$lld T."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld d ago"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hace %1$lld d"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il y a %1$lld j"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "há %1$lld d"
+          }
+        }
+      }
+    },
+    "coachHome.roster.lastNever": {
+      "comment": "Generated from the catalogue key coachHome.roster.lastNever; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Einheit erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No session received"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna sesión recibida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune séance reçue"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sessão recebida"
+          }
+        }
+      }
+    },
+    "coachHome.roster.lastToday": {
+      "comment": "Generated from the catalogue key coachHome.roster.lastToday; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aujourd’hui"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoje"
+          }
+        }
+      }
+    },
+    "coachHome.roster.lastYesterday": {
+      "comment": "Generated from the catalogue key coachHome.roster.lastYesterday; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gestern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yesterday"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ayer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hier"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ontem"
+          }
+        }
+      }
+    },
+    "coachHome.roster.noShareNoSource": {
+      "comment": "Generated from the catalogue key coachHome.roster.noShareNoSource; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat keine Datenquelle verbunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasn’t connected any data source."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ha conectado ninguna fuente de datos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’a connecté aucune source de données."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não conectou nenhuma fonte de dados."
+          }
+        }
+      }
+    },
     "coachHome.roster.noShareTermsPending": {
       "comment": "Generated from the catalogue key coachHome.roster.noShareTermsPending; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -5253,6 +7089,222 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não aceitou os Termos do Dravr — nada é exibido nem deduzido."
+          }
+        }
+      }
+    },
+    "coachHome.unit.day": {
+      "comment": "Generated from the catalogue keys coachHome.unit.dayN, coachHome.unit.dayOne; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Tagen"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld jours"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld jour"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld dia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld dias"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld dia"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coachHome.unit.morning": {
+      "comment": "Generated from the catalogue keys coachHome.unit.morningN, coachHome.unit.morningOne; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Morgen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Morgen in Folge"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld morning"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld mornings in a row"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld mañana"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld mañanas seguidas"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld matin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld matins de suite"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld matin"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld manhã"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld manhãs seguidas"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld manhã"
+                }
+              }
+            }
           }
         }
       }
@@ -8065,6 +10117,42 @@
         }
       }
     },
+    "companion.coach.today.allClear": {
+      "comment": "Generated from the catalogue key companion.coach.today.allClear; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles in Ordnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All clear"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo en orden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout va bien"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo em ordem"
+          }
+        }
+      }
+    },
     "companion.coach.today.answered": {
       "comment": "Generated from the catalogue key companion.coach.today.answered; edit it in dravr-contremaitre. %1$@ is answered. %2$@ is sharing.",
       "extractionState": "manual",
@@ -8425,6 +10513,42 @@
         }
       }
     },
+    "companion.coach.today.doingFine": {
+      "comment": "Generated from the catalogue key companion.coach.today.doingFine; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft gut"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doing fine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van bien"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout roule"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo a correr bem"
+          }
+        }
+      }
+    },
     "companion.coach.today.empty": {
       "comment": "Generated from the catalogue key companion.coach.today.empty; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -8533,6 +10657,150 @@
         }
       }
     },
+    "companion.coach.today.needYou": {
+      "comment": "Generated from the catalogue keys companion.coach.today.needYou_one, companion.coach.today.needYou_other; edit it in dravr-contremaitre. %1$lld is count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld braucht dich"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld brauchen dich"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld needs you"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld need you"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld te necesita"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld te necesitan"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld a besoin de toi"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld ont besoin de toi"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld a besoin de toi"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld precisa de ti"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld precisam de ti"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld precisa de ti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "companion.coach.today.noReading": {
+      "comment": "Generated from the catalogue key companion.coach.today.noReading; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Training zu zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No training to show"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin entrenamiento que mostrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun entraînement à montrer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem treino para mostrar"
+          }
+        }
+      }
+    },
     "companion.coach.today.notCoached": {
       "comment": "Generated from the catalogue key companion.coach.today.notCoached; edit it in dravr-contremaitre. %1$@ is name.",
       "extractionState": "manual",
@@ -8637,6 +10905,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agora"
+          }
+        }
+      }
+    },
+    "companion.coach.today.openRoom": {
+      "comment": "Generated from the catalogue key companion.coach.today.openRoom; edit it in dravr-contremaitre. %1$@ is name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raum von %1$@ öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %1$@'s room"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la sala de %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la salle de %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a sala de %1$@"
+          }
+        }
+      }
+    },
+    "companion.coach.today.phaseWeek": {
+      "comment": "Generated from the catalogue key companion.coach.today.phaseWeek; edit it in dravr-contremaitre. %1$@ is phase. %2$@ is week. %3$@ is total.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Woche %2$@ von %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, week %2$@ of %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, semana %2$@ de %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, semaine %2$@ sur %3$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, semana %2$@ de %3$@"
           }
         }
       }
@@ -8817,6 +11157,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$@ em vez de %3$@"
+          }
+        }
+      }
+    },
+    "companion.coach.today.raceOn": {
+      "comment": "Generated from the catalogue key companion.coach.today.raceOn; edit it in dravr-contremaitre. %1$@ is race. %2$@ is date.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "companion.coach.today.strip": {
+      "comment": "Generated from the catalogue key companion.coach.today.strip; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Athleten, zuerst die, die dich brauchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your athletes, those who need you first"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus atletas, primero quienes te necesitan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes athlètes, ceux qui ont besoin de toi d'abord"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus atletas, primeiro quem precisa de ti"
           }
         }
       }
@@ -17713,6 +20125,258 @@
         }
       }
     },
+    "home.status.band.balanced": {
+      "comment": "Generated from the catalogue key home.status.band.balanced; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeglichen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equilibrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Équilibré"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equilibrado"
+          }
+        }
+      }
+    },
+    "home.status.band.deepFatigue": {
+      "comment": "Generated from the catalogue key home.status.band.deepFatigue; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefe Ermüdung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep fatigue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatiga profunda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatigue profonde"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadiga profunda"
+          }
+        }
+      }
+    },
+    "home.status.band.detraining": {
+      "comment": "Generated from the catalogue key home.status.band.detraining; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sehr frisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very fresh"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy fresco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Très frais"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muito fresco"
+          }
+        }
+      }
+    },
+    "home.status.band.fresh": {
+      "comment": "Generated from the catalogue key home.status.band.fresh; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frais"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresco"
+          }
+        }
+      }
+    },
+    "home.status.band.heavyBlock": {
+      "comment": "Generated from the catalogue key home.status.band.heavyBlock; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harter Block"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy block"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloque exigente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloc chargé"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloco exigente"
+          }
+        }
+      }
+    },
+    "home.status.band.insufficientHistory": {
+      "comment": "Generated from the catalogue key home.status.band.insufficientHistory; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenig Verlauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough history"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial insuficiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique insuffisant"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico insuficiente"
+          }
+        }
+      }
+    },
+    "home.status.band.productive": {
+      "comment": "Generated from the catalogue key home.status.band.productive; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produktiv"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Productive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Productivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Productif"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produtivo"
+          }
+        }
+      }
+    },
     "hosted.common.signInChallenged": {
       "comment": "Generated from the catalogue key hosted.common.signInChallenged; edit it in dravr-contremaitre. %1$@ is 0.",
       "extractionState": "manual",
@@ -24229,6 +26893,42 @@
         }
       }
     },
+    "providers.garmin": {
+      "comment": "Generated from the catalogue key providers.garmin; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garmin"
+          }
+        }
+      }
+    },
     "providers.garminConsent.aiHint": {
       "comment": "Generated from the catalogue key providers.garminConsent.aiHint; edit it in dravr-contremaitre.",
       "extractionState": "manual",
@@ -24733,6 +27433,78 @@
         }
       }
     },
+    "providers.import.sources.coros": {
+      "comment": "Generated from the catalogue key providers.import.sources.coros; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COROS"
+          }
+        }
+      }
+    },
+    "providers.import.sources.whoop": {
+      "comment": "Generated from the catalogue key providers.import.sources.whoop; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP"
+          }
+        }
+      }
+    },
     "providers.pendingLink": {
       "comment": "Generated from the catalogue key providers.pendingLink; edit it in dravr-contremaitre. %1$@ is coach. %2$@ is group.",
       "extractionState": "manual",
@@ -24765,6 +27537,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ pediu para associar os teus treinos — revê em %2$@"
+          }
+        }
+      }
+    },
+    "providers.polar": {
+      "comment": "Generated from the catalogue key providers.polar; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polar"
+          }
+        }
+      }
+    },
+    "providers.strava": {
+      "comment": "Generated from the catalogue key providers.strava; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        }
+      }
+    },
+    "providers.trainingpeaks": {
+      "comment": "Generated from the catalogue key providers.trainingpeaks; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TrainingPeaks"
           }
         }
       }

@@ -1,8 +1,10 @@
-// ABOUTME: The coach's roster as the coach's page « Athlètes » lists it: each athlete's name, groups and whether they share.
+// ABOUTME: The coach's roster as the coach's page « Athlètes » lists it: each athlete, their training and why to look at them.
 // ABOUTME: Mirrors the parts of RosterResponse in dravr-platform `crates/pierre-server/src/routes/coach_roster.rs` this app reads.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
+
+import Foundation
 
 /// Whether an athlete's training is listed to the coach, and why not when it is not.
 public struct RosterStatus: RawRepresentable, Hashable, Decodable, Sendable {
@@ -49,6 +51,17 @@ public struct RosterAthlete: Decodable, Equatable, Identifiable, Sendable {
     public let groups: [RosterGroup]
     /// Whether their training is listed.
     public let status: RosterStatus
+    /// Their training; only for ``RosterStatus/shared``.
+    public let training: RosterTraining?
+    /// Today's place in their live plan; `nil` with none, or for an athlete who does not share.
+    public let plan: RosterPlan?
+    /// The reasons to look at them, those the coach handled included.
+    public internal(set) var attention: [AttentionReason]
+
+    /// The reasons that still wait on the coach, most pressing first.
+    public var openReasons: [AttentionReason] {
+        attention.filter { $0.dismissedAt == nil }.sorted { $0.rank < $1.rank }
+    }
 
     /// The athlete's user id.
     public var id: String {
@@ -60,6 +73,9 @@ public struct RosterAthlete: Decodable, Equatable, Identifiable, Sendable {
         case name
         case groups
         case status
+        case training
+        case plan
+        case attention
     }
 }
 
@@ -82,6 +98,26 @@ public struct Roster: Equatable, Sendable {
     public let athletes: [RosterAthlete]
     /// The offset of the page after them; `nil` once the last one is read.
     public let nextOffset: Int?
+
+    /// The roster with `reasonID` of `athleteUserID` marked handled at `date`, or waiting again when `nil`.
+    func marking(_ reasonID: String, of athleteUserID: String, handledAt date: Date?) -> Self {
+        let marked = athletes.map { athlete in
+            guard athlete.userID == athleteUserID else {
+                return athlete
+            }
+            var changed = athlete
+            changed.attention = athlete.attention.map { reason in
+                guard reason.id == reasonID else {
+                    return reason
+                }
+                var reason = reason
+                reason.dismissedAt = date
+                return reason
+            }
+            return changed
+        }
+        return Self(athletes: marked, nextOffset: nextOffset)
+    }
 
     /// The roster after `page`, read at the offset this one ended on. An athlete listed twice
     /// (the roster moved between two reads) is kept once, where it was first listed.

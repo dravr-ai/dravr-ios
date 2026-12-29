@@ -9,17 +9,46 @@ public import Foundation
 extension L10n.CoachHome {
     /// The strings under `Roster`.
     public enum Roster {
+        /// {{count}} d ago
+        ///
+        /// Catalogue key `coachHome.roster.lastDaysAgo`.
+        public static func lastDaysAgo(count: Int) -> LocalizedStringResource {
+            L10n.text("coachHome.roster.lastDaysAgo", "\(count)")
+        }
+
+        /// No session received
+        ///
+        /// Catalogue key `coachHome.roster.lastNever`.
+        public static var lastNever: LocalizedStringResource {
+            L10n.text("coachHome.roster.lastNever")
+        }
+
+        /// today
+        ///
+        /// Catalogue key `coachHome.roster.lastToday`.
+        public static var lastToday: LocalizedStringResource {
+            L10n.text("coachHome.roster.lastToday")
+        }
+
+        /// yesterday
+        ///
+        /// Catalogue key `coachHome.roster.lastYesterday`.
+        public static var lastYesterday: LocalizedStringResource {
+            L10n.text("coachHome.roster.lastYesterday")
+        }
+
+        /// Hasn’t connected any data source.
+        ///
+        /// Catalogue key `coachHome.roster.noShareNoSource`.
+        public static var noShareNoSource: LocalizedStringResource {
+            L10n.text("coachHome.roster.noShareNoSource")
+        }
+
         /// Hasn’t agreed to Dravr’s Terms yet — nothing is shown or inferred.
         ///
         /// Catalogue key `coachHome.roster.noShareTermsPending`.
         public static var noShareTermsPending: LocalizedStringResource {
             L10n.text("coachHome.roster.noShareTermsPending")
-        }
-
-        /// The string the full catalogue key `key` under `coachHome.roster` names, or `nil` for a key
-        /// this build does not carry: for a key the server sends.
-        public static func named(_ key: String) -> LocalizedStringResource? {
-            ["coachHome.roster.noShareTermsPending": Self.noShareTermsPending][key]
         }
     }
 }

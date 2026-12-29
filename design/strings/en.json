@@ -175,11 +175,76 @@
     }
   },
   "coachHome": {
+    "action": {
+      "treatFailed": "Couldn’t mark it as handled.",
+      "treated": "Handled",
+      "undo": "Undo",
+      "undoFailed": "Couldn’t undo that."
+    },
     "detail": {
+      "form": "Form",
       "hiddenTermsPending": "They haven’t agreed to Dravr’s Terms and Privacy Policy yet: nothing about their training is shown or inferred here until they do."
     },
+    "evidence": {
+      "breakLongestBefore": "Longest break in the {{weeks}} weeks before: {{days}}",
+      "dataStale": "Cached data: the source couldn’t be read again, quiet days prove nothing",
+      "draftConflicts": "The draft conflicts with the published plan",
+      "figureUnmatched": "The agent’s reply in {{group}} says “{{figure}}”, which matches none of their data",
+      "figuresUnmatched": "{{count}} figures in the agent’s reply in {{group}} match none of their data",
+      "figuresUnmatchedOne": "One figure in the agent’s reply in {{group}} matches none of their data",
+      "formMorning": "Form at {{form_pct}}% of their fitness on {{date}}",
+      "historyTooShort": "History too short to read their form",
+      "joinedGroup": "Joined {{group}} on {{date}}",
+      "lastReceived": "Last activity received from {{provider}} on {{date}}",
+      "lastTrainingDay": "Last training day: {{date}}",
+      "neverShared": "Has never shared their data with you",
+      "noSessionReceived": "No session received in the period read",
+      "notSharing": "Doesn’t share their data with you",
+      "planEnded": "Plan ended on {{date}}",
+      "planEndedAfterRace": "Plan ended on {{date}}, with {{race}}",
+      "plannedSessionsUnmatched": "{{missed}} of the {{planned}} sessions planned since {{date}} have no matching activity",
+      "sourceNeedsReconnect": "{{provider}} needs a new connection; the athlete has to reconnect it themselves",
+      "sourceRefusedSince": "{{provider}} has refused access since {{date}}",
+      "sourcesConnected": "Sources are connected: the athlete simply recorded nothing",
+      "trainingDaysPerWeek": "Usually trains {{count}} days a week",
+      "trainingDaysPerWeekOne": "Usually trains one day a week",
+      "wellnessNote": "Last wellness note ({{date}}): “{{note}}”"
+    },
+    "reason": {
+      "consentRevoked": "No longer shares their data with you",
+      "deepFatigueStreak": "Deep fatigue for {{mornings}}",
+      "newMemberNoPlan": "Joined the group on {{date}}, no plan yet",
+      "nothingReceived": "Nothing received for {{days}}",
+      "nothingReceivedInLookback": "Nothing received in the period read",
+      "nothingReceivedReconnect": "Nothing for {{days}} · reconnect {{provider}}",
+      "nothingReceivedReconnectNoDays": "Nothing received · reconnect {{provider}}",
+      "nothingReceivedStale": "Nothing received for {{days}} · cached data",
+      "nothingReceivedStaleNoDays": "Cached data: nothing recent can be read",
+      "planDraftWaiting": "Plan draft ready to publish",
+      "planEnded": "Plan ended on {{date}}, nothing replaces it",
+      "plannedSessionsMissed": "No matching activity on {{count}} planned days in a row",
+      "plannedSessionsMissedOne": "No matching activity on the last planned day",
+      "providerReconnect": "{{provider}} needs reconnecting",
+      "unusualBreak": "No session for {{days}}, longer than any earlier break",
+      "unverifiedFigure": "An agent reply cites {{count}} unverified figures",
+      "unverifiedFigureOne": "An agent reply cites an unverified figure"
+    },
     "roster": {
+      "col": {
+        "last": "Last activity"
+      },
+      "lastDaysAgo": "{{count}} d ago",
+      "lastNever": "No session received",
+      "lastToday": "today",
+      "lastYesterday": "yesterday",
+      "noShareNoSource": "Hasn’t connected any data source.",
       "noShareTermsPending": "Hasn’t agreed to Dravr’s Terms yet — nothing is shown or inferred."
+    },
+    "unit": {
+      "dayN": "{{count}} days",
+      "dayOne": "{{count}} day",
+      "morningN": "{{count}} mornings in a row",
+      "morningOne": "{{count}} morning"
     }
   },
   "common": {
@@ -282,6 +347,7 @@
       "tabToday": "Today",
       "today": {
         "allAnswered": "Everyone answered.",
+        "allClear": "All clear",
         "answered": "{{answered}} of {{sharing}} answered",
         "athletes_one": "{{count}} athlete",
         "athletes_other": "{{count}} athletes",
@@ -291,16 +357,24 @@
         "decisions": "Your call · {{count}}",
         "decisionsBy": "Your call before {{time}} · {{count}}",
         "defaultNote": "Without your answer by {{time}}, your plan stays.",
+        "doingFine": "Doing fine",
         "empty": "Nobody shares their training with you yet.",
         "kept": "{{name}}: plan kept",
         "loadFailed": "Today's check-ins couldn't be loaded.",
+        "needYou_one": "{{count}} needs you",
+        "needYou_other": "{{count}} need you",
+        "noReading": "No training to show",
         "notCoached": "{{name}} no longer shares their training with you.",
         "nothingWaits": "Nothing waits on you.",
         "now": "Now",
+        "openRoom": "Open {{name}}'s room",
+        "phaseWeek": "{{phase}}, week {{week}} of {{total}}",
         "planOk_one": "{{count}} “The plan works for me”",
         "planOk_other": "{{count}} “The plan works for me”",
         "proposal": "Proposed: {{proposed}} instead of {{planned}}",
         "proposalOn": "{{date}}: {{proposed}} instead of {{planned}}",
+        "raceOn": "{{race}}, {{date}}",
+        "strip": "Your athletes, those who need you first",
         "validated": "{{name}}: validated",
         "waiting": "Not yet: {{names}}"
       },
@@ -611,6 +685,17 @@
     },
     "plan": {
       "phaseWeek": "{{phase}} · week {{week}}"
+    },
+    "status": {
+      "band": {
+        "balanced": "Balanced",
+        "deepFatigue": "Deep fatigue",
+        "detraining": "Very fresh",
+        "fresh": "Fresh",
+        "heavyBlock": "Heavy block",
+        "insufficientHistory": "Not enough history",
+        "productive": "Productive"
+      }
     }
   },
   "hosted": {
@@ -870,6 +955,7 @@
       "title": "Before you connect COROS"
     },
     "disconnect": "Disconnect",
+    "garmin": "Garmin",
     "garminConsent": {
       "aiHint": "Without it, you still see your Garmin data in Dravr, and no AI agent reads it.",
       "aiLabel": "Let my AI agent read my Garmin data",
@@ -888,7 +974,16 @@
       "modalIntro": "Sign in to bring in your {{provider}} history. Your sign-in keeps new workouts coming too.",
       "needed": "Your past {{provider}} activities aren't here yet"
     },
+    "import": {
+      "sources": {
+        "coros": "COROS",
+        "whoop": "WHOOP"
+      }
+    },
     "pendingLink": "{{coach}} asked to link your workouts — review it in {{group}}",
+    "polar": "Polar",
+    "strava": "Strava",
+    "trainingpeaks": "TrainingPeaks",
     "trainingpeaksNotice": {
       "body": "TrainingPeaks offers no way for Dravr to read your calendar directly, so Dravr signs in with your TrainingPeaks account, as the TrainingPeaks app does. If yours is a human coach's account, Dravr also uses it to read the calendars of the athletes who confirm a link in a group you oversee. TrainingPeaks' Terms of Use (section 13) do not allow automated access by other services, so TrainingPeaks could suspend or close the account you connect, even a paid one.",
       "consent": "I understand that TrainingPeaks could suspend my account, and I accept that risk.",

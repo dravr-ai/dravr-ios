@@ -44,7 +44,7 @@ struct CoachDeskTests {
         let tom = try #require(digest.decisions.last)
         #expect(tom.evidence == nil)
         #expect(tom.dates.map(\.isToday) == [true, false])
-        #expect(digest.earliestDecideBy == WireCoding.timestamp("2026-11-26T20:00:00Z"))
+        #expect(lea.decideBy == WireCoding.timestamp("2026-11-26T20:00:00Z"))
     }
 
     @Test("Valider sends the athlete and the call, and the digest it answers with replaces the one shown")
@@ -333,7 +333,7 @@ struct CoachDeskTests {
     }
 
     private func athlete(_ id: String) -> RosterAthlete {
-        RosterAthlete(userID: id, name: id, groups: [], status: .shared)
+        RosterAthlete(userID: id, name: id, groups: [], status: .shared, training: nil, plan: nil, attention: [])
     }
 }
 

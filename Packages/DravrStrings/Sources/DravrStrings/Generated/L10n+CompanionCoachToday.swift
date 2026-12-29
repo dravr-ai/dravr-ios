@@ -16,6 +16,13 @@ extension L10n.Companion.Coach {
             L10n.text("companion.coach.today.allAnswered")
         }
 
+        /// All clear
+        ///
+        /// Catalogue key `companion.coach.today.allClear`.
+        public static var allClear: LocalizedStringResource {
+            L10n.text("companion.coach.today.allClear")
+        }
+
         /// {{answered}} of {{sharing}} answered
         ///
         /// Catalogue key `companion.coach.today.answered`.
@@ -72,6 +79,13 @@ extension L10n.Companion.Coach {
             L10n.text("companion.coach.today.defaultNote", "\(time)")
         }
 
+        /// Doing fine
+        ///
+        /// Catalogue key `companion.coach.today.doingFine`.
+        public static var doingFine: LocalizedStringResource {
+            L10n.text("companion.coach.today.doingFine")
+        }
+
         /// Nobody shares their training with you yet.
         ///
         /// Catalogue key `companion.coach.today.empty`.
@@ -91,6 +105,20 @@ extension L10n.Companion.Coach {
         /// Catalogue key `companion.coach.today.loadFailed`.
         public static var loadFailed: LocalizedStringResource {
             L10n.text("companion.coach.today.loadFailed")
+        }
+
+        /// {{count}} need you
+        ///
+        /// Catalogue key `companion.coach.today.needYou`.
+        public static func needYou(count: Int) -> LocalizedStringResource {
+            L10n.text("companion.coach.today.needYou", "\(count)")
+        }
+
+        /// No training to show
+        ///
+        /// Catalogue key `companion.coach.today.noReading`.
+        public static var noReading: LocalizedStringResource {
+            L10n.text("companion.coach.today.noReading")
         }
 
         /// {{name}} no longer shares their training with you.
@@ -114,6 +142,20 @@ extension L10n.Companion.Coach {
             L10n.text("companion.coach.today.now")
         }
 
+        /// Open {{name}}'s room
+        ///
+        /// Catalogue key `companion.coach.today.openRoom`.
+        public static func openRoom(name: String) -> LocalizedStringResource {
+            L10n.text("companion.coach.today.openRoom", "\(name)")
+        }
+
+        /// {{phase}}, week {{week}} of {{total}}
+        ///
+        /// Catalogue key `companion.coach.today.phaseWeek`.
+        public static func phaseWeek(phase: String, week: String, total: String) -> LocalizedStringResource {
+            L10n.text("companion.coach.today.phaseWeek", "\(phase) \(week) \(total)")
+        }
+
         /// {{count}} “The plan works for me”
         ///
         /// Catalogue key `companion.coach.today.planOk`.
@@ -133,6 +175,20 @@ extension L10n.Companion.Coach {
         /// Catalogue key `companion.coach.today.proposalOn`.
         public static func proposalOn(date: String, proposed: String, planned: String) -> LocalizedStringResource {
             L10n.text("companion.coach.today.proposalOn", "\(date) \(proposed) \(planned)")
+        }
+
+        /// {{race}}, {{date}}
+        ///
+        /// Catalogue key `companion.coach.today.raceOn`.
+        public static func raceOn(race: String, date: String) -> LocalizedStringResource {
+            L10n.text("companion.coach.today.raceOn", "\(race) \(date)")
+        }
+
+        /// Your athletes, those who need you first
+        ///
+        /// Catalogue key `companion.coach.today.strip`.
+        public static var strip: LocalizedStringResource {
+            L10n.text("companion.coach.today.strip")
         }
 
         /// {{name}}: validated

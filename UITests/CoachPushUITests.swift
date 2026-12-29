@@ -105,6 +105,9 @@ final class CoachPushUITests: XCTestCase {
         waitFor(
             app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app,
             "The tapped push did not open the coach's day.")
+        chooseAthlete(app, "Léa")
+        XCTAssertTrue(
+            app.buttons["Valider 3 × 8"].waitForExistence(timeout: UITestTimeout.step), "Léa's proposal is not shown.")
 
         try relay.push(Self.decisionPush(proposal: ScriptedCoach.leaProposal), timeout: UITestTimeout.push)
         let reads = coach.count("GET /api/coach/brief/digest")

@@ -52,11 +52,39 @@ extension L10n {
             L10n.text("providers.disconnect")
         }
 
+        /// Garmin
+        ///
+        /// Catalogue key `providers.garmin`.
+        public static var garmin: LocalizedStringResource {
+            L10n.text("providers.garmin")
+        }
+
         /// {{coach}} asked to link your workouts — review it in {{group}}
         ///
         /// Catalogue key `providers.pendingLink`.
         public static func pendingLink(coach: String, group: String) -> LocalizedStringResource {
             L10n.text("providers.pendingLink", "\(coach) \(group)")
+        }
+
+        /// Polar
+        ///
+        /// Catalogue key `providers.polar`.
+        public static var polar: LocalizedStringResource {
+            L10n.text("providers.polar")
+        }
+
+        /// Strava
+        ///
+        /// Catalogue key `providers.strava`.
+        public static var strava: LocalizedStringResource {
+            L10n.text("providers.strava")
+        }
+
+        /// TrainingPeaks
+        ///
+        /// Catalogue key `providers.trainingpeaks`.
+        public static var trainingpeaks: LocalizedStringResource {
+            L10n.text("providers.trainingpeaks")
         }
     }
 }

@@ -175,11 +175,76 @@
     }
   },
   "coachHome": {
+    "action": {
+      "treatFailed": "No se pudo marcar como atendido.",
+      "treated": "Atendido",
+      "undo": "Deshacer",
+      "undoFailed": "No se pudo deshacer."
+    },
     "detail": {
+      "form": "Forma",
       "hiddenTermsPending": "Todavía no ha aceptado los Términos y la Política de privacidad de Dravr: hasta que lo haga, aquí no se muestra ni se deduce nada de su entrenamiento."
     },
+    "evidence": {
+      "breakLongestBefore": "Pausa más larga de las {{weeks}} semanas anteriores: {{days}}",
+      "dataStale": "Datos en caché: no se pudo leer de nuevo la fuente, los días tranquilos no prueban nada",
+      "draftConflicts": "El borrador entra en conflicto con el plan publicado",
+      "figureUnmatched": "La respuesta del agente en {{group}} dice «{{figure}}», que no coincide con ninguno de sus datos",
+      "figuresUnmatched": "{{count}} cifras de la respuesta del agente en {{group}} no coinciden con ninguno de sus datos",
+      "figuresUnmatchedOne": "Una cifra de la respuesta del agente en {{group}} no coincide con ninguno de sus datos",
+      "formMorning": "Forma al {{form_pct}} % de su condición física el {{date}}",
+      "historyTooShort": "Historial demasiado corto para leer su forma",
+      "joinedGroup": "Se unió a {{group}} el {{date}}",
+      "lastReceived": "Última actividad recibida de {{provider}} el {{date}}",
+      "lastTrainingDay": "Último día de entrenamiento: {{date}}",
+      "neverShared": "Nunca ha compartido sus datos contigo",
+      "noSessionReceived": "Ninguna sesión recibida en el periodo leído",
+      "notSharing": "No comparte sus datos contigo",
+      "planEnded": "Plan terminado el {{date}}",
+      "planEndedAfterRace": "Plan terminado el {{date}}, con {{race}}",
+      "plannedSessionsUnmatched": "{{missed}} de las {{planned}} sesiones planificadas desde el {{date}} no tienen actividad coincidente",
+      "sourceNeedsReconnect": "{{provider}} pide una nueva conexión; el atleta debe reconectarlo él mismo",
+      "sourceRefusedSince": "{{provider}} rechaza el acceso desde el {{date}}",
+      "sourcesConnected": "Las fuentes están conectadas: el atleta simplemente no registró nada",
+      "trainingDaysPerWeek": "Suele entrenar {{count}} días por semana",
+      "trainingDaysPerWeekOne": "Suele entrenar un día por semana",
+      "wellnessNote": "Última nota de bienestar ({{date}}): «{{note}}»"
+    },
+    "reason": {
+      "consentRevoked": "Ya no comparte sus datos contigo",
+      "deepFatigueStreak": "Fatiga profunda desde hace {{mornings}}",
+      "newMemberNoPlan": "Se unió al grupo el {{date}}, todavía sin plan",
+      "nothingReceived": "Nada recibido desde hace {{days}}",
+      "nothingReceivedInLookback": "Nada recibido en el periodo leído",
+      "nothingReceivedReconnect": "Nada desde hace {{days}} · reconectar {{provider}}",
+      "nothingReceivedReconnectNoDays": "Nada recibido · reconectar {{provider}}",
+      "nothingReceivedStale": "Nada recibido desde hace {{days}} · datos en caché",
+      "nothingReceivedStaleNoDays": "Datos en caché: no se puede leer nada reciente",
+      "planDraftWaiting": "Borrador de plan listo para publicar",
+      "planEnded": "Plan terminado el {{date}}, nada lo reemplaza",
+      "plannedSessionsMissed": "Ninguna actividad coincidente en {{count}} días planificados seguidos",
+      "plannedSessionsMissedOne": "Ninguna actividad coincidente el último día planificado",
+      "providerReconnect": "Hay que reconectar {{provider}}",
+      "unusualBreak": "Ninguna sesión desde hace {{days}}, más que cualquier pausa anterior",
+      "unverifiedFigure": "Una respuesta del agente cita {{count}} cifras sin verificar",
+      "unverifiedFigureOne": "Una respuesta del agente cita una cifra sin verificar"
+    },
     "roster": {
+      "col": {
+        "last": "Última actividad"
+      },
+      "lastDaysAgo": "hace {{count}} d",
+      "lastNever": "Ninguna sesión recibida",
+      "lastToday": "hoy",
+      "lastYesterday": "ayer",
+      "noShareNoSource": "No ha conectado ninguna fuente de datos.",
       "noShareTermsPending": "Todavía no ha aceptado los Términos de Dravr — no se muestra ni se deduce nada."
+    },
+    "unit": {
+      "dayN": "{{count}} días",
+      "dayOne": "{{count}} día",
+      "morningN": "{{count}} mañanas seguidas",
+      "morningOne": "{{count}} mañana"
     }
   },
   "common": {
@@ -282,6 +347,7 @@
       "tabToday": "Hoy",
       "today": {
         "allAnswered": "Todos respondieron.",
+        "allClear": "Todo en orden",
         "answered": "{{answered}} de {{sharing}} respondieron",
         "athletes_one": "{{count}} atleta",
         "athletes_other": "{{count}} atletas",
@@ -291,16 +357,24 @@
         "decisions": "Tu decisión · {{count}}",
         "decisionsBy": "Tu decisión antes de las {{time}} · {{count}}",
         "defaultNote": "Sin tu respuesta a las {{time}}, tu plan se mantiene.",
+        "doingFine": "Van bien",
         "empty": "Nadie comparte todavía su entrenamiento contigo.",
         "kept": "{{name}}: plan mantenido",
         "loadFailed": "No se pudieron cargar los check-ins de hoy.",
+        "needYou_one": "{{count}} te necesita",
+        "needYou_other": "{{count}} te necesitan",
+        "noReading": "Sin entrenamiento que mostrar",
         "notCoached": "{{name}} ya no comparte su entrenamiento contigo.",
         "nothingWaits": "Nada espera tu decisión.",
         "now": "Ahora",
+        "openRoom": "Abrir la sala de {{name}}",
+        "phaseWeek": "{{phase}}, semana {{week}} de {{total}}",
         "planOk_one": "{{count}} «El plan me va bien»",
         "planOk_other": "{{count}} «El plan me va bien»",
         "proposal": "Propuesta: {{proposed}} en lugar de {{planned}}",
         "proposalOn": "{{date}}: {{proposed}} en lugar de {{planned}}",
+        "raceOn": "{{race}}, {{date}}",
+        "strip": "Tus atletas, primero quienes te necesitan",
         "validated": "{{name}}: validado",
         "waiting": "Aún no: {{names}}"
       },
@@ -611,6 +685,17 @@
     },
     "plan": {
       "phaseWeek": "{{phase}} · semana {{week}}"
+    },
+    "status": {
+      "band": {
+        "balanced": "Equilibrado",
+        "deepFatigue": "Fatiga profunda",
+        "detraining": "Muy fresco",
+        "fresh": "Fresco",
+        "heavyBlock": "Bloque exigente",
+        "insufficientHistory": "Historial insuficiente",
+        "productive": "Productivo"
+      }
     }
   },
   "hosted": {
@@ -870,6 +955,7 @@
       "title": "Antes de conectar COROS"
     },
     "disconnect": "Desconectar",
+    "garmin": "Garmin",
     "garminConsent": {
       "aiHint": "Sin este permiso, sigues viendo tus datos de Garmin en Dravr y ningún agente de IA los lee.",
       "aiLabel": "Permitir que mi agente de IA lea mis datos de Garmin",
@@ -888,7 +974,16 @@
       "modalIntro": "Inicia sesión para traer tu historial de {{provider}}. Tu inicio de sesión también sigue trayendo tus nuevos entrenamientos.",
       "needed": "Tus actividades anteriores de {{provider}} aún no están aquí"
     },
+    "import": {
+      "sources": {
+        "coros": "COROS",
+        "whoop": "WHOOP"
+      }
+    },
     "pendingLink": "{{coach}} pidió vincular tus entrenamientos; revísalo en {{group}}",
+    "polar": "Polar",
+    "strava": "Strava",
+    "trainingpeaks": "TrainingPeaks",
     "trainingpeaksNotice": {
       "body": "TrainingPeaks no ofrece ninguna forma para que Dravr lea tu calendario directamente, así que Dravr inicia sesión con tu cuenta de TrainingPeaks, como lo hace la app de TrainingPeaks. Si entrenas a otros en TrainingPeaks, Dravr también usa tu cuenta para leer los calendarios de los atletas que confirman un vínculo en un grupo que entrenas. Las condiciones de uso de TrainingPeaks (sección 13) no permiten el acceso automatizado de otros servicios, así que TrainingPeaks podría suspender o cerrar la cuenta que conectes, incluso una de pago.",
       "consent": "Entiendo que TrainingPeaks podría suspender mi cuenta y acepto ese riesgo.",

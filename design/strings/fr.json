@@ -175,11 +175,76 @@
     }
   },
   "coachHome": {
+    "action": {
+      "treatFailed": "Impossible de marquer comme traité.",
+      "treated": "Traité",
+      "undo": "Annuler",
+      "undoFailed": "Impossible d’annuler."
+    },
     "detail": {
+      "form": "Forme",
       "hiddenTermsPending": "N’a pas encore accepté les Conditions d’utilisation et la Politique de confidentialité de Dravr : rien de son entraînement n’est affiché ni déduit ici tant que ce n’est pas fait."
     },
+    "evidence": {
+      "breakLongestBefore": "Plus longue pause des {{weeks}} semaines précédentes : {{days}}",
+      "dataStale": "Données en cache : la source n’a pas pu être relue, des jours calmes ne prouvent rien",
+      "draftConflicts": "Le brouillon entre en conflit avec le plan publié",
+      "figureUnmatched": "La réponse de l’agent dans {{group}} dit « {{figure}} », ce qui ne correspond à aucune de ses données",
+      "figuresUnmatched": "{{count}} chiffres de la réponse de l’agent dans {{group}} ne correspondent à aucune de ses données",
+      "figuresUnmatchedOne": "Un chiffre de la réponse de l’agent dans {{group}} ne correspond à aucune de ses données",
+      "formMorning": "Forme à {{form_pct}} % de sa condition physique le {{date}}",
+      "historyTooShort": "Historique trop court pour lire sa forme",
+      "joinedGroup": "A rejoint {{group}} le {{date}}",
+      "lastReceived": "Dernière activité reçue de {{provider}} le {{date}}",
+      "lastTrainingDay": "Dernier jour d’entraînement : {{date}}",
+      "neverShared": "N’a jamais partagé ses données avec toi",
+      "noSessionReceived": "Aucune séance reçue sur la période lue",
+      "notSharing": "Ne partage pas ses données avec toi",
+      "planEnded": "Plan terminé le {{date}}",
+      "planEndedAfterRace": "Plan terminé le {{date}}, avec {{race}}",
+      "plannedSessionsUnmatched": "{{missed}} des {{planned}} séances planifiées depuis le {{date}} n’ont aucune activité correspondante",
+      "sourceNeedsReconnect": "{{provider}} demande une nouvelle connexion ; l’athlète doit le reconnecter lui-même",
+      "sourceRefusedSince": "{{provider}} refuse l’accès depuis le {{date}}",
+      "sourcesConnected": "Les sources sont connectées : l’athlète n’a simplement rien enregistré",
+      "trainingDaysPerWeek": "S’entraîne d’habitude {{count}} jours par semaine",
+      "trainingDaysPerWeekOne": "S’entraîne d’habitude un jour par semaine",
+      "wellnessNote": "Dernière note de bien-être ({{date}}) : « {{note}} »"
+    },
+    "reason": {
+      "consentRevoked": "Ne partage plus ses données avec toi",
+      "deepFatigueStreak": "Fatigue profonde depuis {{mornings}}",
+      "newMemberNoPlan": "A rejoint le groupe le {{date}}, pas encore de plan",
+      "nothingReceived": "Rien reçu depuis {{days}}",
+      "nothingReceivedInLookback": "Rien reçu sur la période lue",
+      "nothingReceivedReconnect": "Rien reçu depuis {{days}} · {{provider}} à reconnecter",
+      "nothingReceivedReconnectNoDays": "Rien reçu · {{provider}} à reconnecter",
+      "nothingReceivedStale": "Rien reçu depuis {{days}} · données en cache",
+      "nothingReceivedStaleNoDays": "Données en cache : rien de récent n’est lisible",
+      "planDraftWaiting": "Brouillon de plan prêt à publier",
+      "planEnded": "Plan terminé le {{date}}, rien ne le remplace",
+      "plannedSessionsMissed": "Aucune activité correspondante sur {{count}} jours planifiés de suite",
+      "plannedSessionsMissedOne": "Aucune activité correspondante le dernier jour planifié",
+      "providerReconnect": "{{provider}} est à reconnecter",
+      "unusualBreak": "Aucune séance depuis {{days}}, plus longtemps que toute pause précédente",
+      "unverifiedFigure": "Une réponse de l’agent cite {{count}} chiffres non vérifiés",
+      "unverifiedFigureOne": "Une réponse de l’agent cite un chiffre non vérifié"
+    },
     "roster": {
+      "col": {
+        "last": "Dernière activité"
+      },
+      "lastDaysAgo": "il y a {{count}} j",
+      "lastNever": "Aucune séance reçue",
+      "lastToday": "aujourd’hui",
+      "lastYesterday": "hier",
+      "noShareNoSource": "N’a connecté aucune source de données.",
       "noShareTermsPending": "N’a pas encore accepté les Conditions d’utilisation de Dravr — rien n’est affiché ni déduit."
+    },
+    "unit": {
+      "dayN": "{{count}} jours",
+      "dayOne": "{{count}} jour",
+      "morningN": "{{count}} matins de suite",
+      "morningOne": "{{count}} matin"
     }
   },
   "common": {
@@ -282,6 +347,7 @@
       "tabToday": "Aujourd'hui",
       "today": {
         "allAnswered": "Tout le monde a répondu.",
+        "allClear": "Tout va bien",
         "answered": "{{answered}} sur {{sharing}} ont répondu",
         "athletes_one": "{{count}} athlète",
         "athletes_other": "{{count}} athlètes",
@@ -291,16 +357,24 @@
         "decisions": "Ton avis · {{count}}",
         "decisionsBy": "Ton avis avant {{time}} · {{count}}",
         "defaultNote": "Sans réponse de ta part à {{time}}, ton plan reste.",
+        "doingFine": "Tout roule",
         "empty": "Personne ne partage encore son entraînement avec toi.",
         "kept": "{{name}} : plan gardé",
         "loadFailed": "Les check-ins du jour n'ont pas pu être chargés.",
+        "needYou_one": "{{count}} a besoin de toi",
+        "needYou_other": "{{count}} ont besoin de toi",
+        "noReading": "Aucun entraînement à montrer",
         "notCoached": "{{name}} ne partage plus son entraînement avec toi.",
         "nothingWaits": "Rien n'attend ton avis.",
         "now": "Maintenant",
+        "openRoom": "Ouvrir la salle de {{name}}",
+        "phaseWeek": "{{phase}}, semaine {{week}} sur {{total}}",
         "planOk_one": "{{count}} « Le plan me va »",
         "planOk_other": "{{count}} « Le plan me va »",
         "proposal": "Proposé : {{proposed}} au lieu de {{planned}}",
         "proposalOn": "{{date}} : {{proposed}} au lieu de {{planned}}",
+        "raceOn": "{{race}}, {{date}}",
+        "strip": "Tes athlètes, ceux qui ont besoin de toi d'abord",
         "validated": "{{name}} : validé",
         "waiting": "Pas encore : {{names}}"
       },
@@ -611,6 +685,17 @@
     },
     "plan": {
       "phaseWeek": "{{phase}} · semaine {{week}}"
+    },
+    "status": {
+      "band": {
+        "balanced": "Équilibré",
+        "deepFatigue": "Fatigue profonde",
+        "detraining": "Très frais",
+        "fresh": "Frais",
+        "heavyBlock": "Bloc chargé",
+        "insufficientHistory": "Historique insuffisant",
+        "productive": "Productif"
+      }
     }
   },
   "hosted": {
@@ -870,6 +955,7 @@
       "title": "Avant de connecter COROS"
     },
     "disconnect": "Déconnecter",
+    "garmin": "Garmin",
     "garminConsent": {
       "aiHint": "Sans cette autorisation, tu vois quand même tes données Garmin dans Dravr, et aucun agent IA ne les lit.",
       "aiLabel": "Autoriser mon agent IA à lire mes données Garmin",
@@ -888,7 +974,16 @@
       "modalIntro": "Connecte-toi pour importer ton historique {{provider}}. Ta connexion continue aussi d'envoyer tes nouvelles séances.",
       "needed": "Tes anciennes activités {{provider}} ne sont pas encore là"
     },
+    "import": {
+      "sources": {
+        "coros": "COROS",
+        "whoop": "WHOOP"
+      }
+    },
     "pendingLink": "{{coach}} demande à associer tes séances — vérifie dans {{group}}",
+    "polar": "Polar",
+    "strava": "Strava",
+    "trainingpeaks": "TrainingPeaks",
     "trainingpeaksNotice": {
       "body": "TrainingPeaks ne propose aucun moyen pour Dravr de lire ton calendrier directement : Dravr se connecte donc avec ton compte TrainingPeaks, comme le fait l'app TrainingPeaks. Si tu entraînes sur TrainingPeaks, Dravr utilise aussi ton compte pour lire les calendriers des athlètes qui confirment un lien dans un groupe que tu entraînes. Les conditions d'utilisation de TrainingPeaks (section 13) n'autorisent pas l'accès automatisé par d'autres services : TrainingPeaks pourrait donc suspendre ou fermer le compte que tu connectes, même un compte payant.",
       "consent": "Je comprends que TrainingPeaks pourrait suspendre mon compte, et j'accepte ce risque.",

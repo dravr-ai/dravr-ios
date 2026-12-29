@@ -43,7 +43,8 @@ final class CoachPagesUITests: XCTestCase {
 
         app.swipeRight()
         waitFor(athletes, NSPredicate(format: "isSelected == true"), in: app, "The swipe back did not reach Athletes.")
-        XCTAssertTrue(app.staticTexts["Today"].waitUntilHittable(), "The coach's day is not back on screen.")
+        XCTAssertTrue(
+            app.staticTexts[ScriptedCoach.queueTitle].waitUntilHittable(), "The coach's day is not back on screen.")
         own.tap()
         waitFor(own, NSPredicate(format: "isSelected == true"), in: app, "The label did not open Me.")
         XCTAssertTrue(brief.waitUntilHittable(), "The label opened no thread.")
@@ -263,7 +264,8 @@ final class CoachPagesUITests: XCTestCase {
         let app = launchCoach()
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        XCTAssertTrue(app.staticTexts["Today"].waitUntilHittable(), "Turned, the coach's day left the screen.")
+        XCTAssertTrue(
+            app.staticTexts[ScriptedCoach.queueTitle].waitUntilHittable(), "Turned, the coach's day left the screen.")
         auditScreen("Coach, Athletes, landscape", in: app)
         app.swipeLeft()
         waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "The swipe did not reach Me.")

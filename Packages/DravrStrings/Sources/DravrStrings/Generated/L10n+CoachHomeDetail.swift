@@ -9,6 +9,13 @@ public import Foundation
 extension L10n.CoachHome {
     /// The strings under `Detail`.
     public enum Detail {
+        /// Form
+        ///
+        /// Catalogue key `coachHome.detail.form`.
+        public static var form: LocalizedStringResource {
+            L10n.text("coachHome.detail.form")
+        }
+
         /// They haven’t agreed to Dravr’s Terms and Privacy Policy yet: nothing about their training is shown or
         /// inferred here until they do.
         ///
@@ -20,7 +27,10 @@ extension L10n.CoachHome {
         /// The string the full catalogue key `key` under `coachHome.detail` names, or `nil` for a key
         /// this build does not carry: for a key the server sends.
         public static func named(_ key: String) -> LocalizedStringResource? {
-            ["coachHome.detail.hiddenTermsPending": Self.hiddenTermsPending][key]
+            [
+                "coachHome.detail.form": Self.form,
+                "coachHome.detail.hiddenTermsPending": Self.hiddenTermsPending,
+            ][key]
         }
     }
 }

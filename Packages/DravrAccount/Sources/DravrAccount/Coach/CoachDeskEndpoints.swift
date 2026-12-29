@@ -5,6 +5,7 @@
 // Copyright (c) 2026 dravr.ai
 
 public import DravrAPI
+import Foundation
 
 /// The reads and writes of the coach's day and roster. Each refuses with 403 a person who coaches no
 /// active group, which is how the shell learns that an account is not a coach's.
@@ -15,6 +16,8 @@ public struct CoachDeskEndpoints: Sendable {
         static let opened = "/api/coach/brief/opened"
         static let roster = "/api/coach/roster"
         static let unread = "/api/coach/unread"
+        static let dismiss = "/api/coach/attention/dismiss"
+        static let restore = "/api/coach/attention/restore"
     }
 
     private enum Query {
@@ -75,6 +78,28 @@ public struct CoachDeskEndpoints: Sendable {
         let query = [FormField(Query.offset, String(offset))]
         return try await Wire.read(
             RosterPage.self, APIRequest(.get, Path.roster, query: query), admission: .activeOnly, through: session)
+    }
+
+    /// Marks one reason of an athlete's row handled, for the signal it was raised on.
+    ///
+    /// - Returns: when the server recorded it.
+    /// - Throws: ``AccountError``; 404 for an athlete who left the coach's roster.
+    func dismiss(_ reason: AttentionReason, of athleteUserID: String) async throws(AccountError) -> Date {
+        let body = try Wire.body(
+            DismissAttentionRequest(
+                athleteUserID: athleteUserID, reasonID: reason.id, fingerprint: reason.fingerprint))
+        let answer = try await Wire.read(
+            DismissedAttention.self, APIRequest(.post, Path.dismiss, body: body), admission: .activeOnly,
+            through: session)
+        return answer.dismissedAt
+    }
+
+    /// Puts a reason marked handled back in front of the coach.
+    ///
+    /// - Throws: ``AccountError``.
+    func restore(_ reasonID: String, of athleteUserID: String) async throws(AccountError) {
+        let body = try Wire.body(RestoreAttentionRequest(athleteUserID: athleteUserID, reasonID: reasonID))
+        try await Wire.perform(APIRequest(.post, Path.restore, body: body), admission: .activeOnly, through: session)
     }
 
     /// Reads which athletes have room words the coach has not read: the dots of the roster.

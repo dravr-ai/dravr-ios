@@ -175,11 +175,76 @@
     }
   },
   "coachHome": {
+    "action": {
+      "treatFailed": "Konnte nicht als erledigt markiert werden.",
+      "treated": "Erledigt",
+      "undo": "Rückgängig",
+      "undoFailed": "Konnte nicht rückgängig gemacht werden."
+    },
     "detail": {
+      "form": "Form",
       "hiddenTermsPending": "Hat den Nutzungsbedingungen und der Datenschutzerklärung von Dravr noch nicht zugestimmt: Bis dahin wird hier nichts aus dem Training angezeigt oder abgeleitet."
     },
+    "evidence": {
+      "breakLongestBefore": "Längste Pause in den {{weeks}} Wochen davor: {{days}}",
+      "dataStale": "Zwischengespeicherte Daten: Die Quelle ließ sich nicht neu lesen, ruhige Tage beweisen nichts",
+      "draftConflicts": "Der Entwurf steht im Konflikt mit dem veröffentlichten Plan",
+      "figureUnmatched": "Die Antwort des Agenten in {{group}} sagt „{{figure}}“, das passt zu keinen ihrer Daten",
+      "figuresUnmatched": "{{count}} Zahlen der Antwort des Agenten in {{group}} passen zu keinen ihrer Daten",
+      "figuresUnmatchedOne": "Eine Zahl der Antwort des Agenten in {{group}} passt zu keinen ihrer Daten",
+      "formMorning": "Form bei {{form_pct}} % ihrer Fitness am {{date}}",
+      "historyTooShort": "Verlauf zu kurz, um die Form zu lesen",
+      "joinedGroup": "Ist {{group}} am {{date}} beigetreten",
+      "lastReceived": "Letzte Aktivität von {{provider}} am {{date}} erhalten",
+      "lastTrainingDay": "Letzter Trainingstag: {{date}}",
+      "neverShared": "Hat die Daten nie mit dir geteilt",
+      "noSessionReceived": "Im gelesenen Zeitraum keine Einheit erhalten",
+      "notSharing": "Teilt die Daten nicht mit dir",
+      "planEnded": "Plan endete am {{date}}",
+      "planEndedAfterRace": "Plan endete am {{date}}, mit {{race}}",
+      "plannedSessionsUnmatched": "{{missed}} der {{planned}} seit dem {{date}} geplanten Einheiten haben keine passende Aktivität",
+      "sourceNeedsReconnect": "{{provider}} verlangt eine neue Verbindung; der Athlet muss sie selbst herstellen",
+      "sourceRefusedSince": "{{provider}} verweigert den Zugriff seit dem {{date}}",
+      "sourcesConnected": "Die Quellen sind verbunden: Der Athlet hat schlicht nichts aufgezeichnet",
+      "trainingDaysPerWeek": "Trainiert üblicherweise an {{count}} Tagen pro Woche",
+      "trainingDaysPerWeekOne": "Trainiert üblicherweise an einem Tag pro Woche",
+      "wellnessNote": "Letzte Wellness-Notiz ({{date}}): „{{note}}“"
+    },
+    "reason": {
+      "consentRevoked": "Teilt die Daten nicht mehr mit dir",
+      "deepFatigueStreak": "Tiefe Ermüdung seit {{mornings}}",
+      "newMemberNoPlan": "Ist der Gruppe am {{date}} beigetreten, noch kein Plan",
+      "nothingReceived": "Seit {{days}} nichts erhalten",
+      "nothingReceivedInLookback": "Im gelesenen Zeitraum nichts erhalten",
+      "nothingReceivedReconnect": "Seit {{days}} nichts erhalten · {{provider}} neu verbinden",
+      "nothingReceivedReconnectNoDays": "Nichts erhalten · {{provider}} neu verbinden",
+      "nothingReceivedStale": "Seit {{days}} nichts erhalten · zwischengespeicherte Daten",
+      "nothingReceivedStaleNoDays": "Zwischengespeicherte Daten: nichts Aktuelles lesbar",
+      "planDraftWaiting": "Planentwurf zur Veröffentlichung bereit",
+      "planEnded": "Plan endete am {{date}}, nichts ersetzt ihn",
+      "plannedSessionsMissed": "Keine passende Aktivität an {{count}} geplanten Tagen in Folge",
+      "plannedSessionsMissedOne": "Keine passende Aktivität am letzten geplanten Tag",
+      "providerReconnect": "{{provider}} muss neu verbunden werden",
+      "unusualBreak": "Seit {{days}} keine Einheit, länger als jede frühere Pause",
+      "unverifiedFigure": "Eine Antwort des Agenten nennt {{count}} ungeprüfte Zahlen",
+      "unverifiedFigureOne": "Eine Antwort des Agenten nennt eine ungeprüfte Zahl"
+    },
     "roster": {
+      "col": {
+        "last": "Letzte Aktivität"
+      },
+      "lastDaysAgo": "vor {{count}} T.",
+      "lastNever": "Keine Einheit erhalten",
+      "lastToday": "heute",
+      "lastYesterday": "gestern",
+      "noShareNoSource": "Hat keine Datenquelle verbunden.",
       "noShareTermsPending": "Hat den Nutzungsbedingungen von Dravr noch nicht zugestimmt — nichts wird angezeigt oder abgeleitet."
+    },
+    "unit": {
+      "dayN": "{{count}} Tagen",
+      "dayOne": "{{count}} Tag",
+      "morningN": "{{count}} Morgen in Folge",
+      "morningOne": "{{count}} Morgen"
     }
   },
   "common": {
@@ -282,6 +347,7 @@
       "tabToday": "Heute",
       "today": {
         "allAnswered": "Alle haben geantwortet.",
+        "allClear": "Alles in Ordnung",
         "answered": "{{answered}} von {{sharing}} haben geantwortet",
         "athletes_one": "{{count}} Athlet",
         "athletes_other": "{{count}} Athleten",
@@ -291,16 +357,24 @@
         "decisions": "Deine Entscheidung · {{count}}",
         "decisionsBy": "Deine Entscheidung bis {{time}} · {{count}}",
         "defaultNote": "Ohne deine Antwort bis {{time}} bleibt dein Plan.",
+        "doingFine": "Läuft gut",
         "empty": "Noch niemand teilt sein Training mit dir.",
         "kept": "{{name}}: Plan beibehalten",
         "loadFailed": "Die heutigen Check-ins konnten nicht geladen werden.",
+        "needYou_one": "{{count}} braucht dich",
+        "needYou_other": "{{count}} brauchen dich",
+        "noReading": "Kein Training zu zeigen",
         "notCoached": "{{name}} teilt das Training nicht mehr mit dir.",
         "nothingWaits": "Nichts wartet auf deine Entscheidung.",
         "now": "Jetzt",
+        "openRoom": "Raum von {{name}} öffnen",
+        "phaseWeek": "{{phase}}, Woche {{week}} von {{total}}",
         "planOk_one": "{{count}} „Der Plan passt“",
         "planOk_other": "{{count}} „Der Plan passt“",
         "proposal": "Vorschlag: {{proposed}} statt {{planned}}",
         "proposalOn": "{{date}}: {{proposed}} statt {{planned}}",
+        "raceOn": "{{race}}, {{date}}",
+        "strip": "Deine Athleten, zuerst die, die dich brauchen",
         "validated": "{{name}}: bestätigt",
         "waiting": "Noch nicht: {{names}}"
       },
@@ -611,6 +685,17 @@
     },
     "plan": {
       "phaseWeek": "{{phase}} · Woche {{week}}"
+    },
+    "status": {
+      "band": {
+        "balanced": "Ausgeglichen",
+        "deepFatigue": "Tiefe Ermüdung",
+        "detraining": "Sehr frisch",
+        "fresh": "Frisch",
+        "heavyBlock": "Harter Block",
+        "insufficientHistory": "Zu wenig Verlauf",
+        "productive": "Produktiv"
+      }
     }
   },
   "hosted": {
@@ -870,6 +955,7 @@
       "title": "Bevor du COROS verbindest"
     },
     "disconnect": "Trennen",
+    "garmin": "Garmin",
     "garminConsent": {
       "aiHint": "Ohne diese Erlaubnis siehst du deine Garmin-Daten trotzdem in Dravr, und kein KI-Agent liest sie.",
       "aiLabel": "Meinem KI-Agenten erlauben, meine Garmin-Daten zu lesen",
@@ -888,7 +974,16 @@
       "modalIntro": "Melde dich an, um deinen {{provider}}-Verlauf zu übernehmen. Über deine Anmeldung kommen auch deine neuen Trainings weiter an.",
       "needed": "Deine früheren {{provider}}-Aktivitäten sind noch nicht da"
     },
+    "import": {
+      "sources": {
+        "coros": "COROS",
+        "whoop": "WHOOP"
+      }
+    },
     "pendingLink": "{{coach}} möchte deine Einheiten verknüpfen – prüfe es in {{group}}",
+    "polar": "Polar",
+    "strava": "Strava",
+    "trainingpeaks": "TrainingPeaks",
     "trainingpeaksNotice": {
       "body": "TrainingPeaks bietet Dravr keinen Weg, deinen Kalender direkt zu lesen. Deshalb meldet sich Dravr mit deinem TrainingPeaks-Konto an, so wie die TrainingPeaks-App. Wenn dein Konto das eines menschlichen Coaches ist, nutzt Dravr es auch, um die Kalender der Athleten zu lesen, die in einer Gruppe, die du betreust, eine Verknüpfung bestätigen. Die Nutzungsbedingungen von TrainingPeaks (Abschnitt 13) erlauben keinen automatisierten Zugriff durch andere Dienste. TrainingPeaks könnte das verbundene Konto daher sperren oder schließen – auch ein kostenpflichtiges.",
       "consent": "Ich verstehe, dass TrainingPeaks mein Konto sperren könnte, und nehme dieses Risiko in Kauf.",

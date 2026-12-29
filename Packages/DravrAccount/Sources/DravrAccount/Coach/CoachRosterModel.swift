@@ -19,6 +19,24 @@ public enum CoachStanding: Equatable, Sendable {
     case unreadable(AccountError)
 }
 
+/// An athlete the coach marked handled, and the reasons it covered.
+public struct HandledAthlete: Equatable, Sendable {
+    /// The athlete.
+    public let userID: String
+    /// Their name.
+    public let name: String
+    /// The reasons marked.
+    let reasonIDs: [String]
+}
+
+/// A mark the server did not take.
+public enum MarkFailure: Equatable, Sendable {
+    /// The athlete could not be marked handled.
+    case handling(athleteUserID: String)
+    /// The athlete could not be put back.
+    case undoing(athleteUserID: String)
+}
+
 /// What the roster on the coach's page « Athlètes » renders from, and what the shell asks whether the account
 /// coaches.
 ///
@@ -39,6 +57,13 @@ public final class CoachRosterModel {
     public private(set) var isLoadingMore = false
     /// Why the last read of a further page failed; cleared when the next one starts.
     public private(set) var moreError: AccountError?
+
+    /// The athletes whose reasons are being marked, so their button waits for the answer.
+    public private(set) var marking: Set<String> = []
+    /// The last athlete marked handled from here, which Undo puts back.
+    public private(set) var handled: HandledAthlete?
+    /// The athlete whose reasons could not be marked, or put back, the last time.
+    public private(set) var markFailure: MarkFailure?
 
     private let endpoints: CoachDeskEndpoints
 
@@ -113,6 +138,61 @@ public final class CoachRosterModel {
         } catch {
             if !error.isCancellation {
                 moreError = error
+            }
+        }
+    }
+
+    /// Reads every page still unread, one after the other. The queue names who needs the coach, so it
+    /// is whole only once the last page is read; a page that fails stops here, with ``moreError`` set.
+    public func loadRest() async {
+        while let before = roster.value?.nextOffset, !Task.isCancelled {
+            await loadMore()
+            guard let after = roster.value?.nextOffset, after > before else {
+                return
+            }
+        }
+    }
+
+    /// Marks every open reason of `athlete` handled. A reason whose signal changes comes back by itself.
+    public func markHandled(_ athlete: RosterAthlete) async {
+        guard marking.insert(athlete.userID).inserted else {
+            return
+        }
+        defer { marking.remove(athlete.userID) }
+        markFailure = nil
+        var marked: [String] = []
+        do {
+            for reason in athlete.openReasons {
+                let date = try await endpoints.dismiss(reason, of: athlete.userID)
+                roster.store(editing: { $0 = $0.marking(reason.id, of: athlete.userID, handledAt: date) })
+                marked.append(reason.id)
+            }
+        } catch {
+            if !error.isCancellation {
+                markFailure = .handling(athleteUserID: athlete.userID)
+            }
+        }
+        if !marked.isEmpty {
+            handled = HandledAthlete(userID: athlete.userID, name: athlete.name, reasonIDs: marked)
+        }
+    }
+
+    /// Puts the last athlete marked handled back in the queue.
+    public func undoHandled() async {
+        guard let handled, marking.insert(handled.userID).inserted else {
+            return
+        }
+        defer { marking.remove(handled.userID) }
+        markFailure = nil
+        do {
+            for reasonID in handled.reasonIDs {
+                try await endpoints.restore(reasonID, of: handled.userID)
+                roster.store(editing: { $0 = $0.marking(reasonID, of: handled.userID, handledAt: nil) })
+            }
+            self.handled = nil
+        } catch {
+            if !error.isCancellation {
+                markFailure = .undoing(athleteUserID: handled.userID)
             }
         }
     }

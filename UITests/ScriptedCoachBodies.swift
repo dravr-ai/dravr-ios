@@ -148,12 +148,16 @@ extension ScriptedCoach {
     static var roster: [String: Any?] {
         let sharing: [[String]] = [
             [leaID, "Léa", leaGroupID], [tomID, "Tom", teamGroupID], [inesID, "Inès", teamGroupID],
-            ["6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a101", "Jade", teamGroupID],
+            [jadeID, "Jade", teamGroupID],
             ["6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a102", "Noah", teamGroupID],
             ["6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a103", "Sami", teamGroupID],
         ]
         var athletes = sharing.map { athlete -> Any? in
-            row(fields(sharedRowFields), id: athlete[0], name: athlete[1], group: athlete[2], status: "shared")
+            var shared = fields(sharedRowFields)
+            if calmIDs.contains(athlete[0]) {
+                shared["attention"] = [Any]()
+            }
+            return row(shared, id: athlete[0], name: athlete[1], group: athlete[2], status: "shared")
         }
         athletes.append(
             row(
@@ -170,6 +174,16 @@ extension ScriptedCoach {
             "athletes": athletes, "next_offset": nil,
         ]
     }
+
+    /// The heading of the coach's home: Inès, Léa, Tom, Jade and Maude have something waiting.
+    static let queueTitle = "5 need you"
+    /// Jade, whose row gives reasons to look at her and who has no proposal waiting.
+    static let jadeID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a101"
+
+    /// The athletes nothing waits on the coach about: Noah and Sami.
+    static let calmIDs: Set<String> = [
+        "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a102", "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a103",
+    ]
 
     /// The athlete of the team who stopped sharing.
     static let maudeID = "6a0c55f1-6f0e-4c5b-9a3e-2f61b1c0a107"

@@ -117,7 +117,8 @@ final class ScriptedCoach: Sendable {
             await digestAnswer.wait()
         }
         return ScriptedSignIn.answer(request, issuer: issuer, prefix: "coach", user: Self.user(noticeOwed: noticeOwed))
-            ?? desk(request, current) ?? push.answer(request) ?? checkIn.answer(request) ?? routine(request)
+            ?? desk(request, current) ?? attention(request) ?? push.answer(request) ?? checkIn.answer(request)
+            ?? routine(request)
             ?? providers(request) ?? training(request)
             ?? draft(request) ?? own(request) ?? chat(request)
             ?? json(["code": "ResourceNotFound", "message": "not scripted"], status: Self.notFound)
@@ -144,6 +145,22 @@ final class ScriptedCoach: Sendable {
                 return json(Self.notACoach, status: Self.forbidden)
             }
             return json(Self.unread(current.unread))
+        default:
+            return nil
+        }
+    }
+
+    /// « Traité » on one reason, and its undo, as `coach_attention.rs` answers them.
+    private func attention(_ request: ServedRequest) -> ServedResponse? {
+        let reason = request.json["reason_id"] as? String
+        switch (request.method, request.path) {
+        case ("POST", "/api/coach/attention/dismiss"):
+            return json([
+                "reason_id": reason, "fingerprint": request.json["fingerprint"] as? String,
+                "dismissed_at": ScriptedPierre.timestamp(.now),
+            ])
+        case ("POST", "/api/coach/attention/restore"):
+            return json(["reason_id": reason, "restored": true])
         default:
             return nil
         }

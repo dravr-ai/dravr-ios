@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end tests of the coach shell: Aujourd'hui's urgent, decisions and check-ins, Athlètes, and the private lane.
+// ABOUTME: End-to-end tests of the coach shell: the rooms its athletes open, the private lane, the unread dot, and a digest that cannot be read.
 // ABOUTME: Also the account with coach access and no group, and the athlete-only account, which see no coach UI.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -7,78 +7,6 @@
 import XCTest
 
 final class CoachUITests: XCTestCase {
-    /// Aujourd'hui lists Inès first, then Léa's and Tom's proposals with their evidence, then who
-    /// has not answered. Valider sends Léa's call: her row gives way to the confirmation, Tom's stays.
-    @MainActor
-    func testTodayValidatesAProposal() throws {
-        let coach = try serveCoach()
-        let app = launchCoach()
-
-        XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "No urgent section.")
-        auditScreen("Coach Today", in: app)
-        XCTAssertTrue(app.element(containing: "Inès").exists, "The athlete in pain is not listed.")
-        XCTAssertTrue(
-            app.element(containing: ScriptedCoach.inesReport).exists,
-            "Inès's row does not say what she reported: \(app.debugDescription)")
-        XCTAssertTrue(app.element(containing: "Your call before").exists, "The decisions carry no deadline.")
-        XCTAssertTrue(app.element(containing: "Fatigue : allège un peu").exists, "Léa's evidence is missing.")
-        XCTAssertTrue(app.element(containing: "Proposed: 3 × 8 instead of 4 × 8").exists, "Léa's change is missing.")
-        XCTAssertTrue(app.element(containing: "your plan stays").exists, "What silence does is not said.")
-        let waiting = app.element(containing: "Not yet: Jade, Noah, and Sami")
-        app.scroll(app.topList, to: waiting)
-        XCTAssertTrue(waiting.exists, "Who has not answered is not listed: \(app.debugDescription)")
-
-        let validate = app.buttons["Valider 3 × 8"]
-        app.scroll(app.topList, to: validate, whenAbsent: .towardsStart)
-        XCTAssertTrue(validate.waitUntilHittable(), "Léa's Valider is not offered.")
-        validate.tap()
-        waitUntil("Valider never reached the server.") {
-            coach.bodies(of: "POST", "/api/coach/brief/decisions").contains {
-                $0.contains(ScriptedCoach.leaID) && $0.contains("\"validate\"")
-            }
-        }
-        XCTAssertTrue(
-            app.element(containing: "Léa: validated").waitForExistence(timeout: UITestTimeout.step),
-            "The call is not confirmed: \(app.debugDescription)")
-        auditScreen("Coach Today, proposal validated", in: app)
-        XCTAssertFalse(app.buttons["Valider 3 × 8"].exists, "Léa's proposal stayed after it was decided.")
-        XCTAssertTrue(app.buttons["Garder 1 h 15"].exists, "Tom's proposal left with Léa's.")
-    }
-
-    /// A digest that cannot be read says so and reads again on Retry.
-    @MainActor
-    func testTodayThatCannotBeReadOffersRetry() throws {
-        let coach = try serveCoach(digest: .unavailable)
-        let app = launchCoach()
-
-        XCTAssertTrue(
-            app.element("Today's check-ins couldn't be loaded.").waitForExistence(timeout: UITestTimeout.launch),
-            "The failure is not shown: \(app.debugDescription)")
-        XCTAssertTrue(
-            app.element("All your athletes").waitForExistence(timeout: UITestTimeout.step),
-            "A day that cannot be read takes the roster with it: \(app.debugDescription)")
-        auditScreen("Coach Today, failed", in: app)
-        let before = coach.count("GET /api/coach/brief/digest")
-        app.buttons["Retry"].tap()
-        waitUntil("Retry did not read the digest again.") {
-            coach.count("GET /api/coach/brief/digest") > before
-        }
-    }
-
-    /// The roster waits for the day: shown before it, the rows would move down as the day arrived, under
-    /// a finger already on its way to one.
-    @MainActor
-    func testTheRosterWaitsForTheDay() throws {
-        let coach = try serveCoach(digest: .held)
-        let app = launchCoach()
-        waitUntil("The day was never asked for.") { coach.count("GET /api/coach/brief/digest") > 0 }
-        let roster = app.element("All your athletes")
-        XCTAssertFalse(roster.waitForExistence(timeout: Self.wayDownSettle), "The roster shows before the day.")
-        coach.digestAnswer.open()
-        XCTAssertTrue(app.element("Now").waitForExistence(timeout: UITestTimeout.step), "The day never showed.")
-        XCTAssertTrue(roster.waitForExistence(timeout: UITestTimeout.step), "The roster never followed the day.")
-    }
-
     /// Léa's room opens from Athlètes, which tells the server the coach opened her, with the
     /// agent's private note under its audience line, and a message sent to the agent alone goes to
     /// the coach's own thread about her, not the room.
@@ -162,28 +90,6 @@ final class CoachUITests: XCTestCase {
         auditScreen("Athletes roster", in: app)
     }
 
-    /// An athlete who has not agreed to Dravr's Terms is listed and says so, and opens nothing:
-    /// the server refuses every coach read of them (`athlete_owes_terms`).
-    @MainActor
-    func testAnAthleteWhoOwesTheTermsIsListedAndOpensNothing() throws {
-        let coach = try serveCoach()
-        let app = launchCoach()
-
-        let line = app.element(containing: "agreed to Dravr")
-        app.scroll(app.topList, to: line)
-        XCTAssertTrue(
-            line.waitForExistence(timeout: UITestTimeout.step),
-            "The roster does not say the athlete owes the Terms: \(app.debugDescription)")
-        XCTAssertTrue(app.staticTexts["Elsa"].exists, "The athlete who owes the Terms is not listed.")
-        XCTAssertFalse(
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Elsa'")).firstMatch.exists,
-            "The athlete who owes the Terms opens like one who shares.")
-        auditScreen("Athletes roster, an athlete owing the Terms", in: app)
-        XCTAssertFalse(
-            coach.requests.contains { $0.contains(ScriptedCoach.elsaID) },
-            "The app read the athlete who owes the Terms: \(coach.requests.suffix(8))")
-    }
-
     /// At the largest accessibility text size, the private choice keeps Léa's room inside the
     /// screen: the audience pill wraps over the field instead of widening the composer past it.
     @MainActor
@@ -238,24 +144,6 @@ final class CoachUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Group"].exists, "A thread with no room offers a room audience.")
     }
 
-    /// Inès, in pain, opens from Aujourd'hui, which tells the server the coach opened her.
-    @MainActor
-    func testUrgentAthleteOpensFromToday() throws {
-        let coach = try serveCoach()
-        let app = launchCoach()
-
-        let ines = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inès'")).firstMatch
-        XCTAssertTrue(ines.waitUntilHittable(), "Inès cannot be opened: \(app.debugDescription)")
-        defer { app.navigationBars.buttons["BackButton"].tap() }
-        ines.tap()
-        waitUntil("Opening Inès was not told to the server.") {
-            coach.bodies(of: "POST", "/api/coach/brief/opened").contains { $0.contains(ScriptedCoach.inesID) }
-        }
-        XCTAssertTrue(
-            app.element(containing: "Only you can see this · Inès can't").waitForExistence(timeout: UITestTimeout.step),
-            "Inès's thread did not open: \(app.debugDescription)")
-    }
-
     /// An account with coach access and no group to coach gets the athlete's shell.
     @MainActor
     func testCoachAccessWithoutAGroupIsAnAthlete() throws {
@@ -306,7 +194,7 @@ final class CoachUITests: XCTestCase {
     private static let wayDownSettle: TimeInterval = 2
 
     /// The largest accessibility text size.
-    private static let largestText = [
+    static let largestText = [
         "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
 
@@ -333,19 +221,30 @@ extension XCTestCase {
         return app
     }
 
-    /// The row of `name` on the roster, under the coach's day.
+    /// The face of `name` on the coach's home, or their row under it.
     @MainActor
     func athleteRow(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(name), ")).firstMatch
     }
 
-    /// Opens `name` from the roster.
+    /// Shows the card of `name`.
+    @MainActor
+    func chooseAthlete(_ app: XCUIApplication, _ name: String) {
+        let face = athleteRow(app, name)
+        app.scroll(app.topList, to: face, whenAbsent: .towardsStart)
+        XCTAssertTrue(face.waitUntilHittable(), "\(name) is not on the coach's home: \(app.debugDescription)")
+        face.tap()
+    }
+
+    /// Opens the room of `name` from their card.
     @MainActor
     func openAthlete(_ app: XCUIApplication, _ name: String) {
-        let row = athleteRow(app, name)
-        app.scroll(app.topList, to: row)
-        XCTAssertTrue(row.waitUntilHittable(), "\(name) is not on the roster: \(app.debugDescription)")
-        row.tap()
+        chooseAthlete(app, name)
+        let room = app.buttons["Open \(name)'s room"]
+        XCTAssertTrue(room.waitForExistence(timeout: UITestTimeout.step), "\(name)'s card offers no room.")
+        app.scroll(app.topList, to: room)
+        XCTAssertTrue(room.waitUntilHittable(), "\(name)'s room cannot be opened: \(app.debugDescription)")
+        room.tap()
     }
 
     /// Starts the scripted coach on the address the app under test was built with, and stops its

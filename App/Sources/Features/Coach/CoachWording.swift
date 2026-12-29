@@ -1,4 +1,4 @@
-// ABOUTME: The coach shell's words: the day and athletes under the title, the "before 15 h" heading, each decision's note.
+// ABOUTME: The coach shell's words: the day and athletes under the title, each decision's note.
 // ABOUTME: Pure functions over the server's digest and the catalogue's keys, so the views only lay them out.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -27,18 +27,9 @@ enum CoachWording {
         [athlete.report, time(athlete.alertedAt)].joined(separator: ComponentMetrics.inlineSeparator)
     }
 
-    /// « Ton avis avant 15 h · 2 », or « Ton avis · 2 » when no proposal is for an athlete's today.
-    static func decisionsHeading(_ digest: CoachDigest) -> String {
-        let count = digest.decisions.count
-        guard let deadline = digest.earliestDecideBy else {
-            return String(localized: L10n.Companion.Coach.Today.decisions(count: count))
-        }
-        return String(localized: L10n.Companion.Coach.Today.decisionsBy(time: time(deadline), count: count))
-    }
-
     /// « Sans réponse de ta part à 15 h, ton plan reste. », when a proposal waits on the hour.
-    static func defaultNote(_ digest: CoachDigest) -> String? {
-        digest.earliestDecideBy.map { String(localized: L10n.Companion.Coach.Today.defaultNote(time: time($0))) }
+    static func defaultNote(_ decision: DigestDecision) -> String? {
+        decision.decideBy.map { String(localized: L10n.Companion.Coach.Today.defaultNote(time: time($0))) }
     }
 
     /// One proposed date: « Proposé : 3 × 8 au lieu de 4 × 8 » for the athlete's today, the date

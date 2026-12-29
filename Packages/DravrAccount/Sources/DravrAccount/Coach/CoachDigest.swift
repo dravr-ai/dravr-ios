@@ -145,12 +145,6 @@ public struct CoachDigest: Decodable, Equatable, Sendable {
     /// The proposals that wait on the coach, one per athlete.
     public let decisions: [DigestDecision]
 
-    /// The earliest moment a proposal for an athlete's today stops waiting on the coach, when any
-    /// does: the time the "before" heading and the default note name.
-    public var earliestDecideBy: Date? {
-        decisions.compactMap(\.decideBy).min()
-    }
-
     /// Whether something waits on the coach: an athlete who reported pain, illness or a pause, or
     /// a proposal to decide. A check-in not answered yet waits on the athlete, not on the coach.
     public var waitsOnCoach: Bool {
