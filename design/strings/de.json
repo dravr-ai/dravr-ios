@@ -403,6 +403,16 @@
         "validate": "Übernehmen"
       }
     },
+    "notificationDoor": {
+      "app": "Diese App",
+      "appHint": "Deine Check-ins, die Nachrichten deines Agenten und die meisten Hinweise kommen in diese App, nicht in deine Chat-Apps.",
+      "both": "Beides",
+      "bothHint": "Nachrichten deines Agenten, auch Check-ins, gehen an den Chat, in dem du zuletzt geschrieben hast, oder an diese App, wenn kein Chat sie annehmen kann. Die meisten anderen Hinweise gehen an beide, aber diese App bleibt 30 Minuten still, nachdem du in einem Chat geschrieben hast.",
+      "chat": "Chat-Apps",
+      "chatHint": "Deine Check-ins und Hinweise gehen an den Chat, in dem du zuletzt geschrieben hast, und diese App bleibt still. Kann kein Chat etwas annehmen, wartet es hier auf dich.",
+      "saveFailed": "Wo Dravr dich erreicht, konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "title": "Wo Dravr dich erreicht"
+    },
     "plan": {
       "evidence": {
         "acute_only": "Nur Kurzzeitdaten",

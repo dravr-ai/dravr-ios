@@ -256,6 +256,11 @@ final class AppModel {
         NotificationPreferencesModel(session: manager)
     }
 
+    /// Where Dravr reaches the person, for Settings.
+    func makeNotificationDoorModel() -> NotificationDoorModel {
+        NotificationDoorModel(session: manager)
+    }
+
     /// The check-in routine, for Settings.
     func makeCheckInModel() -> CheckInModel {
         CheckInModel(session: manager)

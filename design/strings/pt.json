@@ -403,6 +403,16 @@
         "validate": "Validar"
       }
     },
+    "notificationDoor": {
+      "app": "Esta app",
+      "appHint": "Os teus acompanhamentos, as mensagens do teu agente e a maioria dos avisos chegam a esta app, não às tuas apps de mensagens.",
+      "both": "Ambas",
+      "bothHint": "As mensagens do teu agente, acompanhamentos incluídos, chegam à conversa onde escreveste por último, ou a esta app se nenhuma conversa as puder receber. A maioria dos outros avisos chega a ambas, mas esta app fica em silêncio durante 30 minutos depois de escreveres numa conversa.",
+      "chat": "Apps de mensagens",
+      "chatHint": "Os teus acompanhamentos e avisos chegam à conversa onde escreveste por último e esta app fica em silêncio. Se nenhuma conversa puder receber um, ele espera por ti aqui.",
+      "saveFailed": "Não foi possível guardar onde o Dravr te avisa. Tenta novamente.",
+      "title": "Onde o Dravr te avisa"
+    },
     "plan": {
       "evidence": {
         "acute_only": "Apenas dados de curto prazo",

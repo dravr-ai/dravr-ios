@@ -11809,6 +11809,294 @@
         }
       }
     },
+    "companion.notificationDoor.app": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.app; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette app"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta app"
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.appHint": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.appHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Check-ins, die Nachrichten deines Agenten und die meisten Hinweise kommen in diese App, nicht in deine Chat-Apps."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your check-ins, your agent's messages and most notices come to this app, not to your chat apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus seguimientos, los mensajes de tu agente y la mayoría de los avisos llegan a esta app, no a tus apps de mensajería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes points réguliers, les messages de ton agent et la plupart des avis arrivent dans cette app, pas dans tes messageries."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus acompanhamentos, as mensagens do teu agente e a maioria dos avisos chegam a esta app, não às tuas apps de mensagens."
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.both": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.both; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beides"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les deux"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambas"
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.bothHint": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.bothHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachrichten deines Agenten, auch Check-ins, gehen an den Chat, in dem du zuletzt geschrieben hast, oder an diese App, wenn kein Chat sie annehmen kann. Die meisten anderen Hinweise gehen an beide, aber diese App bleibt 30 Minuten still, nachdem du in einem Chat geschrieben hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your agent's messages, check-ins included, go to the chat you last wrote on, or to this app when no chat can take them. Most other notices go to both, but this app stays quiet for 30 minutes after you write on a chat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los mensajes de tu agente, seguimientos incluidos, llegan al chat donde escribiste por última vez, o a esta app si ningún chat puede recibirlos. La mayoría de los demás avisos llegan a ambos sitios, pero esta app no te avisa durante los 30 minutos siguientes a que escribas en un chat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les messages de ton agent, points réguliers compris, arrivent dans la messagerie où tu as écrit en dernier, ou dans cette app si aucune messagerie ne peut les recevoir. La plupart des autres avis arrivent aux deux endroits, mais cette app reste silencieuse 30 minutes après que tu as écrit dans une messagerie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As mensagens do teu agente, acompanhamentos incluídos, chegam à conversa onde escreveste por último, ou a esta app se nenhuma conversa as puder receber. A maioria dos outros avisos chega a ambas, mas esta app fica em silêncio durante 30 minutos depois de escreveres numa conversa."
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.chat": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.chat; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat-Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps de mensajería"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messageries"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps de mensagens"
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.chatHint": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.chatHint; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Check-ins und Hinweise gehen an den Chat, in dem du zuletzt geschrieben hast, und diese App bleibt still. Kann kein Chat etwas annehmen, wartet es hier auf dich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your check-ins and notices go to the chat you last wrote on, and this app stays quiet. If no chat can take one, it waits for you here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus seguimientos y avisos llegan al chat donde escribiste por última vez y esta app no te avisa. Si ningún chat puede recibir uno, te espera aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes points réguliers et tes avis arrivent dans la messagerie où tu as écrit en dernier, et cette app reste silencieuse. Si aucune messagerie ne peut en recevoir un, il t’attend ici."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus acompanhamentos e avisos chegam à conversa onde escreveste por último e esta app fica em silêncio. Se nenhuma conversa puder receber um, ele espera por ti aqui."
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.saveFailed": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.saveFailed; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo Dravr dich erreicht, konnte nicht gespeichert werden. Versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save where Dravr reaches you. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar dónde te avisa Dravr. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer où Dravr te joint. Réessaie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar onde o Dravr te avisa. Tenta novamente."
+          }
+        }
+      }
+    },
+    "companion.notificationDoor.title": {
+      "comment": "Generated from the catalogue key companion.notificationDoor.title; edit it in dravr-contremaitre.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo Dravr dich erreicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where Dravr reaches you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde te avisa Dravr"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où Dravr te joint"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onde o Dravr te avisa"
+          }
+        }
+      }
+    },
     "companion.plan.evidence.acute_only": {
       "comment": "Generated from the catalogue key companion.plan.evidence.acute_only; edit it in dravr-contremaitre.",
       "extractionState": "manual",

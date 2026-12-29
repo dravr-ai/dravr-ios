@@ -317,10 +317,10 @@ passed_test_count() {
 # runs every other class, the appearance suite's dark pass included, so a class named in no list
 # still runs. DARK_UI_TESTS runs in its own pass with the simulator set to dark (pre-push-validate.sh).
 # Balanced on run 50327022582's class durations less the audit types that only report: about 26 min
-# of tests a part. ui-1 holds the three classes that meet the notification prompt, so one part waits
+# of tests a part. ui-1 holds the four classes that meet the notification prompt, so one part waits
 # for it.
 GATE_PARTS="all checks ui-1 ui-2 ui-3"
-UI_SHARD_1="CheckInUITests CoachPushUITests PushUITests SettingsUITests RootSheetsUITests RoomsUITests CoachTrainingUITests WeekUITests TodayZoneUITests ThreadVoiceUITests"
+UI_SHARD_1="CheckInUITests CoachPushUITests PushUITests NotificationDoorUITests SettingsUITests RootSheetsUITests RoomsUITests CoachTrainingUITests WeekUITests TodayZoneUITests ThreadVoiceUITests"
 UI_SHARD_2="CoachPagesUITests CoachUITests CoachHomeUITests ThreadUITests SessionUITests ConnectUITests LegalUITests RouteUITests ThreadStartUITests"
 DARK_UI_TESTS=AppearanceUITests
 

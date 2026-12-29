@@ -1,4 +1,4 @@
-// ABOUTME: The settings routes for what Dravr sends unprompted: notification preferences, check-in, morning brief.
+// ABOUTME: The settings routes for what Dravr sends unprompted: notification preferences and door, check-in, brief.
 // ABOUTME: Paths follow dravr-platform `pierre-routes-groups/src/notifications.rs`, `routes/check_in.rs`, `routes/coach_brief.rs`.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -17,13 +17,18 @@ private struct CheckInUpdate: Encodable {
     }
 }
 
-/// The routes that set when and whether Dravr speaks first.
+private struct DoorChoice: Encodable {
+    let door: NotificationDoor
+}
+
+/// The routes that set when, where and whether Dravr speaks first.
 ///
 /// Routines fire on whole hours (ADR-036). The person moves the check-in's hour and the coach the
 /// brief's, each between 5 and 23.
 public struct RoutineEndpoints: Sendable {
     private enum Path {
         static let notificationPreferences = "/api/notifications/preferences"
+        static let notificationDoor = "/api/notifications/door"
         static let checkIn = "/api/me/check-in"
         static let coachBrief = "/api/coach/brief"
     }
@@ -56,6 +61,26 @@ public struct RoutineEndpoints: Sendable {
     ) async throws(AccountError) -> NotificationPreference {
         let request = APIRequest(.put, Path.notificationPreferences, body: try Wire.body(preference))
         return try await Wire.read(NotificationPreference.self, request, admission: .activeOnly, through: session)
+    }
+
+    /// Reads where the person is told (`GET /api/notifications/door`).
+    ///
+    /// - Throws: ``AccountError``.
+    public func notificationDoor() async throws(AccountError) -> PersonalNotificationDoor {
+        try await Wire.read(
+            PersonalNotificationDoor.self, APIRequest(.get, Path.notificationDoor), admission: .activeOnly,
+            through: session)
+    }
+
+    /// Chooses where the person is told and returns the door in force
+    /// (`PUT /api/notifications/door`).
+    ///
+    /// - Throws: ``AccountError``; a 400 for a chat door when no chat app reaches the person.
+    public func chooseNotificationDoor(
+        _ door: NotificationDoor
+    ) async throws(AccountError) -> PersonalNotificationDoor {
+        let request = APIRequest(.put, Path.notificationDoor, body: try Wire.body(DoorChoice(door: door)))
+        return try await Wire.read(PersonalNotificationDoor.self, request, admission: .activeOnly, through: session)
     }
 
     /// Reads the check-in routine (`GET /api/me/check-in`).

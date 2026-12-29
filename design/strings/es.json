@@ -403,6 +403,16 @@
         "validate": "Validar"
       }
     },
+    "notificationDoor": {
+      "app": "Esta app",
+      "appHint": "Tus seguimientos, los mensajes de tu agente y la mayoría de los avisos llegan a esta app, no a tus apps de mensajería.",
+      "both": "Ambas",
+      "bothHint": "Los mensajes de tu agente, seguimientos incluidos, llegan al chat donde escribiste por última vez, o a esta app si ningún chat puede recibirlos. La mayoría de los demás avisos llegan a ambos sitios, pero esta app no te avisa durante los 30 minutos siguientes a que escribas en un chat.",
+      "chat": "Apps de mensajería",
+      "chatHint": "Tus seguimientos y avisos llegan al chat donde escribiste por última vez y esta app no te avisa. Si ningún chat puede recibir uno, te espera aquí.",
+      "saveFailed": "No se pudo guardar dónde te avisa Dravr. Inténtalo de nuevo.",
+      "title": "Dónde te avisa Dravr"
+    },
     "plan": {
       "evidence": {
         "acute_only": "Solo datos a corto plazo",

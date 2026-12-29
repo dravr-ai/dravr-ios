@@ -46,6 +46,8 @@ extension ScriptedAthlete {
             return .json(200, Recorded.data("onboarding-status"))
         case ("GET", "/api/me/check-in"):
             return .json(200, Recorded.data("check-in"))
+        case ("GET", "/api/notifications/preferences"):
+            return .json(200, Data(#"{"preferences":[]}"#.utf8))
         case ("GET", "/api/providers"):
             return .json(200, providers())
         case ("GET", "/api/user/account-deletion"):

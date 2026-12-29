@@ -1,5 +1,5 @@
-// ABOUTME: The wire contract of APNs push: the device routes, and the check-in refusing an answer for a past day.
-// ABOUTME: The scripted bodies (UITests/ScriptedPush.swift, ScriptedCheckIn.swift) are compared to the live stack's.
+// ABOUTME: The wire contract of push: the device routes, the notification door, a check-in answered for a past day.
+// ABOUTME: The scripted bodies (UITests/ScriptedPush.swift, ScriptedDoor.swift, ScriptedCheckIn.swift) are compared to the live stack's.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -37,6 +37,25 @@ extension WireContractTests {
         try await assertSameShape(scripted.serve, .init("DELETE", path), try await live.delete(path))
         // A second delete reads the same, as a retried sign-out does.
         try await assertSameShape(scripted.serve, .init("DELETE", path), try await live.delete(path))
+    }
+
+    /// Where the person is told. The live account may link no chat app, so the app is the door
+    /// written, the one the server takes from everybody, and the fields are compared by name.
+    func testTheNotificationDoorKeepsItsShape() async throws {
+        let live = try await LiveSession.signIn(try LiveAccount.of(.notice), at: try baseURL)
+        let scripted = ScriptedDoor()
+        guard case .json(_, let body) = await scripted.serve(.init("GET", ScriptedDoor.path)) else {
+            return XCTFail("The script answers no door.")
+        }
+        let twin = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+
+        let read = try await live.get(ScriptedDoor.path)
+        let served = try XCTUnwrap(read.json as? [String: Any], "The door is no object (HTTP \(read.status)).")
+        XCTAssertEqual(Set(served.keys), Set(twin.keys), "The door's fields differ from the scripted ones.")
+
+        let written = try await live.put(ScriptedDoor.path, json: ["door": "app"])
+        XCTAssertEqual(written.status, 200)
+        XCTAssertEqual((written.json as? [String: Any])?["door"] as? String, "app")
     }
 
     /// An answer a check-in push asked about yesterday is refused, naming both days.

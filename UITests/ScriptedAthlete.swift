@@ -88,6 +88,8 @@ final class ScriptedAthlete: Sendable {
     let checkIn = ScriptedCheckIn(conversationID: ScriptedAthlete.personalID, coached: true)
     /// The APNs device routes, which sign-in and sign-out reach.
     let push = ScriptedPush()
+    /// Where the athlete is told: this app, their chat apps or both.
+    let door = ScriptedDoor()
     /// The coach relationship's one-time notices and the answers given to them.
     let coachNotices = ScriptedCoachNotices()
 
@@ -200,8 +202,8 @@ final class ScriptedAthlete: Sendable {
         {
             return thread
         }
-        return checkIn.answer(request) ?? push.answer(request) ?? home(request, current) ?? room(request) ?? settings(
-            request)
+        return checkIn.answer(request) ?? push.answer(request) ?? door.answer(request) ?? home(request, current)
+            ?? room(request) ?? settings(request)
             ?? plan(request, answer: current.plan, dayOffset: current.dayOffset)
             ?? today(request, current)
             ?? .json(404, Recorded.data("athlete.group-now"))

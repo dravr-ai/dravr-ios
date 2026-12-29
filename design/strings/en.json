@@ -403,6 +403,16 @@
         "validate": "Approve"
       }
     },
+    "notificationDoor": {
+      "app": "This app",
+      "appHint": "Your check-ins, your agent's messages and most notices come to this app, not to your chat apps.",
+      "both": "Both",
+      "bothHint": "Your agent's messages, check-ins included, go to the chat you last wrote on, or to this app when no chat can take them. Most other notices go to both, but this app stays quiet for 30 minutes after you write on a chat.",
+      "chat": "Chat apps",
+      "chatHint": "Your check-ins and notices go to the chat you last wrote on, and this app stays quiet. If no chat can take one, it waits for you here.",
+      "saveFailed": "Could not save where Dravr reaches you. Try again.",
+      "title": "Where Dravr reaches you"
+    },
     "plan": {
       "evidence": {
         "acute_only": "Short-term data only",

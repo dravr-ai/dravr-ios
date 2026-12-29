@@ -9,6 +9,14 @@ import Foundation
 
 extension L10nSamples {
     static let part3: [LocalizedStringResource] = [
+        L10n.Plan.Card.Phase.taper,
+        L10n.Plan.Card.Phase.transition,
+        L10n.Plan.Card.season,
+        L10n.Plan.Card.SelectedBy.athlete,
+        L10n.Plan.Card.SelectedBy.coach,
+        L10n.Plan.Card.SelectedBy.rule,
+        L10n.Plan.Card.thisWeek,
+        L10n.Plan.Card.weekOf(date: "<date>"),
         L10n.Plan.Card.weeksShort(count: 2),
         L10n.Plan.Workspace.History.moreDates(count: 2),
         L10n.Profile.displayName,

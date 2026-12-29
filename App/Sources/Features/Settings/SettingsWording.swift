@@ -81,6 +81,26 @@ enum SettingsWording {
         }
     }
 
+    /// The name of a notification door; `nil` for one this build does not list.
+    static func name(of door: NotificationDoor) -> LocalizedStringResource? {
+        switch door {
+        case .app: L10n.Companion.NotificationDoor.app
+        case .chat: L10n.Companion.NotificationDoor.chat
+        case .both: L10n.Companion.NotificationDoor.both
+        default: nil
+        }
+    }
+
+    /// What the notification door in force does; `nil` for one this build does not list.
+    static func hint(of door: NotificationDoor) -> LocalizedStringResource? {
+        switch door {
+        case .app: L10n.Companion.NotificationDoor.appHint
+        case .chat: L10n.Companion.NotificationDoor.chatHint
+        case .both: L10n.Companion.NotificationDoor.bothHint
+        default: nil
+        }
+    }
+
     /// The name of a check-in cadence; `nil` for one this build does not list.
     static func name(of cadence: CheckInCadence) -> LocalizedStringResource? {
         switch cadence {

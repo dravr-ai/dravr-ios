@@ -1,4 +1,4 @@
-// ABOUTME: What reaches the person, per category: on or off, and quiet hours read in the device's time zone.
+// ABOUTME: What reaches the person and where: the door, then per category on or off and quiet hours in the device's zone.
 // ABOUTME: Every change writes the category's whole row, built on the row the server returned, never on a default.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -9,12 +9,14 @@ import DravrDesign
 import DravrStrings
 import SwiftUI
 
-/// The notification categories.
+/// The notification door and categories.
 struct NotificationsScreen: View {
     @State private var model: NotificationPreferencesModel
+    @State private var door: NotificationDoorModel
 
     init(app: AppModel) {
         _model = State(initialValue: app.makeNotificationPreferencesModel())
+        _door = State(initialValue: app.makeNotificationDoorModel())
     }
 
     var body: some View {
@@ -30,6 +32,7 @@ struct NotificationsScreen: View {
                             .listRowBackground(Color.clear)
                     }
                 }
+                NotificationDoorSection(model: door)
                 ForEach(NotificationCategory.all, id: \.self) { category in
                     if let name = SettingsWording.name(of: category) {
                         CategorySection(preference: preferences.preference(for: category), name: name) { changed in
@@ -49,8 +52,14 @@ struct NotificationsScreen: View {
         .settingsForm()
         .navigationTitle(Text(L10n.NotifPrefs.title))
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.load() }
-        .refreshable { await model.load() }
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        async let categories: Void = model.load()
+        async let reach: Void = door.load()
+        _ = await (categories, reach)
     }
 }
 

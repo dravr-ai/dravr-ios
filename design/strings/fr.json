@@ -403,6 +403,16 @@
         "validate": "Valider"
       }
     },
+    "notificationDoor": {
+      "app": "Cette app",
+      "appHint": "Tes points réguliers, les messages de ton agent et la plupart des avis arrivent dans cette app, pas dans tes messageries.",
+      "both": "Les deux",
+      "bothHint": "Les messages de ton agent, points réguliers compris, arrivent dans la messagerie où tu as écrit en dernier, ou dans cette app si aucune messagerie ne peut les recevoir. La plupart des autres avis arrivent aux deux endroits, mais cette app reste silencieuse 30 minutes après que tu as écrit dans une messagerie.",
+      "chat": "Messageries",
+      "chatHint": "Tes points réguliers et tes avis arrivent dans la messagerie où tu as écrit en dernier, et cette app reste silencieuse. Si aucune messagerie ne peut en recevoir un, il t’attend ici.",
+      "saveFailed": "Impossible d’enregistrer où Dravr te joint. Réessaie.",
+      "title": "Où Dravr te joint"
+    },
     "plan": {
       "evidence": {
         "acute_only": "Données à court terme seulement",

@@ -9,6 +9,14 @@ import Foundation
 
 extension L10nSamples {
     static let part2: [LocalizedStringResource] = [
+        L10n.Companion.Plan.Purpose.uphill,
+        L10n.Companion.Plan.Purpose.vo2maxLong,
+        L10n.Companion.Plan.Purpose.vo2maxShort,
+        L10n.Companion.Rooms.empty,
+        L10n.Companion.Rooms.loadFailed,
+        L10n.Companion.Rooms.noResults(query: "<query>"),
+        L10n.Companion.Rooms.openProfile,
+        L10n.Companion.Rooms.previewOther(name: "<name>", preview: "<preview>"),
         L10n.Companion.Rooms.previewOwn(preview: "<preview>"),
         L10n.Companion.Rooms.title,
         L10n.Companion.Rooms.unread(count: 2),
@@ -351,13 +359,5 @@ extension L10nSamples {
         L10n.Plan.Card.Phase.race,
         L10n.Plan.Card.Phase.recovery,
         L10n.Plan.Card.Phase.specialty,
-        L10n.Plan.Card.Phase.taper,
-        L10n.Plan.Card.Phase.transition,
-        L10n.Plan.Card.season,
-        L10n.Plan.Card.SelectedBy.athlete,
-        L10n.Plan.Card.SelectedBy.coach,
-        L10n.Plan.Card.SelectedBy.rule,
-        L10n.Plan.Card.thisWeek,
-        L10n.Plan.Card.weekOf(date: "<date>"),
     ]
 }
