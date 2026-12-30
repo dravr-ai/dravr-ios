@@ -97,6 +97,25 @@ struct NotificationTapTests {
         #expect(NotificationTap(category: "", choice: .open, routing: routing).destination == .ownPlan)
     }
 
+    @Test("a push about an athlete opens them, and one that also names a conversation opens that")
+    func athleteDestination() {
+        var fields = [
+            "v": "1", "notification_id": "n-6", "event": "own_plan_changed_coach", "athlete_user_id": "athlete-9",
+        ]
+        #expect(
+            NotificationTap(category: "", choice: .open, routing: PushRouting(fields: fields)).destination
+                == .athlete(userID: "athlete-9"))
+        fields["athlete_user_id"] = ""
+        #expect(
+            NotificationTap(category: "", choice: .open, routing: PushRouting(fields: fields)).destination == .home)
+        fields["athlete_user_id"] = "athlete-9"
+        fields["action"] = "chat"
+        fields["id"] = "conv-9"
+        #expect(
+            NotificationTap(category: "", choice: .open, routing: PushRouting(fields: fields)).destination
+                == .thread(conversationID: "conv-9"))
+    }
+
     @Test("any other push with a chat route opens its conversation, and one without opens the app")
     func otherDestinations() {
         let message = PushRouting(fields: [

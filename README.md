@@ -205,7 +205,9 @@ coach's decision push, and the conversation the route names otherwise; one home 
 the athlete where they are, an open sheet included. A coach's shell opens the page that holds what
 was tapped: « Moi » for the check-in, a plan their own coach published and a push about their own
 thread, « Athlètes » for the decision push and any other conversation, where a dot marks the athlete
-whose room has unread words. The check-in's
+whose room has unread words. A push about an athlete (`athlete_user_id`: they changed their own
+plan, their watch missed a session) opens that athlete's room over « Athlètes », unless they no
+longer share with the coach. The check-in's
 actions answer for the day the push named (`for_date`); a day that is no longer today is refused
 `409 stale_check_in` and dropped, and the athlete is told the day is over
 (`companion.notification.checkIn.dayOver`); yesterday's push never replaces an answer for today

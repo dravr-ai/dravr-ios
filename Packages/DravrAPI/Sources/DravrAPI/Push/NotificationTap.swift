@@ -36,7 +36,8 @@ public struct PushRouting: Equatable, Sendable {
     public let id: String?
     /// The athlete's local day a check-in push asks about, `YYYY-MM-DD`: the answer's `for_date`.
     public let checkInDate: String?
-    /// The athlete whose one proposal a coach's decision push is about.
+    /// The athlete a coach's push is about: the one whose proposal a decision push waits on, or who
+    /// changed their own plan.
     public let athleteUserID: String?
     /// The version of that proposal: the decision's `proposal`.
     public let proposal: String?
@@ -127,7 +128,8 @@ public struct NotificationTap: Equatable, Sendable {
     /// The category or the event decides first: the day's check-in and the coach's digest both
     /// name the conversation they landed in, but the check-in opens its sheet and the digest the
     /// coach's Aujourd'hui. A plan a human coach published is the person's own, whatever screen the
-    /// push names for the web. Any other push that names a conversation opens it. Everything else
+    /// push names for the web. Any other push that names a conversation opens it, and one about an
+    /// athlete (their own change to their plan, a session their watch missed) opens them. Everything else
     /// (another screen, another version, no routing at all) opens the app where it is.
     public var destination: PushDestination {
         if category == Category.checkIn || routing?.event == Event.checkIn {
@@ -141,6 +143,9 @@ public struct NotificationTap: Equatable, Sendable {
         }
         if let routing, routing.action == Route.chatAction, let conversation = routing.id, !conversation.isEmpty {
             return .thread(conversationID: conversation)
+        }
+        if let athlete = routing?.athleteUserID, !athlete.isEmpty {
+            return .athlete(userID: athlete)
         }
         return .home
     }
@@ -176,6 +181,8 @@ public enum PushDestination: Equatable, Sendable {
     case ownPlan
     /// The conversation the push named.
     case thread(conversationID: String)
+    /// The room of the athlete the push is about, whom the person coaches.
+    case athlete(userID: String)
     /// The data sources, running the connect of the card `cardKey` names: what a connect link
     /// (`dravr://connect/<provider>`, `ConnectLink` in DravrAccount) asks for; `nil` when the link
     /// names no sign-in the app runs, which the data sources say. A push never names it.

@@ -44,6 +44,17 @@ final class CoachPushUITests: XCTestCase {
         ]
     }
 
+    /// The push that `athleteUserID` changed their own plan, naming them in the routing only.
+    private static func ownPlanChangedPush(_ athleteUserID: String) -> [String: Any] {
+        [
+            "aps": ["alert": ["title": "Dravr", "body": digestBody]],
+            "dravr": [
+                "v": "1", "notification_id": UUID().uuidString.lowercased(), "event": "own_plan_changed_coach",
+                "athlete_user_id": athleteUserID,
+            ],
+        ]
+    }
+
     /// Signs the coach in, then lets the app notify: turning their check-in on asks the system once
     /// per install, and the first test to meet the prompt allows it. Returns on Aujourd'hui.
     @MainActor
@@ -158,6 +169,31 @@ final class CoachPushUITests: XCTestCase {
         waitFor(
             app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app,
             "A plan their own coach published did not open Me.")
+    }
+
+    /// A push that an athlete changed their own plan opens that athlete's room over « Athlètes », from
+    /// « Moi » too, and the way back leads to the athletes.
+    @MainActor
+    func testAPushAboutAnAthleteOpensTheirRoom() throws {
+        let coach = try serveCoach()
+        let relay = try PushRelay(bundle: Bundle(for: Self.self))
+        let app = launchCoachAllowingNotifications(coach)
+        app.coachPage("Me").tap()
+        waitFor(app.coachPage("Me"), NSPredicate(format: "isSelected == true"), in: app, "Me did not open.")
+
+        try relay.push(Self.ownPlanChangedPush(ScriptedCoach.leaID), timeout: UITestTimeout.push)
+        banner().tap()
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(
+            back.waitForExistence(timeout: UITestTimeout.step),
+            "The tapped push opened no room: \(app.debugDescription)")
+        XCTAssertTrue(
+            app.element(containing: "Only you can see this · Léa can't").waitForExistence(timeout: UITestTimeout.step),
+            "The room opened is not Léa's: \(app.debugDescription)")
+        back.tap()
+        waitFor(
+            app.coachPage("Athletes"), NSPredicate(format: "isSelected == true"), in: app,
+            "Léa's room does not lead back to the athletes.")
     }
 
     /// « Approve » on a push whose version was saved again since is refused `409 proposal_changed`:

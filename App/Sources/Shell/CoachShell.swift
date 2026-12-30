@@ -287,6 +287,20 @@ struct CoachShell: View {
         return .handled
     }
 
+    /// Opens the room of the athlete a push is about, over « Athlètes ». One the roster no longer lists as
+    /// sharing, or a roster that cannot be read, leaves the coach on that page.
+    private func openSharingAthlete(_ athleteUserID: String) {
+        Task {
+            guard let athlete = await roster.athlete(athleteUserID), athlete.status.sharesWithCoach else {
+                return
+            }
+            // A coach who went somewhere else while it was looked up stays there.
+            if page == .athletes, path.isEmpty {
+                openAthlete(athlete.userID, name: athlete.name, groups: athlete.groups)
+            }
+        }
+    }
+
     /// Opens the conversation a turn moved the coach to, in place of the thread it ran in, which was on
     /// screen with `turnRanIn` pushed. A coach who went somewhere else while the reply was being written
     /// (the other page, an athlete's room) stays there: their own thread is read again all the same.
@@ -317,6 +331,10 @@ struct CoachShell: View {
         case .thread(let conversationID):
             sheets.withdrawRequests()
             openThread(conversationID)
+        case .athlete(let athleteUserID):
+            sheets.withdrawRequests()
+            show(.athletes)
+            openSharingAthlete(athleteUserID)
         case .ownPlan:
             sheets.withdrawRequests()
             show(.own)

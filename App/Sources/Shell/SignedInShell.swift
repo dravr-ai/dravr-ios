@@ -204,7 +204,7 @@ struct SignedInShell: View {
             sheets.withdrawRequests()
             week = nil
             tab = .plan
-        case .coachToday, .home:
+        case .coachToday, .athlete, .home:
             break
         }
     }
