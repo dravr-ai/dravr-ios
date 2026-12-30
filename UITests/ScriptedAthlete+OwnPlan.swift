@@ -105,10 +105,14 @@ final class ScriptedOwnPlan: Sendable {
 }
 
 extension ScriptedAthlete {
+    private static let ownPlanPath = "/api/me/plan"
     private static let ownPlanDays = "/api/me/plan/days/"
 
     /// The athlete's writes to their plan, each answered with the plan after it.
     func ownPlan(_ request: ServedRequest, answer: PlanAnswer, dayOffset: Int) -> ServedResponse? {
+        if case .zoned(let zone) = answer, request.method == "GET", request.path == Self.ownPlanPath {
+            return ownPlanAnswer(ZonedWeek(zone: zone, dayOffset: dayOffset))
+        }
         guard case .zoned(let zone) = answer, request.path.hasPrefix(Self.ownPlanDays) else {
             return nil
         }

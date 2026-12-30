@@ -70,12 +70,10 @@ public struct TimelineRow: View {
     /// The view, laid out for the text size, the appearance and the layout direction it is drawn in.
     public var body: some View {
         if let action {
-            // One element with the row's sentence, as a static row has: the button's own label
-            // stays out of the tree, and the button keeps its trait and its tap.
+            // The button is the row's one element, read by the row's sentence. Wrapped in an element of
+            // its own, it stays in the tree beside the wrapper, and the row is there twice.
             Button(action: action) { row(isInteractive: true) }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(Text(verbatim: accessibilityLabel))
                 .accessibilityValue(Text(verbatim: time ?? ""))
                 .accessibilityHint(Text(verbatim: accessibilityHint ?? ""))

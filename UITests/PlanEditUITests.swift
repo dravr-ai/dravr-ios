@@ -1,4 +1,4 @@
-// ABOUTME: End-to-end tests of the athlete changing their own plan from the week: a session opened, moved and put back, rewritten, and made a rest day.
+// ABOUTME: End-to-end tests of the athlete changing their own plan from the week and from Today: a session opened, moved and put back, rewritten, and made a rest day.
 // ABOUTME: The scripted athlete applies each write, so the week read after it shows what the server holds.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -53,6 +53,37 @@ final class PlanEditUITests: XCTestCase {
             "The server still holds the session on another day.")
     }
 
+    /// Today's session opens from Today as it does from the plan: moved to tomorrow it leaves the day,
+    /// which says so, and Undo brings it back.
+    @MainActor
+    func testASessionOpensFromTodayAndComesBack() throws {
+        let athlete = try serveAthlete()
+        athlete.setPlan(.zoned(Self.accountZone))
+        let app = launchApp(.athlete)
+        let row = todaysHeadline(app)
+        XCTAssertTrue(
+            row.waitUntilHittable(timeout: UITestTimeout.launch),
+            "Today's session is not a button: \(app.debugDescription)")
+        auditScreen("Today, its session a button", in: app)
+        row.tap()
+        waitForChanges(app)
+
+        let today = ZonedWeek(zone: Self.accountZone, dayOffset: 0).today
+        pick(today.adding(1), after: today, in: app)
+        let move = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Move to '")).firstMatch
+        XCTAssertTrue(move.waitUntilHittable(), "Another day offers no move: \(app.debugDescription)")
+        move.tap()
+
+        let moved = app.element(containing: "\(ScriptedAthlete.sessionToday) moved to ")
+        XCTAssertTrue(
+            moved.waitForExistence(timeout: UITestTimeout.step), "Today does not say the move: \(app.debugDescription)")
+        XCTAssertTrue(row.waitForNonExistence(timeout: UITestTimeout.step), "Today kept the moved session.")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(
+            row.waitUntilHittable(), "Undo did not bring the session back to Today: \(app.debugDescription)")
+        XCTAssertTrue(moved.waitForNonExistence(timeout: UITestTimeout.step), "Undo left the move said.")
+    }
+
     /// A new title saves and is drawn; made a rest day, the session leaves the week.
     @MainActor
     func testASessionIsRewrittenThenRested() throws {
@@ -99,7 +130,40 @@ final class PlanEditUITests: XCTestCase {
         auditScreen("A planned session's changes, largest text", in: app)
     }
 
+    /// At the largest text size the session's button on Today is reached and opens it, and so does its
+    /// row in the day's timeline.
+    @MainActor
+    func testTodaysSessionOpensAtTheLargestTextSize() throws {
+        let athlete = try serveAthlete()
+        athlete.setPlan(.zoned(Self.accountZone))
+        let app = launchApp(.athlete, arguments: Self.largestText)
+        let row = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Coming up: \(ScriptedAthlete.sessionToday)")
+        ).firstMatch
+        XCTAssertTrue(
+            row.waitUntilHittable(timeout: UITestTimeout.launch),
+            "The timeline's session is not a button: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons[ScriptedAthlete.sessionToday].exists, "The timeline's row is in the tree twice.")
+        row.tap()
+        waitForChanges(app)
+        app.closeSheet(timeout: UITestTimeout.step)
+
+        let headline = todaysHeadline(app)
+        app.scroll(app.scrollViews.firstMatch, to: headline)
+        XCTAssertTrue(headline.waitUntilHittable(), "The session cannot be reached: \(app.debugDescription)")
+        auditScreen("Today's session, largest text", in: app)
+        headline.tap()
+        waitForChanges(app)
+    }
+
     // MARK: - Steps
+
+    /// The session's headline on Today: the button whose label is its title, then its facts.
+    @MainActor
+    private func todaysHeadline(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(ScriptedAthlete.sessionToday), "))
+            .firstMatch
+    }
 
     @MainActor
     private func openWeek(arguments: [String] = []) throws -> (XCUIApplication, ScriptedAthlete) {
@@ -123,6 +187,12 @@ final class PlanEditUITests: XCTestCase {
         app.scroll(app.scrollViews.firstMatch, to: row)
         XCTAssertTrue(row.waitUntilHittable(), "Today's session does not open: \(app.debugDescription)")
         row.tap()
+        waitForChanges(app)
+    }
+
+    /// Waits for the session's sheet, with the changes it offers.
+    @MainActor
+    private func waitForChanges(_ app: XCUIApplication) {
         XCTAssertTrue(
             app.staticTexts["Edit session"].waitForExistence(timeout: UITestTimeout.step)
                 || app.buttons["Rest day"].exists,

@@ -95,7 +95,11 @@ struct SignedInShell: View {
         NavigationStack {
             TrainingPage(
                 title: L10n.Companion.Today.tabToday, refresh: { [today = stores.today] in await today.refresh() },
-                content: { TodayContent(store: stores.today, checkIn: stores.checkIn, openCheckIn: openCheckIn) }
+                content: {
+                    TodayContent(
+                        store: stores.today, plan: stores.plan, edits: stores.edits, checkIn: stores.checkIn,
+                        openCheckIn: openCheckIn)
+                }
             )
             .toolbar { profileItem }
         }

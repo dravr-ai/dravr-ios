@@ -70,8 +70,8 @@ struct TodayStripButton: View {
 
 /// The Today sheet: the day the server shows, and the week around it.
 ///
-/// It asks nothing itself, so it closes with the system's close button. A session of the week opens over
-/// it, where the athlete changes it.
+/// It asks nothing itself, so it closes with the system's close button. A session opens over it from
+/// either view, where the athlete changes it.
 struct TodaySheet: View {
     /// The sheet's two views.
     enum Pane: Hashable {
@@ -132,7 +132,8 @@ struct TodaySheet: View {
                     switcher
                 }
                 switch pane {
-                case .today: TodayContent(store: today, checkIn: checkIn, openCheckIn: openCheckIn)
+                case .today:
+                    TodayContent(store: today, plan: plan, edits: edits, checkIn: checkIn, openCheckIn: openCheckIn)
                 case .week: WeekContent(store: plan, today: today, edits: edits, week: $week)
                 }
             }
@@ -160,18 +161,56 @@ struct TodaySheet: View {
 /// view of a coach's sheet.
 struct TodayContent: View {
     let store: TodayStore
+    /// The person's week, read again after an edit made here.
+    let plan: PlanStore
+    let edits: OwnPlanModel
     let checkIn: CheckInStore
     let openCheckIn: () -> Void
+    /// The session opened over the day.
+    @State private var opened: OpenedSession?
+    /// Whether a session tapped waits on the plan being read.
+    @State private var isOpening = false
+    /// Whether the plan could not be read for the last session tapped.
+    @State private var hasFailedToOpen = false
 
     var body: some View {
+        // One view, not a group: a sheet and a read are attached to it once.
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) { day }
+            .onChange(of: store.state) { hasFailedToOpen = false }
+            .planEditing($opened, edits: edits, plan: plan, today: store)
+            // Read ahead of the tap, and again when the day changed, so a session opens at once.
+            .task(id: store.response?.sessions) {
+                if store.response?.sessions.isEmpty == false {
+                    await edits.load()
+                }
+            }
+    }
+
+    /// Opens `session` as the plan holds it now.
+    private func open(_ session: TodaySession, on date: CivilDate) {
+        guard !isOpening else {
+            return
+        }
+        isOpening = true
+        Task {
+            opened = await edits.open(session, on: date)
+            isOpening = false
+            hasFailedToOpen = opened == nil && edits.refusal == nil
+        }
+    }
+
+    @ViewBuilder private var day: some View {
         if let response = store.response {
-            if store.state.isFailure {
+            PlanEditLine(edits: edits)
+            if store.state.isFailure || hasFailedToOpen {
                 StatusLine(String(localized: L10n.Companion.Today.loadFailed), tone: .warning)
             }
             // Drawn again when an answer's window to change it closes, so its row stops opening the
             // check-in then, with nothing to refresh.
             TimelineView(.explicit(Self.windowEnd(checkIn.standing(on: response)))) { _ in
-                TodayPane(response: response, checkIn: checkIn.standing(on: response), openCheckIn: openCheckIn)
+                TodayPane(
+                    response: response, checkIn: checkIn.standing(on: response), openCheckIn: openCheckIn,
+                    openSession: { open($0, on: response.day.date) })
             }
         } else if store.state.isFailure {
             ContentState(

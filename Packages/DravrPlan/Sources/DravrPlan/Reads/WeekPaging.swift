@@ -56,8 +56,7 @@ extension PlanSnapshot {
     /// calendar, the plan's last week from the season.
     public var paging: WeekPaging {
         let thisWeek = today.mondayOfWeek
-        let nextWeek = thisWeek.adding(days: WeekPaging.daysPerWeek)
-        let latest = season.map { max(nextWeek, $0.lastWeek ?? nextWeek) } ?? thisWeek
+        let latest = season.map { $0.lastWeekShown(from: today) } ?? thisWeek
         return WeekPaging(thisWeek: thisWeek, earliest: calendar.historyStart, latest: latest)
     }
 }
@@ -73,6 +72,13 @@ extension PlanCard {
             return nil
         }
         return last.mondayOfWeek.adding(days: WeekPaging.daysPerWeek)
+    }
+
+    /// The Monday of the last week a plan is shown to on `today`: its own last week, and next week at
+    /// least.
+    func lastWeekShown(from today: CivilDate) -> CivilDate {
+        let nextWeek = today.mondayOfWeek.adding(days: WeekPaging.daysPerWeek)
+        return max(nextWeek, lastWeek ?? nextWeek)
     }
 
     /// The Monday of the plan's last week: its last written week, counted on from the card's last

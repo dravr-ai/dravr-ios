@@ -31,12 +31,14 @@ public struct TodayRow: Equatable, Sendable, Identifiable {
     public let spoken: String
     /// Whether a tap opens the day's check-in: to answer it, or to change the answer.
     public let opensCheckIn: Bool
+    /// The planned session a tap opens, for a session's row.
+    public let session: TodaySession?
     /// What VoiceOver says a tap does, when the row's own sentence does not say it.
     public let hint: String?
 
     init(
         id: Int, text: String, time: String?, marker: TodayMarker, spoken: String, opensCheckIn: Bool = false,
-        hint: String? = nil
+        session: TodaySession? = nil, hint: String? = nil
     ) {
         self.id = id
         self.text = text
@@ -44,6 +46,7 @@ public struct TodayRow: Equatable, Sendable, Identifiable {
         self.marker = marker
         self.spoken = spoken
         self.opensCheckIn = opensCheckIn
+        self.session = session
         self.hint = hint
     }
 }
@@ -270,7 +273,8 @@ public enum TodayWords {
                 session.title, PlanWords.length(seconds: session.durationSeconds, locale: locale), locale: locale)
             return TodayRow(
                 id: id, text: session.title, time: nil, marker: .upcoming,
-                spoken: PlanWords.resolve(L10n.Companion.Today.a11yUpcoming(title: line), locale: locale))
+                spoken: PlanWords.resolve(L10n.Companion.Today.a11yUpcoming(title: line), locale: locale),
+                session: session)
         case .activity(let activity):
             return TodayRow(
                 id: id, text: PlanWords.activityLine(activity, locale: locale),

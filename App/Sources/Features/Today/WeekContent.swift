@@ -1,4 +1,4 @@
-// ABOUTME: The athlete's Plan tab, and the Week view of a coach's sheet: the week read and kept current, a session of it opened, and the line saying what the last edit did.
+// ABOUTME: The athlete's Plan tab, and the Week view of a coach's sheet: the week read and kept current, a session of it opened, and an edit to it said above it.
 // ABOUTME: An edit lands on the live plan at once, so the week and Today are both read again after it.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -21,17 +21,18 @@ struct WeekContent: View {
     /// The Monday of the week shown; `nil` for the week holding today.
     @Binding var week: CivilDate?
     /// The session opened over the week.
-    @State private var opened: PlanDay?
+    @State private var opened: OpenedSession?
 
     var body: some View {
-        Group {
+        // One view, not a group: a sheet and a read are attached to it once.
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.large) {
             if let snapshot = store.snapshot {
                 PlanEditLine(edits: edits)
                 WeekPane(
                     snapshot: snapshot, asked: week, isFailure: store.state.isFailure, page: { week = $0 },
                     open: { session in
                         edits.forgetRefusal()
-                        opened = session
+                        opened = OpenedSession(session, in: snapshot)
                     },
                     retry: { Task { await store.refresh() } })
             } else if store.state.isFailure {
@@ -47,44 +48,9 @@ struct WeekContent: View {
                 LoadingState(String(localized: L10n.Common.loading))
             }
         }
-        .sheet(item: $opened) { session in
-            if let snapshot = store.snapshot {
-                SessionSheet(session: session, snapshot: snapshot, edits: edits)
-            }
-        }
-        // Each edit is a different answer of the server, its undo included.
-        .onChange(of: edits.plan) {
-            Task { await store.refresh() }
-            Task { await today.refresh() }
-        }
+        .planEditing($opened, edits: edits, plan: store, today: today)
         .task(id: week) { await store.show(week: week) }
         .task(id: store.timeZone) { await store.followMidnight() }
         .task { await store.follow([UIApplication.willEnterForegroundNotification]) }
-    }
-}
-
-/// What the last edit did, with « Annuler » when it can be put back, or that the plan changed under it.
-private struct PlanEditLine: View {
-    let edits: OwnPlanModel
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        if let change = edits.change {
-            HStack(spacing: BorealTokens.Spacing.small) {
-                StatusLine(OwnPlanWords.change(change, locale: locale), tone: .success)
-                Spacer(minLength: 0)
-                if edits.canUndo {
-                    Button(String(localized: L10n.Plan.SelfStrings.undo)) {
-                        Task { await edits.undoLast() }
-                    }
-                    .buttonStyle(BorealPillButtonStyle(.neutral))
-                }
-            }
-        }
-        if edits.refusal == .planChanged {
-            StatusLine(String(localized: L10n.Plan.Editor.sessionMoved), tone: .warning)
-        } else if edits.hasFailedUndo {
-            StatusLine(String(localized: L10n.Plan.SelfStrings.undoFailed), tone: .error)
-        }
     }
 }

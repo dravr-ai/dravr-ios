@@ -20,6 +20,8 @@ struct TodayPane: View {
     let checkIn: TodayCheckIn?
     /// Opens the check-in, to answer it or change the answer: what its row does while it can.
     let openCheckIn: () -> Void
+    /// Opens a planned session, where the athlete changes it.
+    let openSession: (TodaySession) -> Void
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -51,6 +53,7 @@ struct TodayPane: View {
                     title: session.title, detail: TodayWords.facts(session, locale: locale),
                     notes: TodayWords.placements(session, in: response, locale: locale),
                     showsLeadingRule: !rows.isEmpty,
+                    open: { openSession(session) },
                     lead: { structure(of: session) },
                     rows: {
                         ForEach(Array(SessionStructure.blocks(session.steps).enumerated()), id: \.offset) { _, block in
@@ -65,16 +68,24 @@ struct TodayPane: View {
     }
 
     /// The day as the server lives it: each row under its marker, with its time in the account's
-    /// zone. A session has no time of its own, so its time column is empty. The check-in's row is a
-    /// button while the athlete can answer it or change the answer.
+    /// zone. A session has no time of its own, so its time column is empty.
     private func timeline(_ rows: [TodayRow]) -> some View {
         VStack(alignment: .leading, spacing: BorealTokens.Spacing.smMd) {
             ForEach(rows) { row in
                 TimelineRow(
                     row.text, time: row.time, state: row.marker.state, accessibilityLabel: row.spoken,
-                    accessibilityHint: row.hint, action: row.opensCheckIn ? openCheckIn : nil)
+                    accessibilityHint: row.hint, action: action(of: row))
             }
         }
+    }
+
+    /// What a tap on the row does: the check-in's opens it while the athlete can answer it or change
+    /// the answer, and a session's opens the session. The other rows only say what happened.
+    private func action(of row: TodayRow) -> (() -> Void)? {
+        if let session = row.session {
+            return { openSession(session) }
+        }
+        return row.opensCheckIn ? openCheckIn : nil
     }
 
     /// The session's structure as bars; nothing for a session whose steps carry no length.

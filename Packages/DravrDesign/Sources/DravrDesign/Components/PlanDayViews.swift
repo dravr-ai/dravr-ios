@@ -29,6 +29,7 @@ public struct SessionSection<Lead: View, Rows: View>: View {
     private let detail: String?
     private let notes: [String]
     private let showsLeadingRule: Bool
+    private let open: (() -> Void)?
     private let lead: Lead
     private let rows: Rows
 
@@ -41,17 +42,21 @@ public struct SessionSection<Lead: View, Rows: View>: View {
     ///   - detail: The facts under the title: duration, intensity.
     ///   - notes: Further lines under the facts, each its own line: where the session lives.
     ///   - showsLeadingRule: Whether a hairline separates the section from what comes before it.
+    ///   - open: Opens the session. Its title and facts are then one button, with the mark of a row
+    ///     that opens; the lead and the steps stay content VoiceOver reads on their own.
     ///   - lead: What sits between the facts and the steps, such as the structure chart.
     ///   - rows: The session's steps, usually `MetricRow`s.
     public init(
         title: String, symbol: String? = nil, detail: String? = nil, notes: [String] = [],
-        showsLeadingRule: Bool = true, @ViewBuilder lead: () -> Lead, @ViewBuilder rows: () -> Rows
+        showsLeadingRule: Bool = true, open: (() -> Void)? = nil,
+        @ViewBuilder lead: () -> Lead, @ViewBuilder rows: () -> Rows
     ) {
         self.title = title
         self.symbol = symbol
         self.detail = detail
         self.notes = notes
         self.showsLeadingRule = showsLeadingRule
+        self.open = open
         self.lead = lead()
         self.rows = rows()
     }
@@ -63,12 +68,12 @@ public struct SessionSection<Lead: View, Rows: View>: View {
                 Hairline()
                     .padding(.bottom, BorealTokens.Spacing.medium)
             }
-            VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
-                heading
-                if let detail, !detail.isEmpty {
-                    fact(detail)
+            Group {
+                if let open {
+                    button(action: open)
+                } else {
+                    headline
                 }
-                ForEach(notes, id: \.self) { fact($0) }
             }
             .padding(.bottom, BorealTokens.Spacing.small)
             lead
@@ -83,6 +88,36 @@ public struct SessionSection<Lead: View, Rows: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+    }
+
+    /// The title and its facts.
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: BorealTokens.Spacing.extraSmall) {
+            heading
+            if let detail, !detail.isEmpty {
+                fact(detail)
+            }
+            ForEach(notes, id: \.self) { fact($0) }
+        }
+    }
+
+    /// The headline as the button that opens the session, the whole width of the section.
+    private func button(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: BorealTokens.Spacing.small) {
+                headline.multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(BorealTextStyle.caption.font)
+                    .foregroundStyle(BorealTokens.Colors.outline)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: ComponentMetrics.minimumHitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: StyledLine.spoken([title, detail] + notes)))
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// The title, after its symbol when it has one; the symbol takes the title's size.

@@ -1,5 +1,5 @@
-// ABOUTME: One planned session, opened from the week: its steps, and from today on the day it is on, its words, rest and removal.
-// ABOUTME: Each change lands on the plan as it is saved; the sheet closes on it, and the week says what it did.
+// ABOUTME: One planned session, opened from the week or from Today: its steps, and from today on the day it is on, its words, rest and removal.
+// ABOUTME: Each change lands on the plan as it is saved; the sheet closes on it, and the page under it says what it did.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
@@ -11,9 +11,7 @@ import SwiftUI
 
 /// The session's sheet. A day that has passed is only read.
 struct SessionSheet: View {
-    let session: PlanDay
-    /// The week the session was opened from, for the athlete's today and how far their plan goes.
-    let snapshot: PlanSnapshot
+    let opened: OpenedSession
     let edits: OwnPlanModel
     @State private var draft: SessionDraft
     @State private var isAskingToRemove = false
@@ -21,11 +19,14 @@ struct SessionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
-    init(session: PlanDay, snapshot: PlanSnapshot, edits: OwnPlanModel) {
-        self.session = session
-        self.snapshot = snapshot
+    init(_ opened: OpenedSession, edits: OwnPlanModel) {
+        self.opened = opened
         self.edits = edits
-        _draft = State(initialValue: SessionDraft(session))
+        _draft = State(initialValue: SessionDraft(opened.session))
+    }
+
+    private var session: PlanDay {
+        opened.session
     }
 
     var body: some View {
@@ -37,9 +38,9 @@ struct SessionSheet: View {
                 if let refusal {
                     Section { FailureLine(text: refusal).settingsRow() }
                 }
-                if let date = session.date.civil, date >= snapshot.today {
+                if let date = session.date.civil, date >= opened.today {
                     SessionMoveSection(
-                        date: date, choices: snapshot.today...max(date, snapshot.paging.latest.adding(days: 6)),
+                        date: date, choices: opened.today...max(date, opened.lastDay),
                         isBlocked: draft.isChanged, isWorking: edits.isWorking
                     ) { target in
                         run { await edits.move(session, to: target) }
@@ -47,7 +48,7 @@ struct SessionSheet: View {
                     SessionWordsSection(draft: $draft, isWorking: edits.isWorking) { written in
                         run { await edits.write(written, over: session) }
                     }
-                    choices(date)
+                    choices
                 }
             }
             .settingsForm()
@@ -100,7 +101,7 @@ struct SessionSheet: View {
     }
 
     /// Rest, and removal for a date that holds another session: the server keeps a date's last entry.
-    private func choices(_ date: CivilDate) -> some View {
+    private var choices: some View {
         Section {
             Button {
                 run { await edits.rest(session) }
@@ -108,7 +109,7 @@ struct SessionSheet: View {
                 Label(String(localized: L10n.Plan.Editor.restDay), systemImage: "sofa")
             }
             .settingsRow()
-            if DayPlan(snapshot.calendar.day(on: date)).sessions.count > 1 {
+            if opened.sharesItsDate {
                 Button(role: .destructive) {
                     isAskingToRemove = true
                 } label: {
@@ -134,7 +135,7 @@ struct SessionSheet: View {
     }
 
     /// Sends one edit and closes the sheet once the plan holds it, or once the plan turned out to have
-    /// changed, which the week then shows. Any other refusal is said here.
+    /// changed, which the page under it then shows. Any other refusal is said here.
     private func run(_ edit: @escaping () async -> Void) {
         Task {
             await edit()

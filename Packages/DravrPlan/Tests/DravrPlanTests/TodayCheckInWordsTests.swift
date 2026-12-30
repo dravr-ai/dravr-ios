@@ -76,10 +76,12 @@ struct TodayCheckInWordsTests {
         #expect(!row.opensCheckIn)
     }
 
-    @Test("only the check-in's row opens it")
-    func otherRowsOpenNothing() throws {
-        let rows = TodayWords.rows(try TodayFixture.response(), checkIn: .waiting, locale: english)
+    @Test("the check-in's row opens it, a session's row opens the session, and the others open nothing")
+    func whatEachRowOpens() throws {
+        let response = try TodayFixture.response()
+        let rows = TodayWords.rows(response, checkIn: .waiting, locale: english)
         #expect(rows.map(\.opensCheckIn) == [true, false, false, false])
+        #expect(rows.compactMap(\.session) == response.sessions)
     }
 
     @Test("a waiting check-in takes the overline's place, and is spoken after the strip's sentence")

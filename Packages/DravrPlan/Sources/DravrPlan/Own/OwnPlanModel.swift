@@ -1,4 +1,4 @@
-// ABOUTME: The athlete's Plan tab: their live plan, one edit at a time, what the last edit did and the way back from it.
+// ABOUTME: The athlete's edits to their own plan: the live plan, one edit at a time, what the last edit did and the way back from it.
 // ABOUTME: Undo is offered only when it puts back exactly what was there; an edit the plan moved under reads the plan again.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
@@ -65,6 +65,10 @@ public final class OwnPlanModel {
     /// Whether the refusal is of an undo, not of an edit.
     public private(set) var hasFailedUndo = false
 
+    /// How many times an edit changed the plan, or found it changed. What is drawn from other reads of
+    /// the plan is read again when it moves; a plain ``load()`` leaves it.
+    public private(set) var revision = 0
+
     private var undo: Undo?
     /// Bumped by each edit, so a read that started before one never shows the plan as it was.
     private var generation = 0
@@ -102,6 +106,26 @@ public final class OwnPlanModel {
             Log.logger(.plan).error("own plan read failed: \(error.logLabel, privacy: .public)")
             loadError = error
         }
+    }
+
+    /// The session Today shows on `date`, ready to open: from the plan held, else from the plan read
+    /// again. `nil` when that read fails (``loadError``), or when the plan holds another session there
+    /// by now, which is said as a refused edit is (``Refusal/planChanged``).
+    public func open(_ shown: TodaySession, on date: CivilDate) async -> OpenedSession? {
+        forgetRefusal()
+        if let held = plan?.opened(shown, on: date) {
+            return held
+        }
+        await load()
+        guard loadError == nil, let plan else {
+            return nil
+        }
+        guard let read = plan.opened(shown, on: date) else {
+            refusal = .planChanged
+            revision += 1
+            return nil
+        }
+        return read
     }
 
     /// Moves `session` to `date`. Undone by moving it back.
@@ -195,6 +219,7 @@ public final class OwnPlanModel {
             loadError = nil
             self.change = change
             undo = wayBack(after)
+            revision += 1
         } catch {
             generation += 1
             guard error != .transport(.cancelled) else {
@@ -208,6 +233,7 @@ public final class OwnPlanModel {
                 self.change = nil
                 undo = nil
                 await load()
+                revision += 1
             }
         }
     }
