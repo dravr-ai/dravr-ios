@@ -23,6 +23,8 @@ private enum Route {
 private let attempt = "attempt-0002"
 /// The check's page, as a `takeover_required` answer links it.
 private let checkPage = "https://app.dravr.ai/sign-in-check#token=t0k3n"
+/// The cookie that answer hands the app for its web view.
+private let checkCookie = "__Host-dravr_sign_in_check=s34led; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600"
 
 private func answer(_ object: [String: Any]) throws -> StubResponse {
     StubResponse(status: 200, body: try JSONSerialization.data(withJSONObject: object))
@@ -40,7 +42,10 @@ private let cancelOnly: @Sendable (RecordedRequest) -> StubResponse = { request 
 
 /// The answer of a sign-in a robot check stopped.
 private func takeoverRequired() throws -> StubResponse {
-    try answer(["status": "takeover_required", "provider": "garmin", "takeover_url": checkPage])
+    try answer([
+        "status": "takeover_required", "provider": "garmin", "takeover_url": checkPage,
+        "takeover_cookie": checkCookie,
+    ])
 }
 
 /// What the page posts as the check ends with the step answer `body` at `status`.
@@ -107,6 +112,10 @@ struct AccountSignInTakeoverTests {
     private let credentials = AccountCredentials(identifier: "athlete@example.com", password: "secret-password")
     private let origin = URL(string: "https://app.dravr.ai")
 
+    private func check() throws -> SignInCheck {
+        try #require(SignInCheck(address: checkPage, setCookie: checkCookie))
+    }
+
     private func signIn(_ harness: AccountHarness) throws -> AccountSignInModel {
         struct CardList: Decodable {
             let providers: [ProviderCard]
@@ -129,7 +138,7 @@ struct AccountSignInTakeoverTests {
         let harness = try AccountHarness(routes: all)
         let model = try signIn(harness)
         await model.signIn(credentials)
-        #expect(model.phase == .takeover(try #require(URL(string: checkPage))))
+        #expect(model.phase == .takeover(try check()))
         return (harness, model)
     }
 
@@ -147,6 +156,46 @@ struct AccountSignInTakeoverTests {
         let code = try #require(harness.server.requests.first { $0.route == Route.code }?.jsonBody)
         #expect(code["attempt_id"] as? String == attempt)
         #expect(harness.server.routes == [Route.login, Route.code, Route.cards])
+    }
+
+    @Test("the check hands the web view the page and the cookie of this sign-in, for the page's host alone")
+    func checkCarriesItsCookie() async throws {
+        let (_, model) = try await atCheck([:])
+        guard case .takeover(let check) = model.phase else {
+            Issue.record("expected the check, got \(model.phase)")
+            return
+        }
+        #expect(check.page.absoluteString == checkPage)
+        let cookie = try #require(check.cookies.first)
+        #expect(check.cookies.count == 1)
+        #expect(cookie.name == "__Host-dravr_sign_in_check")
+        #expect(cookie.value == "s34led")
+        #expect(cookie.domain == "app.dravr.ai")
+        #expect(cookie.path == "/")
+        #expect(cookie.isSecure)
+        #expect(cookie.isHTTPOnly)
+    }
+
+    @Test("neither the cookie nor the page's token shows when the phase is printed")
+    func checkPrintsNothingSecret() async throws {
+        let (_, model) = try await atCheck([:])
+        for printed in ["\(model.phase)", String(reflecting: model.phase)] {
+            #expect(!printed.contains("s34led"))
+            #expect(!printed.contains("t0k3n"))
+        }
+    }
+
+    @Test("an answer with no usable cookie opens no page, which could only refuse", arguments: [nil, ""])
+    func checkWithoutCookie(cookie: String?) async throws {
+        var body = ["status": "takeover_required", "provider": "garmin", "takeover_url": checkPage]
+        body["takeover_cookie"] = cookie
+        let harness = try AccountHarness(routes: [Route.login: try answer(body)])
+        let model = try signIn(harness)
+        await model.signIn(credentials)
+        guard case .failed = model.phase else {
+            Issue.record("expected a failure, got \(model.phase)")
+            return
+        }
     }
 
     @Test("a check the page says connected reads the cards again and ends connected")
@@ -182,12 +231,11 @@ struct AccountSignInTakeoverTests {
     @Test("a message from another page than the check's, or that is not the page's, is not heard")
     func otherPagesIgnored() async throws {
         let (_, model) = try await atCheck([:])
-        let page = try #require(URL(string: checkPage))
         await model.takeoverEnded(#"{"type":"connected"}"#, from: try #require(URL(string: "https://sso.garmin.com")))
         await model.takeoverEnded(#"{"type":"connected"}"#, from: try #require(URL(string: "http://app.dravr.ai")))
         await model.takeoverEnded(#"{"type":"frame"}"#, from: try #require(origin))
         await model.takeoverEnded("not json", from: try #require(origin))
-        #expect(model.phase == .takeover(page))
+        #expect(model.phase == .takeover(try check()))
     }
 
     @Test("closing the sheet while the credentials are on their way cancels the attempt and changes nothing")

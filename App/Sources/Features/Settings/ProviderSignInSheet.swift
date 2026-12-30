@@ -220,8 +220,12 @@ struct ProviderSignInSheet: View {
             page = Self.page(store: store, contentController: contentController)
             // The navigation events are not read: the landing is recognised from the page's address.
             _ = page.load(URLRequest(url: login))
-        case .takeover(let url):
-            _ = page.load(URLRequest(url: url))
+        case .takeover(let check):
+            // The page's socket opens with these cookies, so the web view holds them first.
+            for cookie in check.cookies {
+                await store.httpCookieStore.setCookie(cookie)
+            }
+            _ = page.load(URLRequest(url: check.page))
         case .numberMatch:
             await signIn.followNumberMatch()
         case .connected:

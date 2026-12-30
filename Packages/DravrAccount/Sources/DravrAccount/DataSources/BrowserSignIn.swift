@@ -111,8 +111,8 @@ public enum AccountSignInStep: Decodable, Equatable, Sendable {
     case numberMatch(number: String)
     /// The provider refused, in its own English words. The app words its own message.
     case failed(error: String)
-    /// The provider stopped at a robot check; `takeoverURL` is the web page that shows it.
-    case takeoverRequired(provider: String, takeoverURL: String)
+    /// The provider stopped at a robot check, which `check` opens.
+    case takeoverRequired(provider: String, check: SignInCheck)
 
     private enum Status {
         static let connected = "connected"
@@ -135,6 +135,7 @@ public enum AccountSignInStep: Decodable, Equatable, Sendable {
         case number
         case error
         case takeoverURL = "takeover_url"
+        case takeoverCookie = "takeover_cookie"
     }
 
     /// Decodes the step its `status` names.
@@ -156,9 +157,15 @@ public enum AccountSignInStep: Decodable, Equatable, Sendable {
         case Status.failed:
             self = .failed(error: try container.decode(String.self, forKey: .error))
         case Status.takeoverRequired:
+            let check = SignInCheck(
+                address: try container.decode(String.self, forKey: .takeoverURL),
+                setCookie: try container.decode(String.self, forKey: .takeoverCookie))
+            guard let check else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .takeoverCookie, in: container, debugDescription: "unusable robot check")
+            }
             self = .takeoverRequired(
-                provider: try container.decode(String.self, forKey: .provider),
-                takeoverURL: try container.decode(String.self, forKey: .takeoverURL))
+                provider: try container.decode(String.self, forKey: .provider), check: check)
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .status, in: container, debugDescription: "unknown sign-in step")

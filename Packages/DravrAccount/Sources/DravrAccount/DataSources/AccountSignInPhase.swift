@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 dravr.ai
 
-public import Foundation
+import Foundation
 
 /// What the person types to sign in to a provider.
 ///
@@ -65,8 +65,8 @@ public enum AccountSignInPhase: Equatable, Sendable {
     case verifying
     /// The provider's own sign-in page is open in the app's web view.
     case providerPage(BrowserSignIn)
-    /// The provider stopped at a robot check; its page at `url` shows it for the person to answer.
-    case takeover(URL)
+    /// The provider stopped at a robot check; its page shows it for the person to answer.
+    case takeover(SignInCheck)
     /// The session the provider's page opened is on its way to the server.
     case handingOver
     /// The provider is connected and the cards have been read again.

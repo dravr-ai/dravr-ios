@@ -285,8 +285,8 @@ public final class AccountSignInModel {
         switch step {
         case .connected:
             phase = .connected
-        case .takeoverRequired(_, let address):
-            followTakeover(address)
+        case .takeoverRequired(_, let check):
+            phase = .takeover(check)
         case .failed:
             fail(.handOverRefused)
         case .twoFactorChoice, .codeRequired, .numberMatch, nil:
@@ -301,7 +301,7 @@ public final class AccountSignInModel {
     /// when it ended with no answer. A message posted by any other page than the check's own, or
     /// while no check is on screen, is not heard.
     public func takeoverEnded(_ message: String, from origin: URL) async {
-        guard case .takeover(let page) = phase, TakeoverEnd.isPosted(from: origin, by: page),
+        guard case .takeover(let check) = phase, TakeoverEnd.isPosted(from: origin, by: check.page),
             let end = TakeoverEnd(message: message)
         else {
             return
@@ -416,8 +416,8 @@ public final class AccountSignInModel {
             case .verification: fail(.verificationRefused)
             case .code: fail(.codeRefused)
             }
-        case .takeoverRequired(_, let address):
-            followTakeover(address)
+        case .takeoverRequired(_, let check):
+            phase = .takeover(check)
         }
     }
 
@@ -459,14 +459,6 @@ public final class AccountSignInModel {
         attemptID = nil
         await sources.load()
         phase = .connected
-    }
-
-    private func followTakeover(_ address: String) {
-        guard let url = URL(string: address) else {
-            fail(.takeoverEnded)
-            return
-        }
-        phase = .takeover(url)
     }
 
     private func fail(_ cause: AccountSignInFailure.Cause) {
